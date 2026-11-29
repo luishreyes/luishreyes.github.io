@@ -833,12 +833,12 @@ const MAIN_PT = (ss) => add(MAIN_O, mul(MAIN_A, ss));
   ANCH.LINEA = add(MAIN_PT(sAt(3900)), [0, 0, NV.ro]);
 }
 {
-  // la primera bota, del diámetro del tubo, con su brida ciega abajo; la trampa sale 40 mm sobre el fondo
+  // la primera bota, del diámetro del tubo, con su brida ciega abajo; la toma de la trampa queda 30 mm sobre el fondo (Spirax, tabla 10.3.1: de 25 a 30 mm)
   const own = "bota", { cB, dn, Fb, hN } = BOTA[0], Lp = 625;
   disc("bota.pocket", Fb, hN, hN + Lp, NV.ro, { tone: "mid" }, { owner: own, cls: "cc-pipe" });
   disc("bota.wn", Fb, hN + Lp, hN + Lp + NV.ft, NV.fl, { tone: "mid" }, { owner: own, cls: "cc-cast" });
   disc("bota.blind", Fb, hN + Lp + NV.ft, hN + Lp + 2 * NV.ft, NV.fl, { tone: "mid" }, { owner: own, cls: "cc-cast" });
-  const sT = hN + Lp - 40 - N15.ro, cT = add(cB, mul(dn, sT));
+  const sT = hN + Lp - 30 - N15.ro, cT = add(cB, mul(dn, sT));
   const Ft = { o: cT, a: MAIN_A, u: YD, v: dn }, hostP = A.disc(Fb, hN, hN + Lp, NV.ro);
   saddle("trap.nz", Ft, N15.ro, (t) => G.saddleStart(NV.ro, N15.ro, t), NV.ro + 25, { tone: "mid" }, { owner: own, cls: "cc-pipe", hosts: [hostP] });
   const r = inline("trap", Ft, NV.ro + 25, [{ k: "ball", d: N15, L: 64, n: "v1", lever: 70 }, { k: "pipe", d: N15, L: 18 }, { k: "strainer", d: N15, L: 72, n: "colador" }, { k: "pipe", d: N15, L: 18 }, { k: "trap", d: N15, L: 66, n: "trampa" }, { k: "pipe", d: N15, L: 18 }, { k: "sight", d: N15, L: 58, n: "mirilla" }, { k: "pipe", d: N15, L: 18 }, { k: "ball", d: N15, L: 64, n: "v2", lever: 70 }, { k: "pipe", d: N15, L: 30 }], "trap", ZD3);
