@@ -23,29 +23,29 @@ export const CC = {
   /* los tubos del segundo y del tercer paso: 63,5 mm por fuera (2½ in), 3,2 mm de pared, a 90 mm entre centros */
   tubo: { ro: 31.75, t: 3.2, p: 90 },
   /* la base: dos perfiles en C bajo la carcasa sobre la losa, dos sillas */
-  losa: { x0: -2350, x1: 2900, y0: -1150, y1: 1150, h: 150 },
+  losa: { x0: -2100, x1: 2900, y0: -1080, y1: 1150, h: 150 },
   skid: { y: 540, h: 200, b: 75, x0: -1850, x1: 2200 },
   sillas: [-1050, 1000],
   /* el frente: la cámara de humos de adelante, la puerta y el quemador; atrás, la caja de humos y la chimenea */
   front: { x0: 1600, x1: 1840, door: 110 },
   quem: { x0: 1950, L: 520, w: 520, h: 520, motorR: 110 },
-  rear: { x0: -1960, y: 800, z0: -260, z1: 790 },
+  rear: { x0: -2200, y: 800, z0: -260, z1: 790 },
   chim: { r: 200, ins: 50, z1: 4700 },
   /* TK-301: 1200 mm por dentro, 6 mm de lámina, 50 mm de aislamiento, 2400 mm entre tangentes, cabezas 2:1; sobre un
      soporte de cuatro patas; V-301 encima */
   tk: { x: -4000, y: -1000, z: 3200, r: 600, t: 6, ins: 50, L: 2400, legs: { dx: 900, dy: 760, z1: 2380 } },
   da: { x: -4350, r: 225, h: 700 },
   /* P-301 A/B: bombas centrífugas multietapa verticales */
-  bombas: { x: [-4450, -3550], y: -1000, zPad: 100 },
+  bombas: { x: [-4450, -3550], y: -150, zPad: 100 },
   /* el tanque de purga, el ablandador con su tanque de salmuera, el tanque de dosificación */
-  purga: { x: -2450, y: 830, r: 300, h: 1000, z0: 330 },
+  purga: { x: -2620, y: 830, r: 300, h: 1000, z0: 330 },
   abl: { x: -5750, y: 150, r: 165, h: 1500 },
   salm: { x: -6250, y: 700, r: 280, h: 950 },
   dos: { x: -3700, y: 1650, r: 280, h: 820 },
   /* el vapor: el cabezal de 6 in detrás de la caldera, la línea de 4 in a la batería y la primera bota */
   cab: { y: -1250, z: 3300, x0: -450, x1: 1700 },
   linea: { z: 3700, x1: 4250, xBota: 3450, caida: 0.01 },
-  persona: { x: 3350, y: 1150, rumbo: 200 },
+  persona: { x: 4400, y: 1000, rumbo: 200 },
 };
 /* tubo cédula 40 y bridas ASME B16.5 clase 150: radio exterior e interior del tubo, radio y espesor de la brida, radio
    del círculo de pernos y número de pernos */

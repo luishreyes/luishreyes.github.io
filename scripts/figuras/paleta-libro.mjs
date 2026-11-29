@@ -215,6 +215,19 @@ export const CLASES = {
   // paredes y de la tapa, en el corte, en el amarillo de los aislantes, como el congelador; el hielo en los tonos del
   // vidrio, que el congelador usa para la escarcha, y el anillo de hielo cortado, en la sombra más honda; el agua
   // translúcida con la opacidad de siempre, sus anillos en el azul oscuro del agua, las burbujas del aire blancas con
+  // la casa de calderas de la planta de aceite (capítulo 28): la carcasa, el hogar, la cámara y los tubos de acero, la
+  // chaqueta de lámina, el corte en la sombra más honda y la lana del corte en el amarillo; las válvulas y los
+  // accesorios de fundición, los equipos pintados, los volantes y las manijas en el amarillo; el agua en corte
+  // translúcida, la llama en los naranjas de lo caliente, el humo y el vapor en flechas blancas
+  ...corte('cc'), 'cc-lana-cut': 'amarillo/corte1', 'cc-ss': 'acero', 'cc-pipe': 'acero', 'cc-clad': 'acero', 'cc-tubo': 'acero',
+  'cc-glass': 'vidrio', 'cc-cast': 'fundicion', 'cc-lever': 'fundicion', 'cc-line': 'fundicion',
+  'cc-paint': 'pintado', 'cc-motor': 'pintado', 'cc-pump': 'pintado', 'cc-burn': 'pintado', 'cc-pe': 'pintado', 'cc-coil': 'pintado',
+  'cc-conc': 'concreto', 'cc-yel': 'amarillo', 'cc-mando': 'amarillo', 'cc-rub': 'caucho',
+  'cc-boca': { fill: 'hueco.oscuro' }, 'cc-bore': { fill: 'hueco.claro' }, 'cc-dial': { fill: 'blanco' }, 'cc-visor': { fill: 'agua.sombras.0' },
+  'cc-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'cc-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  '.cc-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' },
+  'cc-llama': { fill: 'caliente.medio', stroke: 'caliente.oscuro' }, 'cc-llama-n': { fill: 'caliente.relleno' },
+  'cc-flujo-o': { stroke: 'tinta-2' }, 'cc-flujo': { stroke: 'blanco' }, 'cc-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
   // borde azul; el agua en flechas blancas con borde de tinta, como en el condensador evaporativo
   'bh-gal': 'acero', 'bh-ss': 'acero', 'bh-pipe': 'acero', 'bh-jk': 'acero', 'bh-panel': 'acero', 'bh-ins': 'acero',
   'bh-tube': 'fundicion', 'bh-cast': 'fundicion', 'bh-lever': 'fundicion',
@@ -453,6 +466,7 @@ export const VISTAS = {
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
   'refrigeracion-y-congelacion/_enfriador-glicol': {},
+  'servicios-de-planta/_casa-calderas': {},
   'evaporacion/_taste': {},
   'caracterizacion-de-solidos-particulados/_divisor': { piezas: PIEZAS.divisor },
   'filtracion/_prensa-tornillo': {},
