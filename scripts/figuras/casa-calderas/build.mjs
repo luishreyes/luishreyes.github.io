@@ -586,7 +586,7 @@ function ringAt(name, F, s, r0, r1, t, cls, owner) {
 }
 /* un tramo de tubería: los puntos de una polilínea; codos de bola en las esquinas; los extremos llegan a una cara (sin
    bola). Todo con un dueño. */
-function run(name, pts, d, { owner = name, cls = "cc-pipe", Rb = null, capEnds = ["auto", "auto"] } = {}) {
+function run(name, pts, d, { owner = name, cls = "cc-pipe", Rb = null, capEnds = ["auto", "auto"], open = false } = {}) {
   const rb = Rb || d.ro * 1.55;
   const balls = pts.slice(1, -1);
   balls.forEach((c, i) => {
@@ -597,7 +597,8 @@ function run(name, pts, d, { owner = name, cls = "cc-pipe", Rb = null, capEnds =
     const p0 = pts[i], p1 = pts[i + 1], dir = unit(sub(p1, p0)), L = len(sub(p1, p0));
     const s0 = i > 0 ? entry(rb, d.ro) : 0, s1 = i < pts.length - 2 ? L - entry(rb, d.ro) : L;
     const cap = i === 0 ? capEnds[0] : i === pts.length - 2 ? capEnds[1] : "none";
-    disc(`${name}.p${i}`, frameUp(p0, dir), s0, s1, d.ro, { tone: "mid" }, { owner, cls, cap });
+    const F = frameUp(p0, dir), bore = open && i === pts.length - 2 ? `<path class="cc-boca" d="${pth1(G.arcPoints(F, s1 + 0.4, d.ri, 0, TAU, 24).slice(0, -1).map(pr))}"/>` : "";
+    disc(`${name}.p${i}`, F, s0, s1, d.ro, { tone: "mid" }, { owner, cls, cap, extra: bore });
   }
 }
 // un manómetro: el sifón (un tubo con su lazo) y la caja con la carátula hacia el lector
@@ -680,7 +681,7 @@ SV.forEach((x, i) => {
   const r = psv(`sv${i}`, [x, YTOP, ZN], NSV, `sv${i}`, [0, -1, 0]);
   // la descarga: un codo y un tubo que sube (cortado)
   const c = [x, r.out[1] - NSV.ro * 1.6, r.out[2]];
-  run(`sv${i}.dis`, [r.out, [x, r.out[1] - 120, r.out[2]], [x, r.out[1] - 120, r.out[2] + 520]], NSV, { owner: `sv${i}.dis`, capEnds: ["auto", "auto"] });
+  run(`sv${i}.dis`, [r.out, [x, r.out[1] - 120, r.out[2]], [x, r.out[1] - 120, r.out[2] + 520]], NSV, { owner: `sv${i}.dis`, open: true });
   svOut.push(r);
   if (i === 1) ANCH.SEGURIDAD = [x, YTOP, r.top[2] - 40];
 });
