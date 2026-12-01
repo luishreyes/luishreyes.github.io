@@ -10,7 +10,7 @@
    IDEA: la etiqueta de regalo atada con cordel. Cada nombre es una etiqueta; el resultado es la etiqueta que le toca.
    PICTURE: guirnalda de etiquetas en la banda roja; la etiqueta kraft grande del resultado.
    COLOUR and TYPE: rojo navideño dominante, verde pino de apoyo, dorado de acento, kraft en las etiquetas; Archivo autoalojada.
-   LAYOUT: banda roja arriba y una sola columna: su resultado, participantes, deseos por animal, código de resultado. */
+   LAYOUT: banda roja arriba y una sola columna: su resultado, participantes y código de resultado. */
 @font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/archivo-latin-wght-normal.woff2') format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/archivo-latin-ext-wght-normal.woff2') format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:light dark;
@@ -65,16 +65,11 @@ button:disabled{opacity:.55;cursor:default}
 .an{display:block;font-size:26px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
 .an.big{font-size:clamp(36px,8vw,52px);font-weight:900;color:#7d0f1d}
 .wl{margin-top:12px}.wl p{margin:4px 0 0}
-.tag ol,.wish ol{margin:6px 0 0;padding-left:1.3em}
+.tag ol{margin:6px 0 0;padding-left:1.3em}
 .tag details{margin-top:12px;font-size:15px}.tag summary{cursor:pointer;font-weight:600;min-height:32px}
 .code{margin:14px 0 0;font-size:15px}.code b{font-size:20px;letter-spacing:.14em;white-space:nowrap}
 .fine{font-size:14px;margin:8px 0 0;opacity:.82}
 @keyframes drop{from{transform:translateY(-22px) rotate(-2.5deg);opacity:0}to{transform:none;opacity:1}}
-.alt{background:var(--alt)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
-.wish{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.wish h3{font-size:22px;color:var(--pine)}
-.wish.empty p{margin:6px 0 0;color:var(--muted)}
 .alist{list-style:none;padding:0;margin:12px 0}
 .alist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .alist small{color:var(--muted)}
@@ -104,7 +99,7 @@ button:disabled{opacity:.55;cursor:default}
 </header>
 <main>
   <section id="testbar" class="band testbar" hidden><div class="wrap">
-    <p><b>Ensayo con una familia inventada.</b> Escoja todos los nombres que quiera para ver qué le sale a cada uno y cómo se llena el tablero. Nada se guarda y el sorteo real no se toca.</p>
+    <p><b>Ensayo con una familia inventada.</b> Escoja todos los nombres que quiera para ver qué le sale a cada uno. Nada se guarda y el sorteo real no se toca.</p>
     <div class="row"><button type="button" id="tReset" class="ghost">Empezar de nuevo</button><button type="button" id="tExit" class="primary">Salir del ensayo</button></div>
   </div></section>
 
@@ -132,12 +127,6 @@ button:disabled{opacity:.55;cursor:default}
       <div class="row"><button type="submit" id="go" class="primary">Ver a quién le regalo</button><button type="button" id="cancel" class="ghost">Cancelar</button></div>
       <p id="formMsg" class="msg" aria-live="polite"></p>
     </form>
-  </div></section>
-
-  <section id="board" class="band alt" hidden><div class="wrap">
-    <h2>Deseos por animal</h2>
-    <p id="boardNote" class="hint"></p>
-    <div id="boardGrid" class="grid"></div>
   </div></section>
 
   <section id="recover" class="band" hidden><div class="wrap">
@@ -190,7 +179,7 @@ async function rpc(fn,args){
   if(!r.ok)throw new Error((j&&j.message)||('HTTP_'+r.status));
   return j}
 const REAL={estado:()=>rpc('amigo_estado'),sacar:(id,w)=>rpc('amigo_sacar',{p_id:id,p_wishes:w}),
-  resultado:c=>rpc('amigo_resultado',{p_code:c}),tablero:()=>rpc('amigo_tablero'),
+  resultado:c=>rpc('amigo_resultado',{p_code:c}),
   admin:k=>rpc('amigo_admin',{p_admin:k}),liberar:(k,id)=>rpc('amigo_liberar',{p_admin:k,p_id:id})};
 
 function draw(ps){
@@ -227,12 +216,9 @@ function makeTest(){
   return{
     estado:async()=>({people:ps.map(({id,name,family})=>({id,name,family})),claimed:claims.size,total:ps.length}),
     sacar:async(id,w)=>{if(claims.has(id))throw new Error('YA_SACO');claims.set(id,{wishes:w,code:code6()});return res(id)},
-    resultado:async c=>{const e=[...claims].find(([,x])=>x.code===String(c).trim().toUpperCase());if(!e)throw new Error('CODIGO');return res(e[0])},
-    tablero:async()=>{const min=Math.min(3,ps.length);
-      if(claims.size<min)return{open:false,claimed:claims.size,total:ps.length,min};
-      return{open:true,claimed:claims.size,total:ps.length,items:ps.map(p=>({animal:an[p.id],wishes:claims.get(p.id)?.wishes||null})).sort((a,b)=>a.animal.localeCompare(b.animal,'es'))}}}}
+    resultado:async c=>{const e=[...claims].find(([,x])=>x.code===String(c).trim().toUpperCase());if(!e)throw new Error('CODIGO');return res(e[0])}}}
 
-let test=false,A=REAL,est=null,board=null,results=[],picking=null,other=false,busy=false,poll=null,gen=0;
+let test=false,A=REAL,est=null,results=[],picking=null,other=false,busy=false,poll=null,gen=0;
 
 function setStatus(t,warn,retry){$('status').hidden=!t;$('statusText').textContent=t||'';$('status').classList.toggle('warn',!!warn);$('statusRow').hidden=!retry}
 function say(id,t,ok){const el=$(id);el.textContent=t||'';el.classList.toggle('ok',!!ok)}
@@ -264,25 +250,19 @@ function render(){
   $('pick').hidden=!showPick;$('other').hidden=test||!results.length||other;
   $('recover').hidden=test;
   $('count').textContent=`${est.claimed} de ${est.total} personas ya sacaron.`;
-  if(showPick)renderNames();
-  renderBoard()}
+  if(showPick)renderNames()}
 
 function renderNames(){
   const ppl=est.people||[],fams=[...new Set(ppl.map(p=>p.family))];
   $('names').innerHTML=fams.map(f=>`<div class="grp"><h3>${esc(f)}</h3><div class="names">${ppl.filter(p=>p.family===f).map(p=>`<button type="button" class="name" data-id="${esc(p.id)}" aria-pressed="${picking===p.id}">${esc(p.name)}</button>`).join('')}</div></div>`).join('')}
 
-function renderBoard(){
-  $('board').hidden=!board;if(!board)return;
-  if(!board.open){$('boardGrid').innerHTML='';say('boardNote',`El tablero se abre cuando al menos ${board.min} personas hayan sacado, para que nadie adivine quién es quién.`);return}
-  say('boardNote','Se llena a medida que cada persona saca. Si su animal todavía no ha escrito, vuelva más tarde.');
-  $('boardGrid').innerHTML=(board.items||[]).map(it=>`<article class="wish${it.wishes?'':' empty'}"><h3>${esc(it.animal)}</h3>${it.wishes?list(it.wishes):'<p>Todavía no ha escrito.</p>'}</article>`).join('')}
 
 async function refresh(full){
   const my=gen,api=A;
   try{
-    const [e,b]=await Promise.all([api.estado(),api.tablero()]);
+    const e=await api.estado();
     if(my!==gen)return;
-    est=e;board=b;
+    est=e;
     if(full&&!test){
       const codes=lsGet(LS,[]),keep=[];
       const got=[];
@@ -297,19 +277,19 @@ function closeForm(){picking=null;$('form').reset();$('form').hidden=true;say('f
 
 function start(){
   const h=location.hash.slice(1);
-  gen++;clearInterval(poll);closeForm();other=false;est=null;board=null;results=[];
+  gen++;clearInterval(poll);closeForm();other=false;est=null;results=[];
   $('budget').textContent=money(TOPE);document.querySelectorAll('.bud').forEach(e=>{e.textContent=money(TOPE)});
   $('dateChip').hidden=!C.fecha;$('date').textContent=C.fecha||'';
   if(h==='organizador'){
-    test=false;A=REAL;show(['testbar','mine','pick','board','recover','status'],false);$('admin').hidden=false;
+    test=false;A=REAL;show(['testbar','mine','pick','recover','status'],false);$('admin').hidden=false;
     $('adminIn').value=lsGet(LSA,'');$('aList').innerHTML='';say('aProgress','');
     if($('adminIn').value)adminLoad();return}
   $('admin').hidden=true;
   test=h==='prueba';$('testbar').hidden=!test;
   if(test){A=makeTest()}else{
     A=REAL;
-    if(!C.url||!C.key){show(['mine','pick','board','recover'],false);setStatus('Falta conectar la base de datos. Mientras tanto puede ver el ensayo con una familia inventada en esta misma dirección, agregando #prueba al final.',true);return}}
-  show(['mine','pick','board','recover'],false);setStatus('Cargando el sorteo…');
+    if(!C.url||!C.key){show(['mine','pick','recover'],false);setStatus('Falta conectar la base de datos. Mientras tanto puede ver el ensayo con una familia inventada en esta misma dirección, agregando #prueba al final.',true);return}}
+  show(['mine','pick','recover'],false);setStatus('Cargando el sorteo…');
   refresh(true);
   if(!test)poll=setInterval(()=>{if(document.visibilityState==='visible')refresh(false)},60000)}
 
