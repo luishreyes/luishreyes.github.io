@@ -16,6 +16,10 @@
    Corte: el tambor va abierto por el plano vertical de su eje que mira al
    lector; el resto va entero.
    Unidades: 1 = 1 cm. z hacia arriba.
+   Uso: node build.mjs [--audit] [--fast] [--libro] · --js
+   --libro: la vista del libro (capítulo 30), con la persona de referencia de 1,75 m (../persona.mjs) a la derecha del tambor
+   y las anclas de los rótulos; escribe aparte out/flash-libro.svg y .json, que lee libro.mjs. Sin --libro, la salida es la del
+   explorador, byte por byte.
    ==================================================================== */
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +32,7 @@ const { tubePieces, tubeSvg } = await import(KIT + "/kit/tube.mjs");
 const A = await import(KIT + "/kit/audit.mjs");
 const X = await import(join(HERE, "xprism.mjs"));
 const GEO = await import(join(HERE, "geo.mjs"));
-const FAST = process.argv.includes("--fast");
+const FAST = process.argv.includes("--fast"), LIBRO = process.argv.includes("--libro");
 const strip = (n) => readFileSync(join(HERE, n), "utf8").replace(/^export /gm, "");
 const bundle = (data) => "/* sistema flash en isométrico: generado por build.mjs */\nvar FL_DATA = " + data + ";\nvar FFlash = (function () {\n" + strip("xprism.mjs") + strip("geo.mjs") + readFileSync(join(HERE, "live.js"), "utf8") + "\nreturn FFlash;\n})();\n";
 const preview = (svg) => k.pageHtml({ title: "Sistema flash", theme: "light", width: 900, body: `<style>${readFileSync(join(HERE, "fl.css"), "utf8")}</style><div class="iso-stage" id="flFig">${svg}</div>`, script: readFileSync(join(HERE, "out", "fig.js"), "utf8") + readFileSync(join(HERE, "drive_test.js"), "utf8") });
@@ -45,6 +49,10 @@ const DR = FX.DR, IN = FX.IN, DEM = FX.DEM, OUT = FX.OUT, VAP = FX.VAP, LG = FX.
 const EXT = [[TR.x - 18, PU.suc + 4, 0], [TR.x + 18, PU.suc + 4, 0], [TR.x, PU.suc + 2, 40], [TR.x - 56, 62, 216], [TR.x - 18, 160, 0], [TR.x + 18, 40, 0],
   [0, 0, VAP.z + 6], [VAP.x, VAP.pcv, VAP.z + 44], [VAP.x, VAP.y1 - 2, VAP.z + 10], [-24, 6, 286], [OUT.x1 + 3, OUT.y, 0], [OUT.lcv, OUT.y, OUT.z + 42],
   [0, LG.y - 10, LG.z1 + 6], [40, -40, 0], [-40, 40, 0], [44, 10, 0], [TR.x - 20, 20, 0]];
+// solo la vista del libro (--libro) lleva a la persona de referencia: de pie en el piso, a la derecha del tambor (hacia −y), delante de
+// la válvula de nivel, donde se atiende, mirando al tambor; FL_PER="x,y,rumbo" la mueve (cm y grados desde +x hacia +y)
+const PERSONA = { x: 140, y: -52, rumbo: 165, ...(process.env.FL_PER ? Object.fromEntries(["x", "y", "rumbo"].map((kk, i) => [kk, Number(process.env.FL_PER.split(",")[i])])) : {}) };
+if (LIBRO) EXT.push([PERSONA.x - 16, PERSONA.y - 16, 0], [PERSONA.x + 16, PERSONA.y + 16, 0], [PERSONA.x, PERSONA.y, 184]);
 const P = k.fitProjection(EXT, W, H, { pad: 12, azimuth: AZ, elevation: EL });
 const C = X.xCam(P);
 const at = (p) => k.iso(p, P);
@@ -496,6 +504,30 @@ const sgGlass = `<g class="fl-glass">${S(G.disc(0.2, 0.7, SGR - 0.1, sgF, P), { 
 ring("sight.glass", sgF, 0, 0.7, SGR - 0.1, SGR + 1.1, { tone: "mid" }, { owner: "sight.boss", extra: Dots(G.dotsOf(sgF, 0.7, SGR + 0.55, 6, P, { all: true }), { size: 0.36 }) + sgGlass });
 const SGM = planeM(G.add3(sgPad.face, G.mul3(sgN, 0.72)), [1, 0, 0], [0, 0, -1]);
 
+/* ====================================================================
+   5 · solo en la vista del libro (--libro): la persona de referencia y las anclas de los rótulos
+   ==================================================================== */
+// El sistema flash mide unos 2,3 m de alto con la válvula de control de presión y 3,4 m de largo con la bomba: no es más
+// chico que una persona, así que va la persona de 1,75 m y no la mano. Va aquí y no en geo.mjs, que también corre en la
+// página del explorador (que no la lleva).
+let ANCLAS = null;
+if (LIBRO) {
+  const { personaDePie } = await import(join(HERE, "../persona.mjs"));
+  const per = personaDePie({ P, pie: [PERSONA.x, PERSONA.y, 0], rumbo: PERSONA.rumbo, mm: 0.1, adelante: "izq" });
+  per.shapes.forEach(record);
+  put("persona", per.ref, per.svg, per.shapes);
+  // las anclas, en cm (la vista del libro las proyecta con P): cada una sobre su pieza o en su eje
+  ANCLAS = {
+    PERSONA: per.anclas.PECHO, CABEZA: per.anclas.CABEZA,
+    DEFLECTOR: [PL.x - PL.t, PL.y * 0.7, (PL.z0 + PL.z1) / 2], MALLA: addv([0, 0, (DEM.z0 + DEM.z1) / 2], T, -R * 0.55),
+    ROMPEVORTICE: [OUT.x, OUT.y, vz + 3], TERMOMETRO: addv(twOut.face, twN, 5.2), MANOMETRO: addv(piPad.face, ZD3, 13.7),
+    SEGURIDAD: [svB[0], svB[1], svB[2] + 7], VISOR: [0, LGy, (LG0 + LG1) / 2], SALE_VAPOR: [VAP.x, VAP.y, VAP.z - 8], PCV: [PCV[0], PCV[1], pcv.top - 7],
+    SALE_LIQUIDO: [OUT.x1 - 12, OUT.y, OUT.z], LCV: [LCV[0], LCV[1], lcv.top - 6], ENTRADA: [IN.x1 - 5, 0, IN.z], FCV: [VAV[0], VAV[1], fv.top - 6],
+    MIRILLA: addv(sgPad.face, sgN, 1), INTERCAMBIADOR: [PX, EX.y0 + 48, EX.z + EX.R * 0.8], VAPOR: addv(stV, YD, 7.6), TRAMPA: [PX, CY, 100],
+    BOMBA: [PX, Py - 3, PZ + PU.R * 0.7], MOTOR: [PX, PU.motor[1] + 12, PZ + 10.6], VSUCC: [PX, Py + 26, PZ + 4.6], ESTRUCTURA: [PX + 13, EX.bents[1], 58],
+  };
+}
+
 /* ---------- orden y salida ---------- */
 if (!FAST) A.settle(R_, P);
 R_.items.sort((a, b) => a.key - b.key);
@@ -520,10 +552,16 @@ const svg = k.figureSvg({ width: W, height: H, label: "Sistema de destilación f
 const live3 = (v) => ({ stem: v.stem, nrm: v.nrm, z0: v.z0, z1: v.z1 });
 const DATA = { P, W, H, AZ, EL, T, HV, SGR, DIAM: (2 * R) / 100, HOLD: GEO.holdup(DR.lev), LG: { y: LGy, z0: LG0, z1: LG1 }, PCV: live3(pcv), LCV: live3(lcv), FCV: live3(fv) };
 mkdirSync(join(HERE, "out"), { recursive: true });
+if (LIBRO) {
+  // la vista del libro va aparte: el SVG, el código vivo y la vista previa del explorador no se tocan
+  writeFileSync(join(HERE, "out", "flash-libro.svg"), svg.replace("<svg ", '<svg id="flSvg" '));
+  writeFileSync(join(HERE, "out", "flash-libro.json"), JSON.stringify({ ...DATA, anclas: ANCLAS }));
+} else {
 writeFileSync(join(HERE, "flash_data.json"), JSON.stringify(DATA));
 writeFileSync(join(HERE, "out", "fig.svg"), svg.replace("<svg ", '<svg id="flSvg" '));
 writeFileSync(join(HERE, "out", "fig.js"), bundle(JSON.stringify(DATA)));
 writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS + "\n" + readFileSync(join(HERE, "fl.css"), "utf8"));
 writeFileSync(join(HERE, "preview.html"), preview(svg.replace("<svg ", '<svg id="flSvg" ')));
+}
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));
 if (!FAST) A.auditOrExit(R_, P, {});

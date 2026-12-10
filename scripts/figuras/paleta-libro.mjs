@@ -329,6 +329,16 @@ export const CLASES = {
   'pb-rod': { fill: 'acero.sombras.2', stroke: 'tinta' }, 'pb-wheel': { fill: 'acero.sombras.1', stroke: 'tinta' },
   'pb-spoke': { stroke: 'metal.oscuro' }, 'pb-bolt': { fill: 'tinta' },
   '.fl-dial .fl-tick': { stroke: 'guia' }, 'fl-needle': { stroke: 'alerta' }, 'fl-redarc': { stroke: 'alerta' }, 'fl-hub': { fill: 'tinta' },
+  // sistema flash (capítulo 30; sus fl-* pasan a sf-* en flash/libro.mjs): la cavidad del tambor seca y su corte, la malla
+  // en el acero, el vidrio del visor y de la mirilla; el líquido que se ve en el corte, en el visor y en la mirilla, en
+  // el azul del agua; el vapor y sus burbujas en la mirilla, con el naranja del vapor; las gotas y la niebla en el agua
+  'sf-cav': 'acero/fondo', 'sf-cutface': 'acero/corte', 'sf-mesh': 'acero', 'sf-glass': 'vidrio', 'sf-glint': { stroke: 'blanco' },
+  'sf-liqface': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'sf-liqtop': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  'sf-bub': { fill: 'blanco', stroke: 'azul' }, 'sf-col': { fill: 'agua.oscuro', stroke: 'azul' }, 'sf-ptr': { fill: 'tinta' },
+  'sf-sg-l': { fill: 'agua.oscuro' }, 'sf-sg-v': { fill: 'blanco' }, 'sf-bubv': { fill: 'blanco', stroke: 'azul' },
+  'sf-mistdot': { fill: 'agua.oscuro' }, 'sf-gas': { stroke: 'naranja' }, 'sf-sheet': { stroke: 'azul' },
+  'sf-drop': { fill: 'agua.oscuro', stroke: 'azul' }, 'sf-esc': { stroke: 'alerta' },
+  '.sf-dial .sf-tick': { stroke: 'guia' }, 'sf-needle': { stroke: 'alerta' }, 'sf-redarc': { stroke: 'alerta' }, 'sf-hub': { fill: 'tinta' },
   // equipos de molienda y tamizadora (estos van en estilo/anatomia-molienda.css)
   'ml-cast': 'fundicion', 'ml-steel': 'acero', 'ml-conc': 'concreto', 'ml-motor': 'pintado', 'ml-gear': 'fundicion', 'ml-screen': 'acero',
   'ml-inside': 'acero/fondo', 'ml-belt': 'caucho', 'ml-cutface': { fill: 'acero.sombras.0', stroke: 'guia' },
@@ -378,6 +388,14 @@ const PIEZAS = {
 // Las vistas del libro (sin .qmd), con lo propio de cada una: piezas (arriba), colores sueltos que el dibujo escribe
 // en línea (style="fill:…", con el color tal como sale), granos (una rampa de tonos que se reparte por luminancia),
 // degradados (el ácido del mezclador) y la capa de partículas de los molinos.
+// el sistema flash: la bomba y las válvulas de fundición, el motor, las patas y la estructura pintados, la bancada de concreto
+PIEZAS.flash = [
+  [/^(stand\.base|stand\.cdrain)$/, 'concreto'],
+  [/^stand\./, 'pintado'], [/^motor\./, 'pintado'], [/^pump\.guard$/, 'pintado'], [/^(pcv|lcv|fcv)\.(dia[LFU]|vent)$/, 'pintado'],
+  [/^pump\.(casing|suction|sucfl|dneck|dfl|foot|frame|ffoot|sv\.(body|bonnet))$/, 'fundicion'],
+  [/^(pcv|lcv|fcv)\.(body|bonnet|bflange|yoke\d|ytop)$/, 'fundicion'], [/^psv\.(pad|neck|body|bonnet|elbow)$/, 'fundicion'],
+  [/^(steam\.valve\.(body|bonnet)|steam\.tee|sight\.(body|boss)|lg\.valve\d|p1\.tee|tf\.tee)$/, 'fundicion'],
+];
 const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
   'agitacion/_impulsores': {},
@@ -418,6 +436,7 @@ export const VISTAS = {
   'reduccion-de-tamano/_molino-mand': { capa: true },
   'reduccion-de-tamano/_molino-mart': { capa: true },
   'reduccion-de-tamano/_molino-rod': { capa: true },
+  'destilacion-flash/_sistema-isometrico': { piezas: PIEZAS.flash },
   'destilacion-por-lotes/_alambique': {},
   'destilacion-por-lotes/_alambique-columna': {},
   'sedimentacion-y-decantacion/_clarificador-placas': {},

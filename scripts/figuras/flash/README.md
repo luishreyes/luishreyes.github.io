@@ -32,6 +32,8 @@ El dibujo corre en cámara lenta (×1/8). En pausa o con movimiento reducido tod
 | `live.js` | `FFlash`: lo vivo dentro del explorador (líquido, niebla, gotas, gas, mirilla, diales y válvulas). |
 | `drive_test.js` | Caso fijo para `preview.html` (`?st=2F`, `L` o `V`; `&over=1` pasa el límite de la malla; `&t=s` adelanta). |
 | `fl.css` | Corte, malla, vidrio, diales y lo vivo. El tema blueprint va en el explorador. |
+| `libro.mjs` | La vista quieta para el libro web, sin tocar el explorador: arma el isométrico con la persona de 1,75 m (solo con `--libro`), lo deja con dos fases en el tambor, el nivel en su punto de control y el vapor por debajo del límite de la malla, con los colores de `../paleta-libro.mjs` (las clases `fl-*` pasan a `sf-*`), le pone los nombres en español y escribe `figuras/destilacion-flash/_sistema-isometrico.qmd` del libro. |
+| `rotulos.mjs` | Los nombres de las piezas (ancla, lado, texto, posición fija si hace falta). Lo que no está en el dibujo no se nombra. |
 | `splice.mjs` | Reinserta `out/` en el HTML publicado, entre los marcadores `FLASH_*_START/END`. |
 
 ```sh
@@ -39,3 +41,14 @@ node build.mjs --audit     # settle + audit (medio minuto); debe terminar en «a
 node build.mjs --js        # solo el código en vivo, el CSS y la vista previa (necesita un build previo)
 node splice.mjs            # mete la figura nueva en public/.../Explorador_Equilibrio_Flash.html
 ```
+
+**Vista para el libro.** `--libro` es aditivo: agrega la persona (de pie en el piso, a la derecha del tambor y delante de la válvula de nivel; `FL_PER="x,y,rumbo"` la mueve) y las anclas de los rótulos, y escribe aparte (`out/flash-libro.svg` y `.json`) sin tocar nada del explorador: sin la bandera, `out/`, `flash_data.json` y `preview.html` salen byte por byte iguales, y `splice.mjs` no cambia el HTML publicado.
+
+```sh
+node build.mjs --audit             # sin --libro: fig.js lleva el código vivo que usa libro.mjs
+node build.mjs --libro --audit     # debe terminar en «audit passed»
+node libro.mjs                     # escribe figuras/destilacion-flash/_sistema-isometrico.qmd del libro (--salida RUTA si el libro está en otra parte)
+node libro.mjs --anclas            # solo una página con las anclas, para acomodar los rótulos
+```
+
+Necesita Chromium: `CHROME_PATH=/opt/pw-browsers/chromium` en la nube.
