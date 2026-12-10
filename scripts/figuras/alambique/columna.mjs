@@ -14,6 +14,10 @@
    calderín y de la cabeza, el nivel del calderín, el densímetro y los
    recipientes, como en el alambique simple.
    Unidades: 1 = 1 cm. z hacia arriba.
+   Uso: node columna.mjs [--audit] [--fast] [--libro] · --js
+   --libro: la vista del libro (capítulo 31), con la persona de referencia de 1,75 m (../persona.mjs) a la izquierda del
+   calderín y las anclas de los rótulos; escribe aparte out-col/fig-libro.svg y data-libro.json, que lee libro.mjs. Sin
+   --libro todo sale igual que siempre (los simuladores no llevan la persona).
    ==================================================================== */
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -26,7 +30,7 @@ const { tubePieces, tubeSvg } = await import(KIT + "/kit/tube.mjs");
 const A = await import(KIT + "/kit/audit.mjs");
 const X = await import(join(HERE, "xprism.mjs"));
 const GEO = await import(join(HERE, "geo.mjs"));
-const FAST = process.argv.includes("--fast");
+const FAST = process.argv.includes("--fast"), LIBRO = process.argv.includes("--libro");
 
 // la vista previa: la figura con el mismo código en vivo de la página y un lote de prueba (drive_col.js)
 const strip = (n) => readFileSync(join(HERE, n), "utf8").replace(/^export /gm, "");
@@ -37,7 +41,11 @@ const D = GEO.SG; // medidas compartidas con la página
 const { T, HV } = GEO.axesOf(AZ);
 const Wp = (t, h, z) => [t * T[0] + h * HV[0], t * T[1] + h * HV[1], z];
 
-const EXT = [Wp(-104, -30, 0), Wp(-110, 20, 0), Wp(-110, 18, 58), Wp(-60, 44, 0), Wp(-62, 6, 268), Wp(-80, 6, 220), Wp(-44, 6, 220), Wp(-104, -16, 0), Wp(-100, -14, 214), Wp(-18, 6, 190), Wp(76, -4, 0), Wp(76, 18, 0), Wp(-6, -14, 0)];
+// solo la vista del libro (--libro) lleva a la persona de referencia: de pie a la izquierda del calderín, donde se atiende la
+// válvula de vapor; AL_PER="t,h,rumbo" la mueve (t a lo largo del plano de corte, h hacia el lector, rumbo en grados)
+const PERSONA = { t: 114, h: 2, rumbo: 170, ...(process.env.AL_PER ? Object.fromEntries(["t", "h", "rumbo"].map((kk, i) => [kk, Number(process.env.AL_PER.split(",")[i])])) : {}) };
+const EXT = [Wp(-104, -30, 0), Wp(-110, 20, 0), Wp(-110, 18, 58), Wp(-60, 44, 0), Wp(-62, 6, 268), Wp(-80, 6, 220), Wp(-44, 6, 220), Wp(-104, -16, 0), Wp(-100, -14, 214), Wp(-18, 6, 190), Wp(76, -4, 0), Wp(76, 18, 0), Wp(-6, -14, 0),
+  ...(LIBRO ? [Wp(PERSONA.t - 16, PERSONA.h - 16, 0), Wp(PERSONA.t + 16, PERSONA.h + 16, 0), Wp(PERSONA.t, PERSONA.h, 184)] : [])];
 const P = k.fitProjection(EXT, W, H, { pad: 14, azimuth: AZ, elevation: EL });
 const C = X.xCam(P);
 const at = (p) => k.iso(p, P);
@@ -393,6 +401,34 @@ J.d.forEach((d, i) => {
   JARS.push({ c: JC, F: JF });
 });
 
+/* ====================================================================
+   5 · solo en la vista del libro (--libro): la persona de referencia y las anclas de los rótulos
+   ==================================================================== */
+// La columna llega a 2,7 m con su condensador: no es más chica que una persona, así que va la persona de 1,75 m y no la mano.
+let ANCLAS = null;
+if (LIBRO) {
+  const { personaDePie } = await import(join(HERE, "../persona.mjs"));
+  const pp = Wp(PERSONA.t, PERSONA.h, 0);
+  const per = personaDePie({ P, pie: [pp[0], pp[1], 0], rumbo: PERSONA.rumbo, mm: 0.1, adelante: "izq" });
+  per.shapes.forEach(record);
+  put("persona", per.ref, per.svg, per.shapes);
+  // las anclas, en cm (la vista del libro las proyecta con P): cada una sobre su pieza o en su eje. Los platos son los de la
+  // vista del libro (5), repartidos entre t0 y t1 como en live.js
+  const zTray = (kk) => CL.t1 - ((CL.t1 - CL.t0) * kk) / 4;
+  ANCLAS = {
+    PERSONA: per.anclas.PECHO, CABEZA_P: per.anclas.CABEZA,
+    CALDERIN: [PC[0], PC[1], Z0 + 14], CAMISA: [PC[0], PC[1], Z0 + 3], REDUCTOR: [PC[0], PC[1], Z0 + 52], COLUMNA: [PC[0] + T[0] * -CL.r, PC[1] + T[1] * -CL.r, 150],
+    PLATO: [PC[0] - HV[0] * 4, PC[1] - HV[1] * 4, zTray(2) + 0.7], BAJANTE: [PC[0] + T[0] * -9 - HV[0] * 3, PC[1] + T[1] * -9 - HV[1] * 3, (zTray(2) + zTray(3)) / 2 + 3],
+    CABEZA: [PC[0] + T[0] * HD.rg, PC[1] + T[1] * HD.rg, HD.g1 - 5], EMBUDO_REFLUJO: [PC[0], PC[1], HD.g1 - 0.8 - 9.6 - 2.5], ELECTROIMAN: [MAG[0], MAG[1], HD.g0 + 4], COPA: [CUPC[0], CUPC[1], HD.g0 + 2.5],
+    TERMOMETRO_CABEZA: addv(thH0, thHN, 5.2), CONDENSADOR: [PC[0], PC[1], CN.z0 + 18], PURGA: [VENT[0], VENT[1], VENT[2] + 4.4], ENTRA_AGUA: wIn.face, SALE_AGUA: wOut.face,
+    BAJADA: [LC[0], LC[1], 110], LORO: [LC[0], LC[1], 38], DENSIMETRO: [LC[0], LC[1], 41], EMBUDO: [FC[0], FC[1], (FU.z0 + FU.z1) / 2], COLECTOR: [FC[0] + T[0] * 34, FC[1] + T[1] * 34, D.MAN.z],
+    LLAVE: [JARS[1].c[0] + HV[0] * 2.4, JARS[1].c[1] + HV[1] * 2.4, J.cock],
+    RECIBO0: [JARS[0].c[0], JARS[0].c[1], 12], RECIBO1: [JARS[1].c[0], JARS[1].c[1], 12], RECIBO2: [JARS[2].c[0], JARS[2].c[1], 12],
+    VISOR: gx(GV.r, (G0 + G1) / 2), MIRILLA: mPad.face, VAPOR: vC, MANOMETRO: G.add3(stTee, [0, 0, 8.6]), CARGA: cPad.face,
+    TERMOMETRO: G.add3(tPad.face, G.mul3(tN, 1.6)), TRAMPA: [coOut[0], coOut[1], 21], DRENAJE: dv,
+  };
+}
+
 /* ---------- orden y salida ---------- */
 if (!FAST) A.settle(R_, P);
 R_.items.sort((a, b) => a.key - b.key);
@@ -436,8 +472,14 @@ const gvXY = gx(GV.r, 0);
 const DATA = { P, W, H, AZ, EL, T, HV, Z0, PC, LC, FC, JARS: JARS.map((j) => j.c), MIR: { r: MIR.r, e2z: mBasis.e2[2], cz: mFace[2] }, GV: { x: gvXY[0], y: gvXY[1], G0, G1 }, HY, MANZ: D.MAN.z, BEAK: { tip: beakTip, land: beakLand },
   COL: { r: CL.r, zb: CL.zb, zt: CL.zt, t0: CL.t0, t1: CL.t1 }, HEAD: { z1: HD.z1, g0: HD.g0, g1: HD.g1, z2: HD.z2, rg: HD.rg, dout: DOUT, cupU: CUPU, cupZ: HD.g0 + 4.2, cupR: 1.3, hookZ: HD.g1 - 0.8 }, MAG };
 mkdirSync(join(HERE, "out-col"), { recursive: true });
-writeFileSync(join(HERE, "out-col", "data.json"), JSON.stringify(DATA));
-writeFileSync(join(HERE, "out-col", "fig.svg"), svg.replace("<svg ", '<svg id="stcSvg" '));
-writeFileSync(join(HERE, "preview-col.html"), previewCol());
+if (LIBRO) {
+  // la vista del libro va aparte: el SVG, los datos y la vista previa del explorador no se tocan
+  writeFileSync(join(HERE, "out-col", "fig-libro.svg"), svg.replace("<svg ", '<svg id="stcSvg" '));
+  writeFileSync(join(HERE, "out-col", "data-libro.json"), JSON.stringify({ ...DATA, anclas: ANCLAS }));
+} else {
+  writeFileSync(join(HERE, "out-col", "data.json"), JSON.stringify(DATA));
+  writeFileSync(join(HERE, "out-col", "fig.svg"), svg.replace("<svg ", '<svg id="stcSvg" '));
+  writeFileSync(join(HERE, "preview-col.html"), previewCol());
+}
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));
 if (!FAST) A.auditOrExit(R_, P, {});

@@ -295,6 +295,27 @@ export const CLASES = {
   'tr-jugo': { fill: 'aceite.sombras.0', 'fill-opacity': 0.5 }, 'tr-wire-e': { stroke: 'tinta-2' }, 'tr-wire': { stroke: 'acero.sombras.1' },
   'tr-wire-hi': { stroke: 'acero.tapa' }, 'tr-flujo': { stroke: 'azul' }, 'tr-flecha': { fill: 'azul' },
   'tr-det-fondo': { fill: 'blanco' }, 'tr-det-marco': { stroke: 'tinta-2' }, 'tr-det-marca': { stroke: 'tinta-2' }, 'tr-det-linea': { stroke: 'tinta-2' },
+  // alambique de cobre, simple y con columna (capítulo 31): el cobre de la vasija, el capitel, el cuello, el serpentín, la
+  // columna y el condensador; la camisa, el tanque, la tubería y las patas en el acero; el vidrio de la mirilla, del visor, de
+  // la cabeza y del densímetro; el agua de enfriamiento en corte translúcida; el líquido que hierve y el destilado, con los
+  // tonos que lleva cada recipiente, los pone libro.mjs (variables --st-*, de la rampa del agua al aceite: lo más rico en el
+  // volátil, en el tono del aceite; lo más pobre, en el del agua); los rótulos de los recipientes (cabezas, corazón y colas)
+  // llevan en la base el mismo tono que su líquido
+  'cu': 'cobre', 'st-glass': 'vidrio',
+  '.st-water .iso-fill,.st-water .iso-shade,.st-water .iso-top': { fill: 'agua.sombras.0' }, '.st-water .iso-line': { stroke: 'agua.oscuro' },
+  'st-tag0': { '--anatomy-top': 'cascara.medio', '--anatomy-paper': 'cascara.medio' },
+  'st-tag1': { '--anatomy-top': 'aceite.medio', '--anatomy-paper': 'aceite.medio' },
+  'st-tag2': { '--anatomy-top': 'agua.oscuro', '--anatomy-paper': 'agua.oscuro' },
+  'st-vap': { fill: 'gas.relleno' }, 'st-liq': { fill: 'agua.oscuro' }, 'st-surf': { stroke: 'azul' }, 'st-bub': { fill: 'blanco', stroke: 'azul' },
+  'st-drop': { fill: 'agua.oscuro' }, 'st-col': { fill: 'agua.oscuro', stroke: 'azul' },
+  'st-dist': { '--anatomy-paper': 'aceite.medio', '--anatomy-top': 'aceite.medio', '--anatomy-shade-0': 'aceite.oscuro', '--anatomy-shade-1': 'aceite.oscuro', '--anatomy-shade-2': 'aceite.oscuro', '--anatomy-shade-3': 'aceite.medio' },
+  '.st-dist .iso-line': { stroke: 'tinta-2' }, 'st-stream': { stroke: 'aceite.oscuro' },
+  'st-k0': { fill: 'cascara.oscuro' }, 'st-k1': { fill: 'aceite.oscuro' }, 'st-k2': { fill: 'azul' },
+  'st-tbub': { fill: 'blanco', stroke: 'tinta-2' }, 'st-funnel': { fill: 'cobre.cara', stroke: 'guia' },
+  'st-hole': { fill: 'hueco.oscuro', stroke: 'guia' }, 'st-drip': { fill: 'aceite.medio', stroke: 'aceite.oscuro' },
+  'st-led': { fill: 'tinta-2', stroke: 'tinta' }, '.st-led.on': { fill: 'alerta' },
+  ...Object.fromEntries(['j0', 'j1', 'j2', ...Array.from({ length: 12 }, (_, i) => `t${i}`)].map((c) => [`st-${c}`, c[0] === 'j'
+    ? { '--st-jc': 'aceite.medio', '--st-jc0': 'aceite.oscuro', '--st-je': 'tinta-2' } : { '--st-tc': 'aceite.medio', '--st-tc0': 'aceite.oscuro', '--st-te': 'tinta-2' }])),
   // separador V-102 (edición inglesa, capítulo 2)
   'sv-cav': 'acero/fondo', 'sv-cutface': 'acero/corte', 'sv-mesh': 'acero', 'sv-concrete': 'concreto',
   'sv-tick': { stroke: 'guia' }, 'sv-needle': { stroke: 'tinta' }, 'sv-hub': { fill: 'tinta' },
@@ -397,6 +418,8 @@ export const VISTAS = {
   'reduccion-de-tamano/_molino-mand': { capa: true },
   'reduccion-de-tamano/_molino-mart': { capa: true },
   'reduccion-de-tamano/_molino-rod': { capa: true },
+  'destilacion-por-lotes/_alambique': {},
+  'destilacion-por-lotes/_alambique-columna': {},
   'sedimentacion-y-decantacion/_clarificador-placas': {},
   'separacion-centrifuga/_separadora': {},
   'sedimentacion-y-decantacion/_florentino': {},

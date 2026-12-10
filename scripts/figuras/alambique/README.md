@@ -35,6 +35,8 @@ valor (`snap`). Al pasar el puntero se resalta el equipo (calderín, cuello, con
 | `live.js` | `FStill`: la figura en vivo dentro del explorador; `updateCol` mueve lo de la columna (platos, embudo, piloto, termómetro de la cabeza). |
 | `drive_test.js` | Lote sintético que se repite, solo para `preview.html`. |
 | `st.css` | Cobre, agua, vidrio, diales y lo vivo; temas papel y blueprint. |
+| `libro.mjs` | Las vistas quietas para el libro web, sin tocar el explorador: arma el isométrico con la persona de 1,75 m (solo con `--libro`), lo deja a mitad del lote (`wr` 0,5; el corazón recibiendo) con los colores de `../paleta-libro.mjs`, le pone los nombres en español y escribe los dos fragmentos `.qmd`. |
+| `rotulos.mjs` | Los nombres de las piezas de cada vista (ancla, lado, texto, posición fija si hace falta). Lo que no está en el dibujo no se nombra. |
 | `splice.mjs` | Reinserta `out/` en el HTML publicado, entre los marcadores `STILL_*_START/END`, y copia `out-col/fig.svg` a `simulaciones/fig/alambique/columna.svg`. |
 
 ```sh
@@ -42,6 +44,15 @@ node columna.mjs --audit   # la columna: settle + audit (unos 15 s); debe termin
 node build.mjs --audit     # settle + audit (alrededor de un minuto); debe terminar en «audit passed»
 node build.mjs --js        # solo el código en vivo, el CSS y la vista previa (necesita un build previo)
 node splice.mjs            # mete la figura nueva en public/.../Explorador_Destilacion_por_Lotes.html
+```
+
+**Vistas para el libro.** `--libro` es aditivo: agrega la persona (en el alambique simple, de pie detrás del tanque; en el de columna, al final de la fila de recibos) y las anclas de los rótulos, y escribe aparte (`out/alambique-libro.*`, `out-col/*-libro.*`) sin tocar lo del explorador. Ninguno de los dos equipos es más chico que una persona (2,2 m de largo y 1,4 m de alto el simple; 2,7 m de alto el de columna), así que la escala es la persona y no una mano.
+
+```sh
+node columna.mjs --libro --audit   # la columna primero: fig.js lleva sus datos
+node build.mjs --libro --audit     # debe terminar en «audit passed»
+node libro.mjs                     # escribe figuras/destilacion-por-lotes/_alambique.qmd y _alambique-columna.qmd del libro
+node libro.mjs --anclas            # solo páginas con las anclas, para acomodar los rótulos; --solo alambique|alambique-columna
 ```
 
 **La columna en vivo.** La página pide `fig/alambique/columna.svg` la primera vez que el modo deja de ser alambique

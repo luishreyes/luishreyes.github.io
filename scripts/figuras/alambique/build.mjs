@@ -16,6 +16,10 @@
    el plano vertical que mira al lector; el calderín va entero, con su
    visor de nivel y su mirilla.
    Unidades: 1 = 1 cm. z hacia arriba.
+   Uso: node build.mjs [--audit] [--fast] [--libro] · --js
+   --libro: la vista del libro (capítulo 31), con la persona de referencia de 1,75 m (../persona.mjs) a la izquierda del
+   calderín y las anclas de los rótulos; escribe aparte out/alambique-libro.svg y .json, que lee libro.mjs. Sin --libro
+   todo sale igual que siempre (los simuladores no llevan la persona).
    ==================================================================== */
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +32,7 @@ const { tubePieces, tubeSvg } = await import(KIT + "/kit/tube.mjs");
 const A = await import(KIT + "/kit/audit.mjs");
 const X = await import(join(HERE, "xprism.mjs"));
 const GEO = await import(join(HERE, "geo.mjs"));
-const FAST = process.argv.includes("--fast");
+const FAST = process.argv.includes("--fast"), LIBRO = process.argv.includes("--libro");
 
 // los datos de la variante con columna (columna.mjs), si ya se armó
 function colData() { try { return readFileSync(join(HERE, "out-col", "data.json"), "utf8"); } catch (e) { return "null"; } }
@@ -44,7 +48,11 @@ const D = GEO.SG; // medidas compartidas con la página
 const { T, HV } = GEO.axesOf(AZ);
 const Wp = (t, h, z) => [t * T[0] + h * HV[0], t * T[1] + h * HV[1], z];
 
-const EXT = [Wp(-104, -30, 0), Wp(-110, 20, 0), Wp(-110, 18, 58), Wp(-60, 44, 0), Wp(-62, 6, 142), Wp(-96, 6, 100), Wp(20, -46, 116), Wp(70, -46, 116), Wp(106, -16, 0), Wp(106, -3, 54), Wp(30, 58, 0), Wp(10, 58, 0)];
+// solo la vista del libro (--libro) lleva a la persona de referencia: de pie a la izquierda del calderín, donde se atiende la
+// válvula de vapor; AL_PER="t,h,rumbo" la mueve (t a lo largo del plano de corte, h hacia el lector, rumbo en grados)
+const PERSONA = { t: 124, h: -112, rumbo: 150, ...(process.env.AL_PER ? Object.fromEntries(["t", "h", "rumbo"].map((kk, i) => [kk, Number(process.env.AL_PER.split(",")[i])])) : {}) };
+const EXT = [Wp(-104, -30, 0), Wp(-110, 20, 0), Wp(-110, 18, 58), Wp(-60, 44, 0), Wp(-62, 6, 142), Wp(-96, 6, 100), Wp(20, -46, 116), Wp(70, -46, 116), Wp(106, -16, 0), Wp(106, -3, 54), Wp(30, 58, 0), Wp(10, 58, 0),
+  ...(LIBRO ? [Wp(PERSONA.t - 16, PERSONA.h - 16, 0), Wp(PERSONA.t + 16, PERSONA.h + 16, 0), Wp(PERSONA.t, PERSONA.h, 184)] : [])];
 const P = k.fitProjection(EXT, W, H, { pad: 14, azimuth: AZ, elevation: EL });
 const C = X.xCam(P);
 const at = (p) => k.iso(p, P);
@@ -372,6 +380,36 @@ J.d.forEach((d, i) => {
   JARS.push({ c: JC, F: JF });
 });
 
+/* ====================================================================
+   4 · solo en la vista del libro (--libro): la persona de referencia y las anclas de los rótulos
+   ==================================================================== */
+// El alambique mide unos 2,2 m de largo con su tanque y su colector, y 1,4 m de alto con el cuello de cisne: no es más
+// chico que una persona, así que va la persona de 1,75 m y no la mano. Va aquí y no en geo.mjs, que también corre en la
+// página del explorador (que no la lleva).
+let ANCLAS = null;
+if (LIBRO) {
+  const { personaDePie } = await import(join(HERE, "../persona.mjs"));
+  const pp = Wp(PERSONA.t, PERSONA.h, 0);
+  const per = personaDePie({ P, pie: [pp[0], pp[1], 0], rumbo: PERSONA.rumbo, mm: 0.1, adelante: "izq" });
+  per.shapes.forEach(record);
+  put("persona", per.ref, per.svg, per.shapes);
+  // las anclas, en cm (la vista del libro las proyecta con P): cada una sobre su pieza o en su eje
+  const near = (pts, target) => pts.reduce((b, q) => (G.len3(G.sub3(q, target)) < G.len3(G.sub3(b, target)) ? q : b), pts[0]);
+  const arm = [(PC[0] + cr[0][0]) / 2, (PC[1] + cr[0][1]) / 2, Z0 + 93.5];
+  ANCLAS = {
+    PERSONA: per.anclas.PECHO, CABEZA: per.anclas.CABEZA,
+    CALDERIN: addv([PC[0], PC[1], Z0 + 24], T, -13), CAMISA: addv([PC[0], PC[1], Z0 + 2], T, -8), CAPITEL: [PC[0], PC[1], Z0 + 66],
+    TERMOMETRO: G.add3(tPad.face, G.mul3(tN, 1.6)), CUELLO: arm,
+    SERPENTIN: near(CR.helix, G.add3(addv(TC, HV, D.COIL.rc), [0, 0, 74])), TANQUE: addv([TC[0], TC[1], TZ1 + 0.7], T, TR + TT / 2),
+    AGUA: [TC[0] + T[0] * 8, TC[1] + T[1] * 8, 103], LORO: addv([LC[0], LC[1], 33], T, 4), DENSIMETRO: [LC[0], LC[1], 44],
+    EMBUDO: [FC[0], FC[1], (FU.z0 + FU.z1) / 2], COLECTOR: [FC[0] + YD[0] * 34, FC[1] + YD[1] * 34, D.MAN.z],
+    LLAVE: [JARS[1].c[0] + HV[0] * 2.4, JARS[1].c[1] + HV[1] * 2.4, J.cock],
+    RECIBO0: addv([JARS[0].c[0], JARS[0].c[1], 12], T, 7), RECIBO1: addv([JARS[1].c[0], JARS[1].c[1], 12], T, 7), RECIBO2: addv([JARS[2].c[0], JARS[2].c[1], 12], T, 7),
+    VISOR: gx(GV.r, (G0 + G1) / 2), MIRILLA: mPad.face, VAPOR: vC, MANOMETRO: G.add3(stTee, [0, 0, 8.6]), CARGA: cPad.face,
+    TRAMPA: [coOut[0], coOut[1], 21], DRENAJE: dv, ENTRA_AGUA: [winOut[0], winOut[1], WIN.z],
+  };
+}
+
 /* ---------- orden y salida ---------- */
 if (!FAST) A.settle(R_, P);
 R_.items.sort((a, b) => a.key - b.key);
@@ -424,13 +462,19 @@ const svg = k.figureSvg({ width: W, height: H, label: "Alambique de cobre: calde
 const gvXY = gx(GV.r, 0);
 const DATA = { P, W, H, AZ, EL, T, HV, Z0, PC, TC, LC, FC, JARS: JARS.map((j) => j.c), MIR: { r: MIR.r, e2z: mBasis.e2[2], cz: mFace[2] }, GV: { x: gvXY[0], y: gvXY[1], G0, G1 }, HY, MANZ: D.MAN.z, BEAK: { tip: beakTip, land: beakLand } };
 mkdirSync(join(HERE, "out"), { recursive: true });
-writeFileSync(join(HERE, "alambique_data.json"), JSON.stringify(DATA));
-writeFileSync(join(HERE, "out", "fig.svg"), svg.replace("<svg ", '<svg id="stSvg" '));
-const strip = (n) => readFileSync(join(HERE, n), "utf8").replace(/^export /gm, "");
-const bundle = (data) => "/* alambique en isométrico: generado por build.mjs */\nvar ST_DATA = " + data + ";\nvar ST_COL_DATA = " + colData() + ";\nvar FStill = (function () {\n" + strip("xprism.mjs") + strip("geo.mjs") + readFileSync(join(HERE, "live.js"), "utf8") + "\nreturn FStill;\n})();\n";
-writeFileSync(join(HERE, "out", "fig.js"), bundle(JSON.stringify(DATA)));
-writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS + "\n" + readFileSync(join(HERE, "st.css"), "utf8"));
-const preview = () => k.pageHtml({ title: "Alambique", theme: "light", width: 900, body: `<style>${readFileSync(join(HERE, "st.css"), "utf8")}</style><div class="iso-stage" id="stFig">${svg.replace("<svg ", '<svg id="stSvg" ')}</div>`, script: readFileSync(join(HERE, "out", "fig.js"), "utf8") + readFileSync(join(HERE, "drive_test.js"), "utf8") });
-writeFileSync(join(HERE, "preview.html"), preview());
+if (LIBRO) {
+  // la vista del libro va aparte: el SVG, el código vivo y la vista previa del explorador no se tocan
+  writeFileSync(join(HERE, "out", "alambique-libro.svg"), svg.replace("<svg ", '<svg id="stSvg" '));
+  writeFileSync(join(HERE, "out", "alambique-libro.json"), JSON.stringify({ ...DATA, anclas: ANCLAS }));
+} else {
+  writeFileSync(join(HERE, "alambique_data.json"), JSON.stringify(DATA));
+  writeFileSync(join(HERE, "out", "fig.svg"), svg.replace("<svg ", '<svg id="stSvg" '));
+  const strip = (n) => readFileSync(join(HERE, n), "utf8").replace(/^export /gm, "");
+  const bundle = (data) => "/* alambique en isométrico: generado por build.mjs */\nvar ST_DATA = " + data + ";\nvar ST_COL_DATA = " + colData() + ";\nvar FStill = (function () {\n" + strip("xprism.mjs") + strip("geo.mjs") + readFileSync(join(HERE, "live.js"), "utf8") + "\nreturn FStill;\n})();\n";
+  writeFileSync(join(HERE, "out", "fig.js"), bundle(JSON.stringify(DATA)));
+  writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS + "\n" + readFileSync(join(HERE, "st.css"), "utf8"));
+  const preview = () => k.pageHtml({ title: "Alambique", theme: "light", width: 900, body: `<style>${readFileSync(join(HERE, "st.css"), "utf8")}</style><div class="iso-stage" id="stFig">${svg.replace("<svg ", '<svg id="stSvg" ')}</div>`, script: readFileSync(join(HERE, "out", "fig.js"), "utf8") + readFileSync(join(HERE, "drive_test.js"), "utf8") });
+  writeFileSync(join(HERE, "preview.html"), preview());
+}
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));
 if (!FAST) A.auditOrExit(R_, P, {});
