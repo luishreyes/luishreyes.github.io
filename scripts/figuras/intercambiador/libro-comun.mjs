@@ -154,8 +154,8 @@ export function rotulado(svg, P, anclas, lista, { letra, punto = letra * 0.14, s
   const lados = { izq: [], der: [] };
   for (const [a, lado, t, op = {}] of lista) {
     if (!anclas[a]) throw new Error(`Falta el ancla ${a}`);
-    const [ax, ay] = k.iso(anclas[a], P);
-    lados[lado].push({ a, t, op, n: renglones(t), ax: r1(ax), ay: r1(ay) });
+    const [ax, ay] = k.iso(anclas[a], P);   // op.mx y op.my corren el punto del ancla (en las unidades de la vista)
+    lados[lado].push({ a, t, op, n: renglones(t), ax: r1(ax + (op.mx || 0)), ay: r1(ay + (op.my || 0)) });
   }
   // las alturas: tan cerca de su punto como se pueda, sin encimarse (los que tienen su y fija van aparte: no empujan ni
   // los empujan)
