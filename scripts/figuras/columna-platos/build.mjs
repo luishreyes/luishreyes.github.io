@@ -1,9 +1,9 @@
 /* ====================================================================
    La columna continua de platos en isométrico (skill anatomy), para el capítulo 33 del libro.
-   Concepto: una columna de 42 platos y 29,3 m (de la pectina, T-501), de 0,8 m de diámetro (ilustrativo), cortada por el
-   plano vertical que pasa por su eje y con el tramo de en medio interrumpido (los platos 5 a 37 no se dibujan):
+   Concepto: una columna de 43 platos y 29,9 m (de la pectina, T-501), de 0,8 m de diámetro (ilustrativo), cortada por el
+   plano vertical que pasa por su eje y con el tramo de en medio interrumpido (los platos 5 a 38 no se dibujan):
    abajo, el fondo, el rehervidor de termosifón vertical (el del capítulo 23, a la escala de esta columna) y los platos
-   42 a 38 con la alimentación en el 40; arriba, los platos 4 a 1, la cabeza con la salida del vapor de cabeza y la
+   43 a 39 con la alimentación en el 40; arriba, los platos 4 a 1, la cabeza con la salida del vapor de cabeza y la
    entrada del reflujo; al pie, el condensador, el tambor y la bomba de reflujo, y las dos subidas junto a la columna.
    Corte: todo lo que está en el plano y = 0 (la columna, el rehervidor, las líneas de abajo, el cimiento) va abierto por
    ese plano, sin la mitad que mira al lector; lo de atrás y lo de afuera va entero.
@@ -444,7 +444,7 @@ const ZN0 = Z.fondoCol - BF.cuello;                           // la cara de arri
 }
 // el cuerpo, en bandas: abajo del retorno, la banda del retorno (con el hueco de la boquilla, por escalones) y arriba
 const RN = { x0: Math.sqrt(Rc * Rc - Ro_ * Ro_) - 10, x1: Rco + RE.cuello };     // el cuello de la boquilla del retorno
-const FD = { zc: Z.plato[2] + 300, ro: 84.15, ri: 77.05, cuello: 150, bridaR: 140, bridaT: 24, largo: 1500 };   // la alimentación, al plato 40
+const FD = { zc: Z.plato[3] + 300, ro: 84.15, ri: 77.05, cuello: 150, bridaR: 140, bridaT: 24, largo: 1500 };   // la alimentación, al plato 40
 const holeAlim = A.disc({ o: [0, 0, FD.zc], a: XD, u: YD, v: ZD }, 0, Rco + FD.cuello, FD.ro, { name: "hueco" });
 const holeRetorno = A.disc({ o: [0, 0, ZR], a: XD, u: YD, v: ZD }, 0, RN.x1, Ro_, { name: "hueco" });
 {
@@ -530,8 +530,8 @@ const holeRetorno = A.disc({ o: [0, 0, ZR], a: XD, u: YD, v: ZD }, 0, RN.x1, Ro_
 const XDC = Rc - PL.bajante;                                  // la cuerda de los bajantes
 const ZSP = Z.plato1 - 560;                                   // el fondo del sello
 const NPA = Z.plato.length;
-const sideOf = (i) => (i % 2 === 0 ? -1 : 1);                 // de abajo hacia arriba: el bajante del plato 42 a la izquierda, el del 41 a la derecha…
-const NUM = (i) => PL.n - i;                                  // el número del plato desde arriba: i = 0 es el 42
+const sideOf = (i) => (i % 2 === 0 ? -1 : 1);                 // de abajo hacia arriba: el bajante del plato 43 a la izquierda, el del 42 a la derecha…
+const NUM = (i) => PL.n - i;                                  // el número del plato desde arriba: i = 0 es el 43
 /* un tramo de platos: zs = las caras de arriba de las cubiertas, lado(i) = el lado del bajante del plato i, y para cada
    uno el bajante que baja hasta zb(i); pre = nombre; el plato de arriba del último (virtual) solo aporta su bajante */
 function bandeja(pre, zs, lado, zb, { ultimoBajante = null, zTope = null, sello = false } = {}) {

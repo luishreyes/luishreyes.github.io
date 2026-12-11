@@ -1,5 +1,5 @@
 // La columna de platos de la destilación continua con los nombres de sus piezas, para el capítulo 33 del libro de
-// operaciones unitarias (el caso del licor madre de la pectina: 42 platos, alimentación en el 40):
+// operaciones unitarias (el caso del licor madre de la pectina: 43 platos, alimentación en el 40):
 //
 //   node build.mjs --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]

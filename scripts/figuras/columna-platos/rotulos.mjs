@@ -7,7 +7,7 @@ export const ROTULOS = [
   ['VAPOR_CABEZA', 'Vapor de cabeza', 724, 40, 'der'],
   ['platoT1.plato', 'Plato', 940, 500, 'der'],
   ['platoT2.bajante', 'Bajante', 940, 625, 'der'],
-  ['plato2.vertedero', 'Plato de\nalimentación', 940, 985, 'der'],
+  ['plato3.vertedero', 'Plato de\nalimentación', 940, 985, 'der'],
   ['ALIM', 'Línea de\nalimentación', 940, 1095, 'der'],
   ['CUERPO', 'Columna', 940, 1230, 'der'],
   ['VAPOR_LINEA', 'Línea de vapor de\ncalentamiento', 940, 1470, 'der'],

@@ -1,5 +1,5 @@
 /* Medidas de la columna continua de platos (capítulo 33): el fondo con su rehervidor de termosifón vertical (el dibujo
-   del capítulo 23, a la escala de esta columna), cinco platos de abajo y cuatro de arriba con el tramo de en medio
+   del capítulo 23, a la escala de esta columna), cinco platos de abajo (39 a 43) y cuatro de arriba con el tramo de en medio
    interrumpido, el condensador, el tambor y la bomba de reflujo al pie de la columna.
    ESCALA: el dibujo del fondo se heredó del termosifón del 23, hecho para una columna de 1,5 m de diámetro; aquí la
    columna es de 0,8 m, así que una unidad del dibujo vale ESC = 0,5333 mm reales (U = 1,875 unidades por mm real). Lo que
@@ -19,7 +19,7 @@ export const TS = {
   faldon: { t: 12, anillo: { r0: 690, r1: 860, t: 25 }, pernos: { n: 8, r: 810, d: 30 }, cimiento: { lado: 2100, alto: 300 },
     acceso: { r: 260, phi: 240, z: 900 }, respiraderos: { r: 25, z: 3200, phi: [215, 325] } },
   // los platos perforados: la cubierta, el bajante y su vertedero; la espuma sobre la cubierta y el líquido del bajante
-  platos: { espacio: 609.6 * U, abajo: 3048 * U, arriba: 1219.2 * U, n: 42, alimentacion: 40,
+  platos: { espacio: 609.6 * U, abajo: 3048 * U, arriba: 1219.2 * U, n: 43, alimentacion: 40,
     // cuántos se dibujan abajo y arriba, y cuánto sube el último de abajo antes del corte; el hueco entre los dos tramos
     dibujados: { abajo: 5, arriba: 4 }, sobrePlatoAbajo: 800, sobrePlatoArriba: 650, hueco: 2900, t: 4, bajante: 230, vertedero: 50, espuma: 120, anillo: 50, despeje: 40,
     sello: { hondo: 120, ancho: 330, vertedero: 80 } },
@@ -89,7 +89,7 @@ export function cotas() {
   // la columna
   Z.tanCol = Z.L - C.sumidero;                                    // la tangente de la cabeza de la columna
   Z.fondoCol = Z.tanCol - (C.R + C.t) / 2;                        // lo más bajo de la cabeza, por fuera
-  // los platos de abajo: el 42 (el primero que se cuenta desde abajo) a 3,05 m de la tangente; la cara de arriba de cada cubierta
+  // los platos de abajo: el 43 (el primero que se cuenta desde abajo) a 3,05 m de la tangente; la cara de arriba de cada cubierta
   const PL = TS.platos;
   Z.plato1 = Z.tanCol + PL.abajo;
   Z.plato = Array.from({ length: PL.dibujados.abajo }, (_, i) => Z.plato1 + i * PL.espacio);

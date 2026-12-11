@@ -4,7 +4,7 @@ Figura del capítulo 33 del libro de operaciones unitarias (destilación continu
 condensador, su tambor de reflujo, la bomba de reflujo, el rehervidor de termosifón vertical y la persona de referencia
 (`../persona.mjs`). Va cortada por el plano que pasa por su eje, sin la mitad que mira al lector, con los equipos de la
 cabeza al pie de la columna (a la izquierda) y el rehervidor a la derecha. Se dibuja a escala, con el caso de la
-columna del libro (42 platos reales, alimentación en el 40 contado desde arriba, 0,61 m entre platos, 29,3 m en total).
+columna del libro (43 platos reales, alimentación en el 40 contado desde arriba, con tres platos debajo, 0,61 m entre platos, 29,9 m en total).
 
 - **Ruptura del cuerpo**: el dibujo es alto, así que se muestra el tramo de abajo (los cinco platos de abajo, con el de
   alimentación) y el de arriba (los cuatro platos de arriba), y entre los dos el cuerpo y las dos subidas se interrumpen
