@@ -199,7 +199,10 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
     const nx = -uy / L, ny = ux / L;
     const o = 34, a = [p[0] + nx * o, p[1] + ny * o], b = [q[0] + nx * o, q[1] + ny * o];
     out.push(`<path d="M ${r1(p[0] + nx * 8)} ${r1(p[1] + ny * 8)} L ${r1(a[0] + nx * 6)} ${r1(a[1] + ny * 6)} M ${r1(q[0] + nx * 8)} ${r1(q[1] + ny * 8)} L ${r1(b[0] + nx * 6)} ${r1(b[1] + ny * 6)} M ${r1(a[0])} ${r1(a[1])} L ${r1(b[0])} ${r1(b[1])}" class="dim"/>`);
-    out.push(txt((a[0] + b[0]) / 2 + nx * 16, (a[1] + b[1]) / 2 + ny * 16 + 5, mm(largo(d)), 'lbl-m annot', 'middle'));
+    // en un tramo vertical la cifra se alinea por el borde que mira a su cota, a 8 px de la línea
+    out.push(Math.abs(ny) < 0.2
+      ? txt((a[0] + b[0]) / 2 + nx * 8, (a[1] + b[1]) / 2 + 5, mm(largo(d)), 'lbl-m annot', nx < 0 ? 'end' : 'start')
+      : txt((a[0] + b[0]) / 2 + nx * 16, (a[1] + b[1]) / 2 + ny * 16 + 5, mm(largo(d)), 'lbl-m annot', 'middle'));
   });
   // rótulos de los extremos, número de línea, elevaciones y flecha de flujo
   const elev = z => `EL. +${(z / 10).toFixed(3).replace('.', ',')}`;
