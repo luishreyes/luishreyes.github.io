@@ -161,6 +161,21 @@ export const CLASES = {
   'ts-boca-tubo': { fill: 'hueco.medio' }, 'ts-haz-fondo': { fill: 'hueco.claro' }, 'ts-afuera': { fill: 'blanco' }, 'ts-hueco': { fill: 'hueco.medio' },
   'ts-flujo': { stroke: 'azul' }, 'ts-flujo-v': { stroke: 'azul' }, 'ts-flecha': { fill: 'azul' }, 'ts-flecha-v': { fill: 'azul' },
   'ts-vapor': { stroke: 'naranja' }, 'ts-vapor-p': { fill: 'naranja' }, 'ts-cota': { stroke: 'tinta' }, 'ts-cota-p': { fill: 'tinta' }, 'ts-guia': { stroke: 'tinta-2' }, 'ts-ruptura': { stroke: 'tinta-2' }, 'ts-ruptura-marca': { stroke: 'tinta' },
+  // la columna empacada de la rectificación al vacío (capítulo 35): el calderín, la columna, el condensador, el divisor,
+  // los recibos, la trampa y las líneas de acero inoxidable (el corte en la sombra más honda), con la lámina del
+  // aislamiento y la lana en el corte en el amarillo de los aislantes; el empaque de gasa por dentro (el corte un paso más
+  // oscuro); las válvulas, las palancas y la cabeza del termopozo de fundición; las patas, la estructura y la caja del
+  // transmisor pintadas; la losa de concreto y las juntas de caucho; el vidrio de las mirillas; el residuo, el líquido
+  // del distribuidor y el de los visores en los tonos del aceite, el agua caliente de la chaqueta en el agua; el vapor en
+  // el naranja y el líquido que baja y gotea en los tonos del aceite
+  'cv-cut': 'acero/corte', 'cv-cs-cut': 'fundicion/corte', 'cv-paint-cut': 'pintado/corte', 'cv-conc-cut': 'concreto/corte', 'cv-gasket-cut': 'caucho/corte',
+  'cv-wool-cut': 'amarillo/corte1', 'cv-ss': 'acero', 'cv-bolt': 'acero', 'cv-clad': 'acero', 'cv-cs': 'fundicion', 'cv-cast': 'fundicion',
+  'cv-lever': 'fundicion', 'cv-paint': 'pintado', 'cv-conc': 'concreto', 'cv-gasket': 'caucho', 'cv-glass': 'vidrio',
+  'cv-glass-hole': { fill: 'vidrio.sombras.0' }, 'cv-gasa': 'acero/dentro', 'cv-gasa-top': 'acero',
+  'cv-aceite': { fill: 'aceite.sombras.0', 'fill-opacity': 0.7 }, 'cv-aceite-sup': { fill: 'aceite.sombras.0', 'fill-opacity': 0.5 },
+  'cv-visor-liq': 'aceite', 'cv-agua': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'cv-boca': { fill: 'hueco.medio' },
+  'cv-chorro': { stroke: 'aceite.oscuro' }, 'cv-flujo': { stroke: 'aceite.oscuro' }, 'cv-flecha': { fill: 'aceite.oscuro' },
+  'cv-flujo-v': { stroke: 'naranja' }, 'cv-flecha-v': { fill: 'naranja' }, 'cv-vapor': { stroke: 'naranja' }, 'cv-vapor-p': { fill: 'naranja' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
@@ -502,6 +517,7 @@ export const VISTAS = {
   'condensacion-y-ebullicion/_condensador-arrastre': {},
   'condensacion-y-ebullicion/_termosifon': {},
   'destilacion-continua/_columna': {},
+  'vacio-azeotropos/_columna-isometrica': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
