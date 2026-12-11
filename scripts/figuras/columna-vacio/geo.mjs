@@ -16,21 +16,21 @@ export const TS = {
   rompe: { x: 340, y: -230, ro: 16.7, z: 2440, bridaR: 52, bridaT: 14 },
   termo: { x: -130, y: -357, ro: 26.7, z: 2440, bridaR: 66, bridaT: 16, pozo: 13.4, punta: 855 },
   // la columna: cuerpo de DN 400 (0,39 m por dentro), las bridas de abajo y de arriba y la cabeza 2:1 de arriba
-  col: { R: 195, t: 6, bridaR: 290, bridaT: 30, cuello: 2530, z0: 2593, z1: 5100, recto: 50 },
-  aisl: { t: 50, z0: 2640, z1: 5060 },
-  // el empaque: la rejilla de soporte, diez secciones de gasa de 0,183 m, el retenedor y el distribuidor de plato con chimeneas
-  emp: { soporte: 2760, alto: 1829, n: 10, rejilla: 40, anillo: 20 },
-  dist: { piso: 4700, borde: 150, r: 178, chim: { r: 40, alto: 4900, en: [[-92, -92], [92, -92]] }, liq: 4765 },
-  reflujo: { y: -110, z: 4950, ro: 16.7, ri: 14, x1: 330, bridaR: 52, bridaT: 14 },
+  col: { R: 195, t: 6, bridaR: 290, bridaT: 30, cuello: 2530, z0: 2593, z1: 4287, recto: 50 },
+  aisl: { t: 50, z0: 2640, z1: 4247 },
+  // el empaque: la rejilla de soporte, cinco secciones de gasa de 0,2032 m (una etapa cada una), el retenedor y el distribuidor de plato con chimeneas
+  emp: { soporte: 2760, alto: 1016, n: 5, rejilla: 40, anillo: 20 },
+  dist: { piso: 3887, borde: 150, r: 178, chim: { r: 40, alto: 4087, en: [[-92, -92], [92, -92]] }, liq: 3952 },
+  reflujo: { y: -110, z: 4137, ro: 16.7, ri: 14, x1: 330, bridaR: 52, bridaT: 14 },
   // la boquilla del vapor (DN 250), la línea que sube y el transmisor de presión en su tramo vertical
-  vapor: { ro: 136.5, ri: 128.2, z: 5450, bridaR: 200, bridaT: 30, sube: 7100 },
+  vapor: { ro: 136.5, ri: 128.2, z: 4637, bridaR: 200, bridaT: 30, sube: 6287 },
   pt: { ro: 16.7, bridaR: 50, bridaT: 14 },
   // el condensador horizontal (agua helada por los tubos, el vapor por la coraza) sobre su estructura
-  cond: { x0: 800, x1: 3200, y: -750, z: 6200, R: 300, t: 8, bridaR: 370, bridaT: 36, canal: 220,
+  cond: { x0: 800, x1: 3200, y: -750, z: 5387, R: 300, t: 8, bridaR: 370, bridaT: 36, canal: 220,
     vapor: { x: 1300, alto: 150 }, liquido: { x: 3000, ro: 30.15, baja: 150 }, venteo: { x: 3080, ro: 44.45, alto: 130 },
     agua: { ro: 44.45, cuello: 160, bridaR: 100, bridaT: 20 }, silla: [1300, 2350] },
   estr: { x: [1400, 2250], y: -750, lado: 150, viga: 150 },
-  divisor: { x: 3000, y: -750, ro: 80, z0: 5250, z1: 5550, tapaR: 112, salidas: [-40, 40] },
+  divisor: { x: 3000, y: -750, ro: 80, z0: 4437, z1: 4737, tapaR: 112, salidas: [-40, 40] },
   // los recibidores de los cortes, el múltiple del destilado y el del vacío
   rec: { x: [1300, 2100, 2900], y: -250, R: 320, t: 6, z0: 750, z1: 1650, dest: 2560, vac: { dy: -220, z: 2300 } },
   trampa: { x: 3750, y: -470, R: 230, t: 6, z0: 1250, z1: 2500 },

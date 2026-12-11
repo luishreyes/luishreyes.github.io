@@ -31,8 +31,8 @@ export const ROTULOS = [
   ['DIVISOR', 'Divisor de reflujo', 1020, 365, 'der'],
   ['VENTEO', 'Venteo', 1020, 480, 'der'],
   ['DESTILADO', 'Línea de destilado', 1020, 575, 'der'],
-  ['MULT_VACIO', 'Múltiple de vacío', 1020, 690, 'der'],
-  ['GLICOL', 'Glicol frío', 1020, 770, 'der'],
+  ['MULT_VACIO', 'Múltiple de vacío', 1020, 770, 'der'],
+  ['GLICOL', 'Glicol frío', 1020, 690, 'der'],
   ['TRAMPA', 'Trampa fría', 1020, 880, 'der'],
   ['A_BOMBA', 'A la bomba\nde vacío', 1020, 990, 'der'],
   // abajo: los tres recibos de los cortes
@@ -41,4 +41,4 @@ export const ROTULOS = [
   ['REC2', 'Recibo de\nla cola', 810, 1255, 'der'],
 ];
 
-export const DESCRIPCION = 'Columna empacada de rectificación por lotes al vacío en isométrico, con una persona de 1,75 m como escala. El calderín, con su chaqueta de agua caliente y el residuo al final del lote, y el cuerpo de la columna van cortados por el plano de su eje: adentro se ven la rejilla de soporte, las diez secciones de empaque estructurado de gasa, el retenedor y el distribuidor de plato con chimeneas. Arriba, la línea de vapor con el transmisor de presión lleva el vapor al condensador horizontal de agua helada, sobre su estructura; debajo, el divisor de reflujo devuelve el reflujo a la columna y manda el destilado al múltiple de los tres recibos de los cortes (cabeza, corazón y cola). Un múltiple de vacío une los recibos con la trampa fría, que recibe también el venteo del condensador y va a la bomba de vacío.';
+export const DESCRIPCION = 'Columna empacada de rectificación por lotes al vacío en isométrico, con una persona de 1,75 m como escala. El calderín, con su chaqueta de agua caliente y el residuo al final del lote, y el cuerpo de la columna van cortados por el plano de su eje: adentro se ven la rejilla de soporte, las cinco secciones de empaque estructurado de gasa, el retenedor y el distribuidor de plato con chimeneas. Arriba, la línea de vapor con el transmisor de presión lleva el vapor al condensador horizontal de agua helada, sobre su estructura; debajo, el divisor de reflujo devuelve el reflujo a la columna y manda el destilado al múltiple de los tres recibos de los cortes (cabeza, corazón y cola). Un múltiple de vacío une los recibos con la trampa fría, que recibe también el venteo del condensador y va a la bomba de vacío.';

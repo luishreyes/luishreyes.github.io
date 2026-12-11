@@ -7,7 +7,7 @@ columna van cortados por el plano que pasa por su eje, sin la mitad que mira al 
 - **El calderín**: recipiente vertical con dos cabezas elípticas, la chaqueta del agua caliente en dos zonas, el residuo
   al final del lote dentro de la cabeza de abajo, la salida del residuo con su válvula, la mirilla, el rompedor de vacío
   con su línea de nitrógeno y el termopozo con su transmisor; las patas sobre la losa.
-- **La columna**: el cuerpo bridado con su aislamiento (la lana en el corte), la rejilla de soporte, las diez secciones
+- **La columna**: el cuerpo bridado con su aislamiento (la lana en el corte), la rejilla de soporte, las cinco secciones
   de empaque estructurado de gasa (giradas 90° de una a la siguiente), el retenedor, el distribuidor de plato con
   chimeneas y su líquido, la entrada del reflujo y la cabeza con la boquilla del vapor.
 - **Arriba**: la línea de vapor, ancha y corta, con el transmisor de presión en su tramo vertical, y el condensador

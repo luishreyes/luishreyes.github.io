@@ -582,9 +582,9 @@ const RA = Rco + TS.aisl.t;
 {
   // el aislamiento: la lana en el corte, la lámina por fuera con sus juntas
   const own = "aislamiento", AI = TS.aisl;
-  const seams = (a0, a1) => [3200, 3800, 4400].map((z) => Ln(G.arcOf(FV(0), z, RA, P, { from: a0 * D2R, to: a1 * D2R, least: 0.05 }), { tone: "lo" })).join("");
+  const seams = (a0, a1) => [3200, 3800].map((z) => Ln(G.arcOf(FV(0), z, RA, P, { from: a0 * D2R, to: a1 * D2R, least: 0.05 }), { tone: "lo" })).join("");
   vert("aisl", 0, ringRZ(Rco, RA, AI.z0, AI.z1), { cls: "cv-clad", cutCls: "cv-wool-cut", owner: own, skip: [3], cut: [holeReflujo], extras: seams });
-  ANCH.AISLAMIENTO = [RA * Math.cos(330 * D2R), RA * Math.sin(330 * D2R), 4150];
+  ANCH.AISLAMIENTO = [RA * Math.cos(330 * D2R), RA * Math.sin(330 * D2R), 3500];
 }
 // la cabeza de arriba, entera, con su brida
 const ZH0 = ZC1 + BT + 3, ZHT = ZH0 + BT + CO.recto;            // la cara de abajo de la brida de la cabeza; la tangente
@@ -599,7 +599,7 @@ const COLTOP = [];
 }
 
 /* ====================================================================
-   4 · adentro: el anillo y la rejilla de soporte, el empaque de gasa en diez secciones, el retenedor, el distribuidor de
+   4 · adentro: el anillo y la rejilla de soporte, el empaque de gasa en cinco secciones, el retenedor, el distribuidor de
    plato con chimeneas y el líquido que gotea de él
    ==================================================================== */
 const ZS = EM.soporte, ZE1 = ZS + EM.alto;
@@ -635,8 +635,8 @@ const ZS = EM.soporte, ZE1 = ZS + EM.alto;
     }
     cap(`empaque.s${i}`, rectXZ(x0, x1, z0, z1), { cls: "cv-gasa", owner: own, extra: Ln(d, { tone: "lo" }) });
   }
-  ANCH.EMPAQUE = [Rc * 0.4, 0, ZS + hs * 4.5];
-  ANCH.SECCION = [-Rc * 0.5, 0, ZS + hs * 7];
+  ANCH.EMPAQUE = [Rc * 0.4, 0, ZS + hs * 1.5];
+  ANCH.SECCION = [-Rc * 0.5, 0, ZS + hs * 3.5];
   // el retenedor: una rejilla liviana sobre el empaque
   const ZR0 = ZE1, ZR1 = ZE1 + 18;
   let lines = "";
@@ -781,7 +781,7 @@ const CRo = CD.R + CD.t;
   // la línea del vapor: sube de la boquilla, cruza en diagonal hasta encima del condensador y baja a su boquilla
   const own = "vapor", a = OUTR.vaporIni, b = OUT.cond.vapor.pta;
   // el carrete de la toma del transmisor: un tramo corto más grueso, soldado a la línea
-  const zP = 6000, Rt = VP.ro + 12, hM = 110;
+  const zP = 5187, Rt = VP.ro + 12, hM = 110;
   const manguito = disc("vapor.carrete", FV(0), zP - hM, zP + hM, Rt, { cls: "cv-ss", owner: own, extra: [zP - hM + 14, zP + hM - 14].map((z) => Ln(G.arcOf(FV(0), z, Rt, P, { least: 0.05 }), { tone: "lo" })).join("") });
   route("vapor.linea0", [a, [0, 0, zP - hM]], VP.ro, 1.5 * VP.ro, { cls: "cv-ss", owner: own });
   route("vapor.linea", [[0, 0, zP + hM], [a[0], a[1], VP.sube], [b[0], b[1], VP.sube], b], VP.ro, 1.5 * VP.ro, { cls: "cv-ss", owner: own });
@@ -907,7 +907,7 @@ RC.x.forEach((xr, ir) => {
   });
   ANCH.MULTIPLE = [(xs[0] + xs[1]) / 2, RC.y, zH + r];
   ANCH.VALV_DEST = [xs[1] - Rv2, RC.y, 2200];
-  ANCH.DESTILADO = [xd, DV.y, 4000];
+  ANCH.DESTILADO = [xd, DV.y, 3187];
 }
 {
   // el múltiple del vacío: une la parte de arriba de cada recibidor con la trampa fría, para cambiar de recibidor sin
@@ -978,7 +978,7 @@ RC.x.forEach((xr, ir) => {
   const v0 = OUT.cond.venteo.pta, top = TS.vapor.sube - 150;
   const yb = CD.y - 400;
   route("venteo.linea", [v0, [v0[0], v0[1], top], [v0[0], yb, top], [TR.x, yb, top], [TR.x, yb, 3100], [TR.x, TR.y, 3100], OUT.trampaTop], CD.venteo.ro, 3 * CD.venteo.ro, { cls: "cv-ss", owner: "venteo" });
-  ANCH.VENTEO = [TR.x - CD.venteo.ro, yb, 4400];
+  ANCH.VENTEO = [TR.x - CD.venteo.ro, yb, 3587];
 }
 
 /* ====================================================================
@@ -986,8 +986,8 @@ RC.x.forEach((xr, ir) => {
    ==================================================================== */
 {
   arrow("flujo.vapor-cal", [[-260, CA.nivel + 130], [-260, CA.z1 + 40]], { cls: "cv-flujo-v", hcls: "cv-flecha-v", y: 1 });
-  arrow("flujo.vapor-col", [[120, 3000], [120, 4300]], { cls: "cv-flujo-v", hcls: "cv-flecha-v", y: 1 });
-  arrow("flujo.liq-col", [[-120, 4300], [-120, 3000]], { y: 1 });
+  arrow("flujo.vapor-col", [[120, 2900], [120, 3700]], { cls: "cv-flujo-v", hcls: "cv-flecha-v", y: 1 });
+  arrow("flujo.liq-col", [[-120, 3700], [-120, 2900]], { y: 1 });
   arrow("flujo.vapor-sale", [[-60, DI.piso + DI.borde + 20], [-60, ZC1 - 20]], { cls: "cv-flujo-v", hcls: "cv-flecha-v", y: 1 });
 }
 {
