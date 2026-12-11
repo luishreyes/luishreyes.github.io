@@ -161,6 +161,100 @@ export const CLASES = {
   'ts-boca-tubo': { fill: 'hueco.medio' }, 'ts-haz-fondo': { fill: 'hueco.claro' }, 'ts-afuera': { fill: 'blanco' }, 'ts-hueco': { fill: 'hueco.medio' },
   'ts-flujo': { stroke: 'azul' }, 'ts-flujo-v': { stroke: 'azul' }, 'ts-flecha': { fill: 'azul' }, 'ts-flecha-v': { fill: 'azul' },
   'ts-vapor': { stroke: 'naranja' }, 'ts-vapor-p': { fill: 'naranja' }, 'ts-cota': { stroke: 'tinta' }, 'ts-cota-p': { fill: 'tinta' }, 'ts-guia': { stroke: 'tinta-2' }, 'ts-ruptura': { stroke: 'tinta-2' }, 'ts-ruptura-marca': { stroke: 'tinta' },
+  // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
+  // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
+  // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
+  // cabezas de los termopares de fundición; el actuador y la caja del manómetro pintados, el indicador de posición
+  // amarillo, las juntas de caucho; la cáscara en los tonos de la cáscara (el flavedo, el albedo y los huecos oscuros); el
+  // vapor en flechas blancas con borde de tinta, que se leen sobre la cáscara naranja
+  ...corte('ex'), 'ex-wool-cut': 'amarillo/corte1', 'ex-gasket-cut': 'caucho/corte', 'ex-ss': 'acero', 'ex-clad': 'acero',
+  'ex-in': 'acero/dentro', 'ex-cast': 'fundicion', 'ex-lever': 'fundicion', 'ex-act': 'pintado', 'ex-gauge': 'pintado',
+  'ex-ind': 'amarillo', 'ex-gasket': 'caucho', 'ex-dial': { fill: 'acero.cara' },
+  'ex-bore': { fill: 'hueco.claro' }, 'ex-bore-dk': { fill: 'hueco.oscuro' }, 'ex-hole': { fill: 'hueco.oscuro' },
+  'ex-pz-bg': { fill: 'cascara.oscuro' }, 'ex-pz-bgt': { fill: 'cascara.sombras.0' }, 'ex-pz-f': { fill: 'cascara.sombras.0' },
+  'ex-pz-l': { fill: 'cascara.sombras.1' }, 'ex-pz-a': { fill: 'cascara.tapa' }, 'ex-pz-d': { fill: 'cascara.oscuro' },
+  'ex-pz-top': { fill: 'blanco', 'fill-opacity': 0.16 }, 'ex-pz-side': { fill: 'tinta', 'fill-opacity': 0.14 },
+  '.ex-carga .iso-line[data-tone="mid"]': { stroke: 'cascara.oscuro' }, '.ex-carga .iso-line[data-tone="lo"]': { stroke: 'cascara.oscuro' },
+  'ex-vapor-o': { stroke: 'tinta-2' }, 'ex-vapor': { stroke: 'blanco' }, 'ex-vapor-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // el condensador evaporativo de la planta de frío (capítulo 26): la caja, las persianas, el distribuidor, la chimenea,
+  // las aspas y el aro de la malla en el acero (la lámina galvanizada); el haz y los cabezales, las líneas del amoníaco,
+  // las válvulas y el flotador en la fundición (acero al carbono galvanizado o pintado); la bomba, los motores, el puente,
+  // los eliminadores y las boquillas pintados (los dos últimos son de PVC); la losa de concreto; la guarda de la correa
+  // amarilla; la oscuridad de adentro, tras las persianas, en el gris medio de los huecos; el agua translúcida con la
+  // opacidad de siempre y las gotas del rocío en el azul; los alambres de la malla en la tinta; el aire y el agua en
+  // flechas blancas con borde de tinta, como el vapor del extractor
+  'ce-gal': 'acero', 'ce-ss': 'acero', 'ce-pipe': 'acero', 'ce-blade': 'acero',
+  'ce-tube': 'fundicion', 'ce-cast': 'fundicion', 'ce-lever': 'fundicion', 'ce-line': 'fundicion', 'ce-float': 'fundicion',
+  'ce-paint': 'pintado', 'ce-motor': 'pintado', 'ce-pump': 'pintado', 'ce-pvc': 'pintado', 'ce-noz': 'pintado',
+  'ce-conc': 'concreto', 'ce-yel': 'amarillo', 'ce-dark': { plano: 'hueco.medio' },
+  'ce-bore': { fill: 'hueco.claro' }, 'ce-bore-dk': { fill: 'hueco.oscuro' },
+  'ce-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'ce-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  '.ce-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' }, 'ce-gota': { fill: 'azul' }, '.ce-malla.iso-line': { stroke: 'tinta-2' },
+  'ce-flujo-o': { stroke: 'tinta-2' }, 'ce-flujo': { stroke: 'blanco' }, 'ce-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // el enfriador de glicol empacado de la winterización (capítulo 26): el gabinete, el serpentín aleteado, las aspas, el
+  // evaporador de placas, el tanque y las líneas del glicol en el acero; las válvulas de bola, las uniones, las bisagras y
+  // el marco del controlador en la fundición; la base, el recibidor, el filtro secador, la bomba, los motores, el tablero
+  // y los presostatos pintados; la tubería del propano, la válvula de expansión, la mirilla y las juntas soldadas de las
+  // placas en el cobre; el compresor hermético, el aislamiento de la succión, las gomas y los cables en el caucho; el
+  // visor de nivel y un piloto en el vidrio, el glicol del visor en el agua, el interruptor y el otro piloto en el
+  // amarillo, el botón de rearme en el rojo de alerta; las rejillas en el gris de los huecos; la pantalla del controlador
+  // en la tinta, con los dígitos blancos; el aire en flechas blancas con borde de tinta, como en el condensador evaporativo
+  'eg-gal': 'acero', 'eg-ss': 'acero', 'eg-fin': 'acero', 'eg-blade': 'acero', 'eg-pipe': 'acero',
+  'eg-cast': 'fundicion', 'eg-lever': 'fundicion', 'eg-ctrl': 'fundicion',
+  'eg-paint': 'pintado', 'eg-motor': 'pintado', 'eg-pump': 'pintado', 'eg-panel': 'pintado',
+  'eg-cu': 'cobre', 'eg-brass': 'cobre', 'eg-comp': 'caucho', 'eg-ins': 'caucho', 'eg-rub': 'caucho', 'eg-cable': 'caucho', 'eg-knob': 'caucho',
+  'eg-glass': 'vidrio', 'eg-lamp': 'vidrio', 'eg-gly': 'agua', 'eg-yel': 'amarillo', 'eg-lamp2': 'amarillo', 'eg-red': { plano: 'alerta' },
+  'eg-conc': 'concreto', 'eg-slot': { fill: 'hueco.medio' }, 'eg-warn': { fill: 'amarillo.cara' }, 'eg-pantalla': { fill: 'tinta-2' },
+  '.eg-digito.iso-line': { stroke: 'blanco' }, 'eg-vidrio-v': { fill: 'vidrio.sombras.0' }, 'eg-indicador': { fill: 'oliva' },
+  '.eg-malla.iso-line': { stroke: 'tinta-2' }, '.eg-placa.iso-line': { stroke: 'cobre.sombras.0' },
+  'eg-flujo-o': { stroke: 'tinta-2' }, 'eg-flujo': { stroke: 'blanco' }, 'eg-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // el banco de hielo de la planta de frío (capítulo 26): el forro del tanque, la tapa, los soportes del haz, las líneas
+  // del agua y la chaqueta del aislamiento del separador en el acero; los serpentines desnudos, los cabezales, las
+  // válvulas y las bridas en la fundición (acero galvanizado); la lámina de adentro del tanque, el soplador, su motor,
+  // las vigas, el control del espesor y los tubos de aire de PVC pintados; el pedestal de concreto; el poliuretano de las
+  // paredes y de la tapa, en el corte, en el amarillo de los aislantes, como el congelador; el hielo en los tonos del
+  // vidrio, que el congelador usa para la escarcha, y el anillo de hielo cortado, en la sombra más honda; el agua
+  // translúcida con la opacidad de siempre, sus anillos en el azul oscuro del agua, las burbujas del aire blancas con
+  // la casa de calderas de la planta de aceite (capítulo 28): la carcasa, el hogar, la cámara y los tubos de acero, la
+  // chaqueta de lámina, el corte en la sombra más honda y la lana del corte en el amarillo; las válvulas y los
+  // accesorios de fundición, los equipos pintados, los volantes y las manijas en el amarillo; el agua en corte
+  // translúcida, la llama en los naranjas de lo caliente, el humo y el vapor en flechas blancas
+  ...corte('cc'), 'cc-lana-cut': 'amarillo/corte1', 'cc-ss': 'acero', 'cc-pipe': 'acero', 'cc-clad': 'acero', 'cc-tubo': 'acero',
+  'cc-glass': 'vidrio', 'cc-cast': 'fundicion', 'cc-lever': 'fundicion', 'cc-line': 'fundicion',
+  'cc-paint': 'pintado', 'cc-motor': 'pintado', 'cc-pump': 'pintado', 'cc-burn': 'pintado', 'cc-pe': 'pintado', 'cc-coil': 'pintado',
+  'cc-conc': 'concreto', 'cc-yel': 'amarillo', 'cc-mando': 'amarillo', 'cc-rub': 'caucho',
+  'cc-boca': { fill: 'hueco.oscuro' }, 'cc-bore': { fill: 'hueco.claro' }, 'cc-dial': { fill: 'blanco' }, 'cc-visor': { fill: 'agua.sombras.0' },
+  'cc-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'cc-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  '.cc-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' },
+  'cc-llama': { fill: 'caliente.medio', stroke: 'caliente.oscuro' }, 'cc-llama-n': { fill: 'caliente.relleno' },
+  'cc-flujo-o': { stroke: 'tinta-2' }, 'cc-flujo': { stroke: 'blanco' }, 'cc-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // borde azul; el agua en flechas blancas con borde de tinta, como en el condensador evaporativo
+  'bh-gal': 'acero', 'bh-ss': 'acero', 'bh-pipe': 'acero', 'bh-jk': 'acero', 'bh-panel': 'acero', 'bh-ins': 'acero',
+  'bh-tube': 'fundicion', 'bh-cast': 'fundicion', 'bh-lever': 'fundicion',
+  'bh-steel': 'pintado', 'bh-paint': 'pintado', 'bh-motor': 'pintado', 'bh-blower': 'pintado', 'bh-pvc': 'pintado',
+  'bh-conc': 'concreto', 'bh-pu': 'amarillo/corte1', 'bh-ice': 'vidrio', 'bh-ice-cut': 'vidrio/corte',
+  'bh-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'bh-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  '.bh-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' }, 'bh-anillo': { stroke: 'agua.oscuro' },
+  'bh-burbuja': { fill: 'blanco', stroke: 'azul' }, 'bh-visor-agua': { fill: 'agua.sombras.0' }, 'bh-visor-aire': { fill: 'eje' },
+  'bh-flujo-o': { stroke: 'tinta-2' }, 'bh-flujo': { stroke: 'blanco' }, 'bh-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // el paquete del compresor de tornillo C-401 (capítulo 26): los rotores, los vástagos, los ejes, el acople y los
+  // volantes en el acero; la tubería del amoníaco y del aceite, las válvulas, la de seguridad, los botones y la carcasa
+  // del compresor en la fundición (acero al carbono y hierro fundido, como las líneas del condensador evaporativo); el
+  // separador, la base, el bastidor, los motores, la bomba y el tablero pintados; la cara del corte de la carcasa en la
+  // sombra más honda de la fundición; la losa de concreto; la guarda del acople amarilla; la parada de emergencia en el
+  // rojo de alerta; las esferas de los manómetros blancas y la pantalla en el gris oscuro de los huecos, con sus
+  // renglones en el gris claro; el vidrio del visor y el aceite que se ve por él; el círculo del detalle y su línea en
+  // la tinta; las flechas blancas con borde de tinta, como en el condensador evaporativo
+  'ct-ss': 'acero', 'ct-rotor': 'acero', 'ct-wheel': 'acero',
+  'ct-pipe': 'fundicion', 'ct-cast': 'fundicion', 'ct-lever': 'fundicion', 'ct-comp': 'fundicion', 'ct-psv': 'fundicion',
+  'ct-boton': 'fundicion', 'ct-cut-c': 'fundicion/corte',
+  'ct-vessel': 'pintado', 'ct-paint': 'pintado', 'ct-motor': 'pintado', 'ct-pump': 'pintado', 'ct-panel': 'pintado',
+  'ct-conc': 'concreto', 'ct-yel': 'amarillo', 'ct-paro': { plano: 'alerta' },
+  'ct-bore': { fill: 'hueco.claro' }, 'ct-dial': { fill: 'blanco' }, 'ct-screen': { fill: 'hueco.oscuro' },
+  '.ct-pantalla.iso-line': { stroke: 'eje' }, 'ct-vidrio': { fill: 'vidrio.sombras.0', 'fill-opacity': 0.7 },
+  'ct-aceite': { fill: 'aceite.sombras.0', 'fill-opacity': 0.85 },
+  'ct-det-fondo': { fill: 'blanco' }, 'ct-det-marco': { stroke: 'tinta-2' }, 'ct-det-marca': { stroke: 'tinta-2' }, 'ct-det-linea': { stroke: 'tinta-2' },
+  'ct-flujo-o': { stroke: 'tinta-2' }, 'ct-flujo': { stroke: 'blanco' }, 'ct-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
   // florentino (capítulo 10): agua abajo, aceite arriba
   ...corte('fl'), 'fl-ss': 'acero', 'fl-in': 'acero/dentro', 'fl-pipe': 'acero', 'fl-trim': 'acero', 'fl-cast': 'fundicion',
   'fl-lever': 'fundicion', 'fl-cu': 'cobre', 'fl-tierra': 'caucho', 'fl-glw': 'agua', 'fl-glo': 'aceite',
@@ -400,6 +494,7 @@ const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
   'agitacion/_impulsores': {},
   'agitacion/_tanque-agitado': {},
+  'arrastre-de-vapor/_extractor': {},
   'bombas/_impulsores': {},
   'bombas/_instalacion': {},
   'bombas/_por-dentro': {},
@@ -407,6 +502,11 @@ export const VISTAS = {
   'condensacion-y-ebullicion/_condensador-arrastre': {},
   'condensacion-y-ebullicion/_termosifon': {},
   'destilacion-continua/_columna': {},
+  'refrigeracion-y-congelacion/_condensador-evaporativo': {},
+  'refrigeracion-y-congelacion/_banco-hielo': {},
+  'refrigeracion-y-congelacion/_compresor-tornillo': {},
+  'refrigeracion-y-congelacion/_enfriador-glicol': {},
+  'servicios-de-planta/_casa-calderas': {},
   'evaporacion/_taste': {},
   'caracterizacion-de-solidos-particulados/_divisor': { piezas: PIEZAS.divisor },
   'filtracion/_prensa-tornillo': {},

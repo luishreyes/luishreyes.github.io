@@ -12,8 +12,8 @@ export const researchNetwork: {
   branches: NetworkBranch[];
 } = {
   "totals": {
-    "people": 50,
-    "uniandes": 19,
+    "people": 52,
+    "uniandes": 21,
     "units": 8,
     "colombia": 14,
     "abroad": 17
@@ -102,6 +102,11 @@ export const researchNetwork: {
               "name": "Pablo Arbeláez",
               "label": "Pablo Arbeláez",
               "level": 2
+            },
+            {
+              "name": "Carlos Bravo Vega",
+              "label": "Carlos Bravo Vega",
+              "level": 1
             }
           ]
         },
@@ -121,6 +126,11 @@ export const researchNetwork: {
               "label": "Johann F. Osma",
               "level": 2,
               "also": "ingenieria-biomedica"
+            },
+            {
+              "name": "Nicanor Quijano",
+              "label": "Nicanor Quijano",
+              "level": 1
             }
           ]
         },
