@@ -14,7 +14,6 @@ export const ROTULOS = [
   ['arriba.ESPUMA', 'fig', 'Espuma', 130, 525, 'izq'],
   ['VAPOR', 'fig', 'Vapor', 130, 665, 'izq'],
   ['abajo.VERTEDERO', 'fig', 'Vertedero\nde salida', 130, 790, 'izq'],
-  ['abajo.FALDON', 'fig', 'Delantal', 130, 930, 'izq'],
   ['BAJANTE', 'fig', 'Bajante', 130, 990, 'izq'],
   // a la derecha, de arriba abajo
   ['arriba.TIRA', 'fig', 'Tira ciega', 860, 335, 'der'],
