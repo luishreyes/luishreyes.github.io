@@ -202,6 +202,22 @@ export const CLASES = {
   'cem-flujo': { stroke: 'azul' }, 'cem-flecha': { fill: 'azul' }, 'cem-vapor': { stroke: 'naranja' }, 'cem-vapor-p': { fill: 'naranja' },
   'cem-ruptura': { stroke: 'tinta-2' }, 'cem-ruptura-marca': { stroke: 'tinta' },
   'cem-det-fondo': { fill: 'blanco' }, 'cem-det-marco': { stroke: 'tinta-2' }, 'cem-det-marca': { stroke: 'tinta-2' }, 'cem-det-linea': { stroke: 'tinta-2' },
+  // la columna de pared mojada del laboratorio (capítulo 38): el pie, la cabeza, las abrazaderas, las líneas, los
+  // rotámetros por fuera y el tablero del manómetro de acero inoxidable; la cruz, la válvula, el soplador y los
+  // reguladores en la fundición; el bastidor, la mesa, el estante y el motor pintados; el cilindro del gas amarillo; las
+  // mangueras y las uniones en el caucho; el tubo, los tramos de la cabeza y del pie, el tanque, los rotámetros y las
+  // piernas del manómetro en el vidrio, con su corte en la sombra más honda; la película, el agua, el sello y el líquido
+  // del manómetro en el agua; las esferas blancas con su aguja en el rojo de alerta; el agua que baja en el azul y el
+  // gas en el naranja (la interfaz y la capa límite del círculo también); el círculo del detalle en la tinta
+  'pm-ss': 'acero', 'pm-tablero': 'acero', 'pm-cast': 'fundicion', 'pm-paint': 'pintado', 'pm-perfil': 'pintado',
+  'pm-caucho': 'caucho', 'pm-cil': 'amarillo', 'pm-vidrio': 'vidrio', 'pm-vidrio-corte': 'vidrio/corte',
+  'pm-pelicula': 'agua', 'pm-agua': 'agua', 'pm-sello': 'agua', 'pm-manom': 'agua',
+  'pm-pelicula-corte': 'agua/corte', 'pm-liq-sup': { fill: 'agua.sombras.0', 'fill-opacity': 0.4 },
+  'pm-boca': { fill: 'hueco.medio' }, 'pm-onda': { stroke: 'agua.oscuro' }, 'pm-brillo': { stroke: 'blanco' },
+  'pm-escala': { stroke: 'tinta-2' }, 'pm-esfera': { fill: 'blanco', stroke: 'tinta-2' }, 'pm-aguja': { stroke: 'alerta' },
+  'pm-flujo': { stroke: 'azul' }, 'pm-flecha': { fill: 'azul' }, 'pm-gas': { stroke: 'naranja' }, 'pm-gas-p': { fill: 'naranja' },
+  'pm-interfaz': { stroke: 'azul' }, 'pm-capa': { stroke: 'naranja' },
+  'pm-det-fondo': { fill: 'blanco' }, 'pm-det-marco': { stroke: 'tinta-2' }, 'pm-det-marca': { stroke: 'tinta-2' }, 'pm-det-linea': { stroke: 'tinta-2' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
@@ -546,6 +562,7 @@ export const VISTAS = {
   'vacio-azeotropos/_columna-isometrica': {},
   'columnas-de-platos/_platos-isometrica': {},
   'columnas-empacadas/_columna-empacada': {},
+  'transferencia-de-masa-entre-fases/_pared-mojada': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
