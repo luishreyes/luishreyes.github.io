@@ -176,6 +176,15 @@ export const CLASES = {
   'cv-visor-liq': 'aceite', 'cv-agua': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'cv-boca': { fill: 'hueco.medio' },
   'cv-chorro': { stroke: 'aceite.oscuro' }, 'cv-flujo': { stroke: 'aceite.oscuro' }, 'cv-flecha': { fill: 'aceite.oscuro' },
   'cv-flujo-v': { stroke: 'naranja' }, 'cv-flecha-v': { fill: 'naranja' }, 'cv-vapor': { stroke: 'naranja' }, 'cv-vapor-p': { fill: 'naranja' },
+  // los dos platos perforados en un tramo de la columna (capítulo 36): la carcasa, las cubiertas, los vertederos, los
+  // faldones, los anillos y las grapas de acero inoxidable (el corte en la sombra más honda); los orificios y lo de
+  // adentro de la boca de inspección en los huecos, la tapa ciega en el acero; el líquido claro y la espuma en los
+  // tonos del agua, con las burbujas blancas; el vapor en el naranja y el líquido que cruza y baja en el azul
+  'pp-cut': 'acero/corte', 'pp-ss': 'acero', 'pp-bolt': 'acero',
+  'pp-liq': { fill: 'agua.sombras.0', 'fill-opacity': 0.55 }, 'pp-espuma': { fill: 'agua.sombras.0', 'fill-opacity': 0.32 },
+  'pp-burbuja': { fill: 'blanco', stroke: 'agua.oscuro' },
+  'pp-orificio': { fill: 'hueco.oscuro' }, 'pp-boca-cuello': { fill: 'hueco.medio' }, 'pp-boca-tapa': { fill: 'acero.sombras.0' },
+  'pp-flujo': { stroke: 'azul' }, 'pp-flecha': { fill: 'azul' }, 'pp-vapor': { stroke: 'naranja' }, 'pp-vapor-p': { fill: 'naranja' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
@@ -518,6 +527,7 @@ export const VISTAS = {
   'condensacion-y-ebullicion/_termosifon': {},
   'destilacion-continua/_columna': {},
   'vacio-azeotropos/_columna-isometrica': {},
+  'columnas-de-platos/_platos-isometrica': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
