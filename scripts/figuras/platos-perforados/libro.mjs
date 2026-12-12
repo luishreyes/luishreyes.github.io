@@ -1,16 +1,17 @@
 // Los dos platos perforados en un tramo de la columna con los nombres de sus piezas, para el capítulo 36 del libro de
 // operaciones unitarias (columnas de platos):
 //
-//   node build.mjs --audit
+//   node build.mjs --audit && node build.mjs --detalle --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
 //
-// Escribe figuras/columnas-de-platos/_platos-isometrica.qmd en el libro: la vista con los rótulos (línea y punto, como las
+// Escribe figuras/columnas-de-platos/_platos-isometrica.qmd en el libro: la vista, el círculo con la luz bajo el delantal
+// (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los rótulos (línea y punto, como las
 // demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con --anclas, una página
 // que muestra dónde cae cada ancla (para acomodar los rótulos).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, PIES, DESCRIPCION } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
 
@@ -19,13 +20,32 @@ const VISTA = 'columnas-de-platos/_platos-isometrica';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
 const KIT = fileURLToPath(new URL('../../../.claude/skills/anatomy', import.meta.url));
 const k = await import(KIT + '/kit/iso-kit.mjs');
-for (const f of ['fig.svg', 'fig_data.json']) if (!existsSync(join(AQUI, 'out', f))) throw new Error(`Falta out/${f}: corra antes node build.mjs`);
+for (const f of ['fig.svg', 'fig_data.json', 'detalle.svg', 'detalle_data.json']) if (!existsSync(join(AQUI, 'out', f))) throw new Error(`Falta out/${f}: corra antes node build.mjs y node build.mjs --detalle`);
 const r1 = (v) => Math.round(v * 10) / 10;
-const FIG = { svg: readFileSync(join(AQUI, 'out/fig.svg'), 'utf8'), ...JSON.parse(readFileSync(join(AQUI, 'out/fig_data.json'), 'utf8')) };
+const leer = (svg, data) => ({ svg: readFileSync(join(AQUI, 'out', svg), 'utf8'), ...JSON.parse(readFileSync(join(AQUI, 'out', data), 'utf8')) });
+const FIG = leer('fig.svg', 'fig_data.json');
+const DET = leer('detalle.svg', 'detalle_data.json');
 const cuerpoDe = (svg) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, '');
 const estiloDe = (svg) => (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1];
-const CUERPO = cuerpoDe(FIG.svg);
-const punto = (a) => { const p = FIG.ANCLAS[a]; if (!p) throw new Error(`Falta el ancla ${a}`); return k.iso(p, FIG.P); };
+
+/* la composición: la vista entera, el detalle debajo de la columna y la línea que los une */
+// dónde va el centro del círculo, en las unidades de la vista entera
+const POS = [Number(process.env.PP_DX || 470), Number(process.env.PP_DY || 1320)];
+const cm = k.iso(FIG.CDET, FIG.P), rm = FIG.RDET / FIG.MDET;
+const TD = [POS[0] - DET.W / 2, POS[1] - DET.H / 2];
+const MARCAS = (() => {
+  const dx = POS[0] - cm[0], dy = POS[1] - cm[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  return `<circle class="pp-det-marca" cx="${r1(cm[0])}" cy="${r1(cm[1])}" r="${r1(rm)}"/>` +
+    `<path class="pp-det-linea" d="M${r1(cm[0] + ux * rm)} ${r1(cm[1] + uy * rm)}L${r1(POS[0] - ux * DET.RDET)} ${r1(POS[1] - uy * DET.RDET)}"/>`;
+})();
+const CUERPO = cuerpoDe(FIG.svg) + MARCAS + `<g transform="translate(${r1(TD[0])} ${r1(TD[1])})">${cuerpoDe(DET.svg)}</g>`;
+const CSS_EXTRA = '.pp-det-marca{fill:none;stroke:#525c64;stroke-width:1px}.pp-det-linea{fill:none;stroke:#525c64;stroke-width:1px}';
+const punto = (a, vista = 'fig') => {
+  const D = vista === 'fig' ? FIG : DET, p = D.ANCLAS[a];
+  if (!p) throw new Error(`Falta el ancla ${a} (${vista})`);
+  const q = k.iso(p, D.P);
+  return vista === 'fig' ? q : [q[0] + TD[0], q[1] + TD[1]];
+};
 
 // el contorno de un dibujo, de las coordenadas de sus trazos (relativas después del primer punto)
 function contorno(svg) {
@@ -45,7 +65,7 @@ function contorno(svg) {
   }
   return [Math.min(...absol.map((p) => p[0])), Math.min(...absol.map((p) => p[1])), Math.max(...absol.map((p) => p[0])), Math.max(...absol.map((p) => p[1]))];
 }
-const CAJA = contorno(CUERPO.replace(/<defs>[\s\S]*?<\/defs>/g, ''));
+const CAJA = (() => { const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg).replace(/<defs>[\s\S]*?<\/defs>/g, '')); return [Math.min(a0, POS[0] - DET.RDET), Math.min(b0, POS[1] - DET.RDET), Math.max(a1, POS[0] + DET.RDET), Math.max(b1, POS[1] + DET.RDET)]; })();
 
 if (process.argv.includes('--anclas')) anclas();
 else libro();
@@ -53,9 +73,10 @@ else libro();
 /* las anclas, para acomodar los rótulos */
 function anclas() {
   let marcas = '';
-  for (const a of Object.keys(FIG.ANCLAS)) { const [x, y] = punto(a); marcas += `<circle cx="${r1(x)}" cy="${r1(y)}" r="3" fill="#FFF500" stroke="#19222F"/><text x="${r1(x + 5)}" y="${r1(y - 4)}" font-size="9" fill="#B3261E">${a}</text>`; }
+  const todas = [...Object.keys(FIG.ANCLAS).map((a) => [a, 'fig']), ...Object.keys(DET.ANCLAS).map((a) => [a, 'd'])];
+  for (const [a, v] of todas) { const [x, y] = punto(a, v); marcas += `<circle cx="${r1(x)}" cy="${r1(y)}" r="3" fill="#FFF500" stroke="#19222F"/><text x="${r1(x + 5)}" y="${r1(y - 4)}" font-size="9" fill="#B3261E">${a}</text>`; }
   const css = readFileSync(join(AQUI, 'out/fig.css'), 'utf8').replace(/\.iso\[data-theme="light"\]\{/, '.iso,.iso[data-theme="light"]{');
-  writeFileSync(join(AQUI, 'out/anclas.html'), `<!doctype html><html><head><meta charset="utf-8"><style>${css}${estiloDe(FIG.svg)} body{margin:0;background:#fff} svg{display:block}</style></head><body><div class="iso" data-theme="light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-300 -20 1600 1400" width="1600" height="1400">${CUERPO}${marcas}</svg></div></body></html>`);
+  writeFileSync(join(AQUI, 'out/anclas.html'), `<!doctype html><html><head><meta charset="utf-8"><style>${css}${estiloDe(FIG.svg)}${CSS_EXTRA} body{margin:0;background:#fff} svg{display:block}</style></head><body><div class="iso" data-theme="light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-300 -20 1600 1700" width="1600" height="1700">${CUERPO}${marcas}</svg></div></body></html>`);
   console.log('out/anclas.html');
 }
 
@@ -64,19 +85,26 @@ function rotulado(lista, { letra, anchoMin = 0 }) {
   let [bx0, by0, bx1, by1] = CAJA, trazos = '';
   const ancho = (t) => t.length * letra * 0.6;
   const tspans = (renglones, tx) => (renglones.length === 1 ? renglones[0] : renglones.map((r, i) => `<tspan x="${tx}"${i ? ` dy="${r1(letra * 1.2)}"` : ''}>${r}</tspan>`).join(''));
-  for (const [a, t, tx, ty, lado] of lista) {
+  for (const [a, vista, t, tx, ty, lado] of lista) {
     if (lado === 'cota') {
       // de canto, sobre la cota, sin línea
       trazos += `<text class="rot-texto" x="${tx}" y="${ty}" text-anchor="middle" font-size="${letra}" transform="rotate(-90 ${tx} ${ty})">${t}</text>`;
       continue;
     }
-    const [ax, ay] = punto(a);
+    const [ax, ay] = punto(a, vista);
     const renglones = t.split('\n'), w = Math.max(...renglones.map(ancho)), der = lado === 'der';
     const ex = der ? tx - 5 : tx + 5, ey = ty - letra * 0.35;
     trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="3"/>` +
       `<text class="rot-texto" x="${tx}" y="${ty}" text-anchor="${der ? 'start' : 'end'}" font-size="${letra}">${tspans(renglones, tx)}</text>`;
     bx0 = Math.min(bx0, der ? tx : tx - w); bx1 = Math.max(bx1, der ? tx + w : tx);
     by0 = Math.min(by0, ty - letra); by1 = Math.max(by1, ty + 4 + (renglones.length - 1) * letra * 1.2);
+  }
+  // el nombre del círculo, debajo, centrado, sin línea
+  for (const [t, dx, dy] of PIES) {
+    const x = POS[0] + dx, y = POS[1] + DET.RDET + letra * 1.25 + dy;
+    const renglones = t.split('\n'), w = Math.max(...renglones.map(ancho));
+    trazos += `<text class="rot-texto rot-pie" x="${x}" y="${r1(y)}" text-anchor="middle" font-size="${letra}">${tspans(renglones, x)}</text>`;
+    bx0 = Math.min(bx0, x - w / 2); bx1 = Math.max(bx1, x + w / 2); by1 = Math.max(by1, y + 4 + (renglones.length - 1) * letra * 1.2);
   }
   if (anchoMin && bx1 - bx0 < anchoMin) { const m = (anchoMin - (bx1 - bx0)) / 2; bx0 -= m; bx1 += m; }
   return { trazos, caja: [Math.floor(bx0 - 10), Math.floor(by0 - 8), Math.ceil(bx1 + 10), Math.ceil(by1 + 10)] };
@@ -87,7 +115,7 @@ function libro() {
   const LETRA = 20;
   const { trazos, caja } = rotulado(ROTULOS, { letra: LETRA });
   const [vx, vy, x1, y1] = caja, vw = x1 - vx, vh = y1 - vy;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION}"><style>${estiloDe(FIG.svg)}</style>${CUERPO}<g class="rotulos">${trazos}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION}"><style>${estiloDe(FIG.svg)}${CSS_EXTRA}</style>${CUERPO}<g class="rotulos">${trazos}</g></svg>`;
   const html = aplicarPaleta(svg, VISTA);
   mkdirSync(DEST, { recursive: true });
   writeFileSync(join(DEST, '_platos-isometrica.qmd'), '```{=html}\n<div class="iso iso-libro" data-theme="light">' + html + '</div>\n```\n');

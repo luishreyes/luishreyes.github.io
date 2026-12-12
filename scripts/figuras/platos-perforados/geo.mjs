@@ -24,4 +24,7 @@ export const TS = {
   boca: { phi: 236, z: 300, ro: 203.2, ri: 193.7, cuello: 200, bridaR: 298.5, bridaT: 36 },
   // la mano de referencia, apoyada en el canto de arriba de la carcasa
   mano: { phi: 290, alto: 45, adentro: 40, gira: 20 },
+  // el círculo de detalle: el centro (x, z) en el plano del corte, sobre el plato de abajo, entre el borde del área
+  // perforada y el área de sello; el radio que cubre, en milímetros, y el del círculo en el dibujo
+  detalle: { x: 232, z: 30, r: 75, RDET: 150, AZ: 70, EL: 22 },
 };

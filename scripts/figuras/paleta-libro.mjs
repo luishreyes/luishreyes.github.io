@@ -179,12 +179,15 @@ export const CLASES = {
   // los dos platos perforados en un tramo de la columna (capítulo 36): la carcasa, las cubiertas, los vertederos, los
   // faldones, los anillos y las grapas de acero inoxidable (el corte en la sombra más honda); los orificios y lo de
   // adentro de la boca de inspección en los huecos, la tapa ciega en el acero; el líquido claro y la espuma en los
-  // tonos del agua, con las burbujas blancas; el vapor en el naranja y el líquido que cruza y baja en el azul
+  // tonos del agua, con las burbujas blancas; el vapor en el naranja y el líquido que cruza y baja en el azul; la cota
+  // de la luz y el círculo del detalle en la tinta
   'pp-cut': 'acero/corte', 'pp-ss': 'acero', 'pp-bolt': 'acero',
   'pp-liq': { fill: 'agua.sombras.0', 'fill-opacity': 0.55 }, 'pp-espuma': { fill: 'agua.sombras.0', 'fill-opacity': 0.32 },
   'pp-burbuja': { fill: 'blanco', stroke: 'agua.oscuro' },
   'pp-orificio': { fill: 'hueco.oscuro' }, 'pp-boca-cuello': { fill: 'hueco.medio' }, 'pp-boca-tapa': { fill: 'acero.sombras.0' },
   'pp-flujo': { stroke: 'azul' }, 'pp-flecha': { fill: 'azul' }, 'pp-vapor': { stroke: 'naranja' }, 'pp-vapor-p': { fill: 'naranja' },
+  'pp-cota': { stroke: 'tinta-2' }, 'pp-cota-p': { fill: 'tinta-2' },
+  'pp-det-fondo': { fill: 'blanco' }, 'pp-det-marco': { stroke: 'tinta-2' }, 'pp-det-marca': { stroke: 'tinta-2' }, 'pp-det-linea': { stroke: 'tinta-2' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las

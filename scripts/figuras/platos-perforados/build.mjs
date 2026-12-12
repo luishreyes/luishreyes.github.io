@@ -8,7 +8,8 @@
    va en el plano del corte: la espuma sobre el área activa, el líquido claro en los bajantes y la lámina que cae del
    vertedero; el vapor sube por los orificios. La mano de referencia (../persona.mjs, manoEnBorde) se apoya en el canto
    de arriba de la carcasa.
-   Uso: node build.mjs [--audit] [--fast] [--orden]
+   --detalle: la luz bajo el delantal ampliada, con el área de sello, el borde del área perforada y el vapor.
+   Uso: node build.mjs [--audit] [--fast] [--orden] [--detalle]
    Unidades: 1 = 1 mm. Medidas en geo.mjs.
    ==================================================================== */
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -23,7 +24,8 @@ const X = await import(join(HERE, "../columna-platos/xprism.mjs"));
 const { TS } = await import(join(HERE, "geo.mjs"));
 const { manoEnBorde, canto, CSS_PERSONA } = await import(join(HERE, "../persona.mjs"));
 const FAST = process.argv.includes("--fast");
-const STEP = Number(process.env.PP_STEP || 0.5);
+const DET = process.argv.includes("--detalle");
+const STEP = Number(process.env.PP_STEP || (DET ? 2 : 0.5));
 const PI = Math.PI, TAU = 2 * Math.PI, D2R = PI / 180;
 const XD = [1, 0, 0], YD = [0, 1, 0], ZD = [0, 0, 1];
 const ANCH = {};
@@ -40,11 +42,15 @@ const MN = TS.mano;
 const bordeMano = G.add3(G.mul3(radial(MN.phi), R + CO.t / 2), [0, 0, ZT]);
 
 /* ---------- la cámara ---------- */
-const W_ = 1000, H_ = 1240;
+const DT = TS.detalle;
+const W_ = DET ? 2 * DT.RDET + 20 : 1000, H_ = DET ? 2 * DT.RDET + 20 : 1240;
 const EXT = [];
 for (const z of [ZB, ZT]) for (let a = 180; a <= 360; a += 10) EXT.push([Ro * Math.cos(a * D2R), Ro * Math.sin(a * D2R), z]);
 EXT.push([0, 0, ZT + 160], G.add3(bordeMano, [0, 0, 150]), G.add3(bordeMano, G.mul3(radial(MN.phi), 140)));
-const P = k.fitProjection(EXT, W_, H_, { pad: 16, azimuth: TS.AZ, elevation: TS.EL });
+const PMAIN = k.fitProjection(EXT, 1000, 1240, { pad: 16, azimuth: TS.AZ, elevation: TS.EL });
+// el detalle: el centro en el plano del corte y el aumento que lleva DT.r milímetros al radio del círculo
+const CDET = [DT.x, 0, DT.z], RDET = DT.RDET, MDET = RDET / (DT.r * PMAIN.scale);
+const P = DET ? (() => { const Q = { origin: [0, 0], scale: PMAIN.scale * MDET, azimuth: DT.AZ, elevation: DT.EL }; const c = k.iso(CDET, Q); Q.origin = [W_ / 2 - c[0], H_ / 2 - c[1]]; return Q; })() : PMAIN;
 const C = X.xCam(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
@@ -428,17 +434,43 @@ function arrow(name, pts, { head = 11, w = 4.5, cls = "pp-flujo", hcls = "pp-fle
 }
 
 /* ====================================================================
+   4b · el detalle: el vapor que sube por las dos columnas de orificios del borde del área perforada y el líquido que
+   pasa bajo el delantal, con sus anclas (las de la vista entera no van)
+   ==================================================================== */
+if (DET) {
+  for (const key of Object.keys(ANCH)) delete ANCH[key];
+  const V = { cls: "pp-vapor", hcls: "pp-vapor-p", w: 3.4, head: 9 };
+  const xs = [203, 175];
+  xs.forEach((x, i) => arrow(`d.vapor${i}`, [[x, Z1 - 45], [x, Z1 + 62]], V));
+  arrow("d.liq", [[XDC + 70, Z1 + 20], [XDC - 45, Z1 + 20]], { w: 3.4, head: 9 });
+  // la cota de la luz: del borde de abajo del delantal a la cubierta, junto al delantal
+  const C_ = { cls: "pp-cota", hcls: "pp-cota-p", w: 2.6, head: 7, y: 5 }, xc = XDC + 16;
+  arrow("d.cota-arriba", [[xc, Z1 + 29], [xc, Z1 + PL.hap]], C_);
+  arrow("d.cota-abajo", [[xc, Z1 + 11], [xc, Z1]], C_);
+  liq("d.cota-tope", rectXZ(XDC, xc + 8, Z1 + PL.hap - 0.25, Z1 + PL.hap + 0.25), { cls: "pp-cota-p", y0: 5 });
+  const xa = XDC - T / 2, za = Z1 + PL.hap;                          // el borde de abajo del delantal del plato de arriba
+  ANCH.D_DELANTAL = [xa, -1, za + 25];
+  ANCH.D_LUZ = [XDC + 16, 5, Z1 + PL.hap / 2];
+  ANCH.D_LIQ = [XDC + 8, -0.4, Z1 + 62];
+  ANCH.D_SELLO = [XDC + 4, -20, Z1];
+  ANCH.D_BORDE = [XDC - PL.calma + 2, -45, Z1];
+  ANCH.D_ORIFICIO = [182, -4.5 - 4 * PL.paso * Math.sqrt(3) / 2, Z1];
+  ANCH.D_VAPOR = [xs[0], 4, Z1 - 25];
+}
+
+/* ====================================================================
    5 · la mano de referencia, apoyada en el canto de arriba de la carcasa (../persona.mjs, manoEnBorde)
    ==================================================================== */
+// en el detalle la mano queda fuera del círculo: se registra para el audit (es la que apoya el tramo), sin dibujarse
 {
   const hacia = G.mul3(radial(MN.phi), -1), tg = tang(MN.phi);
   const c0 = G.add3(bordeMano, [0, 0, -CO.t / 2]);
   const m = manoEnBorde({ P, borde: bordeMano, hacia, lado: "der", mm: 1, alto: MN.alto, adentro: MN.adentro, gira: MN.gira,
     apoyo: canto(G.add3(c0, G.mul3(tg, -90)), G.add3(c0, G.mul3(tg, 90)), CO.t / 2) });
   m.shapes.forEach(record);
-  put("mano", m.ref, m.svg, m.shapes);
-  for (const q of m.aparte || []) { q.shapes.forEach(record); put(q.name, q.ref, q.svg, q.shapes); }
-  ANCH.MANO = m.anclas.MANO;
+  if (!DET) put("mano", m.ref, m.svg, m.shapes);
+  for (const q of m.aparte || []) { q.shapes.forEach(record); if (!DET) put(q.name, q.ref, q.svg, q.shapes); }
+  if (!DET) ANCH.MANO = m.anclas.MANO;
 }
 
 /* ---------- orden y salida ---------- */
@@ -453,6 +485,18 @@ if (process.env.PP_ITEM) {
   }
   process.exit(0);
 }
+if (DET) {
+  const cx = W_ / 2, cy = H_ / 2, rr = RDET + 4;
+  const inView = (it) => it.shapes.some((sh) => {
+    const bd = A.boundsOf(sh); if (!bd) return true;
+    const [lo, hi] = Array.isArray(bd) ? bd : [bd.min, bd.max];
+    const cs = []; for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [lo[2], hi[2]]) cs.push(k.iso([x / U, y / U, z / U], P));
+    const x0 = Math.min(...cs.map((c) => c[0])), x1 = Math.max(...cs.map((c) => c[0])), y0 = Math.min(...cs.map((c) => c[1])), y1 = Math.max(...cs.map((c) => c[1]));
+    return x1 > cx - rr && x0 < cx + rr && y1 > cy - rr && y0 < cy + rr;
+  });
+  const keep = R_.items.filter(inView);
+  R_.items.splice(0, R_.items.length, ...keep);
+}
 const t0 = Date.now();
 if (!FAST) A.settle(R_, PA, { step: STEP });
 if (!FAST) console.log("orden:", ((Date.now() - t0) / 1000).toFixed(1), "s");
@@ -466,6 +510,8 @@ const CSS = `.pp-cut{${flat("#C9CED3")}}.pp-ss,.pp-bolt{${shades(...ACERO)}}
 .pp-orificio{fill:#5D666E}.pp-boca-cuello{fill:#8A96A3}.pp-boca-tapa{fill:#C9CED3}
 .pp-flujo{fill:none;stroke:#2E5E9E;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}.pp-flecha{fill:#2E5E9E;stroke:none}
 .pp-vapor{fill:none;stroke:#C2410C;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}.pp-vapor-p{fill:#C2410C;stroke:none}
+.pp-cota{fill:none;stroke:#525C64;stroke-width:1px}.pp-cota-p{fill:#525C64;stroke:none}
+.pp-det-fondo{fill:#FFFFFF;stroke:none}.pp-det-marco{fill:none;stroke:#525C64;stroke-width:1px}
 ${CSS_PERSONA}`;
 const groups = R_.items.map((item) => `<g class="it" data-name="${item.name}">${item.svg}</g>`);
 function compact(svgText) {
@@ -498,13 +544,16 @@ function compact(svgText) {
     return ` d="${out}"`;
   });
 }
-const svg = k.figureSvg({ width: W_, height: H_, label: "Dos platos perforados en un tramo de la columna", body: [`<style>${CSS}</style><g class="pp-items">${groups.join("")}</g>`] });
+const svg = DET
+  ? k.figureSvg({ width: W_, height: H_, label: "La luz bajo el delantal, ampliada", body: [`<style>${CSS}</style><defs><clipPath id="ppDet"><circle cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/></clipPath></defs><g class="pp-items" clip-path="url(#ppDet)"><circle class="pp-det-fondo" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>${groups.join("")}</g><circle class="pp-det-marco" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>`] })
+  : k.figureSvg({ width: W_, height: H_, label: "Dos platos perforados en un tramo de la columna", body: [`<style>${CSS}</style><g class="pp-items">${groups.join("")}</g>`] });
 const OUTD = join(HERE, "out");
 mkdirSync(OUTD, { recursive: true });
 const svgOut = compact(svg);
-writeFileSync(join(OUTD, "fig.svg"), svgOut);
+const base = DET ? "detalle" : "fig";
+writeFileSync(join(OUTD, `${base}.svg`), svgOut);
 writeFileSync(join(OUTD, "fig.css"), k.ISO_CSS);
-writeFileSync(join(HERE, "preview.html"), k.pageHtml({ title: "Platos perforados", theme: "light", width: W_, body: `<div class="iso-stage">${svgOut}</div>`, script: "" }));
+writeFileSync(DET ? join(OUTD, "preview-detalle.html") : join(HERE, "preview.html"), k.pageHtml({ title: "Platos perforados", theme: "light", width: DET ? 400 : W_, body: `<div class="iso-stage">${svgOut}</div>`, script: "" }));
 console.log("items", R_.items.length, "orificios por plato (mitad de atrás)", NH / 2, "scale", KS.toFixed(4), "svg", Math.round(svgOut.length / 1024), "KB");
-writeFileSync(join(OUTD, "fig_data.json"), JSON.stringify({ P, W: W_, H: H_, ANCLAS: ANCH }));
+writeFileSync(join(OUTD, `${base}_data.json`), JSON.stringify({ P, W: W_, H: H_, ANCLAS: ANCH, CDET, MDET, RDET }));
 if (!FAST && !process.argv.includes("--orden")) A.auditOrExit(R_, PA, { crowd: [] });
