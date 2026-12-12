@@ -9,9 +9,8 @@
 // en Chromium con el código vivo del explorador (out/fig.js) y el caso base quieto (450 ppm a la entrada, el ventilador a
 // 45 Hz, el riego y la reposición de la operación de referencia, todo el empaque mojado): el agua del fondo, los conos de
 // los aspersores y las gotas que caen quedan quietos; las moléculas de H₂S, que solo se leen en movimiento, se quitan, y
-// las pantallas de los analizadores y del pH quedan sin cifras. El verde de la biopelícula por capa es BIO (abajo): un
-// degradado monótono que baja de la primera capa a la última, mientras el modelo del capítulo no dé el consumo de cada
-// capa (cuando lo dé, va aquí). Le pone el círculo de la pared de un canal (out/detalle.svg, de build.mjs --detalle) unido
+// las pantallas de los analizadores y del pH quedan sin cifras. El verde de la biopelícula por capa es BIO (abajo): el
+// consumo de H₂S de cada capa que da el modelo del capítulo. Le pone el círculo de la pared de un canal (out/detalle.svg, de build.mjs --detalle) unido
 // por una línea al círculo chico que marca de dónde sale, los nombres en español (rotulos.mjs) y los colores de
 // ../paleta-libro.mjs (las clases ec-* pasan a ef-*), y escribe en el libro
 // figuras/absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro.qmd, y out/libro-preview*.html para revisarla.
@@ -29,9 +28,15 @@ const LIBRO = resolve(arg('--salida', join(REPO_LIBRO, 'libro')));
 const o = (n) => join(AQUI, 'out', n);
 for (const f of ['fig.js', 'eco-libro.svg', 'eco-libro.json', 'detalle.svg', 'detalle.json']) if (!existsSync(o(f))) throw new Error(`Falta out/${f}: corra antes node build.mjs, node build.mjs --libro y node build.mjs --detalle`);
 
-// el consumo de cada capa, normalizado: de 0,9 en la primera (abajo) a 0 en la duodécima, monótono (provisional; live.js
-// lo pasa a la opacidad del velo oliva, de 0,41 a 0,05)
-const BIO = Array.from({ length: 12 }, (_, j) => 0.9 * (1 - j / 11));
+// el consumo de cada capa: la parte del H₂S que quita cada una en el modo libro del modelo del capítulo
+// (figuras/absorcion-desorcion-y-biofiltracion-de-gases/caso.json del libro, consumo_capas.libro.capas[].parte, de abajo
+// arriba), dividida por la de la capa de abajo, que es la que más consume. live.js la pasa a la opacidad del velo oliva
+// (0,05 + 0,4·BIO): 0,45 abajo y unos 0,29 arriba.
+const CASO = join(LIBRO, 'figuras', 'absorcion-desorcion-y-biofiltracion-de-gases', 'caso.json');
+if (!existsSync(CASO)) throw new Error(`Falta ${CASO}: el consumo de cada capa sale del modelo del capítulo`);
+const PARTES = JSON.parse(readFileSync(CASO, 'utf8')).consumo_capas.libro.capas.sort((a, b) => a.capa - b.capa).map((c) => c.parte);
+if (PARTES.length !== 12) throw new Error(`caso.json trae ${PARTES.length} capas, no 12`);
+const BIO = PARTES.map((p) => p / Math.max(...PARTES));
 // el caso base: lo que la página le pasa a FEco.update (prof solo mueve las moléculas, que se quitan)
 const ESTADO = { f: 45, Q: 1.21, cin: 450, cout: 182, prof: Array.from({ length: 24 }, (_, i) => Math.exp((-0.9 * (i + 0.5)) / 24)), bio: BIO, wet: 1, qrec: 170.7, qmu: 240, pH: 2.5 };
 

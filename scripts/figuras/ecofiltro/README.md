@@ -61,9 +61,9 @@ de `rotulos.mjs` y el círculo a la derecha de la torre, y escribe
 `figuras/absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro.qmd` del libro (`--salida` para otra carpeta del
 libro, `--anclas` para ver dónde caen los puntos de los rótulos). Necesita `CHROME_PATH` en la nube.
 
-El verde de cada capa del lecho es provisional: un gradiente monótono de abajo (más verde) arriba, porque el modelo
-del capítulo todavía no escribe sus datos. Cuando los escriba, `BIO` en `libro.mjs` se cambia por el consumo de cada
-capa que da el modelo.
+El verde de cada capa del lecho es el consumo de H₂S de esa capa que da el modelo del capítulo: `libro.mjs` lo lee
+de `figuras/absorcion-desorcion-y-biofiltracion-de-gases/caso.json` del libro (`consumo_capas`, modo libro) y lo
+divide por el de la capa de abajo, la que más consume. Si el modelo cambia, basta con volver a correr `libro.mjs`.
 
 ```sh
 node build.mjs --libro --audit     # la vista del libro; debe terminar en «audit passed»
