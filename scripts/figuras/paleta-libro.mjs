@@ -188,6 +188,20 @@ export const CLASES = {
   'pp-flujo': { stroke: 'azul' }, 'pp-flecha': { fill: 'azul' }, 'pp-vapor': { stroke: 'naranja' }, 'pp-vapor-p': { fill: 'naranja' },
   'pp-cota': { stroke: 'tinta-2' }, 'pp-cota-p': { fill: 'tinta-2' },
   'pp-det-fondo': { fill: 'blanco' }, 'pp-det-marco': { stroke: 'tinta-2' }, 'pp-det-marca': { stroke: 'tinta-2' }, 'pp-det-linea': { stroke: 'tinta-2' },
+  // el tramo de columna empacada (capítulo 37; «cem», porque «ce» es del condensador evaporativo): la carcasa, las
+  // artesas, las chimeneas, los sombreros, el limitador, la rejilla, los anillos, los limpiadores, la plataforma y la
+  // boca de acero inoxidable (el corte en la sombra más honda); el empaque, también de acero, con su corte en la sombra
+  // siguiente para que se separe del de la carcasa; los orificios, los huecos de las chimeneas y lo de adentro de la boca
+  // en los huecos; el líquido en los tonos del agua, que baja en el azul en chorros y gotas; el vapor en el naranja; la
+  // rotura y el círculo del detalle en la tinta
+  'cem-cut': 'acero/corte', 'cem-ss': 'acero', 'cem-paint': 'pintado', 'cem-emp-cut': 'acero/corte1', 'cem-emp-top': 'acero',
+  'cem-liq': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'cem-liq-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  'cem-orificio': { fill: 'hueco.oscuro' }, 'cem-hueco': { fill: 'hueco.medio' }, 'cem-boca-cuello': { fill: 'hueco.medio' },
+  'cem-boca-tapa': { fill: 'acero.sombras.0' },
+  'cem-chorro': { stroke: 'azul' }, 'cem-gota': { stroke: 'azul' }, 'cem-gota-d': { fill: 'azul' },
+  'cem-flujo': { stroke: 'azul' }, 'cem-flecha': { fill: 'azul' }, 'cem-vapor': { stroke: 'naranja' }, 'cem-vapor-p': { fill: 'naranja' },
+  'cem-ruptura': { stroke: 'tinta-2' }, 'cem-ruptura-marca': { stroke: 'tinta' },
+  'cem-det-fondo': { fill: 'blanco' }, 'cem-det-marco': { stroke: 'tinta-2' }, 'cem-det-marca': { stroke: 'tinta-2' }, 'cem-det-linea': { stroke: 'tinta-2' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
@@ -531,6 +545,7 @@ export const VISTAS = {
   'destilacion-continua/_columna': {},
   'vacio-azeotropos/_columna-isometrica': {},
   'columnas-de-platos/_platos-isometrica': {},
+  'columnas-empacadas/_columna-empacada': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
