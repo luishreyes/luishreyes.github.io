@@ -490,6 +490,19 @@ export const CLASES = {
   'sf-mistdot': { fill: 'agua.oscuro' }, 'sf-gas': { stroke: 'naranja' }, 'sf-sheet': { stroke: 'azul' },
   'sf-drop': { fill: 'agua.oscuro', stroke: 'azul' }, 'sf-esc': { stroke: 'alerta' },
   '.sf-dial .sf-tick': { stroke: 'guia' }, 'sf-needle': { stroke: 'alerta' }, 'sf-redarc': { stroke: 'alerta' }, 'sf-hub': { fill: 'tinta' },
+  // el ecofiltro (capítulo 39; sus ec-* pasan a ef-* en ecofiltro/libro.mjs): la cavidad de la torre seca y su corte, el
+  // empaque y la malla en el acero, el pedestal de concreto; la biopelícula, un velo oliva sobre cada capa del lecho (su
+  // opacidad la da el consumo de la capa); el agua del fondo, las gotas y los conos del riego en el azul del agua; la
+  // ventana del ventilador A en los grises de los huecos. En el círculo: la lámina, la biopelícula, la película de agua,
+  // el gas en el naranja del vapor y la flecha del H₂S en la tinta
+  'ef-cav': 'acero/fondo', 'ef-cutface': 'acero/corte', 'ef-concrete': 'concreto', 'ef-pack': 'acero', 'ef-mesh': 'acero',
+  'ef-glass': 'vidrio', 'ef-scr': { fill: 'tinta', stroke: 'tinta' }, 'ef-bio': { fill: 'oliva' },
+  'ef-liqface': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'ef-liqtop': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  'ef-drop': { fill: 'azul' }, 'ef-cone': { fill: 'azul' }, 'ef-fanin': { fill: 'tinta' }, 'ef-shroud': { fill: 'tinta-2', stroke: 'guia' },
+  'ef-blade': { stroke: 'eje' }, 'ef-hubd': { fill: 'guia', stroke: 'eje' }, 'ef-hubc': { fill: 'eje' }, 'ef-float': { fill: 'alerta', stroke: 'tinta' },
+  'ef-lamina': 'acero', 'ef-biopel': 'biopelicula', 'ef-pelicula': 'agua', 'ef-celula': { fill: 'oliva' },
+  'ef-h2s': { stroke: 'tinta' }, 'ef-h2s-p': { fill: 'tinta' }, 'ef-h2s-cola': { stroke: 'tinta' }, 'ef-gas': { stroke: 'naranja' }, 'ef-gas-p': { fill: 'naranja' },
+  'ef-det-fondo': { fill: 'blanco' }, 'ef-det-marco': { stroke: 'tinta-2' }, 'ef-det-marca': { stroke: 'tinta-2' }, 'ef-det-linea': { stroke: 'tinta-2' },
   // equipos de molienda y tamizadora (estos van en estilo/anatomia-molienda.css)
   'ml-cast': 'fundicion', 'ml-steel': 'acero', 'ml-conc': 'concreto', 'ml-motor': 'pintado', 'ml-gear': 'fundicion', 'ml-screen': 'acero',
   'ml-inside': 'acero/fondo', 'ml-belt': 'caucho', 'ml-cutface': { fill: 'acero.sombras.0', stroke: 'guia' },
@@ -547,6 +560,11 @@ PIEZAS.flash = [
   [/^(pcv|lcv|fcv)\.(body|bonnet|bflange|yoke\d|ytop)$/, 'fundicion'], [/^psv\.(pad|neck|body|bonnet|elbow)$/, 'fundicion'],
   [/^(steam\.valve\.(body|bonnet)|steam\.tee|sight\.(body|boss)|lg\.valve\d|p1\.tee|tf\.tee)$/, 'fundicion'],
 ];
+// el ecofiltro: los ventiladores y sus motores pintados, las compuertas y las válvulas de fundición
+PIEZAS.ecofiltro = [
+  [/^fan[AB]\.(scroll|cradle|skid|bell|hub|mbell|mframe|mfan|tbox|mped|dflange)$/, 'pintado'], [/^(fcv\.(dia[LFU]|vent)|ps\.jbox|tk\.phbox|at[12]\.box)$/, 'pintado'],
+  [/^(dmp[AB]\.body|fcv\.(body|bonnet|bflange|yoke\d|ytop)|ris\.(gv\.body|gv\.bonnet|cv|cv\.cap))$/, 'fundicion'],
+];
 const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
   'agitacion/_impulsores': {},
@@ -599,6 +617,7 @@ export const VISTAS = {
   'reduccion-de-tamano/_molino-mart': { capa: true },
   'reduccion-de-tamano/_molino-rod': { capa: true },
   'destilacion-flash/_sistema-isometrico': { piezas: PIEZAS.flash },
+  'absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro': { piezas: PIEZAS.ecofiltro },
   'destilacion-por-lotes/_alambique': {},
   'destilacion-por-lotes/_alambique-columna': {},
   'sedimentacion-y-decantacion/_clarificador-placas': {},

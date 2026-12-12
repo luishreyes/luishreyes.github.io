@@ -16,6 +16,11 @@
    Corte: la torre va abierta por el plano vertical de su eje que mira al
    lector; el resto va entero, detrás de ese plano.
    Unidades: 1 = 1 cm. z hacia arriba.
+   Uso: node build.mjs [--audit] [--fast] [--libro] [--detalle] · --js
+   --libro: la vista del libro (capítulo 39), con la persona de referencia de 1,75 m (../persona.mjs) junto al TK-103 y
+   las anclas de los rótulos; escribe aparte out/eco-libro.svg y .json, que lee libro.mjs. Sin --libro, la salida es la
+   del explorador, byte por byte.
+   --detalle: el círculo del libro (detalle.mjs): la pared de un canal del empaque; escribe out/detalle.svg y .json.
    ==================================================================== */
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +33,8 @@ const { tubePieces, tubeSvg } = await import(KIT + "/kit/tube.mjs");
 const A = await import(KIT + "/kit/audit.mjs");
 const X = await import(join(HERE, "xprism.mjs"));
 const GEO = await import(join(HERE, "geo.mjs"));
-const FAST = process.argv.includes("--fast");
+const FAST = process.argv.includes("--fast"), LIBRO = process.argv.includes("--libro");
+if (process.argv.includes("--detalle")) { await import(join(HERE, "detalle.mjs")); process.exit(0); }
 const strip = (n) => readFileSync(join(HERE, n), "utf8").replace(/^export /gm, "");
 const bundle = (data) => "/* ecofiltro en isométrico: generado por build.mjs */\nvar EC_DATA = " + data + ";\nvar FEco = (function () {\n" + strip("xprism.mjs") + strip("geo.mjs") + readFileSync(join(HERE, "live.js"), "utf8") + "\nreturn FEco;\n})();\n";
 const preview = (svg) => k.pageHtml({ title: "Ecofiltro", theme: "light", width: 980, body: `<style>${readFileSync(join(HERE, "ec.css"), "utf8")}</style><div class="iso-stage" id="ecFig">${svg}</div>`, script: readFileSync(join(HERE, "out", "fig.js"), "utf8") + readFileSync(join(HERE, "drive_test.js"), "utf8") });
@@ -45,6 +51,10 @@ const COL = FX.COL, IN = FX.IN, BED = FX.BED, SP = FX.SPRAY, MI = FX.MIST, OUT =
 
 const EXT = [[-1010, -150, 120], [-930, -200, 0], [-930, -100, 0], [-880, -150, 340], [-700, 90, 0], [-430, 110, 0], [0, -170, 0], [TH(160, 0, 0)[0], TH(160, 0, 0)[1], 0], [TH(-160, 0, 0)[0], TH(-160, 0, 0)[1], 0],
   [0, -60, D2.z1 + D2.hd + 30], [500, -60, 1200], [500, -470, 0], [480, -494, 220], [136, -560, 0], [0, 0, 1090], [TH(160, 0, 1030)[0], TH(160, 0, 1030)[1], 1030]];
+// solo la vista del libro (--libro) lleva a la persona de referencia: de pie en el piso, junto al TK-103, del lado de la
+// torre, donde trabajaría quien revisa la bomba sumergible; EC_PER="x,y,rumbo" la mueve (cm y grados desde +x hacia +y)
+const PERSONA = { x: 57, y: -372, rumbo: -49, ...(process.env.EC_PER ? Object.fromEntries(["x", "y", "rumbo"].map((kk, i) => [kk, Number(process.env.EC_PER.split(",")[i])])) : {}) };
+if (LIBRO) EXT.push([PERSONA.x - 16, PERSONA.y - 16, 0], [PERSONA.x + 16, PERSONA.y + 16, 0], [PERSONA.x, PERSONA.y, 184]);
 const P = k.fitProjection(EXT, W, H, { pad: 10, azimuth: AZ, elevation: EL });
 const C = X.xCam(P);
 const at = (p) => k.iso(p, P);
@@ -535,6 +545,34 @@ const AT1 = analyzer("at1", [AT1X, FY, HDR.z], HDR.r, "dis.hdr");
 const AT2 = analyzer("at2", [340, OY, D2.z1 - 26], HDR.r, "out.duct");
 const scr = (a) => planeM(a.face, XD, [0, 0, -1]);
 
+/* ====================================================================
+   7 · solo en la vista del libro (--libro): la persona de referencia y las anclas de los rótulos
+   ==================================================================== */
+// La torre mide más de 11 m con el D-102: va la persona de 1,75 m, no la mano. Va aquí y no en geo.mjs, que también
+// corre en la página del explorador (que no la lleva).
+let ANCLAS = null, CDET = null;
+if (LIBRO) {
+  const { personaDePie } = await import(join(HERE, "../persona.mjs"));
+  const per = personaDePie({ P, pie: [PERSONA.x, PERSONA.y, 0], rumbo: PERSONA.rumbo, mm: 0.1, adelante: "der" });
+  per.shapes.forEach(record);
+  put("persona", per.ref, per.svg, per.shapes);
+  const fr = (c, Rv, z) => addv([c[0], c[1], z], G.unit3([HV[0], HV[1], 0]), Rv);   // en la superficie, de cara al lector
+  const [l6a, l6b] = GEO.layerZ(6), [l9a, l9b] = GEO.layerZ(11);
+  CDET = TH(80, 0, (l6a + l6b) / 2);   // el círculo de detalle sale de la cara del lecho, en una capa de láminas paralelas al corte
+  ANCLAS = {
+    PERSONA: per.anclas.PECHO, CABEZA: per.anclas.CABEZA,
+    TORRE: TH(-96, -40, topOut(Math.hypot(96, 40))), ENTRADA: [-RO - 9, 0, IN.z + IN.r + 1.2], LECHO: TH(-90, 0, (l9a + l9b) / 2),
+    PARRILLA: TH(-96, 0, GR.z0 + 8), SUJECION: TH(-120, -20, HO_.z1), ASPERSORES: TH(GEO.nozzleU(1), SP.h, SP.z + SP.r),
+    NIEBLA: TH(-110, 0, (MI.z0 + MI.z1) / 2), SUMIDERO: TH(-100, 0, (Z0 + FX.SUMP.lev) / 2),
+    D101: fr(D1C, D1.R, 86), FANA: [FA - 70, FY + 88, 16], FANB: [FB, FY + FW / 2 + 56, FZ + 8],
+    SUCCION: [D1.x + 70, SUC.y, SUC.z + SUC.r], DESCARGA: [(fB.xo + fA.xo) / 2, FY, HDR.z + HDR.r],
+    D102: fr([OX, OY, 0], D2.R, (D2.z0 + D2.z1) / 2), SALIDA: [440, OY, D2.z1 - 26 + HDR.r],
+    SELLO: along(RO + 90, 30 - LIQ.r), TK103: fr(TKC, TK.R, 40), PS101: [PS[0] + 9, PS[1] - 10, ROOF + 12],
+    ROTAMETRO: addv(RS((RM0 + RM1) / 2), RMN, 4.2), FCV: [330, MUY, fcv.top - 6], PURGA: [TK.x + 150 - 2.4, TK.y + 1.4, 72],
+    AT1: [AT1X, FY + 6, HDR.z + HDR.r + 30], AT2: [340, OY + 6, D2.z1 - 26 + HDR.r + 30],
+  };
+}
+
 /* ---------- orden y salida (primera parte) ---------- */
 if (!FAST) A.settle(R_, P);
 if (!FAST) R_.items.sort((a, b) => a.key - b.key);
@@ -561,12 +599,18 @@ const groups = R_.items.map((item, index) => `<g class="it" data-name="${item.na
 const svg = k.figureSvg({ width: W, height: H, label: "El ecofiltro en isométrico: la torre E-101 abierta por el plano de su eje, con la entrada de gas, la rejilla de soporte, el lecho de empaque estructurado en capas, la rejilla de sujeción, los aspersores y el eliminador de niebla; a la izquierda el demister D-101 y los ventiladores V-101 A y B; a la derecha el tanque TK-103 con la bomba sumergible PS-101; arriba el demister D-102", body: [`<g class="ec-items">${groups.join("")}</g>`] });
 const DATA = { P, W, H, AZ, EL, T, HV, NOZ, LAYERS: LAYER_POLY.length, RM: { c: [PS[0], PS[1]], z0: RM0 + 6, z1: RM1 - 6, n: RMN }, FCV: { stem: fcv.stem, nrm: fcv.nrm, z0: fcv.z0, z1: fcv.z1 } };
 mkdirSync(join(HERE, "out"), { recursive: true });
+if (LIBRO) {
+  // la vista del libro va aparte: el SVG, el código vivo y la vista previa del explorador no se tocan
+  writeFileSync(join(HERE, "out", "eco-libro.svg"), svg.replace("<svg ", '<svg id="ecSvg" '));
+  writeFileSync(join(HERE, "out", "eco-libro.json"), JSON.stringify({ ...DATA, anclas: ANCLAS, CDET }));
+} else {
 writeFileSync(join(HERE, "eco_data.json"), JSON.stringify(DATA));
 writeFileSync(join(HERE, "out", "fig.svg"), svg.replace("<svg ", '<svg id="ecSvg" '));
 writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS + "\n" + readFileSync(join(HERE, "ec.css"), "utf8"));
 writeFileSync(join(HERE, "out", "fig.js"), bundle(JSON.stringify(DATA)));
 writeFileSync(join(HERE, "preview.html"), preview(svg.replace("<svg ", '<svg id="ecSvg" ')));
 writeFileSync(join(HERE, "preview_static.html"), k.pageHtml({ title: "Ecofiltro", theme: "light", width: 980, body: `<style>${readFileSync(join(HERE, "ec.css"), "utf8")}</style><div class="iso-stage" id="ecFig">${svg}</div>`, script: "" }));
+}
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));
 /* la torre cuenta como «varilla» para el audit solo por ser alta (L > 4 R); los ramales de los aspersores terminan
    adentro de su corte, contra la pared de atrás, a propósito. Se miraron y se leen claros. */

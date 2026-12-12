@@ -32,6 +32,9 @@ reducido todo queda quieto en su valor.
 | `drive_test.js` | Caso fijo para `preview.html` (`?f=45&wet=1&t=s`). |
 | `ec.css` | Corte, concreto, empaque, malla, vidrio, ventana del ventilador, pantallas y lo vivo. El tema blueprint va en el explorador. |
 | `splice.mjs` | Reinserta `out/` en el HTML publicado, entre los marcadores `ECO_*_START/END`. |
+| `detalle.mjs` | El círculo de detalle del libro (`--detalle`): la pared de un canal del empaque, ampliada. |
+| `rotulos.mjs` | Los nombres de las piezas en la vista del libro y en el círculo, y el texto alternativo. |
+| `libro.mjs` | Arma la vista del libro con los rótulos y el círculo, y escribe su `.qmd`. |
 
 ```sh
 node build.mjs --audit     # settle + audit; debe terminar en «audit passed»
@@ -39,3 +42,32 @@ node build.mjs --fast      # sin ordenar ni auditar, para mirar la geometría
 node build.mjs --js        # solo el código en vivo, el CSS y la vista previa (necesita un build previo)
 node splice.mjs            # mete la figura nueva en public/.../Explorador_Ecofiltro.html
 ```
+
+## La vista del libro
+
+`node build.mjs --libro --audit` saca la figura quieta en el caso del curso (45 Hz, riego completo), con la persona
+de referencia (`personaDePie()`, 1,75 m) de pie junto al TK-103, donde trabaja quien revisa la bomba. Escribe solo
+`out/eco-libro.svg` y `out/eco-libro.json`: la proyección cambia porque el encuadre incluye a la persona, así que el
+SVG del explorador, su código y lo que ve `splice.mjs` no cambian (`node build.mjs --audit` sin `--libro` da los
+mismos archivos, byte por byte).
+
+`node build.mjs --detalle --audit` arma el círculo: dos láminas corrugadas con la biopelícula (espesor ilustrativo,
+con sus células), la película de agua, el gas que sale del canal y la flecha del H₂S que cruza las capas. Escribe
+`out/detalle.svg` y `out/detalle.json`.
+
+`node libro.mjs` abre la figura en Chromium con `live.js` en un estado fijo, quita las moléculas, las gotas y las
+pantallas, pasa las clases `ec-*` a `ef-*`, la pinta con la paleta del libro (`paleta-libro.mjs`), pone los rótulos
+de `rotulos.mjs` y el círculo a la derecha de la torre, y escribe
+`figuras/absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro.qmd` del libro (`--salida` para otra carpeta del
+libro, `--anclas` para ver dónde caen los puntos de los rótulos). Necesita `CHROME_PATH` en la nube.
+
+El verde de cada capa del lecho es provisional: un gradiente monótono de abajo (más verde) arriba, porque el modelo
+del capítulo todavía no escribe sus datos. Cuando los escriba, `BIO` en `libro.mjs` se cambia por el consumo de cada
+capa que da el modelo.
+
+```sh
+node build.mjs --libro --audit     # la vista del libro; debe terminar en «audit passed»
+node build.mjs --detalle --audit   # el círculo; debe terminar en «audit passed»
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --salida ../../../../libro-operaciones-unitarias/libro
+```
+
