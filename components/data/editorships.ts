@@ -40,8 +40,7 @@ export const editedBooksData: EditedBook[] = [
     year: 2027,
     inPress: { en: 'In press, out in February 2027', es: 'En prensa, sale en febrero de 2027' },
     editors: ['Luis H. Reyes', 'Andrea Sánchez-Camargo', 'Felipe Reinoso-Carvalho', 'Juan C. Cruz'],
-    // The publisher's cover, cut above the editors' names: the preliminary cover still prints
-    // placeholder names. Replace it with the final cover when the book comes out.
+    // The front of the final cover (Academic Press, Dec 2026), without the bleed.
     cover: '/images/books/customer-centered-food.jpg',
     pages: 395,
     chapters: 17,
