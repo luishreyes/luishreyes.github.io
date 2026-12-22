@@ -1,4 +1,4 @@
-/* El molino de rodillos dobles (600 × 400 mm): dos rodillos de 60 cm con sus ejes en chumaceras sobre las vigas de un
+/* La trituradora de rodillos dobles (600 × 400 mm): dos rodillos de 60 cm con sus ejes en chumaceras sobre las vigas de un
    bastidor de cuatro patas, el rodillo de la derecha flotante sobre su placa deslizante con los resortes de alivio
    contra un tope, la carcasa con la tolva que baja hasta la boca entre los rodillos, la caja de producto abajo y, del
    lado de atrás, las poleas con sus correas a dos motores sobre sus bases, a la altura de los ejes. La tapa lateral de adelante de la carcasa va quitada: se ven
@@ -147,5 +147,5 @@ export function build(K) {
   ENDS.motor = [126, -106, 120];
 
   const data = { ends: ENDS, s: J.s, zc: ZC, W2, R, XC, segs, nv, occl };
-  return { data, label: "Molino de rodillos dobles en isométrico, con la tapa lateral de adelante quitada: los dos rodillos en sus chumaceras sobre el bastidor, el rodillo flotante con sus resortes de alivio, la carcasa con la tolva, la caja de producto y las correas a los dos motores" };
+  return { data, label: "Trituradora de rodillos dobles en isométrico, con la tapa lateral de adelante quitada: los dos rodillos en sus chumaceras sobre el bastidor, el rodillo flotante con sus resortes de alivio, la carcasa con la tolva, la caja de producto y las correas a los dos motores" };
 }

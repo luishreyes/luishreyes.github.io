@@ -1,7 +1,7 @@
 /* ====================================================================
    Los equipos de molienda en isométrico (skill anatomy), para la pestaña
    «Equipo en operación» del Explorador de molienda y tamizado: molino de
-   bolas, trituradora de mandíbulas, molino de rodillos y molino de
+   bolas, trituradora de mandíbulas, trituradora de rodillos y molino de
    martillos. Cada uno es una máquina real abierta por un plano que deja
    ver su cámara de molienda; en ese plano la página pinta las partículas
    de la simulación del explorador (MillAnim) y mueve el mecanismo con

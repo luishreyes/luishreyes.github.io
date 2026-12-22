@@ -13,7 +13,7 @@ cinco equipos del explorador, cada uno una máquina real abierta para ver por de
   entre sus asientos con las lainas de ajuste, varilla de tensión con su resorte, chumacera y volante con canales,
   correas al motor sobre su base deslizante y banda de descarga. Se quita la placa lateral de adelante (con su chumacera,
   su volante y la punta del eje);
-- **molino de rodillos dobles**, 600 × 400 mm (`rod.mjs`): dos rodillos en chumaceras sobre un bastidor de cuatro patas,
+- **trituradora de rodillos dobles**, 600 × 400 mm (`rod.mjs`): dos rodillos en chumaceras sobre un bastidor de cuatro patas,
   el de la derecha flotante sobre su placa deslizante con los resortes de alivio contra un tope, carcasa con la tolva
   hasta la boca, caja de producto y, atrás, poleas con correas a dos motores a la altura de los ejes. Se quita la tapa
   lateral de adelante de la carcasa;
