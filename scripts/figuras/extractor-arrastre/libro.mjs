@@ -2,6 +2,7 @@
 // (Arrastre de vapor):
 //
 //   node build.mjs --audit && node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/arrastre-de-vapor/_extractor.qmd con el SVG del skill anatomy y los rótulos (línea y punto, como el
 // filtro de arena y el florentino), y out/libro-preview.html para revisarla en el navegador (con estilo/anatomia.css
@@ -14,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -72,6 +74,45 @@ const RS = [
   ['VAPOR_END', 'Vapor vivo de la caldera', 600, 680, 'der'],
   ['DISTRIBUIDOR', 'Distribuidor de vapor', 600, 718, 'der'],
 ];
+// La lámina de la edición en inglés (--lamina)
+const ROTULOS_EN = [
+  ['PSV', 'Safety valve', 120, 62, 'izq'],
+  ['TAPA', 'Quick-closing lid', 120, 196, 'izq'],
+  ['ESPACIO', 'Room for\nswelling', 120, 268, 'izq'],
+  ['CANASTA', 'Basket with\nthe peel', 120, 352, 'izq'],
+  ['AISLAMIENTO', 'Insulation', 120, 440, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 26, 640, 'izq'],
+  ['TRAMPA', 'Drain with trap', 172, 870, 'der'],
+  ['CUELLO', 'Gooseneck,\nto the condenser', 600, 40, 'der'],
+  ['TERMOMETRO', 'Outlet thermometer', 600, 100, 'der'],
+  ['MANOMETRO', 'Pressure gauge', 600, 150, 'der'],
+  ['TERMOPARES', 'Bed thermocouples', 600, 500, 'der'],
+  ['REJILLA_TOP', 'Grid', 600, 606, 'der'],
+  ['XV', 'On-off valve', 600, 640, 'der'],
+  ['VAPOR_END', 'Steam from the boiler', 600, 680, 'der'],
+  ['DISTRIBUIDOR', 'Steam distributor', 600, 720, 'der'],
+];
+const DESCRIPCION_EN = 'A direct steam extraction vessel, in isometric and cut open: one of the four of a battery. ' +
+  'An upright stainless steel vessel 1.8 m in diameter, insulated with mineral wool under a sheet metal jacket, with elliptical heads, on four legs; the half facing the reader is removed between the bottom head and the top edge of the insulation. ' +
+  'Inside, a basket with a perforated bottom, the grid, holds 2.0 m of shredded orange peel; the peel is left in the back left quarter, and in the back right quarter it is removed down to the grid to show three thermowells that enter the bed at three heights. ' +
+  'Above the peel there is an empty space up to the lid, for the swelling of the charge. ' +
+  'Under the grid, the plenum, with a perforated ring, the steam distributor. ' +
+  'Steam from the boiler enters from the right through an on-off valve; white arrows show it leaving the ring, rising through the peel, and leaving at the top. ' +
+  'The lid is held by twelve C-clamps with T-handles and carries the safety valve, a pressure gauge, and the gooseneck to the condenser, with its thermometer. ' +
+  'From the bottom, the drain passes a valve, a strainer, and a float trap and discharges into a funnel over the floor drain. ' +
+  'A person 1.75 m tall stands by the trap for scale.';
+if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
+    cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
+    estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [k.iso(ANCLAS[a], P), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/32/extraction-vessel.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
+}
+
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
 for (const [a, t, tx, ty, lado] of RS) {
   if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);

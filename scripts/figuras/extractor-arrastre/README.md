@@ -26,6 +26,7 @@ Las medidas del caso y de qué fuente sale cada pieza están en el repositorio d
 node build.mjs --audit        # unos 2 minutos (1½ del orden); debe terminar en «audit passed»
 node build.mjs --fast         # sin orden ni audit: para mirar la geometría (no deja el SVG en orden)
 node libro.mjs                # --salida ../../../../libro-operaciones-unitarias/libro (por defecto)
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés, en/figuras/32/extraction-vessel.svg (con ../lamina-libro.mjs)
 node libro.mjs --anclas       # imprime dónde cae cada ancla, para acomodar los rótulos
 EX_ITEM="pieza" node build.mjs   # lista todo lo que se cruza con una pieza en pantalla (lento)
 EX_PAIRS="pieza" node build.mjs  # los pares del orden de una pieza, con el área en que va delante cada una
