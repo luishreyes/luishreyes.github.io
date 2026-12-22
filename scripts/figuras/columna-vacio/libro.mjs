@@ -3,6 +3,7 @@
 //
 //   node build.mjs --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/vacio-azeotropos/_columna-isometrica.qmd en el libro: la vista con los rótulos (línea y punto, como las
 // demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con --anclas, una página
@@ -10,12 +11,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const VISTA = 'vacio-azeotropos/_columna-isometrica';
+// el repositorio del libro, al lado de este (en la nube va con mayúscula)
+const REPO_LIBRO = ['../../../../libro-operaciones-unitarias', '../../../../Libro-operaciones-unitarias'].map((r) => join(AQUI, r)).find((r) => existsSync(r)) || join(AQUI, '../../../../libro-operaciones-unitarias');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
 const KIT = fileURLToPath(new URL('../../../.claude/skills/anatomy', import.meta.url));
 const k = await import(KIT + '/kit/iso-kit.mjs');
@@ -47,7 +51,15 @@ function contorno(svg) {
 }
 const CAJA = contorno(CUERPO.replace(/<defs>[\s\S]*?<\/defs>/g, ''));
 
+// en la lámina, a 428 pt, los trazos entre las facetas del líquido de los visores tapan su color: se quitan
+const sinTrazos = (t) => t.replace(/<g class="iso-solid cv-visor-liq"[\s\S]*?<\/g>/g, (g) => g.replace(/<path class="iso-line[^>]*\/>/g, ''));
+
 if (process.argv.includes('--anclas')) anclas();
+else if (process.argv.includes('--lamina')) await lamina({
+  k, vista: VISTA, cuerpo: sinTrazos(CUERPO), estilo: estiloDe(FIG.svg), caja: CAJA, descripcion: DESCRIPCION_EN,
+  rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]),
+  salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/35/vacuum-column.svg'))), fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+});
 else libro();
 
 /* las anclas, para acomodar los rótulos */
@@ -82,7 +94,7 @@ function rotulado(lista, { letra, anchoMin = 0 }) {
   return { trazos, caja: [Math.floor(bx0 - 10), Math.floor(by0 - 8), Math.ceil(bx1 + 10), Math.ceil(by1 + 10)] };
 }
 function libro() {
-  const LIBRO = resolve(arg('--salida', join(AQUI, '../../../../libro-operaciones-unitarias/libro')));
+  const LIBRO = resolve(arg('--salida', join(REPO_LIBRO, 'libro')));
   const DEST = join(LIBRO, 'figuras/vacio-azeotropos');
   const LETRA = 22;
   const { trazos, caja } = rotulado(ROTULOS, { letra: LETRA });

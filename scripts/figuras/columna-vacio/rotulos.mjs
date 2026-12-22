@@ -42,3 +42,40 @@ export const ROTULOS = [
 ];
 
 export const DESCRIPCION = 'Columna empacada de rectificación por lotes al vacío en isométrico, con una persona de 1,75 m como escala. El calderín, con su chaqueta de agua caliente y el residuo al final del lote, y el cuerpo de la columna van cortados por el plano de su eje: adentro se ven la rejilla de soporte, las cinco secciones de empaque estructurado de gasa, el retenedor y el distribuidor de plato con chimeneas. Arriba, la línea de vapor con el transmisor de presión lleva el vapor al condensador horizontal de agua helada, sobre su estructura; debajo, el divisor de reflujo devuelve el reflujo a la columna y manda el destilado al múltiple de los tres recibos de los cortes (cabeza, corazón y cola). Un múltiple de vacío une los recibos con la trampa fría, que recibe también el venteo del condensador y va a la bomba de vacío.';
+
+// La lámina de la edición en inglés (libro.mjs --lamina) lleva menos rótulos.
+export const ROTULOS_EN = [
+  // a la izquierda, de arriba abajo
+  ['VAPOR_LINEA', 'Vapor line', 400, 78, 'izq'],
+  ['PT', 'Pressure\ntransmitter', 268, 236, 'izq'],
+  ['DISTRIBUIDOR', 'Liquid\ndistributor', 268, 392, 'izq'],
+  ['RETENEDOR', 'Bed limiter', 268, 462, 'izq'],
+  ['EMPAQUE', 'Structured\npacking', 268, 520, 'izq'],
+  ['SOPORTE', 'Support grid', 268, 604, 'izq'],
+  ['CALDERIN', 'Pot', 236, 706, 'izq'],
+  ['TERMOPOZO', 'Thermowell', 236, 756, 'izq'],
+  ['CHAQUETA_B', 'Hot-water\njacket', 236, 806, 'izq'],
+  ['NIVEL', 'Residue', 236, 890, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 92, 676, 'izq'],
+  ['RESIDUO_VALV', 'Residue outlet', 330, 1120, 'izq'],
+  // entre la columna y la estructura del condensador
+  ['REFLUJO_ENTRA', 'Reflux line', 440, 420, 'der'],
+  ['AISLAMIENTO', 'Insulation', 440, 530, 'der'],
+  ['ROMPE', 'Vacuum\nbreaker', 474, 592, 'der'],
+  ['MULTIPLE', 'Distillate\nmanifold', 528, 742, 'izq'],
+  // a la derecha, de arriba abajo
+  ['CONDENSADOR', 'Condenser', 690, 160, 'der'],
+  ['AGUA_HELADA_ENTRA', 'Chilled water', 990, 290, 'der'],
+  ['DIVISOR', 'Reflux divider', 990, 372, 'der'],
+  ['VENTEO', 'Vent line', 990, 520, 'der'],
+  ['DESTILADO', 'Distillate line', 990, 588, 'der'],
+  ['GLICOL', 'Cold glycol', 990, 674, 'der'],
+  ['MULT_VACIO', 'Vacuum manifold', 990, 742, 'der'],
+  ['TRAMPA', 'Cold trap', 990, 812, 'der'],
+  ['A_BOMBA', 'To the\nvacuum pump', 990, 940, 'der'],
+  // abajo, los tres recibos
+  ['REC0', 'Heads\nreceiver', 470, 1186, 'der'],
+  ['REC1', 'Hearts\nreceiver', 630, 1186, 'der'],
+  ['REC2', 'Tails\nreceiver', 790, 1186, 'der'],
+];
+export const DESCRIPCION_EN = 'A packed column for batch rectification under vacuum, in isometric, with a 1.75 m person as the scale. The pot, with its hot-water jacket and the residue at the end of the batch, and the shell of the column are cut by the plane of their axis: inside are the support grid, five sections of structured gauze packing, the bed limiter, and the liquid distributor with its chimneys. Above, the vapor line, with the pressure transmitter, takes the vapor to a horizontal condenser cooled with chilled water on its own frame; under it, the reflux divider returns the reflux to the column and sends the distillate to the manifold of three receivers for the heads, the hearts, and the tails. A vacuum manifold joins the receivers to the cold trap, which also takes the vent of the condenser and leads to the vacuum pump.';
