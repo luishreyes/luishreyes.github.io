@@ -2159,7 +2159,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       }
       return { intro: 'La bomba toma el líquido del tanque de succión y lo sube al destino. El cálculo busca el caudal en el que la bomba da justo la cabeza que pide la línea, y lo que eso cuesta en potencia.',
         pasos: pasos,
-        libro: [L('sec-bombas-curva-sistema', 'Sección 11.6, La curva del sistema y el punto de operación'), L('exm-punto', 'Ejemplo 11.5, el punto de operación del caso'), L('exm-manometros', 'Ejemplo 11.1, la cabeza con dos manómetros'), L('exm-potencia', 'Ejemplo 11.2, la potencia de la bomba del caso'), L('sec-bombas-dentro', 'Sección 11.3, La centrífuga por dentro')] };
+        libro: [L('sec-bombas-curva-sistema', 'Sección 11.6, La curva del sistema y el punto de operación'), L('exm-punto', 'Ejemplo 11.5, el punto de operación del caso'), L('exm-manometros', 'Ejemplo 11.1, la cabeza a partir de dos manómetros'), L('exm-potencia', 'Ejemplo 11.2, la potencia de la bomba del caso'), L('sec-bombas-dentro', 'Sección 11.3, La centrífuga por dentro')] };
     }
   };
 
@@ -2198,7 +2198,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     },
     figuras: [figLienzo('La bomba por dentro'), TRI],
     calculo: function (r) {
-      if (!r.op) return { intro: 'Sin punto de operación no hay flujo por el impulsor.', pasos: [{ titulo: 'Sin flujo', texto: 'La bomba no vence la cabeza estática de la línea. Cambie la velocidad, el impulsor o la línea.' }], libro: [L('sec-bombas-euler', 'Sección 11.4, Por qué una centrífuga da cabeza')] };
+      if (!r.op) return { intro: 'Sin punto de operación no hay flujo por el impulsor.', pasos: [{ titulo: 'Sin flujo', texto: 'La bomba no vence la cabeza estática de la línea. Cambie la velocidad, el impulsor o la línea.' }], libro: [L('sec-bombas-euler', 'Sección 11.4, La cabeza de una centrífuga')] };
       var t = r.tri, pw = r.pw, qw = r.op.q1 / r.hi.CQ, Hr = pw.H(qw), HthI = t.u2 * t.cu2inf / G, cot = 1 / Math.tan(REF.beta2 * Math.PI / 180);
       return {
         intro: 'El impulsor le cambia al líquido su momento angular. El cálculo arma los triángulos de velocidad a la salida, con la ecuación de Euler da la cabeza que el impulsor le entrega al líquido y compara esa cabeza con la que la bomba da de verdad.',
@@ -2233,7 +2233,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
             fuente: 'La entrada es del explorador: un ojo de ' + num(pw.D1 * 1000, 0) + ' mm con un cubo de ' + num(pw.dh * 1000, 0) + ' mm, el radio medio en 0,45 veces el diámetro del ojo y el álabe con el ángulo del flujo en el caudal sin choque del modelo.',
             libro: L('fig-triangulos', 'Libro, figura 11.4') }
         ],
-        libro: [L('sec-bombas-euler', 'Sección 11.4, Por qué una centrífuga da cabeza'), L('exm-euler', 'Ejemplo 11.3, la cabeza desde el impulsor'), L('fig-triangulos', 'Figura 11.4, los triángulos de velocidad'), L('fig-por-dentro', 'La bomba por dentro, en el libro')]
+        libro: [L('sec-bombas-euler', 'Sección 11.4, La cabeza de una centrífuga'), L('exm-euler', 'Ejemplo 11.3, la cabeza de la bomba del caso, desde el impulsor'), L('fig-triangulos', 'Figura 11.4, los triángulos de velocidad'), L('fig-por-dentro', 'La bomba por dentro, en el libro')]
       };
     }
   };
@@ -2373,7 +2373,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         libro: L('fig-regulacion', 'Libro, figura 11.7') });
       return { intro: 'La bomba del caso pasa más de lo que pide la línea. El cálculo compara tres maneras de llevarla al caudal de diseño: quemar la cabeza que sobra en la válvula, bajar la velocidad o recortar el impulsor.' + (n > 1 ? ' Con dos bombas, las potencias son de las dos.' : ''),
         pasos: pasos,
-        libro: [L('sec-bombas-regulacion', 'Sección 11.7, Cómo mover el punto de operación'), L('exm-afinidad', 'Ejemplo 11.6, la bomba del caso a 3500 r/min'), L('exm-recorte', 'Ejemplo 11.7, recortar el impulsor'), L('tbl-regulacion', 'Tabla 11.7, lo que cuesta cada manera')] };
+        libro: [L('sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación'), L('exm-afinidad', 'Ejemplo 11.6, la bomba del caso a 3500 r/min'), L('exm-recorte', 'Ejemplo 11.7, recorte del impulsor del caso para 25 m³/h'), L('tbl-regulacion', 'Tabla 11.7, lo que cuesta cada manera')] };
     }
   };
 
@@ -2435,7 +2435,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         libro: L('sec-bombas-arreglos', 'Libro, sección 11.8') });
       if (!pasos.length) pasos.push({ titulo: 'Sin cruce', texto: 'Ningún arreglo vence la línea con esta bomba.' });
       return { intro: 'Una segunda bomba igual puede ir al lado de la primera o detrás de ella. El cálculo arma la curva de cada arreglo, la cruza con la de la línea y mira dónde queda cada bomba en su curva.', pasos: pasos,
-        libro: [L('sec-bombas-arreglos', 'Sección 11.8, Bombas en serie y en paralelo'), L('exm-arreglos', 'Ejemplo 11.8, una, dos en paralelo, dos en serie'), L('fig-serie-paralelo', 'Figura 11.8, los arreglos en el sistema del caso')] };
+        libro: [L('sec-bombas-arreglos', 'Sección 11.8, Bombas en serie y en paralelo'), L('exm-arreglos', 'Ejemplo 11.8, una bomba, dos en paralelo y dos en serie'), L('fig-serie-paralelo', 'Figura 11.8, los arreglos en el sistema del caso')] };
     }
   };
 
@@ -2511,7 +2511,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         res: b.tmax == null ? 'Con esta succión ninguna temperatura cumple el margen.' : b.tmax >= r.fl.T[1] ? 'Se cumple en todo el rango de datos del líquido.' : 'La temperatura máxima de bombeo es de unos ' + un(b.tmax, 0, '°C') + (b.teb ? '; el líquido hierve en el tanque a ' + un(b.teb, 1, '°C') + '.' : '.'),
         libro: L('fig-npsh-temperatura', 'Libro, figura 11.12') });
       return { intro: 'El NPSH disponible mide cuánta energía tiene el líquido en la succión por encima de la que lo haría hervir. El cálculo la arma término por término y la compara con lo que pide la bomba.', pasos: pasos,
-        libro: [L('sec-bombas-npsh', 'Sección 11.9, NPSH y cavitación'), L('exm-npsha', 'Ejemplo 11.9, el NPSH disponible del caso'), L('fig-npsh-barras', 'Figura 11.11, cómo se arma el NPSH disponible'), L('tbl-margenes', 'Tabla 11.8, márgenes de NPSH')] };
+        libro: [L('sec-bombas-npsh', 'Sección 11.9, NPSH y cavitación'), L('exm-npsha', 'Ejemplo 11.9, el NPSH disponible del caso, y con agua caliente'), L('fig-npsh-barras', 'Figura 11.11, cómo se arma el NPSH disponible'), L('tbl-margenes', 'Tabla 11.8, márgenes de NPSH')] };
     }
   };
 

@@ -2238,7 +2238,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         fuente: fl.id === 'aceite' ? 'El libro toma para el aceite ISO VG 32 a 20 °C 86 cSt y 857 kg/m³ (ejemplo 10.3).' : '' });
       return { intro: 'El régimen decide cómo se calcula todo lo demás: el factor de fricción, los K de los accesorios y la forma de la curva del sistema. Sale del número de Reynolds de cada tramo.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-regimen', 'Sección 10.2, Laminar y turbulento'), L(TUB + 'fig-tub-perfiles', 'Figura 10.3, los dos perfiles'), L(TUB + 'exm-tub-aceite', 'Ejemplo 10.3, la descarga del caso con aceite')] };
+        libro: [L(TUB + 'sec-tub-regimen', 'Sección 10.2, Flujo laminar y turbulento'), L(TUB + 'fig-tub-perfiles', 'Figura 10.3, los dos perfiles'), L(TUB + 'exm-tub-aceite', 'Ejemplo 10.3, la descarga del caso con aceite')] };
     }
   };
 
@@ -2437,7 +2437,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         libro: L(TUB + 'tbl-tub-tubos', 'Libro, tabla 10.10') });
       return { intro: 'Un diámetro más grande pierde menos y cuesta más. El cálculo revisa la velocidad del diámetro escogido y la cabeza que pide la línea con cada tamaño comercial.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-diametro', 'Sección 10.6, El diámetro de la línea'), L(TUB + 'exm-tub-diametro', 'Ejemplo 10.5, ¿por qué 2½ in en la descarga?'), L(TUB + 'tbl-tub-velocidades', 'Tabla 10.7, las velocidades de diseño')] };
+        libro: [L(TUB + 'sec-tub-diametro', 'Sección 10.6, El diámetro de la línea'), L(TUB + 'exm-tub-diametro', 'Ejemplo 10.5, el diámetro de la descarga del caso'), L(TUB + 'tbl-tub-velocidades', 'Tabla 10.7, las velocidades de diseño')] };
     }
   };
 
@@ -2603,7 +2603,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     figuras: [figCurvas('Estrangular o bajar la velocidad', 'reg', 'La curva de la línea y la de la bomba; la línea estrangulada, que cruza la bomba en el caudal del proceso, y la bomba a la velocidad que da justo la cabeza de la línea en ese caudal.'), REG],
     calculo: function (r) {
       var th = r.thr, pm = r.pm;
-      if (modo(r) !== 'operacion' || !th || !th.can) return { intro: 'La comparación necesita una bomba dada que alcance el caudal del proceso.', pasos: [{ titulo: 'Sin comparación', texto: 'Escoja «Una bomba dada» con su mejor punto cerca del punto de diseño.' }], libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, Cómo mover el punto de operación')] };
+      if (modo(r) !== 'operacion' || !th || !th.can) return { intro: 'La comparación necesita una bomba dada que alcance el caudal del proceso.', pasos: [{ titulo: 'Sin comparación', texto: 'Escoja «Una bomba dada» con su mejor punto cerca del punto de diseño.' }], libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación')] };
       return { intro: 'Hay dos maneras de bajar el caudal de una bomba dada hasta el que pide el proceso: cerrar una válvula, que quema la cabeza que sobra, o bajar la velocidad, que deja de producirla.',
         pasos: [
           { titulo: 'Con la válvula',
@@ -2623,7 +2623,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
             fuente: 'Las 8000 horas al año son las del libro para una bomba de servicio continuo.' + (r.s.bomba === 'carta' && Math.abs(r.s.D - 190) < 0.5 && Math.abs(th.Qd * 3600 - 25) < 0.05 ? ' Para el caso a 25 m³/h, el libro da 1,64 kW con la válvula y 1,47 kW con el variador al 95,5 %.' : ''),
             libro: L(TUB + 'exm-tub-diametro', 'Libro, ejemplo 10.5') }
         ],
-        libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, Cómo mover el punto de operación'), L(BOM + 'eq-afinidad', 'Ecuación 11.15, las leyes de afinidad')] };
+        libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación'), L(BOM + 'eq-afinidad', 'Ecuación 11.15, las leyes de afinidad')] };
     }
   };
 
@@ -2731,7 +2731,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
           { titulo: 'El motor', texto: 'El motor instalado, reducido por la altitud, tiene que cubrir la mayor potencia al eje de la curva de la bomba: crítico si no cubre ni el punto, aviso si no cubre la curva. La regla da el mínimo de la serie IEC; el factor de servicio queda de reserva.' + (r.motor ? ' Aquí: instalado ' + kWm(r.motor.kW) + ', mínimo ' + (r.motor.min ? kWm(r.motor.min) : 'ninguno de la tabla') + '.' : ''), libro: L(BOM + 'sec-bombas-curvas', 'Libro, sección 11.5') },
           { titulo: 'Los codos del trazado', texto: 'El dibujo necesita un codo de 90° en cada cambio de dirección; si la línea declara menos, el explorador avisa. Es una regla del explorador.' }
         ],
-        libro: [L(TUB + 'sec-tub-planta', 'Sección 10.11, Lo que falla en planta'), L(BOM + 'sec-bombas-seleccion', 'Sección 11.13, Selección paso a paso')] };
+        libro: [L(TUB + 'sec-tub-planta', 'Sección 10.11, Fallas en planta'), L(BOM + 'sec-bombas-seleccion', 'Sección 11.13, Selección paso a paso')] };
     }
   };
 

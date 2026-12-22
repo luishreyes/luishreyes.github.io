@@ -3245,7 +3245,7 @@ var CD_VAPOR = (function () {
             num: '\\dot Q_{desob} = ' + kn(c.desob, 1) + '\\ \\mathrm{kW} = ' + kn(100 * c.desob_frac, 1) + '\\ \\%\\ \\text{del latente}',
             libro: [LIBRO_CD + '#exm-co-camino', 'Libro, ejemplo 23.2'] }
         ],
-        libro: [[LIBRO_CD + '#exm-co-camino', 'Ejemplo 23.2, el camino del vapor'], [LIBRO_CD + '#sec-co-arrastre', 'Sección 23.6, El condensador del arrastre de vapor']]
+        libro: [[LIBRO_CD + '#exm-co-camino', 'Ejemplo 23.2, la condensación del agua y la del aceite'], [LIBRO_CD + '#sec-co-arrastre', 'Sección 23.6, El condensador del arrastre de vapor']]
       };
     }
   };
@@ -3585,7 +3585,7 @@ var CD_COEF = (function () {
             num: 'v = ' + kn(R.v_entrada, 1) + '\\ \\mathrm{m/s} \\qquad \\Delta p = ' + kn(R.dp_vapor, 0) + '\\ \\mathrm{Pa} \\qquad h_{pierna} = ' + kn(R.pierna_mm, 0) + '\\ \\mathrm{mm}',
             libro: [LIBRO_CD + '#sec-co-arrastre', 'Libro, sección 23.6'] }
         ],
-        libro: [[LIBRO_CD + '#sec-co-pelicula', 'Sección 23.2, Condensación en película'], [LIBRO_CD + '#sec-co-bancos', 'Sección 23.3, Condensación dentro de tubos'], [LIBRO_HX + '#eq-hx-bell', 'Ecuación 22.14, Bell-Delaware']]
+        libro: [[LIBRO_CD + '#sec-co-pelicula', 'Sección 23.2, Condensación en película'], [LIBRO_CD + '#sec-co-bancos', 'Sección 23.3, Bancos de tubos y condensación dentro de tubos'], [LIBRO_HX + '#eq-hx-bell', 'Ecuación 22.14, Bell-Delaware']]
       };
     }
   };
@@ -3986,7 +3986,7 @@ function escenasGen(q) {
           { titulo: 'Las propiedades', texto: R.s.constProps ? 'Este caso usa cₚ constantes, como suele dar un enunciado: ' + (R.steam ? '' : num(R.s.cpHot, 3) + ' y ') + un(R.s.cpCold, 3, 'kJ/(kg·K)') + '.' : 'Las propiedades de cada corriente se toman a su temperatura media: el agua con las ecuaciones de Thiesen, Vogel y un ajuste a IAPWS, la glicerina con los datos de Segur y Oberstar, el aceite con la ecuación de Walther, el etanol con la de Andrade y el aire como gas ideal.',
             num: 'c_{p,c} = ' + (R.steam ? '\\infty' : kn(b.cph, 0)) + ' \\qquad c_{p,f} = ' + kn(b.cpc, 0) + '\\ \\mathrm{J/(kg\\,K)}', libro: [LIB + '#sec-hx-idea', 'Libro, sección 22.1'] }
         ],
-        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el NTU'], [LIB + '#sec-hx-instalado', 'Sección 22.11, El intercambiador instalado']]
+        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el número de unidades de transferencia'], [LIB + '#sec-hx-instalado', 'Sección 22.11, El intercambiador instalado']]
       };
     }
   };
@@ -4261,7 +4261,7 @@ function escenasGen(q) {
           num: '\\mathrm{NTU} = ' + kn(rt.NTU, 3) + ' \\qquad C_r = ' + kn(rt.Cr, 3) + ' \\qquad \\varepsilon = ' + kn(rt.eps, 3) + (isFinite(R.NTUreq) ? ' \\\\ \\text{con el área del objetivo: } \\mathrm{NTU} = ' + kn(R.NTUreq, 3) + ',\\ \\varepsilon = ' + kn(R.epsReq, 3) : ''),
           fuente: PL ? 'En placas el explorador aplica el F de McCabe al NTU de la contracorriente.' : '', libro: [LIB + (ST ? '#eq-hx-eps-coraza' : (AC ? '#eq-hx-eps' : '#eq-hx-eps-cc')), ST ? 'Libro, ecuación 22.9' : (AC ? 'Libro, ecuación 22.7' : 'Libro, ecuación 22.8')] });
       return { intro: 'Dos maneras de mirar la misma ecuación: con la salida que pide el proceso, la diferencia media y F dan el área que hace falta; con el área que hay, la efectividad da la salida que resulta.', pasos: pasos,
-        libro: [[LIB + '#sec-hx-mldt', 'Sección 22.3, La diferencia media de temperatura y el factor F'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el NTU']] };
+        libro: [[LIB + '#sec-hx-mldt', 'Sección 22.3, La diferencia media de temperatura y el factor F'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el número de unidades de transferencia']] };
     }
   };
 
@@ -4569,7 +4569,7 @@ function escenasGen(q) {
           { titulo: 'El capital anualizado', texto: 'La compra se reparte en la vida útil con el factor de recuperación de capital al 12 %.',
             ec: '\\mathrm{FRC} = \\frac{i\\,(1 + i)^n}{(1 + i)^n - 1}', fuente: 'El factor de recuperación de capital y la tasa del 12 % son del explorador.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'], num: '\\mathrm{FRC} = ' + kn(e.crf, 4) + ' \\qquad C\\,\\mathrm{FRC} = ' + kn(e.capY, 0) + '\\ \\text{US\\$ al año} \\\\ \\text{total} = ' + kn(e.totY, 0) + '\\ \\text{US\\$ al año}' }
         ],
-        libro: [[LIB + '#sec-hx-eleccion', 'Sección 22.2, Cómo se escoge el intercambiador']]
+        libro: [[LIB + '#sec-hx-eleccion', 'Sección 22.2, La elección del intercambiador']]
       };
     }
   };
