@@ -124,7 +124,7 @@ const RS = [
   ['HIDROLATO', 'Hidrolato del florentino', 'L'],
   ['DA', 'V-301, cabeza desaireadora', 'L'],
   ['REPOSICION', 'Reposición ablandada,\ncon su válvula\nde nivel', 'L'],
-  ['VAPOR_TK', 'Vapor al tanque,\ncon su válvula\nautorreguladora', 'L'],
+  ['VAPOR_TK', 'Vapor al tanque; su\nválvula autorreguladora,\ndetrás de la chimenea', 'L'],
   ['VISITA', 'Boca de visita', 'L'],
   ['TK', 'TK-301, tanque\nde alimentación', 'L'],
   ['TERMOMETRO', 'Termómetro', 'L'],
@@ -172,11 +172,15 @@ const RS = [
   ['CAJA_HUMOS', 'Caja de humos de atrás', 'B', 0, 164],
   ['PURGA_FONDO', 'Válvula de purga rápida\n(purga de fondo)', 'B', 1, 182],
   ['ALIMENTACION', 'Línea de alimentación', 'B', 3, 244],
-  ['AGUA', 'Agua (cortada en\nel plano del eje)', 'B', 2, 406],
-  ['CAMARA', 'Cámara de inversión\nde espalda húmeda', 'B', 1, 436],
+  ['CAMARA', 'Cámara de inversión\nde espalda húmeda', 'B', 2, 426],
+  ['AGUA', 'Agua (cortada en\nel plano del eje)', 'B', 1, 443],
   ['HOGAR', 'Hogar con la llama\n(primer paso)', 'B', 0, 528],
 ];
 const AT = Object.fromEntries(Object.entries(ANCLAS).map(([a, p]) => [a, k.iso(p, P)]));
+// tres rótulos no van en el ancla de build.mjs sino en la parte de la pieza que mejor se ve, en unidades del dibujo (como en
+// ROTULOS_EN): el agua, debajo del hogar, porque su ancla cae dentro de la cámara; el vapor al tanque, en su bajada a la
+// boquilla, porque la chimenea tapa la válvula; y el soporte, en la columna de la izquierda, que no tiene tubos delante
+Object.assign(AT, { AGUA: [437, 452], VAPOR_TK: [331, 120], SOPORTE: [181.5, 300] });
 for (const [a] of RS) if (!AT[a]) throw new Error(`Falta el ancla ${a}`);
 const pos = [];
 const lin = (t) => t.split('\n');

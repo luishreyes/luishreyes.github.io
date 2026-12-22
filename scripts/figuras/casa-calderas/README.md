@@ -62,7 +62,7 @@ doble, regulador, filtro, mariposa) se tocan uno con otro. Las boquillas que nac
 |---|---|
 | `build.mjs` | Geometría, orden de pintura (`A.settle`) y audit. Escribe `out/fig.svg`, `out/fig.css`, `out/fig_data.json` (cámara y puntos de los rótulos) y `preview.html`. |
 | `geo.mjs` | Las medidas (`CC`), los tubos y bridas (`DN`), el arreglo de los tubos del segundo y del tercer paso (`tubos()`) y las cuentas de la nota (`cuentas()`: las superficies, el espejo del agua, la tasa con que sale el vapor, el volumen de TK-301). |
-| `libro.mjs` | Escribe el `.qmd` del libro, con el SVG y los rótulos, y `out/libro-preview.html` y `out/libro-preview-620.html` (con `estilo/anatomia.css` del libro y el ancho mínimo de 640 px del teléfono). Acomoda los rótulos en dos columnas (en el orden de sus anclas, y cambia de lugar dos vecinos si sus líneas se cruzan) y en dos filas, arriba y abajo, con el nivel y la x de cada uno escogidos para que ninguna línea cruce un texto. |
+| `libro.mjs` | Escribe el `.qmd` del libro, con el SVG y los rótulos, y `out/libro-preview.html` y `out/libro-preview-620.html` (con `estilo/anatomia.css` del libro y el ancho mínimo de 640 px del teléfono). Acomoda los rótulos en dos columnas (en el orden de sus anclas, y cambia de lugar dos vecinos si sus líneas se cruzan) y en dos filas, arriba y abajo, con el nivel y la x de cada uno escogidos para que ninguna línea cruce un texto. Tres rótulos (el agua, el vapor al tanque y el soporte) no van en su ancla sino en un punto del dibujo, donde la pieza se ve. |
 
 ## Qué escribe
 
