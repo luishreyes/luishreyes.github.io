@@ -58,7 +58,7 @@ export const ROTULOS_EN = [
   [[58, 572], 'Mist\neliminator\nD-101', 9, 642, 'der'],
   ['FANB', 'Fan V-101 B,\nspare', 115, 742, 'izq'],
   [[226, 680], 'Fan V-101 A', 172, 786, 'izq'],
-  ['ENTRADA', 'Gas inlet', 350, 768, 'izq'],
+  [[357, 648], 'Gas inlet', 350, 768, 'izq'],
   ['PARRILLA', 'Support grid and beams', 440, 820, 'der'],
   // la salida y el lazo del agua
   ['AT2', 'H₂S analyzer', 675, 84, 'der'],
