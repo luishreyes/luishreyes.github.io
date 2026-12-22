@@ -38,7 +38,7 @@ punto de la pantalla. La posición del círculo se cambia con `LV_DX` y `LV_DY` 
 
 `node libro.mjs` escribe `figuras/calor-en-equipos/_linea-vapor.qmd` en el libro (la vista, el círculo y los rótulos en
 español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina` escribe la
-lámina de la edición en inglés, `en/figuras/21/steam-line.svg` (pocos rótulos en inglés, 428 pt de ancho, colores
+lámina de la edición en inglés, `en/figuras/21/steam-line.svg` (los mismos rótulos en inglés, 428 pt de ancho, colores
 resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta del libro
 (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node ../paleta-libro.mjs`
 vuelve a pintar la vista sin rehacer el dibujo.

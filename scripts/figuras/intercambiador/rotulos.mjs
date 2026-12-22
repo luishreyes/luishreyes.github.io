@@ -30,20 +30,25 @@ export const ROTULOS = [
   ['ESPEJO_FIJO', 'der', 'Espejo fijo'],
 ];
 
-// La lámina de la edición en inglés lleva menos rótulos
+// La lámina de la edición en inglés nombra las mismas piezas, con su propia posición
 export const ROTULOS_EN = [
   ['BOQ_C_ENT', 'izq', 'Shell inlet'],
   ['CANAL', 'izq', 'Channel (A)'],
   ['TAPA_CANAL', 'izq', 'Removable cover'],
   ['DIVISOR', 'izq', 'Pass partition'],
   ['BOQ_T_ENT', 'izq', 'Tube inlet'],
+  ['BOQ_T_SAL', 'izq', 'Tube outlet'],
   ['VARILLA', 'izq', 'Tie rod and spacers', { x: 330, y: 122 }],
   ['PLACA_CHOQUE', 'der', 'Impingement plate', { x: 202, y: 166 }],
-  ['PERSONA', 'izq', 'Person, 1.75 m'],
+  ['PERSONA', 'izq', '1.75 m person'],
+  ['TAPA_CORAZA', 'der', 'Shell cover'],
   ['CABEZAL_FLOT', 'der', 'Floating head (S)'],
   ['ESPEJO_FLOT', 'der', 'Floating tubesheet'],
   ['ANILLO', 'der', 'Split backing ring'],
+  ['SILLETA', 'der', 'Saddle'],
+  ['BOQ_C_SAL', 'der', 'Shell outlet'],
   ['DEFLECTOR', 'der', 'Segmental baffle'],
+  ['TUBOS', 'der', 'Tubes (four passes)'],
   ['CORAZA', 'der', 'One-pass shell (E)'],
   ['ESPEJO_FIJO', 'der', 'Stationary tubesheet'],
 ];

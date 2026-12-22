@@ -6,7 +6,7 @@
 //
 // Sin --lamina escribe figuras/condensacion-y-ebullicion/_termosifon.qmd en el libro: la vista con los rótulos (línea y
 // punto, como las demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con
-// --lamina escribe la lámina de la edición impresa en inglés (en/figuras/23/thermosiphon.svg): la misma vista con menos
+// --lamina escribe la lámina de la edición impresa en inglés (en/figuras/23/thermosiphon.svg): la misma vista con los
 // rótulos en inglés, 428 pt de ancho, colores resueltos y la letra Archivo. Con --anclas, una página que muestra dónde
 // cae cada ancla (para acomodar los rótulos).
 import { createRequire } from 'node:module';
@@ -64,7 +64,7 @@ function anclas() {
 }
 
 /* la vista con sus rótulos: [ancla, texto, x, y, lado]; el lado dice por dónde llega la línea al texto */
-function rotulado(lista, { letra, anchoMin = 0 }) {
+function rotulado(lista, { letra, anchoMin = 0, radio = 3 }) {
   let [bx0, by0, bx1, by1] = CAJA, trazos = '';
   const ancho = (t) => t.length * letra * 0.53;
   const tspans = (renglones, tx) => (renglones.length === 1 ? renglones[0] : renglones.map((r, i) => `<tspan x="${tx}"${i ? ` dy="${r1(letra * 1.2)}"` : ''}>${r}</tspan>`).join(''));
@@ -77,7 +77,7 @@ function rotulado(lista, { letra, anchoMin = 0 }) {
     const [ax, ay] = punto(a);
     const renglones = t.split('\n'), w = Math.max(...renglones.map(ancho)), der = lado === 'der';
     const ex = der ? tx - 5 : tx + 5, ey = ty - letra * 0.35;
-    trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="3"/>` +
+    trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="${r1(radio)}"/>` +
       `<text class="rot-texto" x="${tx}" y="${ty}" text-anchor="${der ? 'start' : 'end'}" font-size="${letra}">${tspans(renglones, tx)}</text>`;
     bx0 = Math.min(bx0, der ? tx : tx - w); bx1 = Math.max(bx1, der ? tx + w : tx);
     by0 = Math.min(by0, ty - letra); by1 = Math.max(by1, ty + 4 + (renglones.length - 1) * letra * 1.2);
@@ -111,14 +111,14 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",system-ui,sans-seri
   console.log('out/libro-preview.html, out/libro-preview-620.html');
 }
 
-/* la lámina de la edición impresa: la misma vista con menos rótulos en inglés, colores resueltos */
+/* la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, colores resueltos */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(AQUI, '../../../../libro-operaciones-unitarias/en/figuras/23/thermosiphon.svg')));
   const FUENTES = resolve(arg('--fuentes', join(AQUI, '../../../../libro-operaciones-unitarias/en/estilo/fuentes')));
   const ANCHO = 428, LETRA = 7.5, TINTA = '#19222F', TRAZO = 0.32;
   // la letra en unidades del dibujo: la que queda en LETRA pt con la escala de la lámina (tres vueltas bastan)
   let letra = 22, R;
-  for (let vuelta = 0; vuelta < 3; vuelta++) { R = rotulado(ROTULOS_EN, { letra }); letra = LETRA / (ANCHO / (R.caja[2] - R.caja[0])); }
+  for (let vuelta = 0; vuelta < 3; vuelta++) { R = rotulado(ROTULOS_EN, { letra, radio: letra * 0.16 }); letra = LETRA / (ANCHO / (R.caja[2] - R.caja[0])); }
   const { trazos, caja } = R;
   const [vx, vy, x1, y1] = caja, vw = x1 - vx, vh = y1 - vy;
   const s = ANCHO / vw, ALTO = Math.ceil(vh * s);
@@ -171,7 +171,8 @@ async function lamina() {
   await nav.close();
   const hex = (decl) => decl.replace(/rgba?\((\d+), (\d+), (\d+)(?:, [\d.]+)?\)/g, (_, r, g, b) => '#' + [r, g, b].map((v) => (+v).toString(16).padStart(2, '0')).join('').toUpperCase());
   // los trazos del dibujo: a TRAZO pt de ancho en la hoja (los anchos de la pantalla van en unidades del dibujo)
-  const ancho = (decl) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => `stroke-width:${Math.round(((+w * TRAZO) / (s * 0.8)) * 1000) / 1000}`).replace(/stroke-dasharray:([\d.]+)px, ([\d.]+)px/, (_, a, b) => `stroke-dasharray:${Math.round((a * TRAZO / (s * 0.8)) * 6 * 100) / 100} ${Math.round((b * TRAZO / (s * 0.8)) * 6 * 100) / 100}`);
+  const deRotulo = r1(0.5 / s * 10) / 10;   // las líneas de los rótulos ya van a 0,5 pt
+  const ancho = (decl) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => (Math.abs(w - deRotulo) < 0.002 && decl.includes(TINTA) ? `stroke-width:${w}` : `stroke-width:${Math.round(((+w * TRAZO) / (s * 0.8)) * 1000) / 1000}`)).replace(/stroke-dasharray:([\d.]+)px, ([\d.]+)px/, (_, a, b) => `stroke-dasharray:${Math.round((a * TRAZO / (s * 0.8)) * 6 * 100) / 100} ${Math.round((b * TRAZO / (s * 0.8)) * 6 * 100) / 100}`);
   const css = res.css.map(([decl, n]) => `.cpo .${n}{${ancho(hex(decl))}}`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="cpo" width="${ANCHO}pt" height="${ALTO}pt" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION_EN}">`
     + `<style>${css}</style>${res.cuerpo}</svg>\n`;

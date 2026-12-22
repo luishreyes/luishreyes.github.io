@@ -68,7 +68,7 @@ export const ROTULOS_EN = [
   ['PS101', 'Pump PS-101', 706, 582, 'der'],
   ['PURGA', 'Purge', 796, 708, 'der'],
   ['TK103', 'Recirculation\ntank TK-103', 702, 758, 'der'],
-  ['PERSONA', 'Person,\n1.75 m', 620, 758, 'der'],
+  ['PERSONA', '1.75 m\nperson', 620, 758, 'der'],
   ['SELLO', 'Water seal', 600, 800, 'der'],
   // el círculo, por la derecha
   ['D_H2S', 'H₂S', 900, 338, 'der'],

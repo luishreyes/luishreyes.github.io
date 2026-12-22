@@ -81,7 +81,7 @@ const ROTULOS_EN = [
   ['ESPACIO', 'Room for\nswelling', 120, 268, 'izq'],
   ['CANASTA', 'Basket with\nthe peel', 120, 352, 'izq'],
   ['AISLAMIENTO', 'Insulation', 120, 440, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 26, 640, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 26, 640, 'izq'],
   ['TRAMPA', 'Drain with trap', 172, 870, 'der'],
   ['CUELLO', 'Gooseneck,\nto the condenser', 600, 40, 'der'],
   ['TERMOMETRO', 'Outlet thermometer', 600, 100, 'der'],

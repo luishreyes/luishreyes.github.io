@@ -12,7 +12,7 @@
 //   rotulado()  pone los rótulos (línea, punto amarillo y texto) a los dos lados del dibujo, cada uno a la altura de su
 //               pieza y tan cerca del dibujo como se pueda, sin encimarse;
 //   libro()     escribe el .qmd del libro (figuras/intercambiadores-de-calor/_{nombre}.qmd) y una página para revisarlo;
-//   lamina()    escribe la lámina de la edición impresa en inglés (en/figuras/22/{nombre}.svg): pocos rótulos en
+//   lamina()    escribe la lámina de la edición impresa en inglés (en/figuras/22/{nombre}.svg): los mismos rótulos en
 //               inglés, 428 pt de ancho, colores resueltos y la letra Archivo.
 //
 // Los colores de las clases de cada figura (hx-, pl-, dp-, ac-) salen de ../paleta-libro.mjs, como en todas las
@@ -236,7 +236,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",Archivo,system-ui,s
 }
 
 /* ── la lámina de la edición impresa ──────────────────────────────────────────────────────────────────── */
-/* La misma vista con pocos rótulos en inglés: 428 pt de ancho, la letra a 7,5 pt, los trazos del dibujo a 0,32 pt y los
+/* La misma vista con los mismos rótulos en inglés: 428 pt de ancho, la letra a 7,5 pt, los trazos del dibujo a 0,32 pt y los
    colores resueltos en clases (sin variables ni el CSS del libro), para que svg-a-pdf.mjs la pase a PDF tal cual.
    rotular(letra) devuelve { trazos, caja } en las unidades del dibujo. */
 export async function lamina({ nombre, ingles, descripcion, cuerpo, css, rotular }) {

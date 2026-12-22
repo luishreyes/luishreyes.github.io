@@ -8,7 +8,7 @@
 // ampliada (out/detalle.svg), unido por una línea al círculo chico que marca de dónde sale (su centro se cambia con
 // EV_DX y EV_DY), y los rótulos (línea, punto amarillo y texto, a los dos lados del dibujo, cada uno a la altura de su
 // pieza y sin encimarse), y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con --lamina escribe la
-// lámina de la edición impresa en inglés (en/figuras/24/taste-stage.svg): lo mismo con menos rótulos en inglés, 428 pt
+// lámina de la edición impresa en inglés (en/figuras/24/taste-stage.svg): lo mismo con los mismos rótulos en inglés, 428 pt
 // de ancho, colores resueltos y la letra Archivo, que herramientas/svg-a-pdf.mjs del libro pasa a PDF. Con --anclas,
 // una página que muestra dónde cae cada ancla (out/anclas.html).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -183,7 +183,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",Archivo,system-ui,s
   console.log('out/libro-preview.html, out/libro-preview-620.html');
 }
 
-/* ── la lámina de la edición impresa: la misma vista con pocos rótulos en inglés, 428 pt de ancho, la letra a 7,5 pt,
+/* ── la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, 428 pt de ancho, la letra a 7,5 pt,
    los trazos del dibujo a 0,32 pt y los colores resueltos en clases (sin variables ni el CSS del libro) ── */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/24/taste-stage.svg')));

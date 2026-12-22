@@ -83,7 +83,7 @@ const RS = [
   ['REPOSICION', 'Agua de reposición', 645, 668, 'der'],
   ['BOMBA', 'Bomba de recirculación', 645, 700, 'der'],
 ];
-// La lámina de la edición en inglés (--lamina) lleva menos rótulos
+// La lámina de la edición en inglés (--lamina) nombra las mismas piezas, con su propia posición
 const ROTULOS_EN = [
   ['MALLA', 'Fan guard', 172, 88, 'izq'],
   ['VENTILADOR', 'Axial fan', 172, 126, 'izq'],
@@ -92,11 +92,13 @@ const ROTULOS_EN = [
   ['DISTRIBUIDOR', 'Water distributor', 74, 284, 'izq'],
   ['BOQUILLA', 'Spray nozzles', 74, 318, 'izq'],
   ['HAZ', 'Tube bundle', 74, 362, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 14, 500, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 14, 500, 'izq'],
   ['AGUA', 'Water basin', 150, 800, 'izq'],
   ['FLOTADOR', 'Float valve', 300, 820, 'izq'],
   ['REBOSE', 'Overflow', 400, 806, 'der'],
   ['MOTOR', 'Fan motor', 470, 150, 'der'],
+  ['CORREA', 'Belt in its guard', 470, 196, 'der'],
+  ['VALV_VAPOR', 'Stop valve', 645, 304, 'der'],
   ['VAPOR_END', 'Ammonia vapor\nfrom compressor', 645, 336, 'der'],
   ['CAB_ENTRADA', 'Upper header', 645, 398, 'der'],
   ['TUBERIA', 'Pipe to the\ndistributor', 645, 436, 'der'],
@@ -105,7 +107,7 @@ const ROTULOS_EN = [
   ['CAB_SALIDA', 'Lower header', 645, 598, 'der'],
   ['PURGA', 'Blowdown', 645, 630, 'der'],
   ['REPOSICION', 'Makeup water', 645, 662, 'der'],
-  ['BOMBA', 'Water pump', 645, 700, 'der'],
+  ['BOMBA', 'Recirculation pump', 645, 700, 'der'],
 ];
 const DESCRIPCION_EN = 'An induced-draft, counterflow evaporative condenser for ammonia, in isometric: a galvanized steel box 3.0 m long, 1.8 m wide, and 3.45 m high, on two beams and a concrete slab, with the fan stack on top. ' +
   'The whole panel of the long side facing the reader is removed to show the inside. ' +
@@ -122,7 +124,7 @@ if (process.argv.includes('--lamina')) {
     k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
     cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
     estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
-    rotulos: ROTULOS_EN.map(([a, ...r]) => [k.iso(ANCLAS[a], P), ...r]),
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [k.iso(ANCLAS[a], P), ...r]), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/evaporative-condenser.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

@@ -9,7 +9,7 @@
 // unidades del dibujo), a la izquierda o a la derecha del dibujo, o en una fila arriba o abajo; un texto con «\n» va
 // en dos renglones. La persona de referencia (la que pone build.mjs) lleva su rótulo, «Persona de 1,75 m». Con --anclas imprime
 // dónde cae cada ancla, para acomodar los rótulos. Con --lamina [ruta] escribe solo la lámina de la edición impresa en inglés,
-// con menos rótulos (ROTULOS_EN) y 428 pt de ancho; por defecto, en/figuras/28/boiler-house.svg del libro.
+// con los rótulos en inglés (ROTULOS_EN) y 428 pt de ancho; por defecto, en/figuras/28/boiler-house.svg del libro.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,43 +53,67 @@ if (process.argv.includes('--anclas')) {
   for (const [a, p] of Object.entries(ANCLAS)) { const [x, y] = k.iso(p, P); console.log(a.padEnd(16), r1(x), r1(y)); }
 }
 
-// ── la lámina de la edición en inglés (--lamina), con menos rótulos: [ancla o punto del dibujo, texto, x, y, lado]; van en lo
-// que el dibujo deja libre arriba, a la derecha y debajo de la losa; un punto en vez de un ancla la lleva a la parte de la pieza que mejor se ve ──
+// ── la lámina de la edición en inglés (--lamina): [ancla o punto del dibujo, texto, x, y, lado]. Nombra las mismas piezas que
+// la vista en español; los rótulos van en lo que el dibujo deja libre, en la columna de la derecha y debajo de la losa, y un
+// punto en vez de un ancla los lleva a la parte de la pieza que mejor se ve ──
 const ROTULOS_EN = [
+  // arriba a la izquierda: el tanque de alimentación y el ablandador
   ['VENTEO', 'Vent', 262, 16, 'der'],
   ['HIDROLATO', 'Hydrosol', 112, 32, 'izq'],
   ['DA', 'Deaerating head, V-301', 288, 42, 'der'],
-  ['REPOSICION', 'Softened makeup', 95, 80, 'izq'],
-  ['TK', 'Feed tank,\nTK-301', 90, 165, 'izq'],
-  ['ABLANDADOR', 'Softener', 68, 258, 'izq'],
-  ['SALMUERA', 'Brine tank', 20, 478, 'der'],
-  [[331, 121], 'Steam to the\nfeed tank', 346, 72, 'der'],
+  ['REPOSICION', 'Softened makeup', 95, 72, 'izq'],
+  ['VISITA', 'Manhole', 268, 90, 'der'],
+  [[331, 121], 'Steam to the\nfeed tank', 372, 72, 'der'],
+  [[235, 150], 'Feed tank, TK-301', 95, 108, 'izq'],
+  ['VISOR_TK', 'Gauge glass', 95, 138, 'izq'],
+  ['TERMOMETRO', 'Thermometer', 95, 166, 'izq'],
+  ['SUCCION', 'Pump suction', 95, 194, 'izq'],
+  [[181.5, 300], 'High support', 95, 222, 'izq'],
+  ['VALV_ABL', 'Softener valve', 95, 250, 'izq'],
+  ['ABLANDADOR', 'Softener', 60, 275, 'izq'],
+  // arriba: la chimenea, el espacio del vapor, lo de encima de la caldera y la línea
   ['CHIMENEA', 'Stack', 398, 190, 'der'],
-  ['VAPOR_ESP', 'Steam\nspace', 440, 230, 'izq'],
+  ['VAPOR_ESP', 'Steam\nspace', 440, 222, 'izq'],
   ['PURGA_CONT', 'Continuous blowdown', 555, 20, 'der'],
   ['VALV_PRINCIPAL', 'Main stop valve', 580, 48, 'der'],
   ['SEGURIDAD', 'Safety valves', 606, 76, 'der'],
   ['CABEZAL', 'Steam header', 640, 104, 'der'],
   ['VALV_LINEA', 'Line valve', 690, 134, 'der'],
   ['LINEA', '4 in line to\nthe battery', 806, 180, 'izq'],
-  ['BOTA', 'Drip leg', 742, 300, 'izq'],
-  ['TRAMPA', 'Steam trap', 850, 345, 'der'],
-  ['MANOMETRO', 'Pressure\ngauge', 680, 328, 'der'],
-  ['PASO3', 'Third-pass\ntubes', 684, 385, 'der'],
-  [[637, 464], 'Burner', 690, 435, 'der'],
-  ['REGULADOR', 'Gas train', 705, 466, 'der'],
-  ['PERSONA', 'Person,\n1.75 m', 778, 604, 'der'],
+  ['MANOMETRO', 'Pressure\ngauge', 668, 300, 'der'],
+  // a la derecha, de arriba abajo: la bota, la caldera y el quemador
+  [[790, 310], 'Drip leg', 862, 306, 'der'],
+  ['TRAMPA', 'Steam trap', 862, 329, 'der'],
+  [[447, 352], 'Blowdown intake', 862, 352, 'der'],
+  [[585, 366], 'H-301, boiler', 862, 375, 'der'],
+  ['CAMARA_ADELANTE', 'Front smokebox', 862, 398, 'der'],
+  ['PASO3', 'Third-pass tubes', 862, 421, 'der'],
+  [[545, 391.5], 'Water level', 862, 444, 'der'],
+  [[630, 425], 'Front door', 862, 467, 'der'],
+  [[640, 447], 'Burner', 862, 490, 'der'],
+  ['EMBUDO', 'To the drain', 862, 545, 'der'],
+  ['PERSONA', '1.75 m\nperson', 778, 604, 'der'],
+  // abajo a la izquierda: la salmuera, la dosificación, las bombas, el tanque de purga y la parte de atrás de la caldera
+  ['REBOSE', 'Overflow', 118, 456, 'izq'],
+  ['SALMUERA', 'Brine tank', 20, 482, 'der'],
   ['DOSIFICACION', 'Dosing tank', 125, 512, 'izq'],
   [[192, 400], 'Feed pumps, P-301 A/B', 190, 536, 'izq'],
-  ['PURGA_TANQUE', 'Blowoff tank', 248, 560, 'izq'],
-  [[300, 510], 'Feedwater line', 282, 584, 'izq'],
-  [[318, 408], 'Smokebox', 303, 608, 'izq'],
-  ['PURGA_FONDO', 'Bottom blowoff valve', 332, 632, 'izq'],
-  ['CAMARA', 'Wet-back chamber', 392, 656, 'izq'],
-  [[437, 457], 'Water', 440, 680, 'izq'],
-  ['COLUMNA', 'Level column', 585, 634, 'der'],
-  [[492, 407], 'Second-pass tubes', 562, 658, 'der'],
-  [[459, 441], 'Furnace tube', 538, 682, 'der'],
+  ['ENFRIAMIENTO', 'Cooling water', 222, 560, 'izq'],
+  ['DRENAJE', 'To the drain', 244, 584, 'izq'],
+  ['PURGA_TANQUE', 'Blowoff tank', 264, 608, 'izq'],
+  [[300, 510], 'Feedwater line', 288, 632, 'izq'],
+  [[318, 408], 'Rear smokebox', 308, 656, 'izq'],
+  ['PURGA_FONDO', 'Bottom blowoff valve', 336, 680, 'izq'],
+  ['CAMARA', 'Wet-back chamber', 392, 704, 'izq'],
+  [[437, 457], 'Water', 440, 728, 'izq'],
+  // abajo a la derecha: la base, el tren de gas y lo de adelante de la caldera
+  ['BASE', 'Base', 638, 640, 'der'],
+  [[686, 514], 'Gas train', 716, 664, 'der'],
+  [[541, 408], 'Level column', 626, 688, 'der'],
+  [[545, 466], 'Feedwater valve and check valve', 602, 712, 'der'],
+  ['VISOR', 'Gauge glass', 580, 736, 'der'],
+  [[492, 407], 'Second-pass tubes', 560, 760, 'der'],
+  [[459, 441], 'Furnace tube', 538, 784, 'der'],
 ];
 const DESCRIPCION_EN = 'A boiler house in isometric, with a packaged fire-tube boiler of three passes and wet back in the center, on its base and a concrete slab. ' +
   'The half of its shell that faces the reader is removed between the rear plate and the front ring to show the inside: the furnace tube with the flame of the burner, the wet-back chamber where the gases turn around, ' +
@@ -107,7 +131,7 @@ if (process.argv.includes('--lamina')) {
     k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
     cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
     estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
-    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/28/boiler-house.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

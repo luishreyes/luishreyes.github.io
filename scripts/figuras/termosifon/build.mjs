@@ -353,7 +353,7 @@ const holeAcceso = A.disc(FAC, RS0 - 80, RS1 + 80, AC.r + 8, { name: "hueco" });
   const sh = record(A.box([-L, -L, 0], [L, 0, ZF], { name: "cimiento", owner: "cimiento", ground: true }));
   put("cimiento", [0, -L / 2, ZF / 2], wrap(S(k.slabOf({ x: -L, y: -L, w: 2 * L, d: L, r: 0 }, 0, ZF, P, 1, 0), { tone: "mid" }), "ts-conc"), [sh]);
   cap("cimiento.corte", rectXZ(-L, L, 0, ZF), { cls: "ts-conc-cut", owner: "cimiento" });
-  ANCH.CIMIENTO = [L * 0.6, -L * 0.2, ZF];
+  ANCH.CIMIENTO = [-L * 0.4, 0, ZF * 0.5];   // la cara del corte, que nada tapa
   // el anillo base y su cara del corte
   const AN = FA.anillo;
   vert("anillo", 0, ringRZ(AN.r0, AN.r1, ZF, ZF + AN.t), { cls: "ts-paint", cutCls: "ts-paint-cut", owner: own });

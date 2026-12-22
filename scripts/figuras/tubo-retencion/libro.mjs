@@ -9,7 +9,7 @@
 // válvula de desvío en corte (out/detalle.svg, con su propia cámara, casi de frente al plano del corte), unido por una
 // línea al círculo chico que marca de dónde sale, y los rótulos (línea y punto, como el ciclón); y out/libro-preview.html
 // y out/libro-preview-620.html para revisarla. Con --lamina escribe la lámina de la edición impresa en inglés
-// (en/figuras/25/holding-tube.svg): lo mismo, con pocos rótulos en inglés, 428 pt de ancho, colores resueltos y la letra
+// (en/figuras/25/holding-tube.svg): lo mismo, con los mismos rótulos en inglés, 428 pt de ancho, colores resueltos y la letra
 // Archivo. Con --anclas, una página que muestra dónde cae cada ancla (para acomodar los rótulos).
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -102,7 +102,7 @@ function anclas() {
 /* ====================================================================
    el libro web: la vista con sus rótulos
    ==================================================================== */
-function rotulado(lista, pies, { letra, texto, anchoMin = 0 }) {
+function rotulado(lista, pies, { letra, texto, anchoMin = 0, radio = 3 }) {
   const { cuerpo, punto, caja: [mx0, my0, mx1, my1] } = composicion();
   let trazos = '', bx0 = mx0, bx1 = mx1, by0 = my0, by1 = my1;
   const ancho = (t) => t.length * letra * 0.53;
@@ -112,7 +112,7 @@ function rotulado(lista, pies, { letra, texto, anchoMin = 0 }) {
     // un rótulo puede ir en dos renglones (con «\n»): la línea llega al primero
     const renglones = texto(t).split('\n'), w = Math.max(...renglones.map(ancho)), der = lado === 'der';
     const ex = der ? tx - 5 : tx + 5, ey = ty - letra * 0.35;
-    trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="3"/>` +
+    trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="${r1(radio)}"/>` +
       `<text class="rot-texto" x="${tx}" y="${ty}" text-anchor="${der ? 'start' : 'end'}" font-size="${letra}">${tspans(renglones, tx)}</text>`;
     bx0 = Math.min(bx0, der ? tx : tx - w); bx1 = Math.max(bx1, der ? tx + w : tx);
     by0 = Math.min(by0, ty - letra); by1 = Math.max(by1, ty + 4 + (renglones.length - 1) * letra * 1.2);
@@ -156,7 +156,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",system-ui,sans-seri
 }
 
 /* ====================================================================
-   la lámina de la edición impresa: la misma vista con pocos rótulos en inglés, colores resueltos
+   la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, colores resueltos
    ==================================================================== */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/25/holding-tube.svg')));
@@ -166,7 +166,7 @@ async function lamina() {
   const TRAZO = 0.32;
   // la letra en unidades del dibujo: la que queda en LETRA pt con la escala de la lámina (dos vueltas bastan)
   let letra = 22, R;
-  for (let vuelta = 0; vuelta < 3; vuelta++) { R = rotulado(ROTULOS_EN, PIES_EN, { letra, texto: (t) => t, anchoMin: 0 }); letra = LETRA / (ANCHO / (R.caja[2] - R.caja[0])); }
+  for (let vuelta = 0; vuelta < 3; vuelta++) { R = rotulado(ROTULOS_EN, PIES_EN, { letra, texto: (t) => t, anchoMin: 0, radio: letra * 0.16 }); letra = LETRA / (ANCHO / (R.caja[2] - R.caja[0])); }
   const { cuerpo, trazos, caja } = R;
   const [vx, vy, x1, y1] = caja, vw = x1 - vx, vh = y1 - vy;
   const s = ANCHO / vw, ALTO = Math.ceil(vh * s);
@@ -219,7 +219,8 @@ async function lamina() {
   await nav.close();
   const hex = (decl) => decl.replace(/rgba?\((\d+), (\d+), (\d+)(?:, [\d.]+)?\)/g, (_, r, g, b) => '#' + [r, g, b].map((v) => (+v).toString(16).padStart(2, '0')).join('').toUpperCase());
   // los trazos del dibujo: a TRAZO pt de ancho en la hoja (los anchos de la pantalla van en unidades del dibujo)
-  const ancho = (decl) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => `stroke-width:${Math.round(((+w * TRAZO) / (s * 0.8)) * 1000) / 1000}`);
+  const deRotulo = r1(0.5 / s * 10) / 10;   // las líneas de los rótulos ya van a 0,5 pt
+  const ancho = (decl) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => (Math.abs(w - deRotulo) < 0.002 && decl.includes(TINTA) ? `stroke-width:${w}` : `stroke-width:${Math.round(((+w * TRAZO) / (s * 0.8)) * 1000) / 1000}`));
   const css = res.css.map(([decl, n]) => `.cpo .${n}{${ancho(hex(decl))}}`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="cpo" width="${ANCHO}pt" height="${ALTO}pt" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION_EN}">`
     + `<style>${css}</style>${res.cuerpo}</svg>\n`;

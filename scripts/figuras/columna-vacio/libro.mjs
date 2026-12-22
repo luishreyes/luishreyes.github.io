@@ -57,7 +57,7 @@ const sinTrazos = (t) => t.replace(/<g class="iso-solid cv-visor-liq"[\s\S]*?<\/
 if (process.argv.includes('--anclas')) anclas();
 else if (process.argv.includes('--lamina')) await lamina({
   k, vista: VISTA, cuerpo: sinTrazos(CUERPO), estilo: estiloDe(FIG.svg), caja: CAJA, descripcion: DESCRIPCION_EN,
-  rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]),
+  rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]), separar: true,
   salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/35/vacuum-column.svg'))), fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
 });
 else libro();

@@ -60,7 +60,7 @@ Los prismas de sección cualquiera vienen de `../florentino/xprism.mjs`.
 
 `node libro.mjs` escribe `figuras/condensacion-y-ebullicion/_condensador-arrastre.qmd` en el libro (la vista, el círculo
 del detalle y los rótulos en español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina`
-escribe la lámina de la edición en inglés, `en/figuras/23/condenser-train.svg` (pocos rótulos en inglés, 428 pt de
+escribe la lámina de la edición en inglés, `en/figuras/23/condenser-train.svg` (los mismos rótulos en inglés, 428 pt de
 ancho, colores resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta
 del libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs` (las clases `ca-*`; el florentino
 lleva las suyas, `fl-*`): si cambia un color, `node ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

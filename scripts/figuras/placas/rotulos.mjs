@@ -33,11 +33,13 @@ export const ROTULOS_EN = [
   ['F_ENT', 'izq', 'Cold in'],
   ['PRESION', 'izq', 'Pressure plate', { x: 225, y: 40 }],
   ['PLACAS', 'izq', 'Plates (cut)', { x: 225, y: 60 }],
+  ['CANAL_C', 'izq', 'Hot channel', { x: 225, y: 80 }],
   ['JUNTA', 'izq', 'Gaskets', { x: 225, y: 100 }],
   ['BARRA_SUP', 'der', 'Carrying bar', { x: 420, y: 24 }],
   ['COLUMNA', 'der', 'Support column', { x: 530, y: 44 }],
-  ['PERSONA', 'der', 'Person, 1.75 m'],
+  ['PERSONA', 'der', '1.75 m person'],
   ['BARRA_INF', 'der', 'Guide bar', { x: 420, y: 432 }],
+  ['CANAL_F', 'der', 'Cold channel', { x: 326, y: 470 }],
 ];
 
 export const DESCRIPCION = 'Intercambiador de placas con juntas en isométrico, con el paquete abierto por el plano vertical de su eje: la placa ' +

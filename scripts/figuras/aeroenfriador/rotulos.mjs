@@ -9,15 +9,15 @@ export const ROTULOS = [
   ['BOQ_ENT', 'izq', 'Entra el proceso'],
   ['CAB_DEL', 'izq', 'Cabezal de tapones'],
   ['BOQ_SAL', 'izq', 'Sale el proceso'],
-  ['CAMARA', 'izq', 'Cámara (plenum)'],
-  ['VENTILADOR', 'izq', 'Ventilador'],
-  ['ANILLO', 'izq', 'Anillo del ventilador'],
-  ['AIRE_ENT', 'izq', 'Entra el aire'],
-  ['MOTOR', 'izq', 'Motor'],
+  ['CAMARA', 'izq', 'Cámara (plenum)', { x: 162 }],
+  ['VENTILADOR', 'izq', 'Ventilador', { x: 162 }],
+  ['ANILLO', 'izq', 'Anillo del ventilador', { x: 162 }],
+  ['AIRE_ENT', 'izq', 'Entra el aire', { x: 162 }],
+  ['MOTOR', 'izq', 'Motor', { x: 162 }],
   ['ESTRUCTURA', 'izq', 'Estructura'],
   // arriba: el haz y el aire que sale
   ['AIRE_SAL', 'izq', 'Sale el aire caliente'],
-  ['HAZ', 'izq', 'Haz de tubos aleteados'],
+  ['HAZ', 'izq', 'Haz de tubos aleteados', { x: 196 }],
   // a la derecha: el cabezal de atrás, sobre la cabeza de la persona, y la persona
   ['CAB_TRAS', 'der', 'Cabezal de tapones\nde atrás'],
   ['PERSONA', 'der', 'Persona de 1,75 m'],
@@ -25,16 +25,18 @@ export const ROTULOS = [
 
 export const ROTULOS_EN = [
   ['BOQ_ENT', 'izq', 'Process in'],
-  ['CAB_DEL', 'izq', 'Plug header'],
+  ['CAB_DEL', 'izq', 'Front plug header'],
   ['BOQ_SAL', 'izq', 'Process out'],
-  ['VENTILADOR', 'izq', 'Fan'],
-  ['AIRE_ENT', 'izq', 'Air in'],
-  ['MOTOR', 'izq', 'Motor'],
+  ['ANILLO', 'izq', 'Fan ring', { x: 162 }],
+  ['VENTILADOR', 'izq', 'Fan', { x: 162 }],
+  ['AIRE_ENT', 'izq', 'Air in', { x: 162 }],
+  ['MOTOR', 'izq', 'Motor', { x: 162 }],
   ['ESTRUCTURA', 'izq', 'Structure'],
   ['AIRE_SAL', 'izq', 'Hot air out'],
-  ['HAZ', 'izq', 'Finned-tube bundle'],
-  ['CAMARA', 'izq', 'Plenum'],
-  ['PERSONA', 'der', 'Person, 1.75 m'],
+  ['HAZ', 'izq', 'Finned-tube bundle', { x: 196 }],
+  ['CAMARA', 'izq', 'Plenum', { x: 162 }],
+  ['CAB_TRAS', 'der', 'Rear plug header'],
+  ['PERSONA', 'der', '1.75 m person'],
 ];
 
 export const DESCRIPCION = 'Aeroenfriador de tiro forzado en isométrico: arriba, el haz de cuatro filas de tubos aleteados entre dos cabezales de ' +

@@ -61,7 +61,7 @@ if (process.argv.includes('--lamina')) {
   await lamina({
     k, vista, descripcion: DESCRIPCION_EN, cuerpo: cuerpoDe(svg), estilo: CSS,
     caja: [Math.min(...xs), 48, Math.max(...xs), Math.max(...ys)],   // arriba, donde empieza el dibujo (el recorte del vapor sube más)
-    rotulos: ROTULOS_EN.map(([a, texto, x, y, lado, dy = 0]) => { const [ax, ay] = k.iso(ANCLAS[a], P); return [[ax, ay + dy], texto, x, y, lado]; }),
+    rotulos: ROTULOS_EN.map(([a, texto, x, y, lado, dy = 0]) => { const [ax, ay] = k.iso(ANCLAS[a], P); return [[ax, ay + dy], texto, x, y, lado]; }), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/30/flash-system-isometric.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

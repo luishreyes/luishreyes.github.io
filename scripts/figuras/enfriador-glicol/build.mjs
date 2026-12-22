@@ -365,7 +365,7 @@ const zT = GEO.zTube;
     fp(`fan.blade${q}`, { o: [cx, cy, zc], a, u, v }, sec, FAN.hub, FAN.tip, { tone: "mid" }, { owner: "fan", cls: "eg-blade" });
   }
   ANCH.VENTILADOR = G.add3(pol(FAN.tip * 0.7, 20 + 360 * 3 / FAN.n, zc, cx, cy), [0, 0, 3]);
-  ANCH.MOTOR_VENT = G.add3([cx, cy, (FM.z0 + FM.z1) / 2], G.mul3(HV, FM.r));
+  ANCH.MOTOR_VENT = G.add3([cx, cy, FM.z1], G.mul3(HV, FM.r * 0.7));   // la tapa de arriba, que se ve por la malla
 }
 {
   const rI = FAN.r, rO = FAN.r + FAN.tw, cx = FAN.x, cy = FAN.y, z0 = FAN.z0, z1 = ZD;

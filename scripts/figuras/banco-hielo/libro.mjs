@@ -85,20 +85,21 @@ const RS = [
   ['FILTRO', 'Filtro del aire', 780, 598, 'der'],
   ['SOPLADOR', 'Soplador', 780, 650, 'der'],
 ];
-// La lámina de la edición en inglés (--lamina) lleva menos rótulos; donde el ancla cae sobre otra pieza, va el punto
+// La lámina de la edición en inglés (--lamina) nombra las mismas piezas; donde el ancla cae sobre otra pieza, va el punto
 // del dibujo
 const ROTULOS_EN = [
   ['RETORNO_END', 'Water from\nthe users', 176, 84, 'izq'],
   ['TAPA', 'Cover panels', 300, 46, 'der'],
   ['HAZ', 'Tube bundle', 132, 160, 'izq'],
   ['DISTRIBUIDOR', 'Water\ndistributor', 104, 208, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 12, 392, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 12, 392, 'izq'],
   ['ESPESOR', 'Ice thickness\ncontrol', 450, 86, 'der'],
   [[156, 408], 'Tank water', 172, 508, 'izq'],
   ['AIRE', 'Air pipe', 246, 538, 'izq'],
-  ['BURBUJAS', 'Air bubbles', 326, 568, 'izq'],
-  ['TUBO', 'Bare tube', 440, 598, 'izq'],
-  ['HIELO', 'Ice', 520, 628, 'izq'],
+  ['RAMAL', 'Perforated branch', 344, 568, 'izq'],
+  ['BURBUJAS', 'Air bubbles', 404, 598, 'izq'],
+  ['TUBO', 'Bare tube', 474, 628, 'izq'],
+  ['HIELO', 'Ice', 542, 658, 'izq'],
   ['SUCCION_END', 'Vapor to\ncompressor', 846, 92, 'der'],
   ['VALV_NIVEL', 'Level valve', 846, 142, 'der'],
   ['LIQUIDO_END', 'Liquid ammonia', 846, 174, 'der'],
@@ -108,6 +109,8 @@ const ROTULOS_EN = [
   ['CAB_LIQUIDO', 'Inlet header', 846, 332, 'der'],
   ['VISOR', 'Level gauge', 846, 384, 'der'],
   ['SALIDA_END', 'Chilled water\nto the users', 872, 548, 'der'],
+  ['VALV_SALIDA', 'Outlet valve', 846, 440, 'der'],
+  ['FILTRO', 'Air filter', 780, 604, 'der'],
   ['SOPLADOR', 'Blower', 780, 650, 'der'],
 ];
 const DESCRIPCION_EN = 'An external-melt ice bank for ammonia, in isometric: a rectangular tank open to the atmosphere, 6.25 m long, 2.87 m wide, and 2.6 m high inside, insulated, on a concrete pedestal, with a cover of insulated panels, two of them missing. ' +
@@ -123,7 +126,7 @@ if (process.argv.includes('--lamina')) {
     k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
     cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
     estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
-    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/ice-bank.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

@@ -4,13 +4,15 @@
 //
 //   import { lamina } from '../lamina-libro.mjs';
 //   await lamina({ k, vista, cuerpo, estilo, caja: [x0, y0, x1, y1], rotulos: [[[ax, ay], texto, x, y, lado]…],
-//     descripcion, salida, fuentes });
+//     descripcion, salida, fuentes, separar });
 //
 // k es el kit del skill anatomy; vista, la clave de la paleta («capítulo/_figura»); cuerpo, el contenido del SVG;
 // estilo, su CSS propio; caja, el contorno del dibujo. En cada rótulo, [ax, ay] es el punto que señala y (x, y) el
 // texto (primer renglón), en unidades del dibujo; lado 'der' (la línea llega por la izquierda del texto) o 'izq'; un
-// texto con «\n» va en dos renglones. Los anchos se miden con la letra de la edición (Archivo 600). Avisa si dos
-// rótulos se tocan, si la línea de uno pasa sobre el texto de otro, si dos líneas se cruzan y si queda texto en español.
+// texto con «\n» va en dos renglones. Con separar: true, los rótulos de una misma columna (el mismo x y el mismo lado) que
+// quedarían muy juntos se corren lo menos posible hacia arriba o hacia abajo, en su orden. Los anchos se miden con la
+// letra de la edición (Archivo 600). Avisa si dos rótulos se tocan, si la línea de uno pasa sobre el texto de otro, si
+// dos líneas se cruzan y si queda texto en español.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -19,7 +21,7 @@ import { aplicarPaleta, cssAnatomia } from './paleta-libro.mjs';
 const ANCHO = 428, LETRA = 7.5, TINTA = '#19222F', TRAZO = 0.32, MARGEN = 3;
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 
-export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, descripcion, salida, fuentes }) {
+export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, descripcion, salida, fuentes, separar = false }) {
   const b64 = (f) => readFileSync(join(fuentes, f)).toString('base64');
   const letras = [500, 600].map((w) => `@font-face{font-family:Archivo;font-weight:${w};src:url(data:font/ttf;base64,${b64(`Archivo-${w}.ttf`)})}`).join('');
   const { chromium } = createRequire(import.meta.url)('playwright');   // el global (NODE_PATH) o el del proyecto
@@ -34,8 +36,8 @@ export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, des
     const largo = new Map(renglones.map((t, i) => [t, medidas[i]]));
 
     let letra = 15, R;
-    for (let vuelta = 0; vuelta < 8; vuelta++) { R = rotulado(rotulos, letra, largo, caja); letra = (LETRA * (R.caja[2] - R.caja[0])) / ANCHO; }
-    R = rotulado(rotulos, letra, largo, caja);
+    for (let vuelta = 0; vuelta < 8; vuelta++) { R = rotulado(separar ? separados(rotulos, letra) : rotulos, letra, largo, caja); letra = (LETRA * (R.caja[2] - R.caja[0])) / ANCHO; }
+    R = rotulado(separar ? separados(rotulos, letra) : rotulos, letra, largo, caja);
     R.avisos.forEach((a) => console.warn('¡Ojo!', a));
     const [vx, vy, x1, y1] = R.caja.map(r2), vw = r2(x1 - vx), vh = r2(y1 - vy), s = ANCHO / vw, ALTO = Math.ceil(vh * s);
 
@@ -57,6 +59,30 @@ export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, des
     if (/[áéíóúñ¿¡]/i.test(svg.replace(/<style>[\s\S]*?<\/style>/, ''))) console.warn('¡Ojo! queda texto en español en el SVG');
     console.log(salida, `${ANCHO} × ${ALTO} pt`, Math.round(svg.length / 1024), 'KB', 'escala', s.toFixed(4), 'letra', letra.toFixed(1), 'u');
   } finally { await nav.close(); }
+}
+
+// cada columna de rótulos, sin que se toquen: el orden de sus alturas y el menor corrimiento posible (mínimos cuadrados)
+function separados(rotulos, letra) {
+  const columnas = new Map(), nuevos = rotulos.map((r) => [...r]);
+  for (const r of nuevos) { const c = `${r[2]} ${r[4]}`; columnas.set(c, [...(columnas.get(c) || []), r]); }
+  for (const col of columnas.values()) {
+    col.sort((a, b) => a[3] - b[3]);
+    const antes = [];
+    let d = 0;
+    col.forEach((r, i) => { if (i) d += (col[i - 1][1].split('\n').length - 1) * letra * 1.18 + letra * 1.3; antes.push(d); });
+    const bloques = [];
+    col.forEach((r, i) => {
+      bloques.push({ suma: r[3] - antes[i], n: 1 });
+      while (bloques.length > 1) {
+        const [p, q] = bloques.slice(-2);
+        if (p.suma / p.n <= q.suma / q.n) break;
+        bloques.splice(-2, 2, { suma: p.suma + q.suma, n: p.n + q.n });
+      }
+    });
+    let i = 0;
+    for (const b of bloques) for (let j = 0; j < b.n; j++, i++) col[i][3] = b.suma / b.n + antes[i];
+  }
+  return nuevos;
 }
 
 function rotulado(rotulos, letra, largo, caja) {

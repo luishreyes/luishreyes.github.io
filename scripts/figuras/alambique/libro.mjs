@@ -104,7 +104,7 @@ for (const [nombre, v] of Object.entries(VISTAS)) {
     for (const [a, p] of Object.entries(ANCLAS)) { const [x, y] = k.iso(p, P); console.log(a.padEnd(18), r1(x), r1(y)); }
     continue;
   }
-  // la lámina en inglés: la misma vista, con los colores de lo vivo (las variables de la raíz) y pocos rótulos
+  // la lámina en inglés: la misma vista, con los colores de lo vivo (las variables de la raíz) y los mismos rótulos en inglés
   if (process.argv.includes('--lamina')) {
     // el contorno del dibujo, sin las marcas ni las agujas de los diales, que van en su propio marco
     const pts = puntos(fig.cuerpo.replace(/<defs>[\s\S]*?<\/defs>|<path class="st-(?:tick|needle)"[^>]*>/g, '')), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);

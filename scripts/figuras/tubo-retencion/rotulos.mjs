@@ -16,7 +16,7 @@ export const ROTULOS = [
   ['CURVA', 'fig', 'Cuatro tramos rectos (6 m como\nmáximo) y tres curvas de 180°', 1040, 590, 'der'],
   ['ABRAZADERA_F', 'fig', 'Abrazaderas de bisagra', 1040, 680, 'der'],
   ['PIE_F', 'fig', 'Soporte de acero inoxidable,\ncon patas niveladoras', 880, 770, 'der'],
-  ['PERSONA_RODILLA', 'fig', 'Persona\nde 1,75 m', 420, 470, 'der'],
+  ['PERSONA_RODILLA', 'fig', 'Persona\nde 1,75 m', 420, 524, 'der'],
   // a la izquierda: E-201 y la válvula de desvío
   ['E201', 'fig', 'E-201, simplificado', 55, 50, 'izq'],
   ['AIRE', 'fig', 'Aire de los actuadores', 55, 100, 'izq'],
@@ -36,25 +36,28 @@ export const ROTULOS = [
   ['D_DESVIO', 'd', 'Baja a TK-201', 50, 1110, 'izq'],
   ['D_PISTON', 'd', 'Pistón', 560, 745, 'der'],
   ['D_ADELANTE', 'd', 'Adelante, al llenado: cerrado', 560, 850, 'der'],
-  ['D_DETECCION', 'd', 'Válvula de detección de\nfugas, también en desvío', 560, 905, 'der'],
-  ['D_CAMARA_ARRIBA', 'd', 'Entre los vástagos: vacío', 560, 975, 'der'],
+  ['D_CAMARA_ARRIBA', 'd', 'Entre los vástagos: vacío', 560, 905, 'der'],
+  ['D_DETECCION', 'd', 'Válvula de detección de\nfugas, también en desvío', 560, 960, 'der'],
   ['D_ASIENTO_ABAJO', 'd', 'Asiento de desvío, abierto', 560, 1030, 'der'],
   ['D_FUGA', 'd', 'Escape de fugas, abierto\na su línea', 560, 1085, 'der'],
 ];
 // El nombre del círculo, debajo: [vista, texto, dx, dy]
 export const PIES = [['d', 'La válvula de desvío en corte, en desvío', 0, 0]];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición
+// La lámina de la edición en inglés lleva los mismos rótulos, con su propia posición
 export const ROTULOS_EN = [
-  ['PSL', 'fig', 'PSL-207', 250, -40, 'izq'],
+  ['PSL', 'fig', 'PSL-207', 250, -76, 'izq'],
+  ['VUELTA', 'fig', 'Back to the regenerator', 250, -26, 'izq'],
   ['TT204', 'fig', 'TT-204, recorder-\ncontroller sensor', 470, -70, 'der'],
   ['TI204', 'fig', 'TI-204, indicating\nthermometer', 530, 0, 'der'],
   ['TRAMO4', 'fig', 'Holding tube, 2½ in\nsanitary, 23.5 m', 800, 120, 'der'],
   ['VARILLAF3', 'fig', 'Rises 2.1 cm/m (0.49 m),\nfixed at each height', 1010, 330, 'der'],
   ['CURVA', 'fig', 'Four straight lengths (6 m\nat most), three 180° bends', 1040, 590, 'der'],
+  ['ABRAZADERA_F', 'fig', 'Hinged clamps', 1040, 680, 'der'],
   ['PIE_F', 'fig', 'Stainless support', 880, 770, 'der'],
-  ['PERSONA_RODILLA', 'fig', 'Person,\n1.75 m', 420, 470, 'der'],
+  ['PERSONA_RODILLA', 'fig', '1.75 m\nperson', 420, 524, 'der'],
   ['E201', 'fig', 'E-201 (simplified)', 55, 50, 'izq'],
+  ['AIRE', 'fig', 'Actuator air', 55, 100, 'izq'],
   ['BOQ_A', 'fig', 'From the heater', 55, 150, 'izq'],
   ['CABEZA', 'fig', 'Dual-stem flow\ndiversion valve', 55, 206, 'izq'],
   ['BOQ_C', 'fig', 'From the cooler', 55, 300, 'izq'],
@@ -62,12 +65,16 @@ export const ROTULOS_EN = [
   ['DESVIO_LINEA', 'fig', 'To TK-201', 55, 388, 'izq'],
   ['MIRILLA', 'fig', 'Sight glass', 55, 432, 'izq'],
   ['D_DETECTOR', 'd', 'Position detector', 50, 690, 'izq'],
+  ['D_AIRE', 'd', 'Air sends it forward', 50, 750, 'izq'],
   ['D_RESORTE', 'd', 'Spring to divert', 50, 812, 'izq'],
   ['D_ASIENTO_ARRIBA', 'd', 'Forward seat, closed', 50, 895, 'izq'],
   ['D_ENTRA', 'd', 'Juice from the cooler', 50, 950, 'izq'],
+  ['D_TAPON', 'd', 'Plug, raised', 50, 1005, 'izq'],
   ['D_DESVIO', 'd', 'To TK-201', 50, 1110, 'izq'],
   ['D_PISTON', 'd', 'Air piston', 560, 745, 'der'],
-  ['D_DETECCION', 'd', 'Leak-detect valve', 560, 905, 'der'],
+  ['D_ADELANTE', 'd', 'Forward line, closed', 560, 845, 'der'],
+  ['D_CAMARA_ARRIBA', 'd', 'Between stems: empty', 560, 908, 'der'],
+  ['D_DETECCION', 'd', 'Leak-detect valve', 560, 970, 'der'],
   ['D_ASIENTO_ABAJO', 'd', 'Divert seat, open', 560, 1030, 'der'],
   ['D_FUGA', 'd', 'Leak escape, open', 560, 1085, 'der'],
 ];

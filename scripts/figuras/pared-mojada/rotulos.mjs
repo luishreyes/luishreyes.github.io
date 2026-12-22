@@ -50,7 +50,7 @@ export const DESCRIPCION = 'Columna de pared mojada de laboratorio en isométric
 // El círculo va a la derecha, a la altura del tubo que amplía, para que su línea no cruce las de los rótulos.
 export const ROTULOS_EN = [
   // la persona de referencia, a su derecha, entre el brazo y el bastidor
-  ['PERSONA', 'fig', 'Person,\n1.75 m', 340, 970, 'der'],
+  ['PERSONA', 'fig', '1.75 m\nperson', 340, 970, 'der'],
   // a la izquierda, arriba de la persona
   ['REBOSE', 'fig', 'Overflow', 380, 120, 'izq'],
   ['TANQUE', 'fig', 'Head tank', 380, 225, 'izq'],

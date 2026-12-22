@@ -99,7 +99,7 @@ export const ROTULOS_EN = [
   ['RECIBO0', 'Heads\nreceiver', 495, 548, 'der'],
   ['RECIBO1', 'Hearts\nreceiver', 409, 587, 'der'],
   ['RECIBO2', 'Tails\nreceiver', 376, 608, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 528, 118, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 528, 118, 'izq'],
 ];
 
 export const ROTULOS_COLUMNA_EN = [
@@ -118,6 +118,7 @@ export const ROTULOS_COLUMNA_EN = [
   ['CARGA', 'Charging port', 44, 474, 'izq'],
   ['TERMOMETRO', 'Thermometer', 32, 495, 'izq'],
   ['MIRILLA', 'Sight glass', 22, 516, 'izq'],
+  ['REDUCTOR', 'Reducer', 243, 431, 'der'],
   [[179, 482], 'Copper pot', 243, 458, 'der'],
   ['MANOMETRO', 'Steam gauge', 14, 549, 'izq'],
   ['CAMISA', 'Steam jacket', 14, 572, 'izq'],
@@ -132,7 +133,7 @@ export const ROTULOS_COLUMNA_EN = [
   ['RECIBO0', 'Heads\nreceiver', 288, 669, 'der'],
   ['RECIBO1', 'Hearts\nreceiver', 348, 669, 'der'],
   ['RECIBO2', 'Tails\nreceiver', 408, 669, 'der'],
-  ['PERSONA', 'Person,\n1.75 m', 496, 354, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 496, 354, 'izq'],
 ];
 
 export const DESCRIPCION_EN = 'A simple copper pot still, in isometric. On the left, the round copper pot sits in its steam jacket on four legs, with the steam line, its valve, its gauge, and the steam trap; ' +

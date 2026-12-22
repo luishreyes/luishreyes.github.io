@@ -68,7 +68,7 @@ de los rótulos. La posición del círculo del detalle se cambia con `EV_DX` y `
 
 `node libro.mjs` escribe `figuras/evaporacion/_taste.qmd` en el libro (la vista, el círculo del detalle y los rótulos en
 español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina` escribe la
-lámina de la edición en inglés, `en/figuras/24/taste-stage.svg` (menos rótulos en inglés, 428 pt de ancho, colores
+lámina de la edición en inglés, `en/figuras/24/taste-stage.svg` (los mismos rótulos en inglés, 428 pt de ancho, colores
 resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta del libro
 (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs` (las clases `ev-*`; el jugo va en los tonos del
 aceite): si cambia un color, `node ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

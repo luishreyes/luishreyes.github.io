@@ -12,8 +12,9 @@ export const ROTULOS = [
   ['ENTRA_INT', 'izq', 'Entra el fluido del\ntubo interior'],
   ['TUBO_EXT', 'izq', 'Tubo exterior, en corte'],
   ['TUBO_INT', 'izq', 'Tubo interior'],
-  ['RETORNO', 'der', 'Cabezal de la curva\nde retorno'],
   ['PERSONA', 'der', 'Persona de 1,75 m'],
+  // el cabezal de retorno, en la horquilla de abajo y bajo los pies de la persona: así su línea no le cruza la cara
+  ['RETORNO', 'der', 'Cabezal de la curva\nde retorno', { x: 546, y: 330, my: 149 }],
   // abajo a la derecha, bajo la horquilla de abajo: así ninguna línea cruza la persona
   ['SOPORTE', 'der', 'Soporte'],
   ['ANULO', 'der', 'Ánulo', { x: 430, y: 318 }],
@@ -24,12 +25,14 @@ export const ROTULOS_EN = [
   ['ENTRA_AN', 'izq', 'Annulus in'],
   ['PRENSA', 'izq', 'Packing gland'],
   ['SALE_INT', 'izq', 'Inner pipe out'],
+  ['PUENTE', 'izq', 'Annulus jumper'],
   ['CURVA_INT', 'izq', 'Inner-pipe bend'],
   ['ENTRA_INT', 'izq', 'Inner pipe in'],
   ['TUBO_EXT', 'izq', 'Outer pipe (cut)'],
   ['TUBO_INT', 'izq', 'Inner pipe'],
-  ['RETORNO', 'der', 'Return-bend housing'],
-  ['PERSONA', 'der', 'Person, 1.75 m'],
+  ['RETORNO', 'der', 'Return-bend housing', { x: 546, y: 330, my: 149 }],
+  ['SOPORTE', 'der', 'Support'],
+  ['PERSONA', 'der', '1.75 m person'],
   ['ANULO', 'der', 'Annulus', { x: 430, y: 318 }],
   ['SALE_AN', 'der', 'Annulus out', { x: 300, y: 364 }],
 ];

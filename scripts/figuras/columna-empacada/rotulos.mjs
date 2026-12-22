@@ -42,7 +42,7 @@ export const ROTULOS_EN = [
   // a la derecha
   ['ENTRADA', 'fig', 'Liquid inlet', 420, 40, 'der'],
   ['BOCA', 'fig', 'Handhole', 425, 655, 'der'],
-  ['PERSONA', 'fig', 'Person, 1.75 m', 710, 690, 'der'],
+  ['PERSONA', 'fig', '1.75 m person', 710, 690, 'der'],
   // el detalle
   ['D_GOTEO', 'd', 'Drip points', 785, 470, 'izq'],
 ];

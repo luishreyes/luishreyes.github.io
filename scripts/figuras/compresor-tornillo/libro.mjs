@@ -108,13 +108,14 @@ const RS = [
   ['REGISTRO', 'fig', 'Registro de los coalescedores', 590, 530, 'der'],
 ];
 
-// La lámina de la edición en inglés (--lamina) lleva menos rótulos
+// La lámina de la edición en inglés (--lamina) nombra las mismas piezas, con su propia posición
 const ROTULOS_EN = [
   ['SUCCION_END', 'fig', 'High-level\nsuction', 200, 6, 'izq'],
   ['VALV_SUC', 'fig', 'Stop-check\nvalve', 205, 62, 'izq'],
   ['MOTOR', 'fig', '45 kW motor', 110, 140, 'izq'],
-  ['SEPARADOR', 'fig', 'Oil separator', 110, 240, 'izq'],
-  ['VISOR', 'fig', 'Sight glass', 110, 286, 'izq'],
+  ['BASTIDOR', 'fig', 'Frame', 110, 206, 'izq'],
+  ['SEPARADOR', 'fig', 'Oil separator', 110, 250, 'izq'],
+  ['VISOR', 'fig', 'Sight glass', 110, 298, 'izq'],
   ['FILTRO_SUC_D', 'det', 'Suction strainer', 325, -130, 'izq'],
   ['HEMBRA', 'det', 'Female rotor', 325, -82, 'izq'],
   ['INYECCION', 'det', 'Oil injection', 325, 0, 'izq'],
@@ -123,7 +124,8 @@ const ROTULOS_EN = [
   ['ALIVIO', 'fig', 'Relief\nvalve', 398, 104, 'der'],
   ['VALV_DESC', 'fig', 'Discharge\nstop valve', 600, 92, 'der'],
   ['TABLERO', 'fig', 'Control panel', 612, 156, 'der'],
-  ['PERSONA', 'fig', 'Person,\n1.75 m', 712, 300, 'der'],
+  ['PERSONA', 'fig', '1.75 m\nperson', 712, 300, 'der'],
+  ['BASE', 'fig', 'Base of steel\nchannels', 95, 440, 'izq'],
   ['FILTRO_ACEITE', 'fig', 'Oil filter', 185, 496, 'izq'],
   ['BOMBA', 'fig', 'Oil pump', 310, 530, 'izq'],
   ['ENFRIADOR', 'fig', 'Oil cooler', 450, 562, 'izq'],
@@ -148,7 +150,7 @@ function laminaEn() {
   return lamina({
     k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo, estilo: estiloDe(FIG.svg) + CSS_EXTRA,
     caja: [Math.min(a0, POS[0] - RD), Math.min(b0, POS[1] - RD), Math.max(a1, POS[0] + RD), Math.max(b1, POS[1] + RD)],
-    rotulos: ROTULOS_EN.map(([a, v, ...r]) => [punto(a, v), ...r]),
+    rotulos: ROTULOS_EN.map(([a, v, ...r]) => [punto(a, v), ...r]), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/screw-compressor.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

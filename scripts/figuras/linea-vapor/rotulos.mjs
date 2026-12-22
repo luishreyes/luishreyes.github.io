@@ -42,28 +42,36 @@ export const ROTULOS = [
 // El nombre del círculo, debajo: [vista, texto, dx, dy]
 export const PIES = [['d', 'La pared, cinco veces más grande,\ncon su perfil de temperatura', 0, 0]];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición
+// La lámina de la edición en inglés lleva los mismos rótulos, con su propia posición
 export const ROTULOS_EN = [
-  ['BANDA', 'fig', 'Stainless bands', 49, -40, 'der'],
-  ['CHAQUETA', 'fig', 'Aluminum jacket', 86, 0, 'der'],
-  ['TRASLAPO_C', 'fig', 'Overlaps shed\nrain downslope', 208, 40, 'der'],
-  ['JUNTA_LANA', 'fig', 'Mineral wool, two halves', 272, 105, 'der'],
-  ['TUBO', 'fig', '4 in Sch 40 steel pipe', 291, 140, 'der'],
-  ['VAPOR', 'fig', 'Steam, 5 bara', 397, 175, 'der'],
-  ['CONDENSADO', 'fig', 'Condensate', 444, 210, 'der'],
+  ['BANDA', 'fig', 'Stainless bands', 49, -180, 'der'],
+  ['CHAQUETA', 'fig', 'Aluminum jacket', 86, -140, 'der'],
+  ['TRASLAPO_L', 'fig', 'Longitudinal lap: edge down', 141, -100, 'der'],
+  ['TRASLAPO_C', 'fig', 'Laps shed rain downslope', 208, -60, 'der'],
+  ['ALAMBRE', 'fig', 'Wire around the wool', 246, -20, 'der'],
+  ['JUNTA_LANA', 'fig', 'Joint of the two halves', 272, 20, 'der'],
+  ['TUBO', 'fig', '4 in Sch 40 steel pipe', 291, 60, 'der'],
+  ['VAPOR', 'fig', 'Steam, 5 bara', 397, 100, 'der'],
+  ['LANA', 'fig', 'Mineral wool, 50 mm', 419, 140, 'der'],
+  ['CONDENSADO', 'fig', 'Condensate', 444, 180, 'der'],
   ['VASTAGO', 'fig', 'Gate valve', 757, 128, 'der'],
+  ['REMATE', 'fig', 'Insulation stop:\nroom for the studs', 894, 225, 'der'],
   ['BRIDA', 'fig', 'Flanged joint', 929, 310, 'der'],
+  ['MEDIAS_CANAS', 'fig', 'Half cylinders', 1057, 525, 'der'],
   ['CUBIERTA', 'fig', 'Removable blanket,\ncut away', 936, 575, 'der'],
   ['MANTA', 'fig', 'Removable\nblanket', 754, 640, 'der'],
-  ['TRAMPA', 'fig', 'Trap body', 660, 715, 'der'],
-  ['PIERNA', 'fig', 'Drip leg', 631, 770, 'der'],
+  ['CONDENSADO_SALE', 'fig', 'Condensate to return', 684, 715, 'der'],
+  ['TRAMPA', 'fig', 'Trap body', 660, 752, 'der'],
+  ['PIERNA', 'fig', 'Drip leg', 631, 795, 'der'],
   ['ZAPATA', 'fig', 'Welded\nshoe', 200, 340, 'der'],
   ['VIGA', 'fig', 'Rack beam', 200, 438, 'der'],
-  ['PERSONA', 'fig', 'Person,\n1.75 m', -62, 28, 'izq'],
+  ['PERSONA', 'fig', '1.75 m\nperson', -62, 28, 'izq'],
+  ['D_EJE', 'd', 'Temperature:\nhigher to the right', 228, 540, 'izq'],
   ['D_T20', 'd', 'Air, 20 °C', 228, 610, 'izq'],
   ['D_CHAQUETA', 'd', 'Jacket, 41 °C', 228, 656, 'izq'],
   ['D_LANA', 'd', 'Wool', 228, 702, 'izq'],
   ['D_ACERO', 'd', 'Steel, 152 °C', 228, 748, 'izq'],
+  ['D_VAPOR', 'd', 'Steam', 228, 794, 'izq'],
 ];
 export const PIES_EN = [['d', 'Pipe wall, ×5, with\nthe temperature profile', 0, 0]];
 

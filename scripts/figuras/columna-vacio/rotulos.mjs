@@ -43,20 +43,23 @@ export const ROTULOS = [
 
 export const DESCRIPCION = 'Columna empacada de rectificación por lotes al vacío en isométrico, con una persona de 1,75 m como escala. El calderín, con su chaqueta de agua caliente y el residuo al final del lote, y el cuerpo de la columna van cortados por el plano de su eje: adentro se ven la rejilla de soporte, las cinco secciones de empaque estructurado de gasa, el retenedor y el distribuidor de plato con chimeneas. Arriba, la línea de vapor con el transmisor de presión lleva el vapor al condensador horizontal de agua helada, sobre su estructura; debajo, el divisor de reflujo devuelve el reflujo a la columna y manda el destilado al múltiple de los tres recibos de los cortes (cabeza, corazón y cola). Un múltiple de vacío une los recibos con la trampa fría, que recibe también el venteo del condensador y va a la bomba de vacío.';
 
-// La lámina de la edición en inglés (libro.mjs --lamina) lleva menos rótulos.
+// La lámina de la edición en inglés (libro.mjs --lamina) nombra las mismas piezas, con su propia posición.
 export const ROTULOS_EN = [
   // a la izquierda, de arriba abajo
   ['VAPOR_LINEA', 'Vapor line', 400, 78, 'izq'],
   ['PT', 'Pressure\ntransmitter', 268, 236, 'izq'],
   ['DISTRIBUIDOR', 'Liquid\ndistributor', 268, 392, 'izq'],
   ['RETENEDOR', 'Bed limiter', 268, 462, 'izq'],
-  ['EMPAQUE', 'Structured\npacking', 268, 520, 'izq'],
-  ['SOPORTE', 'Support grid', 268, 604, 'izq'],
-  ['CALDERIN', 'Pot', 236, 706, 'izq'],
-  ['TERMOPOZO', 'Thermowell', 236, 756, 'izq'],
-  ['CHAQUETA_B', 'Hot-water\njacket', 236, 806, 'izq'],
-  ['NIVEL', 'Residue', 236, 890, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 92, 676, 'izq'],
+  ['SECCION', 'Packed section', 268, 498, 'izq'],
+  ['EMPAQUE', 'Structured\npacking', 268, 540, 'izq'],
+  ['SOPORTE', 'Support grid', 268, 622, 'izq'],
+  ['MIRILLA', 'Sight glass', 236, 690, 'izq'],
+  ['CALDERIN', 'Pot', 236, 732, 'izq'],
+  ['TERMOPOZO', 'Thermowell', 236, 774, 'izq'],
+  ['CHAQUETA_B', 'Jacket', 236, 822, 'izq'],
+  ['AGUA_CHAQ', 'Pressurized\nhot water', 236, 854, 'izq'],
+  ['NIVEL', 'Residue', 236, 896, 'izq'],
+  ['PERSONA', '1.75 m\nperson', 92, 676, 'izq'],
   ['RESIDUO_VALV', 'Residue outlet', 330, 1120, 'izq'],
   // entre la columna y la estructura del condensador
   ['REFLUJO_ENTRA', 'Reflux line', 440, 420, 'der'],

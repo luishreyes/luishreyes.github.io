@@ -39,16 +39,21 @@ export const ROTULOS = [
   ['PERSONA', 'Persona de 1,75 m', 900, 1330, 'der'],
 ];
 
-// La lámina de la edición en inglés lleva menos rótulos
+// La lámina de la edición en inglés nombra las mismas piezas, con su propia posición
 export const ROTULOS_EN = [
   ['PLATO2', 'Sieve tray', 205, 112, 'izq'],
+  ['VERTEDERO1', 'Weir', 205, 176, 'izq'],
+  ['BAJANTE1', 'Downcomer', 205, 236, 'izq'],
   ['SELLO', 'Seal pan', 205, 292, 'izq'],
   ['NIVEL', 'Liquid level', 205, 548, 'izq'],
   ['SUMIDERO', 'Column bottom', 205, 650, 'izq'],
+  ['CABEZA', 'Elliptical head', 205, 752, 'izq'],
   ['ROMPE_VORTICE', 'Vortex breaker', 205, 806, 'izq'],
   ['FONDO', 'Bottoms outlet', 205, 944, 'izq'],
   ['FALDON', 'Skirt', 205, 1006, 'izq'],
   ['ENTRADA_BAJA', 'Reboiler inlet line', 205, 1060, 'izq'],
+  ['ACCESO', 'Skirt access', 205, 1150, 'izq'],
+  ['CIMIENTO', 'Foundation', 180, 1300, 'izq'],
   ['ORIFICIO', 'Restriction orifice', 420, 1392, 'izq'],
   ['BOCA_RETORNO', 'Return nozzle', 545, 252, 'der'],
   ['COTA', 'Static head', 497, 800, 'cota'],
@@ -57,13 +62,15 @@ export const ROTULOS_EN = [
   ['MEZCLA', 'Top channel', 900, 598, 'der'],
   ['ESPEJO_ARRIBA', 'Top tubesheet', 900, 664, 'der'],
   ['VAPOR_BOCA', 'Steam inlet', 900, 728, 'der'],
-  ['TUBOS', 'Tubes (boiling)', 900, 836, 'der'],
+  ['SOPORTE1', 'Support plate', 900, 784, 'der'],
+  ['TUBOS', 'Tubes (boiling)', 900, 838, 'der'],
   ['CORAZA', 'Shell', 900, 912, 'der'],
   ['VENTEO', 'Noncondensable vent', 900, 956, 'der'],
-  ['ENTRADA_TUBOS', 'Tube inlet', 900, 1006, 'der'],
+  ['ENTRADA_TUBOS', 'Bottom tubesheet', 900, 1006, 'der'],
   ['CONDENSADO_BOCA', 'Condensate outlet', 900, 1072, 'der'],
+  ['BONETE_ABAJO', 'Bottom channel', 900, 1126, 'der'],
   ['TRAMPA', 'Steam trap', 900, 1180, 'der'],
-  ['PERSONA', 'Person, 1.75 m', 900, 1330, 'der'],
+  ['PERSONA', '1.75 m person', 900, 1330, 'der'],
 ];
 
 export const DESCRIPCION = 'El fondo de una columna de platos y su rehervidor de termosifón vertical, en isométrico, abiertos por el plano vertical que pasa por los dos ejes. ' +

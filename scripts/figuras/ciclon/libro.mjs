@@ -7,7 +7,7 @@
 // Sin --lamina escribe figuras/particulas-y-gotas-en-gases/_ciclon.qmd en el libro: la vista entera, el círculo con la
 // válvula rotativa (out/detalle.svg), unido por una línea al círculo chico que marca de dónde sale, y los rótulos
 // (línea y punto, como la separadora); y out/libro-preview.html y out/libro-preview-620.html para revisarla.
-// Con --lamina escribe la lámina de la edición impresa en inglés (en/figuras/20/cyclone.svg): lo mismo, con pocos
+// Con --lamina escribe la lámina de la edición impresa en inglés (en/figuras/20/cyclone.svg): lo mismo, con los
 // rótulos en inglés, 428 pt de ancho, colores resueltos y la letra Archivo. Con --anclas, una página que muestra dónde
 // cae cada ancla (para acomodar los rótulos).
 import { createRequire } from 'node:module';

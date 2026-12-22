@@ -56,7 +56,7 @@ if (process.argv.includes('--anclas')) anclas();
 else if (process.argv.includes('--lamina')) {
   await lamina({
     k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: CAJA, cuerpo: CUERPO, estilo: estiloDe(FIG.svg),
-    rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]),
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]), separar: true,
     salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/33/tray-column.svg'))),
     fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
   });

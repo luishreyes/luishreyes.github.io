@@ -51,7 +51,7 @@ posición del círculo en la vista del libro se cambia con `TR_DX` y `TR_DY` al 
 
 `node libro.mjs` escribe `figuras/tratamiento-termico/_tubo-retencion.qmd` en el libro (la vista, el círculo y los
 rótulos en español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina`
-escribe la lámina de la edición en inglés, `en/figuras/25/holding-tube.svg` (pocos rótulos en inglés, 428 pt de ancho,
+escribe la lámina de la edición en inglés, `en/figuras/25/holding-tube.svg` (los mismos rótulos en inglés, 428 pt de ancho,
 colores resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta del
 libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs` (clases `tr-*`): si cambia un color,
 `node ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

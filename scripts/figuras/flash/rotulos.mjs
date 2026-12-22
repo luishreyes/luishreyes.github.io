@@ -37,6 +37,7 @@ export const ROTULOS_EN = [
   ['MIRILLA', 'Sight glass', 185, 268, 'izq'],
   ['INTERCAMBIADOR', 'Shell-and-tube\nheat exchanger', 84, 290, 'izq'],
   ['TRAMPA', 'Steam trap', 49, 400, 'izq'],
+  ['ESTRUCTURA', 'Structure', 49, 450, 'izq'],
   ['MOTOR', 'Motor', 49, 497, 'izq'],
   ['BOMBA', 'Centrifugal pump', 35, 531, 'izq'],
   ['VSUCC', 'Suction valve', 15, 555, 'izq'],
@@ -52,7 +53,7 @@ export const ROTULOS_EN = [
   ['VISOR', 'Gauge glass', 466, 326, 'der', 45],
   ['LCV', 'Level\ncontrol\nvalve', 505, 448, 'der'],
   ['SALE_LIQUIDO', 'Liquid outlet', 490, 532, 'izq'],
-  ['PERSONA', 'Person,\n1.75 m', 638, 344, 'der'],
+  ['PERSONA', '1.75 m\nperson', 638, 344, 'der'],
 ];
 
 export const DESCRIPCION = 'Sistema flash en isométrico: una bomba centrífuga con su motor sobre la bancada, con una válvula de compuerta en la succión; un intercambiador de tubos y coraza calentado con vapor de servicio, con su trampa de condensado, sobre su estructura; la válvula de expansión con su mirilla de flujo y, al final de la línea, un tambor vertical en corte, con la placa desviadora contra la que choca la entrada, la malla eliminadora de niebla, el rompevórtice de la salida de líquido, el termómetro, el manómetro, la válvula de alivio y el visor de nivel. El vapor sale por arriba, por una válvula de control de presión, y el líquido por abajo, por una válvula de control de nivel. A la derecha, una persona de 1,75 m de pie en el piso da la escala.';
