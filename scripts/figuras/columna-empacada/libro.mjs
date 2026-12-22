@@ -3,20 +3,26 @@
 //
 //   node build.mjs --audit && node build.mjs --detalle --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina [salida.svg]
 //
 // Escribe figuras/columnas-empacadas/_columna-empacada.qmd en el libro: la vista, el círculo con los puntos de goteo
 // (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los rótulos (línea y punto, como las
 // demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con --anclas, una página
-// que muestra dónde cae cada ancla (para acomodar los rótulos).
+// que muestra dónde cae cada ancla (para acomodar los rótulos). Con --lamina, la lámina de la edición impresa en inglés
+// (../lamina-libro.mjs), 428 pt de ancho: figuras/37/packed-column.svg de la carpeta en/ del libro, o donde diga la opción.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, PIES, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, PIES, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const VISTA = 'columnas-empacadas/_columna-empacada';
+// la carpeta del libro, al lado de este repositorio (con cualquiera de sus dos nombres)
+const REPO_LIBRO = ['libro-operaciones-unitarias', 'Libro-operaciones-unitarias'].map((n) => join(AQUI, '../../../..', n)).find((d) => existsSync(d)) || join(AQUI, '../../../../libro-operaciones-unitarias');
+const EN_LAMINA = process.argv.includes('--lamina');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
 const KIT = fileURLToPath(new URL('../../../.claude/skills/anatomy', import.meta.url));
 const k = await import(KIT + '/kit/iso-kit.mjs');
@@ -29,22 +35,24 @@ const cuerpoDe = (svg) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, 
 const estiloDe = (svg) => (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1];
 
 /* la composición: la vista entera, el detalle debajo de la columna y la línea que los une */
-// dónde va el centro del círculo, en las unidades de la vista entera
-const POS = [Number(process.env.CE_DX || 720), Number(process.env.CE_DY || 330)];
+// dónde va el centro del círculo, en las unidades de la vista entera, y su escala: en la lámina va más a la derecha y más
+// grande, para que la figura, que es alta, quepa en la hoja sin achicar la letra
+const POS = [Number(process.env.CE_DX || (EN_LAMINA ? 935 : 720)), Number(process.env.CE_DY || (EN_LAMINA ? 320 : 330))];
+const ED = EN_LAMINA ? 1.25 : 1, RD = DET.RDET * ED;
 const cm = k.iso(FIG.CDET, FIG.P), rm = FIG.RDET / FIG.MDET;
-const TD = [POS[0] - DET.W / 2, POS[1] - DET.H / 2];
+const TD = [POS[0] - (DET.W * ED) / 2, POS[1] - (DET.H * ED) / 2];
 const MARCAS = (() => {
   const dx = POS[0] - cm[0], dy = POS[1] - cm[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
   return `<circle class="cem-det-marca" cx="${r1(cm[0])}" cy="${r1(cm[1])}" r="${r1(rm)}"/>` +
-    `<path class="cem-det-linea" d="M${r1(cm[0] + ux * rm)} ${r1(cm[1] + uy * rm)}L${r1(POS[0] - ux * DET.RDET)} ${r1(POS[1] - uy * DET.RDET)}"/>`;
+    `<path class="cem-det-linea" d="M${r1(cm[0] + ux * rm)} ${r1(cm[1] + uy * rm)}L${r1(POS[0] - ux * RD)} ${r1(POS[1] - uy * RD)}"/>`;
 })();
-const CUERPO = cuerpoDe(FIG.svg) + MARCAS + `<g transform="translate(${r1(TD[0])} ${r1(TD[1])})">${cuerpoDe(DET.svg)}</g>`;
+const CUERPO = cuerpoDe(FIG.svg) + MARCAS + `<g transform="translate(${r1(TD[0])} ${r1(TD[1])})${ED === 1 ? '' : ` scale(${ED})`}">${cuerpoDe(DET.svg)}</g>`;
 const CSS_EXTRA = '.cem-det-marca{fill:none;stroke:#525c64;stroke-width:1px}.cem-det-linea{fill:none;stroke:#525c64;stroke-width:1px}';
 const punto = (a, vista = 'fig') => {
   const D = vista === 'fig' ? FIG : DET, p = D.ANCLAS[a];
   if (!p) throw new Error(`Falta el ancla ${a} (${vista})`);
   const q = k.iso(p, D.P);
-  return vista === 'fig' ? q : [q[0] + TD[0], q[1] + TD[1]];
+  return vista === 'fig' ? q : [q[0] * ED + TD[0], q[1] * ED + TD[1]];
 };
 
 // el contorno de un dibujo, de las coordenadas de sus trazos (relativas después del primer punto)
@@ -65,10 +73,19 @@ function contorno(svg) {
   }
   return [Math.min(...absol.map((p) => p[0])), Math.min(...absol.map((p) => p[1])), Math.max(...absol.map((p) => p[0])), Math.max(...absol.map((p) => p[1]))];
 }
-const CAJA = (() => { const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg).replace(/<defs>[\s\S]*?<\/defs>/g, '')); return [Math.min(a0, POS[0] - DET.RDET), Math.min(b0, POS[1] - DET.RDET), Math.max(a1, POS[0] + DET.RDET), Math.max(b1, POS[1] + DET.RDET)]; })();
+const CAJA = (() => { const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg).replace(/<defs>[\s\S]*?<\/defs>/g, '')); return [Math.min(a0, POS[0] - RD), Math.min(b0, POS[1] - RD), Math.max(a1, POS[0] + RD), Math.max(b1, POS[1] + RD)]; })();
 
 if (process.argv.includes('--anclas')) anclas();
+else if (EN_LAMINA) await laminaEn();
 else libro();
+
+/* la lámina en inglés de la edición impresa: la misma vista, con los rótulos de ROTULOS_EN */
+function laminaEn() {
+  return lamina({ k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo: CUERPO, estilo: estiloDe(FIG.svg) + CSS_EXTRA, caja: CAJA,
+    rotulos: ROTULOS_EN.map(([a, v, ...resto]) => [punto(a, v), ...resto]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/37/packed-column.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes') });
+}
 
 /* las anclas, para acomodar los rótulos */
 function anclas() {
@@ -101,7 +118,7 @@ function rotulado(lista, { letra, anchoMin = 0 }) {
   }
   // el nombre del círculo, debajo, centrado, sin línea
   for (const [t, dx, dy] of PIES) {
-    const x = POS[0] + dx, y = POS[1] + DET.RDET + letra * 1.25 + dy;
+    const x = POS[0] + dx, y = POS[1] + RD + letra * 1.25 + dy;
     const renglones = t.split('\n'), w = Math.max(...renglones.map(ancho));
     trazos += `<text class="rot-texto rot-pie" x="${x}" y="${r1(y)}" text-anchor="middle" font-size="${letra}">${tspans(renglones, x)}</text>`;
     bx0 = Math.min(bx0, x - w / 2); bx1 = Math.max(bx1, x + w / 2); by1 = Math.max(by1, y + 4 + (renglones.length - 1) * letra * 1.2);

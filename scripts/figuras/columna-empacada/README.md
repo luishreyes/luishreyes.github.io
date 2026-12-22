@@ -43,7 +43,7 @@ sale), pasa todo por `../paleta-libro.mjs` (las clases `cem-*`) y escribe
 `figuras/columnas-empacadas/_columna-empacada.qmd` del libro, y `out/libro-preview.html` y `out/libro-preview-620.html`
 para revisarla (`--anclas`: una página con las anclas, para acomodar los rótulos de `rotulos.mjs`). Sin `--salida`,
 la paleta y el libro se buscan en `../../../../libro-operaciones-unitarias/libro`; con otra copia del libro, se pasa
-también `LIBRO_OU`. No hay lámina en inglés todavía.
+también `LIBRO_OU`. Con `--lamina [salida.svg]` escribe la lámina de la edición en inglés (`../lamina-libro.mjs`).
 
 Las medidas del caso, de dónde sale cada pieza y lo que va supuesto están en el repositorio del libro, en
 `notas/figuras-isometricas.md`.

@@ -25,3 +25,25 @@ export const PIES = [
 ];
 
 export const DESCRIPCION = 'Tramo de una columna empacada de 0,5 m de diámetro en isométrico, cortado por el plano vertical que pasa por su eje, con una persona de pie en una plataforma como escala. De arriba abajo: la entrada del líquido, que baja a un distribuidor de artesa con cuatro chimeneas rectangulares para el vapor, el líquido con su carga y los chorros que salen de los orificios del piso; el limitador de lecho, sujeto a la pared; el lecho de arriba de empaque estructurado de lámina corrugada, en elementos de unos 0,27 m, cada uno girado 90° respecto del de abajo, con su anillo limpiador de pared; un tramo de la columna se omite. Debajo del lecho, la rejilla soporte sobre su anillo soporte; después, el redistribuidor, con chimeneas cubiertas por sombreros, y el comienzo del lecho de abajo. Frente al espacio entre los dos lechos está la boca de inspección. El vapor sube por las chimeneas y por el empaque. Un círculo amplía los puntos de goteo del distribuidor, cuyos chorros caen sobre la cara de arriba del lecho, entre las barras del limitador.';
+
+// Los rótulos de la lámina en inglés (libro.mjs --lamina), con el mismo formato
+export const ROTULOS_EN = [
+  // a la izquierda, de arriba abajo
+  ['CHIMENEA', 'fig', 'Vapor chimney', 150, 75, 'izq'],
+  ['DISTRIBUIDOR', 'fig', 'Orifice-pan\ndistributor', 150, 165, 'izq'],
+  ['LIMITADOR', 'fig', 'Bed limiter', 150, 238, 'izq'],
+  ['LIMPIADOR', 'fig', 'Wall wiper', 150, 305, 'izq'],
+  ['EMPAQUE', 'fig', 'Structured\npacking', 150, 560, 'izq'],
+  ['REJILLA', 'fig', 'Support grid', 150, 650, 'izq'],
+  ['ANILLO_SOPORTE', 'fig', 'Support ring', 150, 695, 'izq'],
+  ['REDISTRIBUIDOR', 'fig', 'Redistributor', 150, 750, 'izq'],
+  ['CARCASA', 'fig', 'Shell', 150, 1035, 'izq'],
+  // a la derecha
+  ['ENTRADA', 'fig', 'Liquid inlet', 420, 40, 'der'],
+  ['BOCA', 'fig', 'Manhole', 425, 655, 'der'],
+  ['PERSONA', 'fig', 'Person, 1.75 m', 710, 690, 'der'],
+  // el detalle
+  ['D_GOTEO', 'd', 'Drip points', 735, 455, 'izq'],
+];
+
+export const DESCRIPCION_EN = 'A stretch of a packed column 0.5 m in diameter in isometric, cut by the vertical plane through its axis, with a person standing on a platform for scale. From top to bottom: the liquid inlet, which drops to an orifice-pan distributor with four rectangular chimneys for the vapor, the liquid with its head and the jets that leave the orifices in the floor; the bed limiter, fastened to the wall; the upper bed of structured packing of corrugated sheet, in elements about 0.27 m tall, each one turned 90° from the one below, with its wall wiper; part of the column is left out. Under the bed, the support grid on its support ring; then the redistributor, with hats over its chimneys, and the start of the lower bed. The manhole faces the space between the two beds. The vapor rises through the chimneys and the packing. A circle enlarges the drip points of the distributor, whose jets fall on the top face of the bed, between the bars of the limiter.';
