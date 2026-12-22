@@ -16,6 +16,7 @@ export const ROTULOS = [
   // a la derecha
   ['ENTRADA', 'fig', 'Entrada del líquido', 420, 40, 'der'],
   ['BOCA', 'fig', 'Boca de inspección', 470, 595, 'der'],
+  ['PERSONA', 'fig', 'Persona\nde 1,75 m', 710, 690, 'der'],
   // el detalle
   ['D_GOTEO', 'd', 'Puntos\nde goteo', 555, 395, 'izq'],
 ];

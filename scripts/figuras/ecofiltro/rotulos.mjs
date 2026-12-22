@@ -27,6 +27,7 @@ export const ROTULOS = [
   ['PS101', 'der', 'PS-101 bomba\nsumergible'],
   ['PURGA', 'der', 'Purga'],
   ['TK103', 'der', 'TK-103 tanque\nde recirculación'],
+  ['PERSONA', 'der', 'Persona\nde 1,75 m', { rel: [-8, 150] }],
   ['SELLO', 'der', 'Sello hidráulico\ndel fondo'],
 ];
 // Los del círculo: [ancla del círculo, lado, texto]; libro.mjs los pone a su lado, fuera del círculo.

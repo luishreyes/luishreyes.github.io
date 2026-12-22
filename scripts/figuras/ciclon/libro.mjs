@@ -152,7 +152,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",system-ui,sans-seri
 }
 
 /* ====================================================================
-   la lámina de la edición impresa: la misma vista con pocos rótulos en inglés, colores resueltos
+   la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, colores resueltos
    ==================================================================== */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(AQUI, '../../../../libro-operaciones-unitarias/en/figuras/20/cyclone.svg')));

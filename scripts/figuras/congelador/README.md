@@ -39,7 +39,7 @@ con una pieza en pantalla, quién va delante y dónde.
 
 `node libro.mjs` escribe `figuras/particulas-en-un-fluido/_congelador.qmd` en el libro (la vista, los dos círculos y
 los rótulos en español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con
-`--lamina` escribe la lámina de la edición en inglés, `en/figuras/16/freezer.svg` (pocos rótulos en inglés, 428 pt de
+`--lamina` escribe la lámina de la edición en inglés, `en/figuras/16/freezer.svg` (los mismos rótulos, en inglés, 428 pt de
 ancho, colores resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta
 del libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node
 ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

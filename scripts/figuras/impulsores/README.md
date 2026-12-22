@@ -32,7 +32,7 @@ más gruesa (más rápido, menos fino).
 | `build.mjs` | Geometría, orden de pintura (`A.settle`) y audit de los siete. Escribe `out/{impulsor}.svg`, `out/{impulsor}.json` (cámara y puntos de los rótulos), `out/fig.css` y `preview.html` (los siete sin rótulos). |
 | `geo.mjs` | Las medidas de cada impulsor y del tanque. |
 | `xprism.mjs` | Prismas de sección cóncava en cualquier marco (los de las otras figuras, con la opción `seams`). |
-| `rotulos.mjs` | Los nombres de los impulsores y de sus piezas: `ROTULOS` (español, `[ancla, lado, texto]`), `ROTULOS_EN` (inglés, por ancla), `IMPULSORES` (los nombres de los botones en los dos idiomas) y `DESCRIPCION` (lo que lee un lector de pantalla en cada vista). |
+| `rotulos.mjs` | Los nombres de los impulsores y de sus piezas: `ROTULOS` (español, `[ancla, lado, texto]`), `ROTULOS_EN` (inglés, por ancla), `AJUSTES_EN` (los que van en otro lugar en la lámina), `IMPULSORES` (los nombres de los botones en los dos idiomas) y `DESCRIPCION` (lo que lee un lector de pantalla en cada vista). |
 | `libro.mjs` | Escribe el `.qmd` del libro y `out/libro-preview.html`; con `--lamina`, la lámina de la edición en inglés. |
 
 ## Qué escribe
@@ -40,7 +40,7 @@ más gruesa (más rápido, menos fino).
 `node libro.mjs` escribe `figuras/agitacion/_impulsores.qmd` en el libro: las siete vistas con sus rótulos y siete
 botones que muestran una a la vez (radios con CSS, sin JavaScript). El capítulo la incluye con `{{< include … >}}`
 dentro de un bloque `::: {#fig-…}`. Con `--lamina` escribe la lámina de la edición en inglés,
-`en/figuras/14/impellers.svg`: los siete en una rejilla de 4 + 3, con su nombre debajo y sin rótulos, 428 pt de ancho;
+`en/figuras/14/impellers.svg`: los siete en dos columnas, con su nombre debajo y los mismos rótulos en inglés, 428 pt de ancho;
 `node herramientas/svg-a-pdf.mjs` la pasa a PDF desde `en/`. Los colores salen de la paleta del libro
 (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node ../paleta-libro.mjs`
 vuelve a pintar las vistas sin rehacer el dibujo.

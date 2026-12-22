@@ -38,8 +38,7 @@ sale igual.
 
 `node libro.mjs` escribe `figuras/sedimentacion-y-decantacion/_florentino.qmd` en el libro (la vista y los rótulos en
 español, con la persona y su rótulo), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`.
-La edición impresa en inglés copia esa vista dentro de `#impresion`: la persona y su rótulo llevan la clase `solo-es`
-y allí no se ven. El SVG conserva el recorte de antes (`viewBox`) y la persona se pinta en un relleno a su derecha, que
-dentro de `#impresion` vale 0, así la lámina inglesa sale como antes. Los colores salen de la
+La edición impresa en inglés copia esa misma vista, con la persona, y traduce sus rótulos
+(`en/herramientas/figuras-17.mjs` del libro). Los colores salen de la
 paleta del libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node
 ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

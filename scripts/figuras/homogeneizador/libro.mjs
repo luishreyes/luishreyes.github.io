@@ -6,7 +6,7 @@
 // Sin --lamina escribe figuras/mezclado/_homogeneizador.qmd en el libro: la vista entera, el círculo con la primera
 // etapa ampliada (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los rótulos (línea y
 // punto, como el mezclador estático y la válvula de control); y out/libro-preview.html para revisarla. Con --lamina
-// escribe la lámina de la edición impresa en inglés (en/figuras/15/homogenizer.svg): lo mismo, con pocos rótulos en
+// escribe la lámina de la edición impresa en inglés (en/figuras/15/homogenizer.svg): lo mismo, con los mismos rótulos en
 // inglés, 428 pt de ancho, colores resueltos y la letra Archivo. Con --anclas, una página que muestra dónde cae cada
 // ancla (para acomodar los rótulos).
 import { createRequire } from 'node:module';
@@ -125,7 +125,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",system-ui,sans-seri
 }
 
 /* ====================================================================
-   la lámina de la edición impresa: la misma vista con pocos rótulos en inglés, colores resueltos
+   la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, colores resueltos
    ==================================================================== */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(AQUI, '../../../../libro-operaciones-unitarias/en/figuras/15/homogenizer.svg')));

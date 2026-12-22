@@ -7,7 +7,7 @@
 // como el mezclador estático y el tanque agitado), y out/libro-preview.html para revisarla en el navegador. Cada rótulo
 // va en su lugar (x, y del texto en unidades del dibujo), a la izquierda o a la derecha del recipiente; un texto con
 // «\n» va en dos renglones y la línea llega al primero. La persona de referencia (la que pone build.mjs) lleva su rótulo,
-// «Persona de 1,75 m», y no sale en la lámina inglesa (ver los rótulos).
+// «Persona de 1,75 m», y sale en las dos ediciones.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

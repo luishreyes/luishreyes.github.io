@@ -38,8 +38,7 @@ El dibujo va en milímetros y el audit en centímetros (`cm()`). Lleva la person
 
 `node libro.mjs` escribe `figuras/particulas-en-un-fluido/_filtro-arena.qmd` en el libro (la vista y los rótulos en
 español, con la persona y su rótulo), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`.
-La edición impresa en inglés copia esa vista dentro de `#impresion`: la persona y los dos rótulos que se corrieron por
-ella llevan la clase `solo-es`, y esos dos rótulos en su lugar de antes, `solo-en`, así la lámina inglesa sale como
-antes y el recorte no cambia. Los colores salen de la
+La edición impresa en inglés copia esa misma vista, con la persona, y traduce sus rótulos
+(`en/herramientas/figuras-16.mjs` del libro). Los colores salen de la
 paleta del libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node
 ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

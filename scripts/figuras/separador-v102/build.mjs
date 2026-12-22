@@ -1,6 +1,6 @@
 /* ====================================================================
    El separador de alta presión de la planta de benceno en isométrico
-   (skill anatomy), para la edición impresa del libro (capítulo 2).
+   (skill anatomy), para las dos ediciones del libro (capítulo 2).
    Recipiente vertical de cabezas elípticas 2:1, sobre un faldón. Va
    abierto por el plano vertical de su eje que mira al lector, con el
    faldón y su anillo de base: se ven la placa desviadora de la entrada,
@@ -12,9 +12,9 @@
    el visor de vidrio y el transmisor de nivel, el interruptor de muy
    alto nivel, el termómetro, la salida de líquido y el drenaje.
    Figura quieta: no tiene nada vivo. Unidades: 1 = 1 cm. z hacia arriba.
-   --libro: la vista del libro web en español, con la persona de referencia de 1,75 m (../persona.mjs) de pie en el
-   piso; escribe out/fig-libro.svg, out/separador_data-libro.json y out/preview-libro.html, que lee libro.mjs --salida.
-   Sin --libro el SVG de la edición en inglés sale igual que siempre.
+   --libro: el dibujo de las dos ediciones del libro, con la persona de referencia de 1,75 m (../persona.mjs) de pie en
+   el piso; escribe out/fig-libro.svg, out/separador_data-libro.json y out/preview-libro.html, que lee libro.mjs.
+   Sin --libro sale el recipiente solo, que ya no usa ninguna de las dos.
    ==================================================================== */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";

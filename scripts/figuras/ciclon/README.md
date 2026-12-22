@@ -39,7 +39,7 @@ dónde. La posición del círculo se cambia con `CI_DX` y `CI_DY` al correr `lib
 
 `node libro.mjs` escribe `figuras/particulas-y-gotas-en-gases/_ciclon.qmd` en el libro (la vista, el círculo y los
 rótulos en español), que el capítulo incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina`
-escribe la lámina de la edición en inglés, `en/figuras/20/cyclone.svg` (pocos rótulos en inglés, 428 pt de ancho,
+escribe la lámina de la edición en inglés, `en/figuras/20/cyclone.svg` (los mismos rótulos, en inglés, 428 pt de ancho,
 colores resueltos), que `node herramientas/svg-a-pdf.mjs` pasa a PDF desde `en/`. Los colores salen de la paleta del
 libro (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node
 ../paleta-libro.mjs` vuelve a pintar la vista sin rehacer el dibujo.

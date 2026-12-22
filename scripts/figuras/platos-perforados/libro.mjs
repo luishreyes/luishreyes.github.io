@@ -75,7 +75,7 @@ if (process.argv.includes('--anclas')) anclas();
 else if (process.argv.includes('--lamina')) await laminaEn();
 else libro();
 
-// La lámina de la edición en inglés (--lamina) lleva menos rótulos y no nombra el círculo: lo hace la leyenda
+// La lámina de la edición en inglés (--lamina) lleva los mismos rótulos y no nombra el círculo: lo hace la leyenda
 function laminaEn() {
   return lamina({
     k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo: CUERPO, estilo: estiloDe(FIG.svg) + CSS_EXTRA, caja: CAJA,

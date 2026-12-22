@@ -1,4 +1,4 @@
-// La lámina de la edición impresa en inglés de una figura isométrica: la misma vista del libro con pocos rótulos en
+// La lámina de la edición impresa en inglés de una figura isométrica: la misma vista del libro con los rótulos en
 // inglés, 428 pt de ancho, la letra a 7,5 pt, los trazos del dibujo a 0,32 pt y los colores resueltos en clases (sin
 // variables ni el CSS del libro). La usan los libro.mjs con la opción --lamina:
 //

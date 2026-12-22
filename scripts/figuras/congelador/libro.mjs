@@ -9,7 +9,7 @@
 // con las etapas ampliadas diez veces (out/detalle1.svg y out/detalle2.svg) unidos por una línea al círculo chico que
 // marca de dónde sale cada uno, y los rótulos (línea y punto, como el homogeneizador); y out/libro-preview.html para
 // revisarla. Con --lamina escribe la lámina de la edición impresa en inglés (en/figuras/16/freezer.svg): lo mismo, con
-// pocos rótulos en inglés, 428 pt de ancho, colores resueltos y la letra Archivo. Con --anclas, una página que muestra
+// los mismos rótulos en inglés, 428 pt de ancho, colores resueltos y la letra Archivo. Con --anclas, una página que muestra
 // dónde cae cada ancla (para acomodar los rótulos).
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -151,7 +151,7 @@ body{margin:0;background:#fff;font-family:"Archivo Variable",system-ui,sans-seri
 }
 
 /* ====================================================================
-   la lámina de la edición impresa: la misma vista con pocos rótulos en inglés, colores resueltos
+   la lámina de la edición impresa: la misma vista con los mismos rótulos en inglés, colores resueltos
    ==================================================================== */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(AQUI, '../../../../libro-operaciones-unitarias/en/figuras/16/freezer.svg')));

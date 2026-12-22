@@ -48,6 +48,5 @@ de la paleta del libro (`estilo/paleta.json`, sección `isometricas`) por `../pa
 rehacer el dibujo.
 
 El isométrico lleva la persona de referencia de 1,75 m (`../persona.mjs`; su lugar, en `PB.persona` de `geo.mjs`),
-que `build.mjs` pone siempre y `libro.mjs` rotula; las otras tres vistas no la llevan. La persona y su rótulo llevan la
-clase `solo-es`, y la vista trae la regla `#impresion .solo-es{display:none}`: la lámina de la edición en inglés, que
-se toma de la página del libro web dentro de `#impresion`, sale sin ella.
+que `build.mjs` pone siempre y `libro.mjs` rotula; las otras tres vistas no la llevan. La edición impresa en inglés toma
+el isométrico de la página del libro web (`en/herramientas/figuras-02.mjs`), con la persona, y traduce sus rótulos.

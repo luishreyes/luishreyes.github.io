@@ -17,6 +17,7 @@ export const ROTULOS = [
   ['abajo.CALMA_SALIDA', 'fig', 'Zona de calma\nde salida', 130, 860, 'izq'],
   ['BAJANTE', 'fig', 'Bajante', 130, 990, 'izq'],
   // a la derecha, de arriba abajo
+  ['MANO', 'fig', 'Mano', 860, 110, 'der'],
   ['arriba.TIRA', 'fig', 'Tira ciega', 860, 335, 'der'],
   ['arriba.PERFORADA', 'fig', 'Área perforada', 860, 400, 'der'],
   ['BOCA', 'fig', 'Boca de inspección', 860, 600, 'der'],
@@ -39,20 +40,22 @@ export const PIES = [
 
 export const DESCRIPCION = 'Tramo de una columna de platos de 0,8 m de diámetro en isométrico, cortado por el plano vertical que pasa por su eje y sigue el recorrido del líquido, con una mano como escala. Se ven dos platos perforados de un paso, a 0,61 m uno del otro, con los bajantes en lados opuestos. Cada plato tiene la cubierta en paneles, uno de ellos el panel de registro, el área perforada con orificios de 5 mm, las tiras ciegas, las zonas de calma de entrada y de salida, el vertedero de salida y el anillo soporte soldado a la pared de la columna, con sus grapas. El delantal del bajante deja una luz sobre el plato de abajo, y el líquido entra a ese plato por el área de sello. Entre los dos platos está la boca de inspección de la columna. Sobre cada plato hay espuma; en los bajantes, líquido claro; el vapor sube por los orificios. Un círculo amplía la luz de 40 mm bajo el delantal, con el líquido del área de sello que pasa por ella, el borde del área perforada con sus orificios y el vapor que sube por ellos.';
 
-// La lámina de la edición impresa en inglés (--lamina) lleva menos rótulos: [ancla, vista, texto, x, y, lado]
+// La lámina de la edición impresa en inglés (--lamina) lleva los mismos rótulos, con su propia posición: [ancla, vista, texto, x, y, lado]
 export const ROTULOS_EN = [
   // a la izquierda, de arriba abajo
   ['FALDON_ENCIMA', 'fig', 'Downcomer from\nthe tray above', 130, 230, 'izq'],
   ['arriba.CLARO', 'fig', 'Clear liquid', 130, 298, 'izq'],
   ['arriba.CALMA_ENTRADA', 'fig', 'Inlet\ncalming zone', 130, 345, 'izq'],
-  ['arriba.ANILLO_CORTE', 'fig', 'Support ring', 130, 428, 'izq'],
-  ['arriba.ESPUMA', 'fig', 'Froth', 130, 475, 'izq'],
-  ['arriba.REGISTRO', 'fig', 'Manway panel', 130, 522, 'izq'],
+  ['arriba.ANILLO_CORTE', 'fig', 'Support ring', 130, 418, 'izq'],
+  ['arriba.GRAPA', 'fig', 'Clip', 130, 456, 'izq'],
+  ['arriba.ESPUMA', 'fig', 'Froth', 130, 494, 'izq'],
+  ['arriba.REGISTRO', 'fig', 'Manway panel', 130, 532, 'izq'],
   ['VAPOR', 'fig', 'Vapor', 130, 665, 'izq'],
   ['abajo.VERTEDERO', 'fig', 'Outlet weir', 130, 785, 'izq'],
   ['abajo.CALMA_SALIDA', 'fig', 'Outlet\ncalming zone', 130, 860, 'izq'],
   ['BAJANTE', 'fig', 'Downcomer', 130, 990, 'izq'],
   // a la derecha, de arriba abajo
+  ['MANO', 'fig', 'Hand', 860, 110, 'der'],
   ['arriba.TIRA', 'fig', 'Blanking strip', 860, 335, 'der'],
   ['arriba.PERFORADA', 'fig', 'Perforated area', 860, 400, 'der'],
   ['BOCA', 'fig', 'Column\nmanhole', 860, 600, 'der'],
@@ -60,11 +63,13 @@ export const ROTULOS_EN = [
   ['arriba.HOLGURA', 'fig', 'Clearance under\nthe downcomer', 860, 840, 'der'],
   ['CARCASA', 'fig', 'Column shell', 860, 945, 'der'],
   // el detalle, a la derecha y abajo
-  ['D_ORIFICIO', 'd', '5 mm holes', 790, 1262, 'izq'],
-  ['D_VAPOR', 'd', 'Vapor through\nthe holes', 790, 1300, 'izq'],
+  ['D_ORIFICIO', 'd', '5 mm holes', 790, 1240, 'izq'],
+  ['D_BORDE', 'd', 'Edge of the\nperforated area', 790, 1277, 'izq'],
+  ['D_VAPOR', 'd', 'Vapor through\nthe holes', 790, 1342, 'izq'],
   ['D_DELANTAL', 'd', 'Bottom edge\nof the apron', 1165, 1050, 'der'],
-  ['D_LUZ', 'd', '40 mm\nclearance', 1165, 1145, 'der'],
-  ['D_SELLO', 'd', 'Seal area', 1165, 1235, 'der'],
+  ['D_LIQ', 'd', 'Seal liquid', 1165, 1125, 'der'],
+  ['D_LUZ', 'd', '40 mm\nclearance', 1165, 1172, 'der'],
+  ['D_SELLO', 'd', 'Seal area', 1165, 1248, 'der'],
 ];
 
 export const DESCRIPCION_EN = 'Isometric cutaway of a section of a tray column 0.8 m in diameter, cut by the vertical plane that passes through its axis and follows the liquid, with a hand for scale. Two single-pass sieve trays 0.61 m apart have their downcomers on opposite sides. Each tray has a deck in panels, one of them the manway panel, a perforated area with 5 mm holes, blanking strips, inlet and outlet calming zones, an outlet weir and a support ring welded to the shell. Froth covers each tray and clear liquid fills the downcomers. A circle enlarges the 40 mm clearance under the downcomer apron, with the liquid of the seal area passing through it and the vapor rising through the holes.';

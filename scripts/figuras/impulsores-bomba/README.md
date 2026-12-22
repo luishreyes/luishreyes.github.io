@@ -32,7 +32,7 @@ rótulos; `IB_DROP=1` explica las reglas de orden que se soltaron.
 | `build.mjs` | Geometría, orden de pintura (`A.settle`) y audit de los cuatro. Escribe `out/{impulsor}.svg`, `out/{impulsor}.json` (cámara y puntos de los rótulos), `out/fig.css` y `preview.html` (los cuatro sin rótulos). |
 | `geo.mjs` | Las medidas de cada impulsor. |
 | `xprism.mjs` | Prismas de sección cóncava en cualquier marco (los de `impulsores/`). |
-| `rotulos.mjs` | Los nombres de los impulsores y de sus piezas: `ROTULOS` (español, `[ancla, lado, texto]`), `ROTULOS_EN` (inglés, por ancla), `IMPULSORES` (los nombres de los botones en los dos idiomas) y `DESCRIPCION` (lo que lee un lector de pantalla en cada vista). |
+| `rotulos.mjs` | Los nombres de los impulsores y de sus piezas: `ROTULOS` (español, `[ancla, lado, texto]`), `ROTULOS_EN` (inglés, por ancla), `AJUSTES_EN` (los que van en otro lugar en la lámina), `IMPULSORES` (los nombres de los botones en los dos idiomas) y `DESCRIPCION` (lo que lee un lector de pantalla en cada vista). |
 | `libro.mjs` | Escribe el `.qmd` del libro y `out/libro-preview.html`; con `--lamina`, la lámina de la edición en inglés. |
 
 ## Qué escribe
@@ -40,7 +40,7 @@ rótulos; `IB_DROP=1` explica las reglas de orden que se soltaron.
 `node libro.mjs` escribe `figuras/bombas/_impulsores.qmd` en el libro: las cuatro vistas con sus rótulos, todas con la
 misma caja, y cuatro botones que muestran una a la vez (radios con CSS, sin JavaScript, bajo `.ibo-sel`). El capítulo
 la incluye con `{{< include … >}}` dentro de un bloque `::: {#fig-…}`. Con `--lamina` escribe la lámina de la edición en
-inglés, `en/figuras/11/pump-impellers.svg`: los cuatro en una rejilla de 2 × 2, con su nombre debajo y sin rótulos,
+inglés, `en/figuras/11/pump-impellers.svg`: los cuatro en una rejilla de 2 × 2, con su nombre debajo y los mismos rótulos en inglés,
 428 pt de ancho; `node herramientas/svg-a-pdf.mjs` la pasa a PDF desde `en/`. Los colores salen de la paleta del libro
 (`estilo/paleta.json`, sección `isometricas`) por `../paleta-libro.mjs`: si cambia un color, `node ../paleta-libro.mjs`
 vuelve a pintar las vistas sin rehacer el dibujo.

@@ -9,7 +9,7 @@
 // tubo, la película y el gas (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los
 // rótulos (línea y punto, como las demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para
 // revisarla. Con --anclas, una página que muestra dónde cae cada ancla (para acomodar los rótulos). Con --lamina, la
-// lámina de la edición impresa en inglés (../lamina-libro.mjs), 428 pt de ancho, con menos rótulos y el círculo a la
+// lámina de la edición impresa en inglés (../lamina-libro.mjs), 428 pt de ancho, con los mismos rótulos y el círculo a la
 // altura del tubo que amplía: figuras/38/wetted-wall-column.svg de la carpeta en/ del libro, o donde diga la opción.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
