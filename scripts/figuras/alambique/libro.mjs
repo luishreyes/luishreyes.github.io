@@ -4,6 +4,7 @@
 //   node columna.mjs --audit && node columna.mjs --libro --audit        (la columna va primero: fig.js lleva sus datos)
 //   node build.mjs --audit && node build.mjs --libro --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   node libro.mjs --lamina [carpeta]      las dos láminas de la edición en inglés (con CHROME_PATH)
 //
 // Toma las figuras del explorador con la persona de referencia (out/alambique-libro.svg y out-col/fig-libro.svg, de
 // build.mjs --libro y columna.mjs --libro), las abre en Chromium con el código vivo del explorador (out/fig.js: corra antes
@@ -18,16 +19,17 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CSS_PERSONA } from '../persona.mjs';
-import { capturar, cuerpoDe, rotulado, conLetra, k, r1, arg, REPO_LIBRO } from '../intercambiador/libro-comun.mjs';
+import { capturar, cuerpoDe, puntos, rotulado, conLetra, k, r1, arg, REPO_LIBRO } from '../intercambiador/libro-comun.mjs';
 import { aplicarPaleta, cssAnatomia, revisar, tono } from '../paleta-libro.mjs';
-import { ROTULOS, ROTULOS_COLUMNA, DESCRIPCION, DESCRIPCION_COLUMNA } from './rotulos.mjs';
+import { lamina } from '../lamina-libro.mjs';
+import { ROTULOS, ROTULOS_COLUMNA, DESCRIPCION, DESCRIPCION_COLUMNA, ROTULOS_EN, ROTULOS_COLUMNA_EN, DESCRIPCION_EN, DESCRIPCION_COLUMNA_EN } from './rotulos.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const LIBRO = resolve(arg('--salida', join(REPO_LIBRO, 'libro')));
 const FIGJS = join(AQUI, 'out/fig.js');
 const VISTAS = {
-  alambique: { svg: 'out/alambique-libro.svg', json: 'out/alambique-libro.json', rotulos: ROTULOS, descripcion: DESCRIPCION, titulo: 'Alambique simple', columna: false },
-  'alambique-columna': { svg: 'out-col/fig-libro.svg', json: 'out-col/data-libro.json', rotulos: ROTULOS_COLUMNA, descripcion: DESCRIPCION_COLUMNA, titulo: 'Alambique con columna', columna: true },
+  alambique: { svg: 'out/alambique-libro.svg', json: 'out/alambique-libro.json', rotulos: ROTULOS, descripcion: DESCRIPCION, titulo: 'Alambique simple', columna: false, en: { archivo: 'pot-still', rotulos: ROTULOS_EN, descripcion: DESCRIPCION_EN } },
+  'alambique-columna': { svg: 'out-col/fig-libro.svg', json: 'out-col/data-libro.json', rotulos: ROTULOS_COLUMNA, descripcion: DESCRIPCION_COLUMNA, titulo: 'Alambique con columna', columna: true, en: { archivo: 'column-still', rotulos: ROTULOS_COLUMNA_EN, descripcion: DESCRIPCION_COLUMNA_EN } },
 };
 for (const f of [FIGJS, ...Object.values(VISTAS).flatMap((v) => [join(AQUI, v.svg), join(AQUI, v.json)])]) if (!existsSync(f)) throw new Error(`Falta ${f}: corra antes node build.mjs y node columna.mjs (con y sin --libro)`);
 
@@ -100,6 +102,20 @@ for (const [nombre, v] of Object.entries(VISTAS)) {
     writeFileSync(join(AQUI, `out/anclas-${nombre}.html`), `<!doctype html><meta charset=utf-8><style>${cssAnatomia(k.ISO_CSS, '')}${CSS}body{margin:0}svg{width:1200px}</style><div class="iso" data-theme="light">${fig.svg.replace(/<\/svg>\s*$/, pts + '</svg>')}</div>`);
     console.log(`out/anclas-${nombre}.html`);
     for (const [a, p] of Object.entries(ANCLAS)) { const [x, y] = k.iso(p, P); console.log(a.padEnd(18), r1(x), r1(y)); }
+    continue;
+  }
+  // la lámina en inglés: la misma vista, con los colores de lo vivo (las variables de la raíz) y pocos rótulos
+  if (process.argv.includes('--lamina')) {
+    // el contorno del dibujo, sin las marcas ni las agujas de los diales, que van en su propio marco
+    const pts = puntos(fig.cuerpo.replace(/<defs>[\s\S]*?<\/defs>|<path class="st-(?:tick|needle)"[^>]*>/g, '')), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    await lamina({
+      k, vista: `destilacion-por-lotes/_${nombre}`, descripcion: v.en.descripcion,
+      cuerpo: `<g style="${fig.estilo}">${fig.cuerpo}</g>`, estilo: CSS,
+      caja: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+      rotulos: v.en.rotulos.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+      salida: join(resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/31'))), `${v.en.archivo}.svg`),
+      fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+    });
     continue;
   }
   const R = conLetra((letra) => rotulado(fig.svg, P, ANCLAS, v.rotulos, { letra }));

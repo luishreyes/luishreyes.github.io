@@ -52,6 +52,7 @@ node splice.mjs            # mete la figura nueva en public/.../Explorador_Desti
 node columna.mjs --libro --audit   # la columna primero: fig.js lleva sus datos
 node build.mjs --libro --audit     # debe terminar en «audit passed»
 node libro.mjs                     # escribe figuras/destilacion-por-lotes/_alambique.qmd y _alambique-columna.qmd del libro
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # las láminas en inglés, en/figuras/31/pot-still.svg y column-still.svg (con ../lamina-libro.mjs)
 node libro.mjs --anclas            # solo páginas con las anclas, para acomodar los rótulos; --solo alambique|alambique-columna
 ```
 

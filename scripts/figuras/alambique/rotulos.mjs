@@ -72,3 +72,78 @@ export const DESCRIPCION_COLUMNA = 'Alambique de cobre con columna en isométric
   'la mirilla y el visor de nivel, y sobre él una columna de platos abierta con sus bajantes, la cabeza de vidrio con el embudo que reparte el reflujo y ' +
   'su electroimán, el condensador con las líneas del agua y la purga, y la bajada del destilado al loro con su densímetro, el embudo y el colector con ' +
   'la llave de corte, que reparte a los recibos de cabezas, corazón y colas. A la derecha, una persona de 1,75 m de pie da la escala.';
+
+// La lámina de la edición en inglés (node libro.mjs --lamina): cada rótulo es [ancla, texto, x, y, lado], con (x, y) el
+// primer renglón en unidades del dibujo; el ancla puede ser también un punto [x, y] del dibujo, donde la del libro web cae
+// sobre otra pieza.
+export const ROTULOS_EN = [
+  ['CUELLO', 'Swan neck', 262, 190, 'der'],
+  ['CAPITEL', 'Still head', 205, 336, 'der'],
+  ['TERMOMETRO', 'Thermometer', 205, 357, 'der'],
+  ['CARGA', 'Charging port', 56, 368, 'izq'],
+  ['CALDERIN', 'Copper pot', 44, 391, 'izq'],
+  ['MIRILLA', 'Sight glass', 34, 414, 'izq'],
+  ['MANOMETRO', 'Steam gauge', 26, 436, 'izq'],
+  ['CAMISA', 'Steam jacket', 26, 457, 'izq'],
+  ['TRAMPA', 'Steam trap', 26, 478, 'izq'],
+  ['VAPOR', 'Steam valve', 14, 499, 'izq'],
+  ['VISOR', 'Level\ngauge', 218, 440, 'der'],
+  ['TANQUE', 'Water tank', 470, 268, 'der'],
+  [[437, 326], 'Cooling\nwater', 470, 304, 'der'],
+  ['SERPENTIN', 'Coil', 470, 378, 'der'],
+  ['EMBUDO', 'Funnel', 467, 427, 'izq'],
+  ['DENSIMETRO', 'Hydrometer', 548, 425, 'der'],
+  ['LORO', 'Parrot', 548, 449, 'der'],
+  [[327, 526], 'Manifold', 313, 556, 'izq'],
+  ['LLAVE', 'Cut\nvalve', 401, 462, 'izq'],
+  ['RECIBO0', 'Heads\nreceiver', 495, 548, 'der'],
+  ['RECIBO1', 'Hearts\nreceiver', 409, 587, 'der'],
+  ['RECIBO2', 'Tails\nreceiver', 376, 608, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 528, 118, 'izq'],
+];
+
+export const ROTULOS_COLUMNA_EN = [
+  ['PURGA', 'Vent', 192, 88, 'der'],
+  [[207, 103], 'Water outlet', 232, 106, 'der'],
+  [[193, 142], 'Water inlet', 232, 146, 'der'],
+  ['CONDENSADOR', 'Condenser', 88, 144, 'izq'],
+  [[112, 206], 'Glass head', 82, 195, 'izq'],
+  ['EMBUDO_REFLUJO', 'Reflux funnel', 56, 216, 'izq'],
+  ['ELECTROIMAN', 'Electromagnet', 52, 238, 'izq'],
+  ['TERMOMETRO_CABEZA', 'Head\nthermometer', 243, 190, 'der'],
+  ['COPA', 'Distillate cup', 243, 231, 'der'],
+  ['COLUMNA', 'Column', 72, 320, 'izq'],
+  ['PLATO', 'Tray', 78, 343, 'izq'],
+  [[107, 376], 'Downcomer', 76, 367, 'izq'],
+  ['CARGA', 'Charging port', 44, 474, 'izq'],
+  ['TERMOMETRO', 'Thermometer', 32, 495, 'izq'],
+  ['MIRILLA', 'Sight glass', 22, 516, 'izq'],
+  [[179, 482], 'Copper pot', 243, 458, 'der'],
+  ['MANOMETRO', 'Steam gauge', 14, 549, 'izq'],
+  ['CAMISA', 'Steam jacket', 14, 572, 'izq'],
+  ['TRAMPA', 'Steam trap', 2, 595, 'izq'],
+  ['VAPOR', 'Steam valve', 2, 617, 'izq'],
+  ['BAJADA', 'Distillate line', 246, 403, 'der'],
+  [[166.7, 594], 'Level\ngauge', 154, 653, 'izq'],
+  [[243, 549], 'Parrot with\nhydrometer', 248, 486, 'der'],
+  ['EMBUDO', 'Funnel', 270, 530, 'der'],
+  ['COLECTOR', 'Manifold', 334, 507, 'der'],
+  ['LLAVE', 'Cut\nvalve', 396, 526, 'der'],
+  ['RECIBO0', 'Heads\nreceiver', 288, 669, 'der'],
+  ['RECIBO1', 'Hearts\nreceiver', 348, 669, 'der'],
+  ['RECIBO2', 'Tails\nreceiver', 408, 669, 'der'],
+  ['PERSONA', 'Person,\n1.75 m', 496, 354, 'izq'],
+];
+
+export const DESCRIPCION_EN = 'A simple copper pot still, in isometric. On the left, the round copper pot sits in its steam jacket on four legs, with the steam line, its valve, its gauge, and the steam trap; ' +
+  'on the pot are the charging port, the sight glass, and the level gauge, which reads about half full, and above it the still head with its thermometer. ' +
+  'The swan neck rises from the still head and runs down to a copper coil inside a tank of cooling water, cut open by the plane that faces the reader. ' +
+  'The distillate leaves the coil at the bottom and passes through the parrot, a small vessel where the hydrometer floats, and through a funnel to a sloping manifold with one valve for each of three receivers. ' +
+  'The heads receiver holds its cut, the hearts receiver is filling, and the tails receiver is empty. ' +
+  'Behind the receivers, a 1.75 m person standing on the floor gives the scale: the still is about 1.4 m high.';
+export const DESCRIPCION_COLUMNA_EN = 'The same copper pot with a column of trays on top, in isometric. The pot keeps its steam jacket, steam line, gauge, trap, charging port, thermometer, sight glass, and level gauge. ' +
+  'The column above it is open toward the reader and shows five trays with their liquid, each with a downcomer on alternate sides. ' +
+  'On the column, the glass head holds the reflux funnel, which an electromagnet tilts, the distillate cup, and the head thermometer; above it is the condenser, with its water inlet, its water outlet, and a vent at the top. ' +
+  'From the cup, the distillate line runs down to the parrot with its hydrometer and through a funnel to a horizontal manifold with one valve for each receiver: heads, hearts, and tails. ' +
+  'The heads receiver holds its cut, the hearts receiver is filling, and the tails receiver is empty. ' +
+  'On the right, a 1.75 m person standing on the floor gives the scale: the still with its column is about 2.7 m high.';
