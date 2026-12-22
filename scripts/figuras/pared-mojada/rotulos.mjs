@@ -33,7 +33,7 @@ export const ROTULOS = [
   // el círculo
   ['D_VIDRIO', 'd', 'Pared de vidrio', 1225, 150, 'der'],
   ['D_PELICULA', 'd', 'Película', 1215, 365, 'der'],
-  ['D_INTERFAZ', 'd', 'Interfaz', 1060, 80, 'der'],
+  ['D_INTERFAZ', 'd', 'Interfase', 1060, 80, 'der'],
   ['D_CAPA', 'd', 'Capa límite\ndel gas', 860, 290, 'izq'],
   ['D_GAS', 'd', 'Gas', 860, 190, 'izq'],
 ];
@@ -42,7 +42,7 @@ export const PIES = [
   ['La pared del tubo, ampliada', 0, 0],
 ];
 
-export const DESCRIPCION = 'Columna de pared mojada de laboratorio en isométrico, con una persona de pie a su lado como escala. Un tubo de vidrio de 50,8 mm por dentro va vertical en un bastidor de perfiles, sujeto por abrazaderas. Arriba, en un estante, el tanque de carga de acrílico con su rebose mantiene la cabeza del agua; el agua baja por una válvula de aguja y un rotámetro a la cabeza de la columna, un tramo de vidrio entre dos placas con una placa perforada de calma, donde rebosa por el borde biselado del tubo y forma una película que baja mojando la pared por dentro a lo largo de un metro. Abajo, el pie es otro tramo de vidrio sobre una cámara de acero: la película cae por el labio del tubo a un canal colector, que la lleva por un sello hidráulico en U a una bandeja de goteo sobre la mesa. El gas entra por una boquilla en la cámara, desde un soplador con su rotámetro o desde un cilindro con su regulador, pasa por la placa distribuidora, sube por el centro del tubo contra la película y sale por arriba. Cada extremo lleva un termómetro de carátula y una toma de muestra, y un manómetro en U mide la caída de presión entre el pie y la cabeza. Las flechas naranjas son el gas y las azules el agua. Un círculo amplía la pared del tubo a media altura: el vidrio, la película de agua, la interfaz, la capa límite del gas y la velocidad del gas y de la superficie de la película.';
+export const DESCRIPCION = 'Columna de pared mojada de laboratorio en isométrico, con una persona de pie a su lado como escala. Un tubo de vidrio de 50,8 mm por dentro va vertical en un bastidor de perfiles, sujeto por abrazaderas. Arriba, en un estante, el tanque de carga de acrílico con su rebose mantiene la cabeza del agua; el agua baja por una válvula de aguja y un rotámetro a la cabeza de la columna, un tramo de vidrio entre dos placas con una placa perforada de calma, donde rebosa por el borde biselado del tubo y forma una película que baja mojando la pared por dentro a lo largo de un metro. Abajo, el pie es otro tramo de vidrio sobre una cámara de acero: la película cae por el labio del tubo a un canal colector, que la lleva por un sello hidráulico en U a una bandeja de goteo sobre la mesa. El gas entra por una boquilla en la cámara, desde un soplador con su rotámetro o desde un cilindro con su regulador, pasa por la placa distribuidora, sube por el centro del tubo contra la película y sale por arriba. Cada extremo lleva un termómetro de carátula y una toma de muestra, y un manómetro en U mide la caída de presión entre el pie y la cabeza. Las flechas naranjas son el gas y las azules el agua. Un círculo amplía la pared del tubo a media altura: el vidrio, la película de agua, la interfase, la capa límite del gas y la velocidad del gas y de la superficie de la película.';
 
 // Los rótulos de la lámina en inglés (libro.mjs --lamina): menos que los de la vista del libro web, con el mismo formato.
 // El círculo va a la derecha, a la altura del tubo que amplía, para que su línea no cruce las de los rótulos.
