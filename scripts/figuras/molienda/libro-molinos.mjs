@@ -54,7 +54,7 @@ const EQUIPOS = {
   },
   rod: {
     mat: 'caliza', lF: 4.3, lP: 3.7, letra: 15, izq: 190, der: 170,
-    titulo: 'Molino de rodillos dobles con la tapa lateral de adelante quitada: los dos rodillos giran hacia adentro y aplastan la roca en la luz que los separa; el de la derecha descansa sobre resortes que lo dejan abrirse si entra algo que no se rompe. Una persona de 1,75 m, de pie en el piso frente al molino del lado del rodillo flotante, da la escala.',
+    titulo: 'Trituradora de rodillos dobles con la tapa lateral de adelante quitada: los dos rodillos giran hacia adentro y aplastan la roca en la luz que los separa; el de la derecha descansa sobre resortes que lo dejan abrirse si entra algo que no se rompe. Una persona de 1,75 m, de pie en el piso frente a la máquina del lado del rodillo flotante, da la escala.',
     rotulos: [
       ['hop.a', 0.5, 0.3, 'Tolva', 'izq'],
       ['mot.l', 0.3, 0.4, 'Motor', 'izq'],
