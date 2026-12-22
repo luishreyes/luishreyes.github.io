@@ -417,7 +417,7 @@ if (LIBRO) {
   const zTray = (kk) => CL.t1 - ((CL.t1 - CL.t0) * kk) / 4;
   ANCLAS = {
     PERSONA: per.anclas.PECHO, CABEZA_P: per.anclas.CABEZA,
-    CALDERIN: [PC[0], PC[1], Z0 + 14], CAMISA: [PC[0], PC[1], Z0 + 3], REDUCTOR: [PC[0], PC[1], Z0 + 52], COLUMNA: [PC[0] + T[0] * -CL.r, PC[1] + T[1] * -CL.r, 150],
+    CALDERIN: addv([PC[0], PC[1], Z0 + 18], T, -21), CAMISA: [PC[0], PC[1], Z0 + 3], REDUCTOR: [PC[0], PC[1], Z0 + 52], COLUMNA: [PC[0] + T[0] * -CL.r, PC[1] + T[1] * -CL.r, 150],
     PLATO: [PC[0] - HV[0] * 4, PC[1] - HV[1] * 4, zTray(2) + 0.7], BAJANTE: [PC[0] + T[0] * -9 - HV[0] * 3, PC[1] + T[1] * -9 - HV[1] * 3, (zTray(2) + zTray(3)) / 2 + 3],
     CABEZA: [PC[0] + T[0] * HD.rg, PC[1] + T[1] * HD.rg, HD.g1 - 5], EMBUDO_REFLUJO: [PC[0], PC[1], HD.g1 - 0.8 - 9.6 - 2.5], ELECTROIMAN: [MAG[0], MAG[1], HD.g0 + 4], COPA: [CUPC[0], CUPC[1], HD.g0 + 2.5],
     TERMOMETRO_CABEZA: addv(thH0, thHN, 5.2), CONDENSADOR: [PC[0], PC[1], CN.z0 + 18], PURGA: [VENT[0], VENT[1], VENT[2] + 4.4], ENTRA_AGUA: wIn.face, SALE_AGUA: wOut.face,
