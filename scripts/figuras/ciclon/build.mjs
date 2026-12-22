@@ -5,9 +5,9 @@
    vórtice de afuera); las partículas gruesas van a la pared y bajan por ella en espiral hasta la boca del cono. El gas
    da la vuelta por debajo del tubo de salida y sube por el centro, girando más rápido (el vórtice de adentro), hasta
    el tubo de salida, con las partículas finas que no alcanzaron la pared. El polvo cae a la tolva y sale por la válvula
-   rotativa, que lo deja salir sin dejar entrar aire.
+   rotatoria, que lo deja salir sin dejar entrar aire.
    Corte: el plano y = 0; se quita la mitad que mira al lector (y > 0) del cilindro, el cono, el techo, el tubo de
-   salida con su codo y su ducto, la boca del polvo, la tolva, la válvula rotativa y su rotor. La entrada, las patas,
+   salida con su codo y su ducto, la boca del polvo, la tolva, la válvula rotatoria y su rotor. La entrada, las patas,
    el motorreductor y el interruptor de nivel quedan detrás del plano, enteros.
    Uso: node build.mjs [--audit] [--fast] [--check] [--detalle]
    Unidades: 1 = 1 mm. Medidas en geo.mjs.
@@ -50,7 +50,7 @@ const EXT = [
   [0, DV.motor[1] - DV.fan - 10, VA.zc + DV.rMot + 80], [0, 0, 60], [-R - 60, 0, ZT], [R + 60, 0, ZT],
 ];
 const PMAIN = k.fitProjection(EXT, 1000, 1500, { pad: 16, azimuth: CI.AZ, elevation: CI.EL });
-// el detalle: la válvula rotativa, en el plano del corte, MDET veces más grande, dentro de un círculo de RDET
+// el detalle: la válvula rotatoria, en el plano del corte, MDET veces más grande, dentro de un círculo de RDET
 const CDET = [0, 0, VA.zc - 10], MDET = 2.7, RDET = 140;
 const P = DET ? (() => { const Q = { origin: [0, 0], scale: PMAIN.scale * MDET, azimuth: CI.AZ, elevation: CI.EL }; const c = k.iso(CDET, Q); Q.origin = [W_ / 2 - c[0], H_ / 2 - c[1]]; return Q; })() : PMAIN;
 const C = X.xCam(P);
@@ -481,7 +481,7 @@ const hopWall = (z) => (z >= HP.z0 ? R : HP.rOut + (z - HP.zc) / Math.tan(HP.ang
 }
 
 /* ====================================================================
-   5 · la válvula rotativa: la carcasa (dos piezas a los lados del rotor, en el corte, y la tapa de atrás), el rotor de
+   5 · la válvula rotatoria: la carcasa (dos piezas a los lados del rotor, en el corte, y la tapa de atrás), el rotor de
    ocho paletas, la caja del rodamiento, la linterna, el reductor y el motor
    ==================================================================== */
 const zcV = VA.zc;
@@ -921,7 +921,7 @@ function compact(svgText) {
   });
 }
 const svg = DET
-  ? k.figureSvg({ width: W_, height: H_, label: "La válvula rotativa, ampliada", body: [`<style>${CSS}</style><defs><clipPath id="ciDet"><circle cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/></clipPath></defs><g class="ci-items" clip-path="url(#ciDet)"><circle class="ci-det-fondo" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>${groups.join("")}</g><circle class="ci-det-marco" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>`] })
+  ? k.figureSvg({ width: W_, height: H_, label: "La válvula rotatoria, ampliada", body: [`<style>${CSS}</style><defs><clipPath id="ciDet"><circle cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/></clipPath></defs><g class="ci-items" clip-path="url(#ciDet)"><circle class="ci-det-fondo" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>${groups.join("")}</g><circle class="ci-det-marco" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>`] })
   : k.figureSvg({ width: W_, height: H_, label: "Ciclón de Stairmand en corte", body: [`<style>${CSS}</style><g class="ci-items">${groups.join("")}</g>`] });
 const OUTD = join(HERE, "out");
 mkdirSync(OUTD, { recursive: true });

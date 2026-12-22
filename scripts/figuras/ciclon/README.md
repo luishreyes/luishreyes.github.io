@@ -2,9 +2,9 @@
 
 Figura del capítulo 20 del libro de operaciones unitarias: un ciclón de flujo invertido de alta eficiencia (Stairmand),
 cortado por el plano del eje sin la mitad que mira al lector. Se ven la entrada tangencial, el cilindro y el cono, el
-tubo de salida con su codo y su ducto, la tolva colectora con su interruptor de nivel, la válvula rotativa con su
+tubo de salida con su codo y su ducto, la tolva colectora con su interruptor de nivel, la válvula rotatoria con su
 motorreductor, las patas de atrás, los dos vórtices del gas y el polvo que baja en espiral por la pared hasta la tolva.
-Un círculo amplía la válvula rotativa. Lleva la persona de referencia (`../persona.mjs`); el círculo no. Va a escala
+Un círculo amplía la válvula rotatoria. Lleva la persona de referencia (`../persona.mjs`); el círculo no. Va a escala
 real, en milímetros (`geo.mjs`), salvo las partículas y la holgura de las paletas. Sin nombres de fabricante.
 
 Las medidas del caso, de qué fuente y página sale cada pieza y lo que va exagerado están en el repositorio del libro,

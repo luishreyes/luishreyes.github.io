@@ -16,7 +16,7 @@ export const CI = {
   roof: 8,                       // la placa del techo, 8 mm
   duct: { x1: 1500, fl: 16, rim: 60 },              // el ducto de entrada llega de la derecha; brida de 16 mm, 60 mm de ala
   vf: { fl: [7680, 7720], rFl: 400, top: 7900, bend: 600, x1: -1400, flT: 20 },   // tubo de salida, brida, codo y ducto al filtro
-  /* la boca del polvo, la tolva y la válvula rotativa */
+  /* la boca del polvo, la tolva y la válvula rotatoria */
   neck: { z0: 2620, fl: [2580, 2620], rFl: 330 },
   hop: { z0: 1900, z1: 2500, rOut: 150, zc: 1121, noz: 1045, fl: [1025, 1045], rFl: 250, ang: 60 },
   valve: { zc: 770, bore: 195, half: 235, ch: 30, slot: 150, fl: 20, flX: 250, len: 170, end: 25, hub: 70, tip: 188, vane: 12, n: 8 },
@@ -32,7 +32,7 @@ export const CI = {
   rCore: 0.6,                    // el radio del vórtice de adentro, en radios del tubo de salida (Perry, p. 17-29: 0,4 a 0,8)
   heap: 1480,                    // el nivel del polvo en la tolva (el pie del montón, contra la pared)
   /* la persona de referencia (../persona.mjs, 1,75 m): de pie en el piso de los pedestales (z = 0), adelante y a la
-     derecha de la válvula rotativa, donde se trabaja, mirando hacia ella. Solo en la vista entera; el detalle no la
+     derecha de la válvula rotatoria, donde se trabaja, mirando hacia ella. Solo en la vista entera; el detalle no la
      lleva. Medida del libro. */
   persona: { x: 1000, y: 2500, piso: 0, rumbo: 240 },
 };
