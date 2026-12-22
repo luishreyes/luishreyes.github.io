@@ -54,12 +54,20 @@ export const ROTULOS = {
   ],
 };
 
-// los mismos rótulos en inglés, por ancla (para la edición impresa o una lámina con nombres)
+// los mismos rótulos en inglés, por ancla, para la lámina de la edición impresa
 export const ROTULOS_EN = {
-  cerrado: { OJO: 'Eye', TUERCA: 'Impeller nut', ALABE: 'Vane', TAPA_TRAS: 'Back shroud', ANILLO: 'Wear ring', AGUJERO: 'Balance hole', TAPA_DEL: 'Front shroud, cut away', MANO: 'Hand' },
-  semiabierto: { TUERCA: 'Impeller nut', ENTRADA: 'Leading edge', ALABE: 'Vane', TAPA_TRAS: 'Back shroud', BORDE: 'Open vane edge', CUBO: 'Hub, sectioned', CHAVETA: 'Key', EJE: 'Shaft', MANO: 'Hand' },
-  abierto: { TUERCA: 'Impeller nut', ALABE: 'Vane', NERVIO: 'Scalloped back shroud', BORDE: 'Open vane edge', CUBO: 'Hub, sectioned', CHAVETA: 'Key', EJE: 'Shaft', MANO: 'Hand' },
-  axial: { CONO: 'Nose cone, cut away', CUBO: 'Hub', ALABE: 'Twisted blade', EJE: 'Shaft', TUERCA: 'Impeller nut', PUNTA: 'Blade section', HOLGURA: '0.6 mm tip clearance', CARCASA: 'Casing, back half', MANO: 'Hand' },
+  cerrado: { OJO: 'Eye', TUERCA: 'Impeller\nnut', ALABE: 'Vane', TAPA_TRAS: 'Back\nshroud', ANILLO: 'Wear ring', AGUJERO: 'Balance\nhole', TAPA_DEL: 'Front shroud,\ncut away', MANO: 'Hand' },
+  semiabierto: { TUERCA: 'Impeller nut', ENTRADA: 'Leading edge', ALABE: 'Vane', TAPA_TRAS: 'Back\nshroud', BORDE: 'Open vane\nedge', CUBO: 'Hub, sectioned', CHAVETA: 'Key', EJE: 'Shaft', MANO: 'Hand' },
+  abierto: { TUERCA: 'Impeller\nnut', ALABE: 'Vane', NERVIO: 'Scalloped\nback shroud', BORDE: 'Open vane\nedge', CUBO: 'Hub,\nsectioned', CHAVETA: 'Key', EJE: 'Shaft', MANO: 'Hand' },
+  axial: { CONO: 'Nose cone,\ncut away', CUBO: 'Hub', ALABE: 'Twisted\nblade', EJE: 'Shaft', TUERCA: 'Impeller\nnut', PUNTA: 'Blade\nsection', HOLGURA: '0.6 mm tip\nclearance', CARCASA: 'Casing,\nback half', MANO: 'Hand' },
+};
+
+// lo que cambia en la lámina: el lado de un rótulo o cuánto se corre, en puntos ({ lado, dx, dy })
+export const AJUSTES_EN = {
+  cerrado: { ANILLO: { dy: 8 } },
+  semiabierto: { BORDE: { dy: -5 }, CHAVETA: { dy: -4 }, ENTRADA: { dy: 14 }, CUBO: { dx: -3 } },
+  abierto: { CHAVETA: { dy: -6 }, NERVIO: { lado: 'izq' } },
+  axial: { PUNTA: { dy: -8 } },
 };
 
 // lo que lee un lector de pantalla en cada vista

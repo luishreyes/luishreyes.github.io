@@ -59,31 +59,32 @@ export const PIES = [
   ['d', 'El canal entre dos discos, nueve veces\nmás grande (las gotas, mucho más)', 0, 0],
 ];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición
-export const ROTULOS_EN = [
-  ['ALIMENTACION', 'fig', 'Feed in', 530, -40, 'der'],
-  ['FLUJO_LIVIANO', 'fig', 'Light phase out', 285, 30, 'izq'],
-  ['GRAVEDAD', 'fig', 'Gravity disc', 245, 150, 'izq'],
-  ['BOMBA_LIVIANO', 'fig', 'Paring disc', 245, 196, 'izq'],
-  ['ZONA_NEUTRA', 'fig', 'Neutral zone', 245, 280, 'izq'],
-  ['DISCOS', 'fig', 'Disc stack', 245, 340, 'izq'],
-  ['SOLIDO', 'fig', 'Sludge space', 60, 440, 'izq'],
-  ['FONDO_MOVIL', 'fig', 'Sliding bowl\nbottom', 60, 566, 'izq'],
-  ['MOTOR', 'fig', 'Motor', 60, 642, 'izq'],
-  ['MANIOBRA', 'fig', 'Operating water', 60, 702, 'izq'],
-  ['FLUJO_PESADO', 'fig', 'Heavy phase out', 860, 150, 'der'],
-  ['BOMBA_PESADO', 'fig', 'Paring disc', 860, 214, 'der'],
-  ['DISTRIBUIDOR', 'fig', 'Distributor', 860, 330, 'der'],
-  ['AGUJEROS', 'fig', 'Distribution\nholes', 905, 410, 'der'],
-  ['LUMBRERA', 'fig', 'Discharge port', 60, 500, 'izq'],
-  ['CICLON', 'fig', 'Sediment\ncyclone', 905, 600, 'der'],
-  ['SINFIN', 'fig', 'Worm gear', 600, 990, 'der'],
-  ['PERSONA', 'fig', '1.75 m\nperson', 860, -440, 'der'],
-  ['D_ACEITE', 'd', 'Light phase\nmoves in', 290, 840, 'der'],
-  ['D_AGUA', 'd', 'Heavy phase and\nsolids move out', 15, 820, 'izq'],
-];
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  PERSONA: '1.75 m\nperson', ALIMENTACION: 'Feed in (oil with water,\nor whole milk), by gravity',
+  FLUJO_LIVIANO: 'Light phase out\n(oil or cream)', GRAVEDAD: 'Gravity disc',
+  BOMBA_LIVIANO: 'Paring disc,\nlight phase', DISCO_ARRIBA: 'Top disc', ZONA_NEUTRA: 'Neutral zone',
+  LIVIANO: 'Light: oil (or cream)', DISCOS: ['Disc stack', 60, 448], PESADO: ['Heavy: water (or skim milk)', 245, 362],
+  SOLIDO: ['Solid in the\nsludge space', 60, 486], SELLO: ['Seal ring', 60, 588],
+  LUMBRERA: ['Discharge ports', 60, 550], MOTOR: ['Motor', 60, 626], FONDO_MOVIL: ['Sliding bowl bottom', 60, 728],
+  SOLENOIDE: ['Operating water\nvalve', 60, 664], MANIOBRA: ['Operating water', 60, 766],
+  TUBO: 'Stationary\nfeed pipe', CAJA: 'Outlet housing', FLUJO_PESADO: 'Heavy phase out\n(water or skim milk)',
+  BOMBA_PESADO: 'Paring disc,\nheavy phase', CAPOTA: 'Frame hood', TAPA_TAZON: 'Bowl hood',
+  DISTRIBUIDOR: 'Distributor', AGUJEROS: 'Distribution\nholes', ANILLO: 'Lock ring',
+  DUCTO: 'Solids collector\nand duct', CUERPO: ['Bowl body', 905, 608], CICLON: ['Solids cyclone', 905, 570], BASTIDOR: 'Frame',
+  SALIDA_SOLIDO: 'Solid out', COJIN: 'Rubber cushions', SINFIN: ['Worm', 600, 1054], RODAMIENTO_CUELLO: 'Neck bearing',
+  RUEDA: 'Bronze wheel', EJE: ['Bowl spindle', 600, 1016], D_GOTA_AGUA: 'Water drop',
+  D_ACEITE: 'The oil moves toward\nthe axis along the top\nof the lower disc',
+  D_AGUA: ['Water and solid move\noutward along the underside\nof the upper disc', 15, 852], D_NEUTRA: ['Neutral zone', 15, 812],
+  D_GOTA_ACEITE: 'Oil drop',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
 export const PIES_EN = [
-  ['d', 'Between two discs, ×9', 0, 0],
+  ['d', 'The channel between two discs, nine times\nlarger (the drops, much larger)', 0, 0],
 ];
 
 export const DESCRIPCION = 'Separadora centrífuga de discos autodeslodante en isométrico, cortada por un plano que pasa por el eje, sin la mitad que mira al lector, puesta como purificadora de aceite. ' +

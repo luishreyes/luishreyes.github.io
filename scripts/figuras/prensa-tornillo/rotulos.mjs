@@ -53,26 +53,26 @@ export const PIES = [
   ['d', 'Dos barras de la jaula,\ncortadas de través, dieciséis\nveces más grandes', 0, 0],
 ];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición: la letra de 7,5 pt queda en unas 24
-// unidades del dibujo, más grande que la de la vista del libro
-export const ROTULOS_EN = [
-  ['HOJUELAS', 'fig', 'Conditioned flakes in', 420, -46, 'der'],
-  ['ALIMENTADOR', 'fig', 'Force\nfeeder', 560, 140, 'der'],
-  ['REDUCTOR', 'fig', 'Gear reducer', 95, 410, 'izq'],
-  ['FILETE', 'fig', 'Worm pitch shortens\ntoward the discharge', 800, 112, 'der'],
-  ['CUCHILLA', 'fig', 'Knife', 800, 190, 'der'],
-  ['VOLANTE', 'fig', 'Adjusting\nhandwheel', 1000, 740, 'der'],
-  ['CONO', 'fig', 'Choke cone', 1000, 813, 'der'],
-  ['TORTA', 'fig', 'Press cake', 1000, 857, 'der'],
-  ['PERSONA', 'fig', '1.75 m\nperson', 1110, 196, 'der'],
-  ['ACEITE_SALE', 'fig', 'Crude oil', 330, 652, 'izq'],
-  ['BARRAS', 'fig', 'Barrel of flat bars', 445, 702, 'izq'],
-  ['BANDEJA', 'fig', 'Oil trough', 445, 746, 'izq'],
-  ['D_RETENIDAS', 'd', 'Solids held back', 925, 958, 'der'],
-  ['D_RENDIJA', 'd', 'Oil passes\nthe slot', 925, 1016, 'der'],
-];
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  HOJUELAS: 'Hot flakes, from the conditioner', ALIM_MOTOR: ['Feeder gear motor', 560, 8, 'der'], TOLVA: 'Hopper', MOTOR: 'Motor',
+  CORREAS: 'Belt\nguard', EMPUJE: 'Thrust\nbearing', CAJA: 'Feed\nhousing', REDUCTOR: 'Gear reducer',
+  BASE: ['Structural\nbase', 95, 460], ALIMENTADOR: 'Force\nfeeder', SUELTO: 'Loose\nflakes', GUSANO_ENTRADA: 'Feed\nworm',
+  FILETE: 'The flight pitch shortens\ntoward the outlet', CUCHILLA: 'Knife', COLLAR: 'Collar', CAPOTA: 'Hood',
+  APRETADO: 'Compact cake', NUCLEO: 'The root grows', VOLANTE: 'Handwheel', HUSILLO: 'Adjusting screw',
+  SOPORTE: 'Cone support', CONO: 'Cone that sets\nthe pressure', TORTA: 'Cake in slabs', ANILLO: 'Outlet ring',
+  PERSONA: '1.75 m\nperson', BARRAS: 'Barrel of flat bars', ACEITE_SALE: ['Crude oil', 240, 640],
+  GOTAS: 'The oil drips\nbetween the bars', BASTIDOR: 'Barrel frame', BANDEJA: 'Oil trough',
+  D_TORTA: 'Cake with oil\nin its pores', D_RETENIDAS: 'The solids\nstay behind',
+  D_RENDIJA: '0.7 mm slot, wider\ntoward the outside', D_BARRA: '12 × 30 mm\nbar', D_GOTA: 'The oil passes\nand drips',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
 export const PIES_EN = [
-  ['d', 'Two barrel bars, ×16', 0, 0],
+  ['d', 'Two barrel bars,\ncut crosswise, sixteen\ntimes larger', 0, 0],
 ];
 
 export const DESCRIPCION = 'Prensa de tornillo para aceite (expulsor) en isométrico, sin el cuarto de arriba de la jaula que mira al lector, para ver el tornillo. ' +

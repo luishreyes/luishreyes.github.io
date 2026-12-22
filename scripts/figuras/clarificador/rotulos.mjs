@@ -45,25 +45,25 @@ export const PIES = [
   ['d', 'Dos canales entre placas,\ncatorce veces más grandes', 0, 0],
 ];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición: la letra de 7,5 pt queda en unas 24
-// unidades del dibujo, más grande que la de la vista del libro
-export const ROTULOS_EN = [
-  ['ENTRADA', 'fig', 'Flocculated water in', -16, 160, 'izq'],
-  ['DIFUSOR', 'fig', 'Perforated baffle', -16, 280, 'izq'],
-  ['ZONA', 'fig', 'Inlet zone, no plates', -16, 230, 'izq'],
-  ['PERSONA', 'fig', '1.75 m person', -16, 362, 'izq'],
-  ['VALVULA', 'fig', 'Sludge blowdown', -16, 470, 'izq'],
-  ['TOLVA', 'fig', 'Sludge hopper', -16, 580, 'izq'],
-  ['CANALETA', 'fig', 'Launder with V-notch weirs', 540, 90, 'der'],
-  ['SALIDA', 'fig', 'Settled water\nto the filter', 930, 296, 'der'],
-  ['PLACA', 'fig', 'Plates at 60°,\n50 mm apart', 930, 410, 'der'],
-  ['CADENA', 'fig', 'Chain-and-flight\nsludge collector', -16, 650, 'izq'],
-  ['D_RESBALA', 'd', 'Sludge slides\ndown', 560, 878, 'izq'],
-  ['D_SUBE', 'd', 'Water rises', 560, 948, 'izq'],
-  ['D_CAE', 'd', 'Floc settles', 900, 830, 'der'],
-];
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  PANTALLA: 'Baffle', MOTOR: 'Collector gear motor', TRANSMISION: 'Drive chain', MENSULA: 'Launder bracket',
+  CANALETA: 'Settled water launder', VERTEDERO: 'V-notch weirs', ENTRADA: 'Flocculated water',
+  ZONA: 'First quarter,\nno plates', FLOCULO: 'Settling floc', DIFUSOR: ['Perforated baffle', -14, 324], PERSONA: '1.75 m person',
+  ACTUADOR: 'Pneumatic actuator', VALVULA: 'Blowdown valve', PURGA: 'Sludge to the thickener', TOLVA: 'Sludge hopper',
+  CAJA: 'Outlet box', SALIDA: 'Settled water to the\ndual-media filter', PEINE: ['Plate comb', 866, 396],
+  PLACA: ['1.5 m plates at 60°,\n50 mm apart', 866, 434], MURO: 'Concrete tank', ANGULO: 'Support angle', RUEDA: 'Sprocket',
+  PALETA: 'Flight', CADENA: 'Collector chain', RIEL: 'Wear rail', MONTON: 'Sludge dragged\nto the hopper',
+  D_PLACA: ['Stainless steel\nplate', 900, 768], D_CAE: ['The floc settles\non the plate', 900, 846], D_RESBALA: 'The sludge\nslides down',
+  D_SUBE: 'The water rises',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
 export const PIES_EN = [
-  ['d', 'Two channels, ×14', 0, 0],
+  ['d', 'Two channels between plates,\nfourteen times larger', 0, 0],
 ];
 
 export const DESCRIPCION = 'Clarificador de placas en isométrico, sin el muro que mira al lector: un tanque rectangular de concreto de 1,3 por 5,1 metros con 3,6 metros de agua. ' +

@@ -45,27 +45,30 @@ export const ROTULOS = [
 // El nombre del círculo, debajo: [vista, texto, dx, dy]
 export const PIES = [['d', 'La válvula rotativa, casi\ntres veces más grande', 0, 0]];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición
-export const ROTULOS_EN = [
-  ['SALE_GAS', 'fig', 'Gas out to\nthe bag filter', 150, 40, 'izq'],
-  ['TUBO_SALIDA', 'fig', 'Vortex finder', 300, 318, 'izq'],
-  ['GRUESAS', 'fig', 'Coarse particles\nspiral down the wall', 300, 482, 'izq'],
-  ['CONO', 'fig', 'Cone', 300, 812, 'izq'],
-  ['BOCA', 'fig', 'Dust outlet', 300, 1032, 'izq'],
-  ['ENTRADA', 'fig', 'Tangential inlet', 790, 222, 'der'],
-  ['ENTRA_AIRE', 'fig', 'Dusty air in', 790, 288, 'der'],
-  ['V_AFUERA', 'fig', 'Outer vortex', 680, 462, 'der'],
-  ['V_ADENTRO', 'fig', 'Inner vortex', 680, 540, 'der'],
-  ['FINAS', 'fig', 'Fines leave\nwith the gas', 680, 666, 'der'],
-  ['FIN_VORTICE', 'fig', 'Vortex end', 680, 770, 'der'],
-  ['TOLVA', 'fig', 'Collecting hopper', 680, 1140, 'der'],
-  ['VALVULA', 'fig', 'Rotary valve', 680, 1330, 'der'],
-  ['POLVO_SALE', 'fig', 'Dust to the\nagglomerator', 680, 1440, 'der'],
-  ['PERSONA', 'fig', '1.75 m\nperson', 440, 1482, 'der'],
-  ['D_LLENA', 'd', 'Full\npockets', 262, 1246, 'der'],
-  ['D_VACIA', 'd', 'Empty pockets\nreturn', -45, 1238, 'izq'],
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  SALE_GAS: 'Gas out to\nthe bag filter', DESGASTE_ENTRADA: 'Wear: the cylinder,\njust after the inlet',
+  TUBO_SALIDA: 'Vortex finder: 0.5 D;\nreaches in 0.5 D', CILINDRO: 'Body: 1.5 D cylinder\n(D = 1.2 m)',
+  GRUESAS: 'Coarse particles go to\nthe wall and spiral down', CONO: '2.5 D cone',
+  POLVO_CONO: 'Dust slides down\nthe cone wall', DESGASTE_CONO: 'Wear: the cone,\nnear the outlet',
+  BOCA: 'Dust outlet: 0.375 D', ENTRADA: 'Tangential inlet:\n0.5 D × 0.2 D',
+  ENTRA_AIRE: 'Dusty air in from\nthe spray dryer', V_AFUERA: 'Outer vortex: down\nalong the wall',
+  V_ADENTRO: 'Inner vortex: up the\ncenter, faster', OREJA: 'Support lug',
+  FINAS: 'Fines leave with the\ngas through the center', FIN_VORTICE: 'Vortex end: 2 D below\nthe vortex finder',
+  PATA: 'Leg', NIVEL: 'High-level switch', TOLVA: 'Collecting hopper,\ndiameter D', POLVO: 'Dust in the hopper',
+  MOTOR: 'Gear motor', VALVULA: 'Rotary valve: lets the\ndust out, but no air in',
+  POLVO_SALE: 'Dust to the agglomerator', PERSONA: '1.75 m\nperson', D_ENTRA: 'Dust from the hopper',
+  D_PALETA: 'Vanes with a small\nclearance in the housing', D_VACIA: 'The pockets return empty', D_ROTOR: ['Rotor', -45, 1320],
+  D_CARCASA: ['Housing', -45, 1280], D_SALE: 'Dust out', D_LLENA: 'Down\nfull',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
+export const PIES_EN = [
+  ['d', 'The rotary valve, almost\nthree times larger', 0, 0],
 ];
-export const PIES_EN = [['d', 'Rotary valve, ×2.7', 0, 0]];
 
 export const DESCRIPCION = 'Ciclón de flujo invertido de alta eficiencia de Stairmand, de 1,2 m de diámetro, en isométrico, cortado por un plano que pasa por el eje, sin la mitad que mira al lector; es uno de los cuatro que recogen el polvo del aire de un secador por aspersión de café instantáneo. ' +
   'El aire con polvo llega por un ducto rectangular y entra tangencial, por una boca de 0,5 D de alto por 0,2 D de ancho en la pared del cilindro, de 1,5 D de alto; debajo sigue un cono de 2,5 D que termina en la salida del polvo, de 0,375 D. El tubo de salida, de 0,5 D, baja 0,5 D desde el techo, hasta el borde de abajo de la entrada, y sube a un codo y al ducto que va al filtro de mangas. ' +

@@ -43,28 +43,25 @@ export const PIES = [
   ['d2', 'Segunda etapa, diez veces\nmás grande', 0, 0],
 ];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición: la letra de 7,5 pt queda en unas 22
-// unidades del dibujo, más grande que la de la vista del libro
-export const ROTULOS_EN = [
-  ['LECHO1', 'fig', 'Stage 1: fluidized bed\n(the crust freezes)', 296, -30, 'der'],
-  ['ENTRADA', 'fig', 'Blanched peas in', -4, 70, 'izq'],
-  ['BANDEJA', 'fig', 'Vibrating feeder', -4, 140, 'izq'],
-  ['VERTEDERO', 'fig', 'Weir', 412, 52, 'der'],
-  ['BANDA1', 'fig', 'Perforated belt', -4, 300, 'izq'],
-  ['LEVAS', 'fig', 'Belt shaker', -4, 360, 'izq'],
-  ['RODETE', 'fig', 'Axial fan', -4, 430, 'izq'],
-  ['SERPENTIN', 'fig', 'Evaporator coil,\nfrosted fins', 906, 120, 'der'],
-  ['AIRE', 'fig', 'Air at −30 °C', 906, 280, 'der'],
-  ['LECHO2', 'fig', 'Stage 2: 10 cm\nfixed bed', 906, 340, 'der'],
-  ['SALIDA', 'fig', 'IQF peas out', 906, 470, 'der'],
-  ['PERSONA', 'fig', '1.75 m person', 906, 590, 'der'],
-  ['D_BURBUJA', 'd1', 'Bubble', -16, 568, 'izq'],
-  ['D_ARVEJA', 'd1', '6 mm pea', -16, 620, 'izq'],
-  ['D_CAPA', 'd2', '10 cm of\nresting peas', 560, 728, 'der'],
-];
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  PANEL: 'Polyurethane panel with steel skins', LECHO1: 'First stage: the air lifts the peas\nand freezes their crust',
+  VERTEDERO: 'Weir', ENTRADA: 'Blanched peas', BANDEJA: 'Vibrating feeder', VIBRADOR: 'Vibrator motor',
+  BALLESTA: 'Leaf springs', BANDA1: 'Perforated belt', LEVAS: 'Camshaft that\nshakes the belt', RODETE: 'Axial fan',
+  ROCIADOR: 'Defrost spray', SERPENTIN: 'Evaporator coil,\nwith frosted fins', SUCCION: 'Refrigerant lines',
+  TABIQUE: 'Partition', AIRE: 'Air at −30 °C', LECHO2: 'Second stage: fixed\nlayer 10 cm deep', TAMBOR: 'Belt drum',
+  SALIDA: 'Frozen peas (IQF)', PERSONA: '1.75 m person', MOTOR: 'Fan motor', SUMIDERO: 'Defrost sump',
+  D_SALTA: 'Peas in the air', D_BURBUJA: 'Bubble', D_ARVEJA: '6 mm pea', D_AIRE: 'Rising air',
+  D_CAPA: '10 cm of peas\nat rest', D_BARRA: 'Grid under the belt',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
 export const PIES_EN = [
-  ['d1', 'Stage 1, ×10', 0, 0],
-  ['d2', 'Stage 2, ×10', 0, 0],
+  ['d1', 'First stage,\nten times larger', 0, 0],
+  ['d2', 'Second stage,\nten times larger', 0, 0],
 ];
 
 export const DESCRIPCION = 'Congelador de lecho fluidizado de dos etapas para arvejas, en isométrico, sin el techo ni la pared que mira al lector. ' +

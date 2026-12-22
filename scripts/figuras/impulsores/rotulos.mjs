@@ -83,15 +83,23 @@ export const ROTULOS = {
   ],
 };
 
-// los mismos rótulos en inglés, por ancla (para la edición impresa o una lámina con nombres)
+// los mismos rótulos en inglés, por ancla, para la lámina de la edición impresa
 export const ROTULOS_EN = {
   helice: { PALA: 'Twisted blade', CUBO: 'Hub', TUERCA: 'End nut', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', MANO: 'Hand' },
-  pbt: { PALA: 'Flat blade at 45°', PERNOS: 'Blade bolts', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', OREJA: 'Welded lug', MANO: 'Hand' },
+  pbt: { PALA: 'Flat blade\nat 45°', PERNOS: 'Blade bolts', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', OREJA: 'Welded\nlug', MANO: 'Hand' },
   hidrofoil: { PALA: 'Airfoil blade', CUBO: 'Hub', PERNO: 'End bolt', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', PUNTA: 'Narrow tip', MANO: 'Hand' },
-  rushton: { DISCO: 'Disc', PALA: 'Flat vertical blade', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', SOPORTE: 'Blade clip', PERNOS: 'Bolts', MANO: 'Hand' },
-  paleta: { PALA: 'Flat blade', PERNOS: 'Blade bolts', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', OREJA: 'Welded lug', MANO: 'Hand' },
-  ancla: { TIRANTE: 'Cross arm', BRAZO: 'U-shaped arm', CUBO: 'Hub', EJE: 'Shaft', COLLAR: 'Collar', PARED: 'Tank wall', HOLGURA: '30 mm clearance', MANO: 'Hand' },
-  cinta: { CINTA1: 'Helical ribbon', BRAZO: 'Support arm', CINTA2: 'Second ribbon, 180° apart', EJE: 'Shaft', COLLAR: 'Collar', PARED: 'Tank wall, 30 mm away', MANO: 'Hand' },
+  rushton: { DISCO: 'Disc', PALA: 'Flat vertical\nblade', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', SOPORTE: 'Blade clip', PERNOS: 'Bolts', MANO: 'Hand' },
+  paleta: { PALA: 'Flat blade', PERNOS: 'Blade bolts', CUBO: 'Hub', EJE: 'Shaft', CHAVETA: 'Key', PRISIONERO: 'Set screw', OREJA: 'Welded\nlug', MANO: 'Hand' },
+  ancla: { TIRANTE: 'Cross arm', BRAZO: 'U-shaped arm', CUBO: 'Hub', EJE: 'Shaft', COLLAR: 'Collar', PARED: 'Tank wall', HOLGURA: '30 mm\nclearance', MANO: 'Hand' },
+  cinta: { CINTA1: 'Helical ribbon', BRAZO: 'Support arm', CINTA2: 'Second ribbon,\n180° apart', EJE: 'Shaft', COLLAR: 'Collar', PARED: 'Tank wall,\n30 mm away', MANO: 'Hand' },
+};
+
+// lo que cambia en la lámina: el lado de un rótulo o cuánto se corre, en puntos ({ lado, dx, dy })
+export const AJUSTES_EN = {
+  pbt: { PALA: { dy: -6 } },
+  rushton: { CUBO: { dy: 8 } },
+  paleta: { PERNOS: { dy: 5 } },
+  ancla: { PARED: { dy: -2 } },
 };
 
 // lo que lee un lector de pantalla en cada vista

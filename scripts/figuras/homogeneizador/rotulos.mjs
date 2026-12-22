@@ -25,22 +25,19 @@ export const ROTULOS = [
   ['ASIENTO', 'det', 'Asiento', 680, 670, 'izq'],
 ];
 
-// La lámina de la edición en inglés lleva pocos rótulos, con su propia posición: la letra de 7,5 pt queda en unas 22
-// unidades del dibujo, más grande que la de la vista del libro
-export const ROTULOS_EN = [
-  ['ACOPLE', 'fig', 'Plungers, 120° apart', 10, 700, 'der'],
-  ['MANO', 'fig', 'Hand', 150, 70, 'izq'],
-  ['VDES', 'fig', 'Discharge valve', 445, 40, 'izq'],
-  ['VSUC', 'fig', 'Suction valve', 478, 650, 'der'],
-  ['ENTRADA', 'fig', 'Milk in', 672, 606, 'izq'],
-  ['ACT1', 'fig', 'Hydraulic actuator', 600, 40, 'der'],
-  ['SALIDA', 'fig', 'Homogenized milk out', 800, 110, 'der'],
-  ['ETAPA2', 'fig', 'Second stage', 905, 240, 'der'],
-  ['FORZADOR', 'det', 'Forcer', 935, 498, 'der'],
-  ['ANILLO', 'det', 'Impact ring', 935, 556, 'der'],
-  ['RENDIJA', 'det', 'Gap, about 0.1 mm,\ndrawn 30 times wider', 800, 726, 'der'],
-  ['ASIENTO', 'det', 'Seat', 680, 670, 'izq'],
-];
+// La lámina de la edición en inglés lleva los mismos rótulos de la vista del libro, en inglés y en el mismo lugar, salvo los
+// que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
+const EN = {
+  CARTER: 'Crankcase', MANO: 'Hand', ACOPLE: 'Plunger couplings,\n120° apart', PISTON: 'Plunger',
+  SELLOS: 'Double plunger seal', BLOQUE: 'Pump block', VDES: 'Discharge valve', TAPON: 'Valve plug',
+  VSUC: 'Suction valve', CSUC: 'Suction manifold', ENTRADA: 'Milk inlet', ACEITE1: 'Oil under pressure',
+  ACT1: 'Hydraulic actuator', SALIDA: 'Homogenized milk', ETAPA2: 'Second stage', CABEZAL: 'Homogenizing head',
+  FORZADOR: 'Forcer', ANILLO: 'Impact ring', RENDIJA: 'Gap: about 0.1 mm,\ndrawn 30 times wider', ASIENTO: 'Seat',
+};
+export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
+  const [texto, x2 = x, y2 = y, lado2 = lado] = [EN[ancla]].flat();
+  return [ancla, vista, texto, x2, y2, lado2];
+});
 
 export const DESCRIPCION = 'Homogeneizador de alta presión de una máquina de leche, en isométrico y en corte. ' +
   'A la izquierda, la cara del cárter, de la que salen tres pistones de 50 milímetros; cada uno lleva un acople, y los tres acoples quedan a distinta altura de su carrera porque las manivelas van a 120 grados. ' +

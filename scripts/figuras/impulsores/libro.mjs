@@ -6,13 +6,14 @@
 //
 // Sin --lamina escribe figuras/agitacion/_impulsores.qmd en el libro: las siete vistas con sus rótulos y siete botones
 // (radios con CSS, sin JavaScript) que muestran una a la vez; y out/libro-preview.html para revisarla en el navegador.
-// Con --lamina escribe la lámina de la edición impresa en inglés (en/figuras/14/impellers.svg): los siete en una
-// rejilla de 4 + 3, con su nombre debajo y sin rótulos, 428 pt de ancho, colores resueltos y la letra Archivo.
+// Con --lamina escribe la lámina de la edición impresa en inglés (en/figuras/14/impellers.svg): los siete en dos
+// columnas, con su nombre debajo y los mismos rótulos en inglés, 428 pt de ancho, colores resueltos y la letra Archivo.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPULSORES, ROTULOS, ROTULOS_EN, DESCRIPCION } from './rotulos.mjs';
+import { IMPULSORES, ROTULOS, ROTULOS_EN, AJUSTES_EN, DESCRIPCION } from './rotulos.mjs';
+import { avisos, colocar, dibujar } from '../rotulos-celda.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia, reescribirCss } from '../paleta-libro.mjs';
 
@@ -142,12 +143,12 @@ p{font-size:15px;line-height:1.5;color:#525C64}</style></head>
 }
 
 /* ====================================================================
-   la lámina de la edición impresa: 4 + 3, con el nombre en inglés y sin rótulos
+   la lámina de la edición impresa: dos columnas, con el nombre y los rótulos en inglés
    ==================================================================== */
 async function lamina() {
   const SALIDA = resolve(arg('--lamina', join(AQUI, '../../../../libro-operaciones-unitarias/en/figuras/14/impellers.svg')));
   const FUENTES = resolve(arg('--fuentes', join(AQUI, '../../../../libro-operaciones-unitarias/en/estilo/fuentes')));
-  const ANCHO = 428, LETRA = 7.5, TINTA = '#19222F', TRAZO = 0.32, MARGEN = 3, NOMBRE = 11;
+  const ANCHO = 428, LETRA = 7.5, TINTA = '#19222F', TRAZO = 0.32, MARGEN = 2, NOMBRE = 13, LETRA_NOMBRE = 8.5;
   const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright');
   const b64 = (f) => readFileSync(join(FUENTES, f)).toString('base64');
   const fuentes = [500, 600].map((w) => `@font-face{font-family:Archivo;font-weight:${w};src:url(data:font/ttf;base64,${b64(`Archivo-${w}.ttf`)})}`).join('');
@@ -157,12 +158,11 @@ async function lamina() {
   const datos = IMPULSORES.map(({ id }) => leer(id));
   await pag.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${fuentes}${cssAnatomia(k.ISO_CSS, '')}${reescribirCss(CLASES)}</style></head><body>${datos.map((d, i) => `<div class="iso" data-theme="light" style="width:600px" data-i="${i}">${d.svg.replace(/<style>[^<]*<\/style>/, '')}</div>`).join('')}</body></html>`, { waitUntil: 'load' });
   await pag.evaluate(() => document.fonts.ready);
-  const res = await pag.evaluate((nombres) => {
+  const res = await pag.evaluate((textos) => {
     const FORMAS = new Set(['path', 'circle', 'rect', 'ellipse', 'line', 'polyline', 'polygon']);
     const clases = new Map(), claseDe = (decl) => { if (!clases.has(decl)) clases.set(decl, 'c' + clases.size); return clases.get(decl); };
     const num = (v) => Math.round(parseFloat(v) * 1000) / 1000;
     const svgs = [...document.querySelectorAll('svg')];
-    const cajas = svgs.map((svg) => { const bb = svg.querySelector('.im-items').getBBox(); return [bb.x, bb.y, bb.x + bb.width, bb.y + bb.height]; });
     const cuerpos = svgs.map((svg) => {
       const todos = [...svg.querySelectorAll('*')], nuevas = new Map(), quitar = [];
       for (const el of todos) {
@@ -193,41 +193,52 @@ async function lamina() {
       return svg.innerHTML;
     });
     const c = document.createElement('canvas').getContext('2d');
-    c.font = `600 750px Archivo`;
-    return { cajas, cuerpos, css: [...clases], anchos: nombres.map((t) => c.measureText(t).width / 100) };
-  }, IMPULSORES.map((i) => i.en));
+    c.font = '600 100px Archivo';
+    return { cuerpos, css: [...clases], anchos: Object.fromEntries(textos.map((t) => [t, c.measureText(t).width / 100])) };
+  }, IMPULSORES.flatMap(({ id }) => Object.values(ROTULOS_EN[id]).flatMap((t) => t.split('\n'))));
   await nav.close();
-  // las escalas: las cinco turbinas con una (la misma cámara y la misma caja), el ancla y la cinta con otra
-  const T = ['helice', 'pbt', 'hidrofoil', 'rushton', 'paleta'], W = ['ancla', 'cinta'];
-  const idx = (id) => IMPULSORES.findIndex((i) => i.id === id);
-  const union = (lista) => { const cs = lista.map((id) => res.cajas[idx(id)]); return [Math.min(...cs.map((c) => c[0])), Math.min(...cs.map((c) => c[1])), Math.max(...cs.map((c) => c[2])), Math.max(...cs.map((c) => c[3]))]; };
-  const BT = union(T), BW = union(W);
-  const c1 = ANCHO / 4, c2 = ANCHO / 3;
-  const sT = (c1 - 2 * MARGEN) / (BT[2] - BT[0]), sW = Math.min((c2 - 2 * MARGEN) / (BW[2] - BW[0]), 150 / (BW[3] - BW[1]));
-  const hT = (BT[3] - BT[1]) * sT, hW = (BW[3] - BW[1]) * sW;
-  const fila1 = 2, base1 = fila1 + hT, nombre1 = base1 + NOMBRE, fila2 = nombre1 + 10, alto2 = Math.max(hT, hW), base2 = fila2 + alto2, nombre2 = base2 + NOMBRE, ALTO = Math.ceil(nombre2 + 3);
-  const celdas = [];
-  const pon = (id, cx, base, B, s) => {
-    const ox = cx - ((B[0] + B[2]) / 2 - B[0]) * s, oy = base - (B[3] - B[1]) * s;
-    const grupo = T.includes(id) ? 't' : 'w';
-    const cuerpo = res.cuerpos[idx(id)].replace(/class="([^"]*)"/g, (_, cl) => `class="${cl.split(' ').map((n) => grupo + n).join(' ')}"`);
-    celdas.push(`<g transform="translate(${r1(ox)} ${r1(oy)}) scale(${s.toFixed(5)}) translate(${r1(-B[0])} ${r1(-B[1])})">${cuerpo}</g>`);
+  // las escalas: las cinco turbinas con una (la misma cámara), el ancla y la cinta con otra; con sus rótulos, cada una
+  // llena su columna: a la izquierda, cuatro turbinas; a la derecha, la paleta, el ancla y la cinta
+  const c = ANCHO / 2, medir = (t) => res.anchos[t] * LETRA;
+  const vistas = Object.fromEntries(IMPULSORES.map(({ id, en }, i) => [id, { en, cuerpo: res.cuerpos[i], P: datos[i].P, ANCLAS: datos[i].ANCLAS, ...contorno(datos[i].svg) }]));
+  const conRotulos = (id, s) => {
+    const v = vistas[id], pt = ([x, y]) => [x * s, y * s];
+    const rotulos = ROTULOS[id].map(([a, lado]) => {
+      if (!ROTULOS_EN[id][a]) throw new Error(`Falta el rótulo en inglés de ${a} en ${id}`);
+      const [ax, ay] = pt(k.iso(v.ANCLAS[a], v.P));
+      return { a, t: ROTULOS_EN[id][a], lado, ax, ay, ...(AJUSTES_EN[id]?.[a] || {}) };
+    });
+    return colocar({ contorno: v.absol.map(pt), rotulos, medir, letra: LETRA, y0: v.minY * s - LETRA, y1: v.maxY * s + LETRA });
   };
-  T.slice(0, 4).forEach((id, i) => pon(id, c1 * (i + 0.5), base1, BT, sT));
-  pon('paleta', c2 * 0.5, base2, BT, sT);
-  pon('ancla', c2 * 1.5, base2, BW, sW);
-  pon('cinta', c2 * 2.5, base2, BW, sW);
-  const textos = [
-    ...T.slice(0, 4).map((id, i) => [IMPULSORES[idx(id)].en, c1 * (i + 0.5), nombre1]),
-    ...['paleta', 'ancla', 'cinta'].map((id, i) => [IMPULSORES[idx(id)].en, c2 * (i + 0.5), nombre2]),
-  ].map(([t, x, y]) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="Archivo" font-size="${LETRA}" font-weight="600" fill="${TINTA}">${t}</text>`).join('');
+  const escala = (ids) => { let s = 1; while (Math.max(...ids.map((id) => { const [x0, , x1] = conRotulos(id, s).caja; return x1 - x0; })) > c - 2 * MARGEN) s *= 0.99; return s; };
+  const T = ['helice', 'pbt', 'hidrofoil', 'rushton', 'paleta'], W = ['ancla', 'cinta'], sT = escala(T);
+  let sW = escala(W);
+  const celdas = [], rotulos = [], nombresDe = [];
+  // cada vista, centrada en su columna con sus rótulos, y su nombre debajo; devuelve dónde termina
+  const pon = (id, columna, y0, alto = 0) => {
+    const s = T.includes(id) ? sT : sW, { lista, caja } = conRotulos(id, s), grupo = T.includes(id) ? 't' : 'w';
+    const dx = c * (columna + 0.5) - (caja[0] + caja[2]) / 2, dy = y0 - caja[1] + Math.max(0, alto - (caja[3] - caja[1])), y1 = dy + caja[3] + NOMBRE;
+    const cuerpo = vistas[id].cuerpo.replace(/class="([^"]*)"/g, (_, cl) => `class="${cl.split(' ').map((n) => grupo + n).join(' ')}"`);
+    celdas.push(`<g transform="translate(${r1(dx)} ${r1(dy)}) scale(${s.toFixed(5)})">${cuerpo}</g>`);
+    rotulos.push(`<g transform="translate(${r1(dx)} ${r1(dy)})">${dibujar(lista, { letra: LETRA, tinta: TINTA })}</g>`);
+    nombresDe.push([vistas[id].en, c * (columna + 0.5), y1]);
+    avisos(lista).forEach((a) => console.warn(`¡Ojo! ${id}: ${a}`));
+    return y1;
+  };
+  const alto = (id) => { const { caja } = conRotulos(id, T.includes(id) ? sT : sW); return caja[3] - caja[1]; };
+  const suma = (ids) => ids.reduce((a, id) => a + alto(id) + NOMBRE, 0), AIRE = 12, IZQ = T.slice(0, 4), DER = ['paleta', ...W];
+  while (suma(DER) > suma(IZQ) + AIRE) sW *= 0.99;
+  const total = Math.max(suma(IZQ) + 3 * AIRE, suma(DER) + 2 * AIRE);
+  for (const [ids, col] of [[IZQ, 0], [DER, 1]]) { let y = 2; const aire = (total - suma(ids)) / (ids.length - 1); for (const id of ids) y = pon(id, col, y) + aire; }
+  const ALTO = Math.ceil(total + 5);
+  const nombres = nombresDe.map(([t, x, y]) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="middle" font-family="Archivo" font-size="${LETRA_NOMBRE}" font-weight="600" fill="${TINTA}">${t}</text>`).join('');
   const ancho = (decl, s) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => `stroke-width:${Math.round(((+w * TRAZO) / s) * 1000) / 1000}`);
   // los colores resueltos van en hex, como en paleta.json
   const hex = (decl) => decl.replace(/rgb\((\d+), (\d+), (\d+)\)/g, (_, r, g, b) => '#' + [r, g, b].map((v) => (+v).toString(16).padStart(2, '0')).join('').toUpperCase());
   const css = res.css.map(([decl, n]) => `.imp .t${n}{${ancho(hex(decl), sT)}}.imp .w${n}{${ancho(hex(decl), sW)}}`).join('');
-  const etiqueta = 'The seven impellers of the chapter, in isometric. Top row, all with the same diameter and at the same scale: a three-blade marine propeller with pitch equal to its diameter; a four-blade turbine with flat blades bolted to lugs at 45 degrees; a three-blade hydrofoil whose blades narrow and flatten toward the tip; and a Rushton turbine, a disc with six flat vertical blades. Bottom row: a flat two-blade paddle at the same scale, and, at a larger scale and inside the back half of their tank, an anchor and a double helical ribbon, each 95 percent of the tank diameter, so they pass 30 mm from the wall.';
+  const etiqueta = 'The seven impellers of the chapter, in isometric. Left column, all with the same diameter and at the same scale: a three-blade marine propeller with pitch equal to its diameter; a four-blade turbine with flat blades bolted to lugs at 45 degrees; a three-blade hydrofoil whose blades narrow and flatten toward the tip; and a Rushton turbine, a disc with six flat vertical blades. Right column: a flat two-blade paddle at the same scale, and, at a larger scale and inside the back half of their tank, an anchor and a double helical ribbon, each 95 percent of the tank diameter, so they pass 30 mm from the wall.';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="imp" width="${ANCHO}pt" height="${ALTO}pt" viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="${etiqueta}">`
-    + `<style>${css}</style>${celdas.join('')}<g>${textos}</g></svg>\n`;
+    + `<style>${css}</style>${celdas.join('')}<g>${rotulos.join('')}${nombres}</g></svg>\n`;
   mkdirSync(dirname(SALIDA), { recursive: true });
   writeFileSync(SALIDA, svg);
   if (/[áéíóúñ¿¡]/i.test(svg.replace(/<style>[\s\S]*?<\/style>/, ''))) console.warn('¡Ojo! queda texto en español en el SVG');
