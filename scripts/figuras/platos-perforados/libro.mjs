@@ -3,6 +3,7 @@
 //
 //   node build.mjs --audit && node build.mjs --detalle --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/columnas-de-platos/_platos-isometrica.qmd en el libro: la vista, el círculo con la luz bajo el delantal
 // (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los rótulos (línea y punto, como las
@@ -11,13 +12,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, PIES, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, PIES, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const VISTA = 'columnas-de-platos/_platos-isometrica';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
+const REPO_LIBRO = ['../../../../libro-operaciones-unitarias', '../../../../Libro-operaciones-unitarias'].map((r) => join(AQUI, r)).find((r) => existsSync(r)) || join(AQUI, '../../../../libro-operaciones-unitarias');
 const KIT = fileURLToPath(new URL('../../../.claude/skills/anatomy', import.meta.url));
 const k = await import(KIT + '/kit/iso-kit.mjs');
 for (const f of ['fig.svg', 'fig_data.json', 'detalle.svg', 'detalle_data.json']) if (!existsSync(join(AQUI, 'out', f))) throw new Error(`Falta out/${f}: corra antes node build.mjs y node build.mjs --detalle`);
@@ -30,7 +33,8 @@ const estiloDe = (svg) => (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1];
 
 /* la composición: la vista entera, el detalle debajo de la columna y la línea que los une */
 // dónde va el centro del círculo, en las unidades de la vista entera
-const POS = [Number(process.env.PP_DX || 470), Number(process.env.PP_DY || 1320)];
+// (en la lámina en inglés, a la derecha de la columna, para que la hoja no quede tan alta)
+const POS = process.argv.includes('--lamina') ? [990, 1150] : [Number(process.env.PP_DX || 470), Number(process.env.PP_DY || 1320)];
 const cm = k.iso(FIG.CDET, FIG.P), rm = FIG.RDET / FIG.MDET;
 const TD = [POS[0] - DET.W / 2, POS[1] - DET.H / 2];
 const MARCAS = (() => {
@@ -68,7 +72,18 @@ function contorno(svg) {
 const CAJA = (() => { const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg).replace(/<defs>[\s\S]*?<\/defs>/g, '')); return [Math.min(a0, POS[0] - DET.RDET), Math.min(b0, POS[1] - DET.RDET), Math.max(a1, POS[0] + DET.RDET), Math.max(b1, POS[1] + DET.RDET)]; })();
 
 if (process.argv.includes('--anclas')) anclas();
+else if (process.argv.includes('--lamina')) await laminaEn();
 else libro();
+
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos y no nombra el círculo: lo hace la leyenda
+function laminaEn() {
+  return lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo: CUERPO, estilo: estiloDe(FIG.svg) + CSS_EXTRA, caja: CAJA,
+    rotulos: ROTULOS_EN.map(([a, v, ...resto]) => [punto(a, v), ...resto]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/36/sieve-trays.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+}
 
 /* las anclas, para acomodar los rótulos */
 function anclas() {

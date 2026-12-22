@@ -36,7 +36,8 @@ porque son los que apoyan el tramo.
 `libro.mjs` junta la vista y el círculo (debajo de la columna, unido por una línea al círculo chico que marca de dónde
 sale), pasa todo por `../paleta-libro.mjs` y escribe `figuras/columnas-de-platos/_platos-isometrica.qmd` del
 libro, y `out/libro-preview.html` y `out/libro-preview-620.html` para revisarla (`--anclas`: una página con las anclas,
-para acomodar los rótulos de `rotulos.mjs`). No hay lámina en inglés todavía.
+para acomodar los rótulos de `rotulos.mjs`). `node libro.mjs --lamina` (con `CHROME_PATH`) escribe la lámina de la
+edición en inglés, `en/figuras/36/sieve-trays.svg`, con `../lamina-libro.mjs`.
 
 Las medidas del caso, de dónde sale cada pieza y lo que va supuesto están en el repositorio del libro, en
 `notas/figuras-isometricas.md`.
