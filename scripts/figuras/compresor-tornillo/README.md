@@ -39,6 +39,7 @@ node build.mjs --detalle --audit   # un segundo; también «audit passed»
 node build.mjs --fast              # sin orden ni audit: para mirar la geometría (no deja el SVG en orden)
 node libro.mjs                     # --salida ../../../../libro-operaciones-unitarias/libro (por defecto)
 node libro.mjs --anclas            # out/anclas.html: dónde cae cada ancla, para acomodar los rótulos
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés, en/figuras/26/screw-compressor.svg (con ../lamina-libro.mjs)
 CT_ITEM="pieza" node build.mjs     # lista todo lo que se cruza con una pieza en pantalla, con el área de cada lado
 CT_PER="x,y,rumbo" node build.mjs  # prueba otro lugar para la persona de referencia
 CT_ELDET=45 node build.mjs --detalle   # prueba otra elevación para el detalle

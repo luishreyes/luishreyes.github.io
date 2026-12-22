@@ -2,6 +2,7 @@
 // (Refrigeración y congelación):
 //
 //   node build.mjs --audit && node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/refrigeracion-y-congelacion/_banco-hielo.qmd con el SVG del skill anatomy y los rótulos (línea y
 // punto, como el condensador evaporativo), y out/libro-preview.html para revisarla en el navegador (con
@@ -14,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -83,6 +85,50 @@ const RS = [
   ['FILTRO', 'Filtro del aire', 780, 598, 'der'],
   ['SOPLADOR', 'Soplador', 780, 650, 'der'],
 ];
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos; donde el ancla cae sobre otra pieza, va el punto
+// del dibujo
+const ROTULOS_EN = [
+  ['RETORNO_END', 'Water from\nthe users', 176, 84, 'izq'],
+  ['TAPA', 'Cover panels', 300, 46, 'der'],
+  ['HAZ', 'Tube bundle', 132, 160, 'izq'],
+  ['DISTRIBUIDOR', 'Water\ndistributor', 104, 208, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 12, 392, 'izq'],
+  ['ESPESOR', 'Ice thickness\ncontrol', 450, 86, 'der'],
+  [[156, 408], 'Tank water', 172, 508, 'izq'],
+  ['AIRE', 'Air pipe', 246, 538, 'izq'],
+  ['BURBUJAS', 'Air bubbles', 326, 568, 'izq'],
+  ['TUBO', 'Bare tube', 440, 598, 'izq'],
+  ['HIELO', 'Ice', 520, 628, 'izq'],
+  ['SUCCION_END', 'Vapor to\ncompressor', 846, 92, 'der'],
+  ['VALV_NIVEL', 'Level valve', 846, 142, 'der'],
+  ['LIQUIDO_END', 'Liquid ammonia', 846, 174, 'der'],
+  ['SEPARADOR', 'Low-pressure\nseparator', 846, 208, 'der'],
+  ['PIERNA', 'Liquid leg', 846, 262, 'der'],
+  ['CAB_VAPOR', 'Outlet header', 846, 298, 'der'],
+  ['CAB_LIQUIDO', 'Inlet header', 846, 332, 'der'],
+  ['VISOR', 'Level gauge', 846, 384, 'der'],
+  ['SALIDA_END', 'Chilled water\nto the users', 872, 548, 'der'],
+  ['SOPLADOR', 'Blower', 780, 650, 'der'],
+];
+const DESCRIPCION_EN = 'An external-melt ice bank for ammonia, in isometric: a rectangular tank open to the atmosphere, 6.25 m long, 2.87 m wide, and 2.6 m high inside, insulated, on a concrete pedestal, with a cover of insulated panels, two of them missing. ' +
+  'The whole wall of the long side facing the reader is removed to show the inside. ' +
+  'The tube bundle fills the tank: many vertical tube circuits in a zigzag, one behind another, each tube covered by a thick layer of ice. On the front circuit a stretch has no ice, and the bare tube and the ring of cut ice are seen. ' +
+  'The water almost reaches the rim. On the bottom, a perforated air pipe runs along the front aisle with branches under the bundle, and the bubbles rise through the aisle. At the left end is the distributor of the water that returns from the users. ' +
+  'Above the water, near the right end, are the outlet header of the mixture and the inlet header of the liquid. On the cover, the box of the ice thickness control, with its electrode in the front aisle. ' +
+  'The right end is whole, with the chilled water outlet and its valve and the level gauge; at its foot, the blower with its filter and its discharge. ' +
+  'Above the tank, on two beams, the insulated low-pressure separator, with the liquid leg that feeds the inlet header, the return of the mixture, the suction line to the compressor, and the liquid ammonia that arrives through the level valve. ' +
+  'White arrows show the water that enters, runs along the tank, and leaves. On the left, a 1.75 m person standing on the floor gives the scale: the tank is more than a meter taller.';
+if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
+    cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
+    estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/ice-bank.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
+}
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
 for (const [a, t, tx, ty, lado] of RS) {
   if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);

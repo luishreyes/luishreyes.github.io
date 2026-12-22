@@ -3,6 +3,7 @@
 //
 //   node build.mjs --audit && node build.mjs --detalle --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/refrigeracion-y-congelacion/_compresor-tornillo.qmd en el libro: la vista entera, el círculo con los
 // dos rotores engranados (out/detalle.svg, con su propia cámara, más alta), unido por una línea al círculo chico que
@@ -17,6 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -106,9 +108,51 @@ const RS = [
   ['REGISTRO', 'fig', 'Registro de los coalescedores', 590, 530, 'der'],
 ];
 
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos
+const ROTULOS_EN = [
+  ['SUCCION_END', 'fig', 'High-level\nsuction', 200, 6, 'izq'],
+  ['VALV_SUC', 'fig', 'Stop-check\nvalve', 205, 62, 'izq'],
+  ['MOTOR', 'fig', '45 kW motor', 110, 140, 'izq'],
+  ['SEPARADOR', 'fig', 'Oil separator', 110, 240, 'izq'],
+  ['VISOR', 'fig', 'Sight glass', 110, 286, 'izq'],
+  ['FILTRO_SUC_D', 'det', 'Suction strainer', 325, -130, 'izq'],
+  ['HEMBRA', 'det', 'Female rotor', 325, -82, 'izq'],
+  ['INYECCION', 'det', 'Oil injection', 325, 0, 'izq'],
+  ['MACHO', 'det', 'Male rotor', 578, -100, 'der'],
+  ['COMPRESOR', 'det', 'Casing', 578, -40, 'der'],
+  ['ALIVIO', 'fig', 'Relief\nvalve', 398, 104, 'der'],
+  ['VALV_DESC', 'fig', 'Discharge\nstop valve', 600, 92, 'der'],
+  ['TABLERO', 'fig', 'Control panel', 612, 156, 'der'],
+  ['PERSONA', 'fig', 'Person,\n1.75 m', 712, 300, 'der'],
+  ['FILTRO_ACEITE', 'fig', 'Oil filter', 185, 496, 'izq'],
+  ['BOMBA', 'fig', 'Oil pump', 310, 530, 'izq'],
+  ['ENFRIADOR', 'fig', 'Oil cooler', 450, 562, 'izq'],
+  ['TS_LIQUIDO', 'fig', 'Thermosiphon\nliquid', 616, 540, 'der'],
+  ['REGISTRO', 'fig', 'Coalescer\naccess', 536, 562, 'der'],
+];
+const DESCRIPCION_EN = 'The package of the ammonia screw compressor C-401 in isometric, on a channel base 2.9 m long and 1.1 m wide. ' +
+  'At the bottom, along the base, the oil separator: a horizontal vessel 508 mm in diameter with elliptical heads, with the sight glass in front, the relief valve on top and, on the right head, the bolted cover that gives access to the coalescing elements. ' +
+  'Above the separator, on a frame of two channels, the drive line: on the left the 45 kW electric motor, in the middle the spacer coupling under its yellow guard, and on the right the screw compressor, small beside the motor. ' +
+  'The upper half of the compressor casing is removed to show the two meshed helical rotors; a circle at the top right enlarges them, seen from higher up: the male rotor, with four lobes, in front, and the female rotor, with six flutes, behind. ' +
+  'The suction comes down from the top left, passes the stop-check valve and the suction strainer, and enters the casing from above. ' +
+  'The discharge leaves under the compressor and drops to the separator; the clean gas leaves the top of the separator, passes the check valve and the discharge stop valve, and goes on to the condenser. ' +
+  'The oil pump, in front and at the lower right, takes the oil from the bottom of the separator and lifts it to the oil cooler, a vertical shell on the right cooled by a thermosiphon of liquid ammonia. From the cooler the oil returns along the front of the separator to the oil filter and rises to the injection port of the compressor. ' +
+  'At the right end, on a pedestal, the control panel with four gauges and a red emergency stop; in front of it, a 1.75 m person standing on the floor gives the scale: the drive line comes up to the chest.';
 
 if (process.argv.includes('--anclas')) anclas();
+else if (process.argv.includes('--lamina')) await laminaEn();
 else libro();
+
+function laminaEn() {
+  const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg));
+  return lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo, estilo: estiloDe(FIG.svg) + CSS_EXTRA,
+    caja: [Math.min(a0, POS[0] - RD), Math.min(b0, POS[1] - RD), Math.max(a1, POS[0] + RD), Math.max(b1, POS[1] + RD)],
+    rotulos: ROTULOS_EN.map(([a, v, ...r]) => [punto(a, v), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/screw-compressor.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+}
 
 function anclas() {
   const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg));

@@ -2,6 +2,7 @@
 // (Refrigeración y congelación):
 //
 //   node build.mjs --audit && node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/refrigeracion-y-congelacion/_condensador-evaporativo.qmd con el SVG del skill anatomy y los rótulos
 // (línea y punto, como el filtro de arena y el florentino), y out/libro-preview.html para revisarla en el navegador (con
@@ -14,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -81,6 +83,51 @@ const RS = [
   ['REPOSICION', 'Agua de reposición', 645, 668, 'der'],
   ['BOMBA', 'Bomba de recirculación', 645, 700, 'der'],
 ];
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos
+const ROTULOS_EN = [
+  ['MALLA', 'Fan guard', 172, 88, 'izq'],
+  ['VENTILADOR', 'Axial fan', 172, 126, 'izq'],
+  ['CHIMENEA', 'Stack', 172, 164, 'izq'],
+  ['ELIMINADORES', 'Drift eliminators', 74, 250, 'izq'],
+  ['DISTRIBUIDOR', 'Water distributor', 74, 284, 'izq'],
+  ['BOQUILLA', 'Spray nozzles', 74, 318, 'izq'],
+  ['HAZ', 'Tube bundle', 74, 362, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 14, 500, 'izq'],
+  ['AGUA', 'Water basin', 150, 800, 'izq'],
+  ['FLOTADOR', 'Float valve', 300, 820, 'izq'],
+  ['REBOSE', 'Overflow', 400, 806, 'der'],
+  ['MOTOR', 'Fan motor', 470, 150, 'der'],
+  ['VAPOR_END', 'Ammonia vapor\nfrom compressor', 645, 336, 'der'],
+  ['CAB_ENTRADA', 'Upper header', 645, 398, 'der'],
+  ['TUBERIA', 'Pipe to the\ndistributor', 645, 436, 'der'],
+  ['LIQUIDO_END', 'Liquid to\nthe receiver', 645, 508, 'der'],
+  ['PERSIANAS', 'Air inlet louvers', 645, 566, 'der'],
+  ['CAB_SALIDA', 'Lower header', 645, 598, 'der'],
+  ['PURGA', 'Blowdown', 645, 630, 'der'],
+  ['REPOSICION', 'Makeup water', 645, 662, 'der'],
+  ['BOMBA', 'Water pump', 645, 700, 'der'],
+];
+const DESCRIPCION_EN = 'An induced-draft, counterflow evaporative condenser for ammonia, in isometric: a galvanized steel box 3.0 m long, 1.8 m wide, and 3.45 m high, on two beams and a concrete slab, with the fan stack on top. ' +
+  'The whole panel of the long side facing the reader is removed to show the inside. ' +
+  'In the middle is the tube bundle: many steel tube circuits that run down in a zigzag between the upper header and the lower header, both near the right end. ' +
+  'Above the bundle, the water distributor, a header and five branches with nozzles that spray water on the tubes; above it, the drift eliminators and the roof. ' +
+  'Below, the basin with its water, the float valve that makes up the water, and the overflow pipe; between the basin and the bundle is the air inlet, with louvers on the other three sides. ' +
+  'On the roof, the round stack with its wire guard, the axial fan inside it, and the motor outside, with its belt under a yellow guard. ' +
+  'At the right end, ammonia vapor from the compressor enters at the top and liquid leaves at the bottom toward the receiver, each line with its shutoff valve. ' +
+  'At the foot of that end, the water pump draws water from the basin and lifts it to the distributor; the blowdown leaves from that pipe through its valve, and the makeup water enters beside it. ' +
+  'White arrows show the air that enters through the louvers, rises through the bundle, and leaves through the fan. ' +
+  'On the left, a 1.75 m person standing on the floor gives the scale: the box is twice as tall.';
+if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
+    cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
+    estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [k.iso(ANCLAS[a], P), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/evaporative-condenser.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
+}
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
 for (const [a, t, tx, ty, lado] of RS) {
   if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);

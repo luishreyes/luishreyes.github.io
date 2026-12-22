@@ -2,6 +2,7 @@
 // (Refrigeración y congelación):
 //
 //   node build.mjs --audit && node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/refrigeracion-y-congelacion/_enfriador-glicol.qmd con el SVG del skill anatomy y los rótulos (línea y
 // punto, como el condensador evaporativo), y out/libro-preview.html y out/libro-preview-620.html para revisarla en el
@@ -14,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -92,6 +94,55 @@ const RS = [
   ['COMPRESOR', 'Compresor hermético', 664, 700, 'der'],
   ['CALENTADOR', 'Calentador del cárter', 640, 738, 'der'],
 ];
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos; donde el ancla queda tapada, o muy cerca de otra,
+// va el punto del dibujo
+const ROTULOS_EN = [
+  ['GLY_SUP', 'Glycol\nto TK-201', 88, 186, 'izq'],
+  ['GLY_RET', 'Glycol\nreturn', 88, 256, 'izq'],
+  ['CONTROLADOR', 'Temperature\ncontroller', 88, 322, 'izq'],
+  [[353, 364], 'Glycol tank', 88, 390, 'izq'],
+  ['BOMBA', 'Glycol pump', 88, 436, 'izq'],
+  ['EVAPORADOR', 'Brazed-plate evaporator', 352, 30, 'izq'],
+  ['SUCCION', 'Suction line', 318, 62, 'izq'],
+  ['BULBO', 'Valve bulb', 280, 94, 'izq'],
+  ['MANO', 'Hand', 440, 22, 'izq'],
+  ['AIRE_SALE', 'Warm air', 596, 30, 'der'],
+  ['VENTILADOR', 'Axial fan', 690, 66, 'der'],
+  ['PRESOSTATOS', 'Pressure\nswitches', 746, 112, 'der'],
+  ['CAB_ENTRADA', 'Inlet header', 836, 240, 'der'],
+  [[668, 304], 'Finned-tube\ncondenser', 836, 280, 'der'],
+  [[704, 350], 'Outdoor air', 836, 350, 'der'],
+  [[521, 381], 'Discharge line', 836, 440, 'der'],
+  ['ADVERTENCIA', 'Flammable\nrefrigerant', 836, 536, 'der'],
+  ['CAB_SALIDA', 'Outlet header', 836, 640, 'der'],
+  ['LIQUIDO', 'Liquid line', 290, 618, 'izq'],
+  ['RECIBIDOR', 'Receiver', 370, 648, 'izq'],
+  ['MIRILLA', 'Sight glass', 524, 706, 'der'],
+  ['FILTRO', 'Filter drier', 486, 704, 'izq'],
+  ['TXV', 'Expansion valve', 448, 677, 'izq'],
+  [[541, 449], 'Compressor', 836, 490, 'der'],
+  ['CALENTADOR', 'Crankcase\nheater', 836, 586, 'der'],
+];
+const DESCRIPCION_EN = 'A packaged glycol chiller with propane and an air-cooled condenser, in isometric: a sheet metal cabinet 1.10 m long, 0.65 m deep, and 0.90 m high, on two rails and a concrete slab, outdoors. ' +
+  'The whole panel of the long side facing the reader is removed to show the inside. ' +
+  'The right end is the condenser, a coil of finned copper tubes, with the nameplate and the flammable refrigerant warning below. On the roof, the axial fan with its guard; white arrows show the outdoor air that enters through the condenser and leaves warm through the fan. ' +
+  'At the front right, the hermetic compressor with its crankcase heater; its discharge line rises to the inlet header of the condenser. ' +
+  'From the outlet header the liquid runs to the receiver, a vertical cylinder in the front middle, and from it the liquid line passes the filter drier and the sight glass and reaches the thermostatic expansion valve. ' +
+  'The valve feeds the brazed-plate evaporator, against the back wall; its bulb is clamped to the suction line, which leaves the evaporator insulated and returns to the compressor. To the right of the evaporator, the high- and low-pressure switches. ' +
+  'On the left, the glycol tank, with its cover and level gauge, and the glycol pump. The pump sends the glycol out through the left end to the jacket of TK-201, and the returning glycol enters by the same end, goes to the evaporator, and drops to the tank; outside, each line has its ball valve. ' +
+  'At the left end, inside, the panel with the temperature controller. ' +
+  'A hand resting on the back edge of the roof gives the scale: the unit comes up to a person’s waist.';
+if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
+    cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
+    estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/26/glycol-chiller.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
+}
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
 for (const [a, t, tx, ty, lado] of RS) {
   if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);

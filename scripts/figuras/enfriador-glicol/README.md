@@ -33,6 +33,7 @@ node build.mjs --audit        # unos 15 s (el orden, unos 12 s); debe terminar e
 node build.mjs --fast         # sin orden ni audit: para mirar la geometría (no deja el SVG en orden)
 node libro.mjs                # --salida ../../../../libro-operaciones-unitarias/libro (por defecto)
 node libro.mjs --anclas       # imprime dónde cae cada ancla, para acomodar los rótulos
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés, en/figuras/26/glycol-chiller.svg (con ../lamina-libro.mjs)
 EG_ITEM="pieza" node build.mjs   # lista todo lo que se cruza con una pieza en pantalla (lento)
 EG_PAIRS="pieza" node build.mjs  # los pares del orden de una pieza, con el área en que va delante cada una
 CHROME_PATH=/opt/pw-browsers/chromium node ../../../.claude/skills/anatomy/scripts/lines.mjs preview.html --select svg
