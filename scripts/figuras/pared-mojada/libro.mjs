@@ -3,20 +3,27 @@
 //
 //   node build.mjs --audit && node build.mjs --detalle --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina [salida.svg]
 //
 // Escribe figuras/transferencia-de-masa-entre-fases/_pared-mojada.qmd en el libro: la vista, el círculo con la pared del
 // tubo, la película y el gas (out/detalle.svg) unido por una línea al círculo chico que marca de dónde sale, y los
 // rótulos (línea y punto, como las demás figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para
-// revisarla. Con --anclas, una página que muestra dónde cae cada ancla (para acomodar los rótulos).
+// revisarla. Con --anclas, una página que muestra dónde cae cada ancla (para acomodar los rótulos). Con --lamina, la
+// lámina de la edición impresa en inglés (../lamina-libro.mjs), 428 pt de ancho, con menos rótulos y el círculo a la
+// altura del tubo que amplía: figuras/38/wetted-wall-column.svg de la carpeta en/ del libro, o donde diga la opción.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, PIES, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, PIES, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const VISTA = 'transferencia-de-masa-entre-fases/_pared-mojada';
+// la carpeta del libro, al lado de este repositorio (con cualquiera de sus dos nombres)
+const REPO_LIBRO = ['libro-operaciones-unitarias', 'Libro-operaciones-unitarias'].map((n) => join(AQUI, '../../../..', n)).find((d) => existsSync(d)) || join(AQUI, '../../../../libro-operaciones-unitarias');
+const EN_LAMINA = process.argv.includes('--lamina');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
 const KIT = fileURLToPath(new URL('../../../.claude/skills/anatomy', import.meta.url));
 const k = await import(KIT + '/kit/iso-kit.mjs');
@@ -30,7 +37,7 @@ const estiloDe = (svg) => (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1];
 
 /* la composición: la vista entera, el detalle a la derecha del tubo y la línea que los une */
 // dónde va el centro del círculo, en las unidades de la vista entera
-const POS = [Number(process.env.PM_DX || 1050), Number(process.env.PM_DY || 260)];
+const POS = [Number(process.env.PM_DX || (EN_LAMINA ? 1370 : 1050)), Number(process.env.PM_DY || (EN_LAMINA ? 760 : 260))];
 // el círculo chico: a la escala de la vista mediría 2 unidades, así que se dibuja con un radio mínimo
 const cm = k.iso(FIG.CDET, FIG.P), rm = Math.max(9, FIG.RDET / FIG.MDET);
 const TD = [POS[0] - DET.W / 2, POS[1] - DET.H / 2];
@@ -70,7 +77,16 @@ const CAJA = (() => { const [a0, b0, a1, b1] = contorno(cuerpoDe(FIG.svg).replac
   return [Math.min(a0, 100, POS[0] - DET.RDET), Math.min(b0, 0, POS[1] - DET.RDET), Math.max(a1, POS[0] + DET.RDET), Math.max(b1, POS[1] + DET.RDET)]; })();
 
 if (process.argv.includes('--anclas')) anclas();
+else if (EN_LAMINA) await laminaEn();
 else libro();
+
+/* la lámina en inglés de la edición impresa: la misma vista, con los rótulos de ROTULOS_EN */
+function laminaEn() {
+  return lamina({ k, vista: VISTA, descripcion: DESCRIPCION_EN, cuerpo: CUERPO, estilo: estiloDe(FIG.svg) + CSS_EXTRA, caja: CAJA,
+    rotulos: ROTULOS_EN.map(([a, v, ...resto]) => [punto(a, v), ...resto]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/38/wetted-wall-column.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes') });
+}
 
 /* las anclas, para acomodar los rótulos */
 function anclas() {
