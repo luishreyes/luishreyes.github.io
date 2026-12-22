@@ -3,6 +3,7 @@
 //
 //   node build.mjs --audit && node build.mjs --libro --audit        (la primera, sin --libro: fig.js lleva el código vivo)
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   node libro.mjs --lamina [ruta/flash-system-isometric.svg]
 //
 // Toma la figura del explorador con la persona de referencia (out/flash-libro.svg y .json, de build.mjs --libro), la abre en
 // Chromium con el código vivo del explorador (out/fig.js: corra antes node build.mjs, sin --libro) y un estado quieto de
@@ -10,7 +11,8 @@
 // (sin arrastre), la mirilla con burbujas, la válvula de presión y la de nivel a medio abrir y los diales en un valor
 // cualquiera (ninguno se imprime como cifra). El líquido va en el azul del agua y el vapor en el naranja de la paleta
 // del libro, como en las demás figuras. Escribe en el libro figuras/destilacion-flash/_sistema-isometrico.qmd y
-// out/libro-preview*.html para revisarla. Con --anclas, una página que marca dónde cae cada ancla.
+// out/libro-preview*.html para revisarla. Con --anclas, una página que marca dónde cae cada ancla. Con --lamina, la lámina
+// de la edición impresa en inglés (en/figuras/30/flash-system-isometric.svg), que herramientas/svg-a-pdf.mjs pasa a PDF.
 //
 // Las clases fl-* de la figura pasan a sf-*: el florentino del capítulo 17 usa otras fl-* y la paleta del libro da los
 // colores por nombre de clase.
@@ -18,9 +20,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CSS_PERSONA } from '../persona.mjs';
-import { capturar, cuerpoDe, rotulado, conLetra, k, r1, arg, REPO_LIBRO } from '../intercambiador/libro-comun.mjs';
+import { capturar, cuerpoDe, rotulado, conLetra, puntos, k, r1, arg, REPO_LIBRO } from '../intercambiador/libro-comun.mjs';
+import { lamina } from '../lamina-libro.mjs';
 import { aplicarPaleta, cssAnatomia, revisar } from '../paleta-libro.mjs';
-import { ROTULOS, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, ROTULOS_EN, DESCRIPCION, DESCRIPCION_EN } from './rotulos.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const LIBRO = resolve(arg('--salida', join(REPO_LIBRO, 'libro')));
@@ -36,7 +39,9 @@ const sf = (t) => t.replace(/(?<![\w-])fl-/g, 'sf-');
 const CSS = sf(flCss) + '\n' + CSS_PERSONA;
 
 const DATA = JSON.parse(readFileSync(JSON_, 'utf8'));
-const crudo = await capturar({ svg: readFileSync(SVG, 'utf8'), data: DATA, figJs: readFileSync(FIGJS, 'utf8'), clase: 'FFlash', estado: ESTADO });
+// en la lámina, las burbujas y el vapor caen siempre en el mismo sitio, para que volver a hacerla no la cambie
+const FIJO = process.argv.includes('--lamina') ? 'var fijo = 7; Math.random = function () { fijo = (fijo * 16807) % 2147483647; return (fijo - 1) / 2147483646; };\n' : '';
+const crudo = await capturar({ svg: readFileSync(SVG, 'utf8'), data: DATA, figJs: FIJO + readFileSync(FIGJS, 'utf8'), clase: 'FFlash', estado: ESTADO });
 const svg = sf(crudo);
 const estilo = (/^<svg[^>]*\sstyle="([^"]*)"/.exec(svg) || [, ''])[1];
 const ANCLAS = DATA.anclas, P = DATA.P;
@@ -50,9 +55,21 @@ if (process.argv.includes('--anclas')) {
   process.exit(0);
 }
 
+const vista = 'destilacion-flash/_sistema-isometrico';
+if (process.argv.includes('--lamina')) {
+  const pts = puntos(svg), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  await lamina({
+    k, vista, descripcion: DESCRIPCION_EN, cuerpo: cuerpoDe(svg), estilo: CSS,
+    caja: [Math.min(...xs), 48, Math.max(...xs), Math.max(...ys)],   // arriba, donde empieza el dibujo (el recorte del vapor sube más)
+    rotulos: ROTULOS_EN.map(([a, texto, x, y, lado, dy = 0]) => { const [ax, ay] = k.iso(ANCLAS[a], P); return [[ax, ay + dy], texto, x, y, lado]; }),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/30/flash-system-isometric.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
+}
+
 const R = conLetra((letra) => rotulado(svg, P, ANCLAS, ROTULOS, { letra }));
 const [vx, vy, x1, y1] = R.caja, vw = x1 - vx, vh = y1 - vy;
-const vista = 'destilacion-flash/_sistema-isometrico';
 const salida = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION}" style="${estilo}"><style>${CSS}</style>${cuerpoDe(svg)}<g class="rotulos">${R.trazos}</g></svg>`;
 const html = aplicarPaleta(salida, vista);
 const fuera = revisar(html);

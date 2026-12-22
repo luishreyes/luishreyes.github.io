@@ -49,6 +49,7 @@ node build.mjs --audit             # sin --libro: fig.js lleva el código vivo q
 node build.mjs --libro --audit     # debe terminar en «audit passed»
 node libro.mjs                     # escribe figuras/destilacion-flash/_sistema-isometrico.qmd del libro (--salida RUTA si el libro está en otra parte)
 node libro.mjs --anclas            # solo una página con las anclas, para acomodar los rótulos
+node libro.mjs --lamina            # la lámina en inglés, en/figuras/30/flash-system-isometric.svg (con ../lamina-libro.mjs; --lamina RUTA la escribe en otra parte)
 ```
 
 Necesita Chromium: `CHROME_PATH=/opt/pw-browsers/chromium` en la nube.
