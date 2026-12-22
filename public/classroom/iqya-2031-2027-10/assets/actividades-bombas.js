@@ -1407,7 +1407,7 @@
         S.nueva.setAttribute('d', D.camino(pts(H190, 0, D.cartaFin('190')).map(function (p) { return [p[0] * k, p[1] * k]; }), E.X, E.Y));
         D.ver(S.nueva, t > 0 ? 1 : 0); D.ver(S.tNueva, T(t, 0.8, 1)); D.ver(S.tHom, 1 - T(t, 0, 0.3));
       } },
-      { texto: 'Con $m = 3$ saldría 185 mm, y con la parábola de McCabe, 181 mm. Como el recorte es de 4 %, se corta primero a 185 mm, se prueba y se hace el corte final.', dur: 1.2, ir: function (S, t) { D.ver(S.fin, t); } }
+      { texto: 'Con $m = 3$ saldría 185 mm, y con la regla de la parábola, 181 mm. Como el recorte es de 4 %, se corta primero a 185 mm, se prueba y se hace el corte final.', dur: 1.2, ir: function (S, t) { D.ver(S.fin, t); } }
     ]
   });
 
@@ -2377,7 +2377,7 @@
       var items = [
         ['El punto, en la ventana', '27,3 m³/h y 16,6 m, al 108 % del BEP'],
         ['La curva, estable', 'baja desde 20,1 m a caudal cero'],
-        ['El NPSH, con margen', '8,62 m contra 0,68 m; a 90 °C, 1,77 m:', 'cumple la regla (1,28 m), no la de Perry (2,20 m)'],
+        ['El NPSH, con margen', '8,62 m frente a 0,68 m; a 90 °C, 1,77 m:', 'cumple la regla (1,28 m) y no los 2,18 m'],
         ['El motor, sin sobrecarga', '1,72 kW en el punto y 1,92 kW al final de la', 'curva; 3,0 kW, que en Bogotá dan 2,67 kW']
       ];
       S.items = items.map(function (it, i) {
@@ -2403,7 +2403,7 @@
         S.baja.dibujar(T(t, 0.2, 1));
         marcar(S, 1, T(t, 0.8, 1));
       } },
-      { texto: 'El NPSH disponible es de 8,62 m contra 0,68 m de NPSH3. Con agua a 90 °C bajaría a 1,77 m, que cumple la regla del margen, 1,28 m, y no el margen de Perry, 2,20 m.', dur: 1.6, ir: function (S, t) { marcar(S, 2, t); } },
+      { texto: 'El NPSH disponible es de 8,62 m frente a 0,68 m de NPSH3. Con agua a 90 °C bajaría a 1,77 m, que cumple la regla del margen, 1,28 m, y no el margen más exigente de la tabla del libro, 2,18 m.', dur: 1.6, ir: function (S, t) { marcar(S, 2, t); } },
       { texto: 'La potencia al eje es de 1,72 kW en el punto y de 1,92 kW al final de la curva. El motor de 3,0 kW, que a 2600 m y hasta 40 °C da 2,67 kW, cubre las dos con su factor de servicio de reserva.', dur: 1.6, ir: function (S, t) { marcar(S, 3, t); } },
       { texto: 'Es una selección sana. Lo que se puede mejorar es poco: pasa 2,3 m³/h más de los 25 pedidos, y quitarlos con la válvula cuesta 0,17 kW más que recortar o bajar la velocidad.', dur: 1.8, ir: function (S, t) { D.ver(S.exceso, t); D.ver(S.fin, T(t, 0.4, 1)); } }
     ]
