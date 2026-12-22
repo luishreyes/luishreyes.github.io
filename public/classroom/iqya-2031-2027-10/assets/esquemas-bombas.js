@@ -27,9 +27,15 @@
     return e;
   }
   function rotulo(svg, x, y, texto, ancla, hacia) {
-    if (hacia) s('line', { x1: hacia[0], y1: hacia[1], x2: x + (ancla === 'end' ? 4 : ancla === 'middle' ? 0 : -4), y2: y - 4, stroke: K.sec, 'stroke-width': 1 }, svg);
-    if (hacia) s('circle', { cx: hacia[0], cy: hacia[1], r: 2.2, fill: K.navy }, svg);
     var lineas = String(texto).split('\n');
+    if (hacia) {
+      // la línea llega al borde del rótulo más cercano, no por debajo de las letras (7,2 px por letra a 13 px)
+      var w = 7.2 * Math.max.apply(null, lineas.map(function (l) { return l.length; }));
+      var xa = ancla === 'end' ? x - w : ancla === 'middle' ? x - w / 2 : x, ya = y - 11, yb = y + 16 * (lineas.length - 1) + 4;
+      var xg = Math.max(xa - 4, Math.min(xa + w + 4, hacia[0])), yg = Math.max(ya - 2, Math.min(yb + 2, hacia[1]));
+      s('line', { x1: hacia[0], y1: hacia[1], x2: xg, y2: yg, stroke: K.sec, 'stroke-width': 1, 'class': 'guia-rot' }, svg);
+      s('circle', { cx: hacia[0], cy: hacia[1], r: 2.2, fill: K.navy }, svg);
+    }
     lineas.forEach(function (l, i) {
       s('text', { x: x, y: y + i * 16, 'text-anchor': ancla || 'start', fill: K.navy, 'font-size': 13, 'font-weight': 600, style: 'paint-order:stroke;stroke:' + K.aire + ';stroke-width:3px;stroke-linejoin:round' }, svg, l);
     });
@@ -120,9 +126,9 @@
       });
     }
     for (var t = 0; t < 8; t += 0.05) paso(0.05);
-    rotulo(svg, 14, 60, 'Voluta', 'start', pt(R(2.4) - 4, 2.4));
-    rotulo(svg, 14, 286, 'Impulsor', 'start', pt(56, 3.95));
-    rotulo(svg, 14, 172, 'Ojo:\nentra el\nlíquido', 'start', [cx - 20, cy]);
+    rotulo(svg, 6, 60, 'Voluta', 'start', pt(R(2.4) - 4, 2.4));
+    rotulo(svg, 6, 286, 'Impulsor', 'start', pt(56, 3.95));
+    rotulo(svg, 6, 172, 'Ojo:\nentra el\nlíquido', 'start', [cx - 20, cy]);
     rotulo(svg, 392, 210, 'Lengüeta', 'end', [cx + 80, cy]);
     rotulo(svg, 392, 64, 'Descarga', 'end', null);
     return function (dt) {
@@ -245,7 +251,7 @@
     [[252, 119], [252, 167]].forEach(function (p) { s('rect', { x: p[0], y: p[1], width: 18, height: 14, fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1 }, svg); });
     var mv = manivela(svg, 348, 26, 82);
     rotulo(svg, 200, 98, 'Empaquetadura', 'middle', [258, 124]);
-    rotulo(svg, 230, 238, 'Émbolo', 'middle', [282, 158]);
+    rotulo(svg, 230, 238, 'Émbolo', 'middle', [212, 158]);
     var th = 0, w = TAU * 0.35, prev = null, face = 0;
     // el ducto: la cámara de 60 px de alto hasta el cilindro, y el cilindro de 34 px hasta la cara del émbolo
     var alto = function (x) { return x <= 130 ? 60 : x >= 140 ? 34 : 60 - 2.6 * (x - 130); };
@@ -270,7 +276,7 @@
     s('rect', { x: 216, y: 142, width: 12, height: 16, fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1 }, svg);
     var mv = manivela(svg, 348, 18, 64);
     rotulo(svg, 185, 92, 'Diafragma', 'middle', [158, 112]);
-    rotulo(svg, 230, 260, 'El mecanismo\nno toca el líquido', 'middle', [190, 186]);
+    rotulo(svg, 296, 262, 'El mecanismo\nno toca el líquido', 'middle', [204, 186]);
     var th = 0, w = TAU * 0.4, prev = null, d = 0;
     // la membrana es una curva de Bézier entre (150, 120) y (150, 180): en la altura y está en 150 + 4 d s (1 − s)
     var forma = function (y) { var q = Math.max(0, Math.min(1, (y - 120) / 60)); return 4 * q * (1 - q); };
@@ -297,9 +303,10 @@
     var dy = Math.sqrt(Rc * Rc - Math.pow(xa - c1, 2));
     var d = 'M' + xa + ' 0L' + xa + ' ' + (150 - dy) + 'A' + Rc + ' ' + Rc + ' 0 1 0 ' + xa + ' ' + (150 + dy) +
       'L' + xa + ' 300L' + xb + ' 300L' + xb + ' ' + (150 + dy) + 'A' + Rc + ' ' + Rc + ' 0 1 0 ' + xb + ' ' + (150 - dy) + 'L' + xb + ' 0';
-    s('path', { d: d, fill: 'none', stroke: K.pared, 'stroke-width': 16 }, svg);
+    var paredes = d.replace('L' + xb + ' 300L', 'M' + xb + ' 300L');   // la succión, abierta por abajo
+    s('path', { d: paredes, fill: 'none', stroke: K.pared, 'stroke-width': 16 }, svg);
     s('path', { d: d + 'Z', fill: K.liq }, svg);
-    s('path', { d: d, fill: 'none', stroke: K.navy, 'stroke-width': 2 }, svg);
+    s('path', { d: paredes, fill: 'none', stroke: K.navy, 'stroke-width': 2 }, svg);
     rotulo(svg, xb + 12, 22, 'Descarga', 'start', null);
     rotulo(svg, xb + 12, 292, 'Succión', 'start', null);
     return { dy: dy };
@@ -442,7 +449,7 @@
     var filetes = puntos(n).map(function () { return s('path', { fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1.2 }, capa); });
     rotulo(svg, 120, 52, 'Succión', 'start', null);
     rotulo(svg, 294, 292, 'Descarga', 'end', null);
-    rotulo(svg, 200, 236, 'Las cavidades entre filetes\navanzan a lo largo del eje', 'middle', null);
+    rotulo(svg, 178, 236, 'Las cavidades entre filetes\navanzan a lo largo del eje', 'middle', null);
     // los lugares de una cavidad, medidos desde el borde izquierdo de su filete en la cara de arriba: tres en el canal
     // de arriba y tres en el de abajo, donde la cavidad va 29 px más atrás por la inclinación del filete
     var LUG = [{ dx: 16, y: 120, k: -1 }, { dx: 28.7, y: 120, k: 0 }, { dx: 41.4, y: 120, k: 1 },
@@ -579,7 +586,7 @@
     var rods = [0, 1, 2].map(function () { return s('circle', { r: rr, fill: K.metal, stroke: K.navy, 'stroke-width': 1.5 }, svg); });
     var gs = puntos(22).map(function () { return s('circle', { r: 2.8, fill: K.liqOsc }, capa); });
     rotulo(svg, 8, 290, 'Succión', 'start', null);
-    rotulo(svg, 392, 290, 'Descarga', 'end', null);
+    rotulo(svg, 332, 290, 'Descarga', 'start', null);
     rotulo(svg, 392, 30, 'El rodillo aprieta\nel tubo y empuja', 'end', null);
     var th = 0, w = TAU * 0.08;
     // La pared interior del tubo, a lo largo de la pata izquierda, el arco y la pata derecha,

@@ -33,11 +33,11 @@
   function camino(pts, cerrar) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + (cerrar ? 'Z' : ''); }
   function rotulo(g, x, y, texto, ancla, hacia) {
     if (hacia) {
-      // la línea llega al lado del texto que mira al punto (el ancho se estima: 7 px por letra)
+      // la línea llega al borde del texto más cercano al punto (el ancho se estima: 7 px por letra)
       var lineas = String(texto).split('\n'), ancho = Math.max.apply(null, lineas.map(function (l) { return l.length; })) * 7;
-      var x0 = ancla === 'end' ? x - ancho : ancla === 'middle' ? x - ancho / 2 : x, x1 = x0 + ancho;
-      var xl = hacia[0] > x1 ? x1 + 4 : hacia[0] < x0 ? x0 - 4 : (x0 + x1) / 2, yl = hacia[0] > x1 || hacia[0] < x0 ? y - 4 : (hacia[1] < y ? y - 14 : y + 4 + (lineas.length - 1) * 15);
-      s('line', { x1: hacia[0], y1: hacia[1], x2: xl, y2: yl, stroke: K.sec, 'stroke-width': 1 }, g);
+      var x0 = ancla === 'end' ? x - ancho : ancla === 'middle' ? x - ancho / 2 : x, ya = y - 12, yb = y + 5 + (lineas.length - 1) * 15;
+      var xl = Math.max(x0 - 4, Math.min(x0 + ancho + 4, hacia[0])), yl = Math.max(ya, Math.min(yb, hacia[1]));
+      s('line', { x1: hacia[0], y1: hacia[1], x2: xl, y2: yl, stroke: K.sec, 'stroke-width': 1, 'class': 'guia-rot' }, g);
       s('circle', { cx: hacia[0], cy: hacia[1], r: 2.2, fill: K.navy }, g);
     }
     String(texto).split('\n').forEach(function (l, i) {
@@ -349,12 +349,12 @@
     s('path', { d: 'M' + (200 - R + 1) + ' ' + CY + 'Q200 ' + (CY - 6) + ' ' + (200 + R - 1) + ' ' + CY + 'Q200 ' + (CY + 6) + ' ' + (200 - R + 1) + ' ' + CY + 'Z', fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1.4 }, disco);
     s('circle', { cx: 200, cy: CY, r: 5, fill: K.navy }, g);
     rotulo(g, 30, 40, 'vista desde arriba', 'start');
-    rotulo(g, 300, 60, 'eje', 'start', [204, CY - 3]);
-    rotulo(g, 30, 290, 'disco', 'start', [186, CY + 6]);
+    if (hig) rotulo(g, 204, 74, 'eje', 'middle', [204, CY - 3]); else rotulo(g, 300, 60, 'eje', 'start', [204, CY - 3]);
+    rotulo(g, 30, hig ? 250 : 290, 'disco', 'start', [186, CY + 6]);
     if (hig) {
       rotulo(g, 300, 290, 'anillo de sello', 'start', [222, CY + R + 4]);
       rotulo(g, 250, 104, 'cuerpo en\ndos mitades', 'start', [222, CY - 40]);
-      rotulo(g, 30, 250, 'extremo soldado', 'start', [168, CY + R + T + 2]);
+      rotulo(g, 30, 290, 'extremo soldado', 'start', [168, CY + R + T + 2]);
     } else rotulo(g, 300, 290, 'anillo de goma', 'start', [222, CY + R + 2]);
     var th = 0;
     function poner(grados) {
@@ -420,7 +420,7 @@
     s('path', { d: 'M' + x1 + ' ' + y0 + 'V70H' + (xm - 14) + 'M' + x2 + ' ' + y0 + 'V70H' + (xm + 14), stroke: K.navy, 'stroke-width': 2, fill: 'none' }, g);
     s('rect', { x: xm - 24, y: 40, width: 48, height: 40, rx: 4, fill: K.metal, stroke: K.navy, 'stroke-width': 1.6 }, g);
     s('circle', { cx: xm, cy: 34, r: 12, fill: K.metal, stroke: K.navy, 'stroke-width': 1.4 }, g);
-    s('text', { x: xm, y: 66, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: K.navy }, g, 'ΔP');
+    s('text', { x: xm, y: 66, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: K.navy }, g, 'Δ').appendChild(s('tspan', { 'font-style': 'italic' }, null, 'p'));
     if (rotular !== false) rotulo(g, xm + 34, 40, 'transmisor de\npresión diferencial', 'start', [xm + 24, 52]);
   }
 
@@ -570,7 +570,7 @@
     rotulo(g, 278, 40, 'electrónica', 'start', [268, 48]);
     rotulo(g, 30, 290, 'cuerpo romo', 'start', [166, CY + R - 4]);
     rotulo(g, 300, 120, 'sensor', 'start', [244, CY - R - 8]);
-    rotulo(g, 300, 274, 'remolinos\nalternados', 'start', [300, CY + 12]);
+    rotulo(g, 300, 274, 'remolinos\nalternados', 'start', [274, CY - 11]);
     return {
       poner: function () {},
       cuadro: function (dt, v) {
@@ -598,7 +598,7 @@
     var exc = s('rect', { width: 20, height: 12, fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1 }, g);
     var sen = [s('circle', { r: 6, fill: K.campo }, g), s('circle', { r: 6, fill: K.campo }, g)];
     var gc = s('g', {}, g), c = corriente(gc, 22);
-    rotulo(g, 300, 30, 'tubos que\nvibran', 'start', [262, 90]);
+    rotulo(g, 300, 30, 'tubos que\nvibran', 'start', [238, 95]);
     rotulo(g, 30, 274, 'sensor de\nentrada', 'start', [150, 120]);
     rotulo(g, 300, 270, 'sensor de\nsalida', 'start', [250, 120]);
     rotulo(g, 200, 290, 'excitador', 'middle', [200, 78]);
@@ -635,19 +635,19 @@
     s('rect', { x: x - 30, y: y0, width: 60, height: 14, fill: K.pieza, stroke: K.navy, 'stroke-width': 1.2 }, g);
     s('rect', { x: x - 30, y: y1 - 14, width: 60, height: 14, fill: K.pieza, stroke: K.navy, 'stroke-width': 1.2 }, g);
     for (var i = 0; i <= 10; i++) {
-      var y = y0 - 10 - i * (y0 - y1 - 20) / 10;
+      var y = y0 - 20 - i * (y0 - y1 - 50) / 10;      // la altura del borde de arriba del flotador, el que se lee
       s('line', { x1: x + 34, y1: y, x2: x + (i % 5 ? 42 : 48), y2: y, stroke: K.navy, 'stroke-width': 1 }, g);
       if (i % 5 === 0) s('text', { x: x + 52, y: y + 4, 'font-size': 11, fill: K.sec }, g, String(i * 10));
     }
     var flot = s('path', { fill: K.piezaOsc, stroke: K.navy, 'stroke-width': 1.2 }, g);
     var anchoTubo = function (y) { return abajo + (arriba - abajo) * (y0 - y) / (y0 - y1); };
     rotulo(g, 30, 40, 'tubo cónico\nde vidrio', 'start', [x - 18, 90]);
-    rotulo(g, 300, 290, 'escala', 'start', [x + 46, y0 - 30]);
+    rotulo(g, 300, 290, 'escala', 'start', [x + 42, y0 - 52]);
     var rotF = s('g', {}, g), h = 0.5, t = 0;
     function poner(f) {
       h = Math.max(0, Math.min(1, f));
       // el flotador deja un anillo de 4 px con el vidrio; por ahí sube el agua, a los dos lados
-      var yf = y0 - 14 - h * (y0 - y1 - 40), rf = anchoTubo(yf) - 4;
+      var yf = y0 - 14 - h * (y0 - y1 - 50), rf = anchoTubo(yf) - 4;
       flot.setAttribute('d', camino([[x - rf, yf - 6], [x + rf, yf - 6], [x + rf * 0.5, yf + 10], [x - rf * 0.5, yf + 10]], true));
       c.lineas([[-1, 0.5], [-1, 0], [1, 0], [1, 0.5]].map(function (q) {
         var l = q[0], j = q[1], aro = function (y, w) { return x + l * (w + (anchoTubo(y) - w) * 0.5); };
@@ -760,8 +760,8 @@
     s('path', { d: 'M234 64h14', stroke: K.navy, 'stroke-width': 2 }, g);
     rotulo(g, 256, 68, 'aire', 'start');
     rotulo(g, 260, 30, 'actuador', 'start', [234, 30]);
-    rotulo(g, 10, 104, 'entrada', 'start');
-    rotulo(g, 330, 280, 'salida', 'start');
+    rotulo(g, 10, 98, 'entrada', 'start');
+    rotulo(g, 330, 288, 'salida', 'start');
     rotulo(g, 300, 196, 'asiento', 'start', [228, YA + 40]);
     var rotA = s('g', {}, g), a = 1;
     function poner(x) {
@@ -859,8 +859,8 @@
       camara.setAttribute('y', c0); camara.setAttribute('height', Math.max(0, c1 - c0));
       paso.setAttribute('y', Math.min(126, ya)); paso.setAttribute('height', 206 - Math.min(126, ya));
       while (rotM.firstChild) rotM.removeChild(rotM.firstChild);
-      rotulo(rotM, 300, 120, 'tapón de arriba', 'start', [BX1 - 2, ya + 7]);
-      rotulo(rotM, 300, 170, 'tapón de abajo', 'start', [BX1 - 2, yb + 7]);
+      rotulo(rotM, 300, 143, 'tapón de arriba', 'start', [BX1 - 2, ya + 7]);
+      rotulo(rotM, 300, 168, 'tapón de abajo', 'start', [BX1 - 2, yb + 7]);
       if (c1 - c0 > 6) rotulo(rotM, 12, 166, 'cámara de fugas', 'start', [BX0 + 4, (c0 + c1) / 2]);
       cLimp.lineas([YA - 12, YA, YA + 12].map(function (y) { return [[0, y], [400, y]]; }));
       cProd.lineas([YB - 12, YB, YB + 12].map(function (y) { return [[0, y], [400, y]]; }));
@@ -957,9 +957,9 @@
       while (rot.firstChild) rot.removeChild(rot.firstChild);
       if (tipo === 'cono') { rotulo(rot, 300, 30, 'techo de cono', 'start', [262, YT - 10]); rotulo(rot, 20, 44, 'respiradero', 'start', [200, cima - 14]); rotulo(rot, 20, 120, 'espacio\nde vapor', 'start', [120, (cima + 20 + nivelY) / 2]); }
       if (tipo === 'domo') { rotulo(rot, 300, 30, 'techo de domo', 'start', [262, YT - 18]); rotulo(rot, 20, 44, 'respiradero', 'start', [200, cima - 14]); rotulo(rot, 20, 120, 'espacio\nde vapor', 'start', [120, (cima + 24 + nivelY) / 2]); }
-      if (tipo === 'ext') { rotulo(rot, 16, 44, 'anillo de viento', 'start', [X0 - e - 8, YT + 12]); rotulo(rot, 300, 290, 'pontón', 'start', [X1 - 16, nivelY - 1]); rotulo(rot, 16, 290, 'sello', 'start', [X0 + 2, nivelY - 3]); rotulo(rot, 300, 30, 'escalera\nrodante', 'start', [X1 + e + 4, YT + 4]); rotulo(rot, 120, 20, 'techo flotante', 'start', [160, nivelY - 2]); }
-      if (tipo === 'int') { rotulo(rot, 300, 30, 'techo de cono', 'start', [262, YT - 10]); rotulo(rot, 20, 44, 'respiradero', 'start', [200, cima - 14]); rotulo(rot, 20, 104, 'ventila\nde la pared', 'start', [X0 + 9, YT]); rotulo(rot, 300, 186, 'cubierta\nflotante', 'start', [X1 - 30, nivelY - 2]); rotulo(rot, 16, 290, 'sello', 'start', [X0 + 2, nivelY - 3]); }
-      if (patas) rotulo(rot, 300, 250, 'patas', 'start', [X1 - 40, nivelY + 22]);
+      if (tipo === 'ext') { rotulo(rot, 16, 44, 'anillo de viento', 'start', [X0 - e - 8, YT + 12]); rotulo(rot, 342, 204, 'pontón', 'start', [X1 - 16, nivelY - 1]); rotulo(rot, 16, 290, 'sello', 'start', [X0 + 2, nivelY - 3]); rotulo(rot, 300, 30, 'escalera\nrodante', 'start', [X1 + e + 4, YT + 4]); rotulo(rot, 120, 20, 'techo flotante', 'start', [160, nivelY - 2]); }
+      if (tipo === 'int') { rotulo(rot, 300, 30, 'techo de cono', 'start', [262, YT - 10]); rotulo(rot, 20, 44, 'respiradero', 'start', [200, cima - 14]); rotulo(rot, 4, 104, 'ventila\nde la pared', 'start', [X0 + 9, YT]); rotulo(rot, 342, 178, 'cubierta\nflotante', 'start', [X1 - 30, nivelY - 2]); rotulo(rot, 16, 290, 'sello', 'start', [X0 + 2, nivelY - 3]); }
+      if (patas) rotulo(rot, 342, 240, 'patas', 'start', [X1 - 40, nivelY + 22]);
     }
     poner(0.5);
     return {
