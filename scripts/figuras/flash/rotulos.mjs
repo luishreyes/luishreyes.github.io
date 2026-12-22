@@ -49,7 +49,7 @@ export const ROTULOS_EN = [
   ['MANOMETRO', 'Pressure gauge', 443, 171, 'der'],
   ['MALLA', 'Mesh pad', 463, 219, 'der'],
   ['DEFLECTOR', 'Diverter plate', 448, 274, 'der'],
-  ['VISOR', 'Level gauge', 466, 326, 'der', 45],
+  ['VISOR', 'Gauge glass', 466, 326, 'der', 45],
   ['LCV', 'Level\ncontrol\nvalve', 505, 448, 'der'],
   ['SALE_LIQUIDO', 'Liquid outlet', 490, 532, 'izq'],
   ['PERSONA', 'Person,\n1.75 m', 638, 344, 'der'],
@@ -57,4 +57,4 @@ export const ROTULOS_EN = [
 
 export const DESCRIPCION = 'Sistema flash en isométrico: una bomba centrífuga con su motor sobre la bancada, con una válvula de compuerta en la succión; un intercambiador de tubos y coraza calentado con vapor de servicio, con su trampa de condensado, sobre su estructura; la válvula de expansión con su mirilla de flujo y, al final de la línea, un tambor vertical en corte, con la placa desviadora contra la que choca la entrada, la malla eliminadora de niebla, el rompevórtice de la salida de líquido, el termómetro, el manómetro, la válvula de alivio y el visor de nivel. El vapor sale por arriba, por una válvula de control de presión, y el líquido por abajo, por una válvula de control de nivel. A la derecha, una persona de 1,75 m de pie en el piso da la escala.';
 
-export const DESCRIPCION_EN = 'Flash system in isometric: a centrifugal pump and its motor on a baseplate, with a gate valve on the suction; a shell-and-tube heat exchanger heated with steam, with its steam trap, on its frame; the expansion valve with its sight glass and, at the end of the line, a vertical drum in section, with the diverter plate that the feed strikes, the mesh pad, the vortex breaker at the liquid outlet, the thermometer, the pressure gauge, the relief valve, and the level gauge. The vapor leaves at the top through a pressure control valve and the liquid at the bottom through a level control valve. On the right, a person 1.75 m tall standing on the floor gives the scale.';
+export const DESCRIPCION_EN = 'Flash system in isometric: a centrifugal pump and its motor on a baseplate, with a gate valve on the suction; a shell-and-tube heat exchanger heated with steam, with its steam trap, on its frame; the expansion valve with its sight glass and, at the end of the line, a vertical drum in section, with the diverter plate that the feed strikes, the mesh pad, the vortex breaker at the liquid outlet, the thermometer, the pressure gauge, the relief valve, and the gauge glass. The vapor leaves at the top through a pressure control valve and the liquid at the bottom through a level control valve. On the right, a person 1.75 m tall standing on the floor gives the scale.';
