@@ -29,7 +29,7 @@ export const DESCRIPCION = 'Tramo de una columna empacada de 0,5 m de diámetro 
 // Los rótulos de la lámina en inglés (libro.mjs --lamina), con el mismo formato
 export const ROTULOS_EN = [
   // a la izquierda, de arriba abajo
-  ['CHIMENEA', 'fig', 'Vapor chimney', 150, 75, 'izq'],
+  ['CHIMENEA', 'fig', 'Vapor riser', 150, 75, 'izq'],
   ['DISTRIBUIDOR', 'fig', 'Orifice-pan\ndistributor', 150, 165, 'izq'],
   ['LIMITADOR', 'fig', 'Bed limiter', 150, 238, 'izq'],
   ['LIMPIADOR', 'fig', 'Wall wiper', 150, 305, 'izq'],
@@ -40,10 +40,10 @@ export const ROTULOS_EN = [
   ['CARCASA', 'fig', 'Shell', 150, 1035, 'izq'],
   // a la derecha
   ['ENTRADA', 'fig', 'Liquid inlet', 420, 40, 'der'],
-  ['BOCA', 'fig', 'Manhole', 425, 655, 'der'],
+  ['BOCA', 'fig', 'Handhole', 425, 655, 'der'],
   ['PERSONA', 'fig', 'Person, 1.75 m', 710, 690, 'der'],
   // el detalle
-  ['D_GOTEO', 'd', 'Drip points', 735, 455, 'izq'],
+  ['D_GOTEO', 'd', 'Drip points', 785, 470, 'izq'],
 ];
 
-export const DESCRIPCION_EN = 'A stretch of a packed column 0.5 m in diameter in isometric, cut by the vertical plane through its axis, with a person standing on a platform for scale. From top to bottom: the liquid inlet, which drops to an orifice-pan distributor with four rectangular chimneys for the vapor, the liquid with its head and the jets that leave the orifices in the floor; the bed limiter, fastened to the wall; the upper bed of structured packing of corrugated sheet, in elements about 0.27 m tall, each one turned 90° from the one below, with its wall wiper; part of the column is left out. Under the bed, the support grid on its support ring; then the redistributor, with hats over its chimneys, and the start of the lower bed. The manhole faces the space between the two beds. The vapor rises through the chimneys and the packing. A circle enlarges the drip points of the distributor, whose jets fall on the top face of the bed, between the bars of the limiter.';
+export const DESCRIPCION_EN = 'A stretch of a packed column 0.5 m in diameter in isometric, cut by the vertical plane through its axis, with a person standing on a platform for scale. From top to bottom: the liquid inlet, which drops to an orifice-pan distributor with four rectangular risers for the vapor, the liquid with its head and the jets that leave the orifices in the floor; the bed limiter, fastened to the wall; the upper bed of structured packing of corrugated sheet, in elements about 0.27 m tall, each one turned 90° from the one below, with its wall wiper; part of the column is left out. Under the bed, the support grid on its support ring; then the redistributor, with caps over its risers, and the start of the lower bed. The handhole faces the space between the two beds. The vapor goes up through the risers and the packing. A circle enlarges the drip points of the distributor, whose jets fall on the top face of the bed, between the bars of the limiter.';

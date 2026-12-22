@@ -37,8 +37,8 @@ const estiloDe = (svg) => (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1];
 /* la composición: la vista entera, el detalle debajo de la columna y la línea que los une */
 // dónde va el centro del círculo, en las unidades de la vista entera, y su escala: en la lámina va más a la derecha y más
 // grande, para que la figura, que es alta, quepa en la hoja sin achicar la letra
-const POS = [Number(process.env.CE_DX || (EN_LAMINA ? 935 : 720)), Number(process.env.CE_DY || (EN_LAMINA ? 320 : 330))];
-const ED = EN_LAMINA ? 1.25 : 1, RD = DET.RDET * ED;
+const POS = [Number(process.env.CE_DX || (EN_LAMINA ? 1010 : 720)), Number(process.env.CE_DY || (EN_LAMINA ? 320 : 330))];
+const ED = EN_LAMINA ? 1.45 : 1, RD = DET.RDET * ED;
 const cm = k.iso(FIG.CDET, FIG.P), rm = FIG.RDET / FIG.MDET;
 const TD = [POS[0] - (DET.W * ED) / 2, POS[1] - (DET.H * ED) / 2];
 const MARCAS = (() => {
