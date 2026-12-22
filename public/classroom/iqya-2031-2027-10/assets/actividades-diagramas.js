@@ -55,19 +55,18 @@
     D.t(g, x, y + 11, num, { tam: 11, peso: 600, ancla: 'middle', color: K.tinta2 });
     return g;
   }
-  // Una señal: eléctrica (discontinua), neumática (con pares de rayas) o sin definir (la del PFD).
+  // Una señal: eléctrica (discontinua), neumática (con pares de rayas) o sin definir (con rayas sencillas, la del PFD).
   function senal(padre, pts, tipo) {
     var g = s('g', {}, padre);
-    var guion = tipo === 'electrica' ? '6 4' : tipo === 'indefinida' ? '2 3' : 'none';
-    camino(g, pts, { color: K.tinta, ancho: 1.3, guion: guion });
-    if (tipo === 'neumatica') {
+    camino(g, pts, { color: K.tinta, ancho: 1.3, guion: tipo === 'electrica' ? '6 4' : 'none' });
+    if (tipo !== 'electrica') {
       for (var i = 0; i < pts.length - 1; i++) {
         var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         var ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
         for (var d = 16; d < len - 8; d += 26) {
-          [0, 5].forEach(function (k) {
+          (tipo === 'neumatica' ? [0, 5.6] : [0]).forEach(function (k) {
             var cx = a[0] + ux * (d + k), cy = a[1] + uy * (d + k);
-            s('line', { x1: cx - uy * 5 + ux * 3, y1: cy + ux * 5 + uy * 3, x2: cx + uy * 5 - ux * 3, y2: cy - ux * 5 - uy * 3, stroke: K.tinta, 'stroke-width': 1.2 }, g);
+            s('line', { x1: cx - 4.5, y1: cy + 4.5, x2: cx + 4.5, y2: cy - 4.5, stroke: K.tinta, 'stroke-width': 1.2 }, g);
           });
         }
       }
@@ -113,7 +112,7 @@
   // Redondeo hacia arriba a la décima, como se redondea una presión de diseño.
   function arriba(x) { return Math.ceil(x * 10 - 1e-9) / 10; }
 
-  /* ================= 2.1 Por qué se dibuja un proceso ================= */
+  /* ================= 2.1 El propósito de los diagramas de proceso ================= */
 
   /* Las normas, año por año: la ISA-5.1 para los instrumentos y la ISO 10628 para los equipos y los diagramas. */
   ZB.animacion('normas', {
@@ -419,11 +418,11 @@
     ]
   });
 
-  /* La presión de diseño de V-102 y la zona en que la válvula de alivio gotea, con las dos reglas del texto. */
+  /* La presión de diseño de V-102 y la zona en que la válvula de alivio empieza a fugar, con las dos reglas del texto. */
   var P_NORMAL = 22.9, P_MAX = P_NORMAL + 1.7, P_DIS = arriba(Math.max(1.1 * P_MAX, P_MAX + 1.7)), P_DIS2 = arriba(1.1 * P_NORMAL);
   ZB.animacion('presiones', {
     vista: [0, 0, 640, 320],
-    alt: 'Dos columnas de presión en barg, de 20 a 29. A la izquierda, la regla que se usó para V-102: operación normal 22,9, presión máxima de operación 24,6 y presión de diseño 27,1, con la zona de goteo de la válvula entre 24,9 y 25,7, lejos de la operación. A la derecha, el margen del 10 %: diseño en 25,2 y goteo entre 23,2 y 23,9, justo encima de la operación.',
+    alt: 'Dos columnas de presión en barg, de 20 a 29. A la izquierda, la regla que se usó para V-102: operación normal 22,9, presión máxima de operación 24,6 y presión de diseño 27,1, con la zona de fuga de la válvula entre 24,9 y 25,7, lejos de la operación. A la derecha, el margen del 10 %: diseño en 25,2 y fuga entre 23,2 y 23,9, justo encima de la operación.',
     montar: function (svg) {
       var S = {}, y0 = 290, esc = 28, p0 = 20;
       var Y = function (p) { return y0 - (p - p0) * esc; };
@@ -453,11 +452,11 @@
       D.t(S.max, 256, Y(P_MAX) + 4, 'máxima de operación: ' + n(P_MAX, 1), { tam: 12.5, peso: 600, halo: true });
       // los rótulos de la izquierda
       S.tDis1 = D.t(svg, 256, Y(P_DIS) + 4, 'diseño = ajuste de la PSV: ' + n(P_DIS, 1), { tam: 12.5, peso: 700, halo: true });
-      S.tZona1 = D.t(svg, 256, Y(0.935 * P_DIS) + 4, 'goteo: ' + n(0.92 * P_DIS, 1) + ' a ' + n(0.95 * P_DIS, 1), { tam: 12.5, peso: 650, color: K.alerta, halo: true });
+      S.tZona1 = D.t(svg, 256, Y(0.935 * P_DIS) + 4, 'fuga: ' + n(0.92 * P_DIS, 1) + ' a ' + n(0.95 * P_DIS, 1), { tam: 12.5, peso: 650, color: K.alerta, halo: true });
       S.tPct1 = D.t(svg, 200, y0 + 22, 'opera al ' + n(100 * P_NORMAL / P_DIS, 1) + ' %', { tam: 13, peso: 750, ancla: 'middle', color: K.olivaOsc });
       // los de la derecha
       S.tDis2 = D.t(svg, 496, Y(P_DIS2) - 6, 'diseño: ' + n(P_DIS2, 1), { tam: 12.5, peso: 700, halo: true });
-      S.tZona2 = D.t(svg, 496, Y(0.935 * P_DIS2) + 4, 'goteo: ' + n(0.92 * P_DIS2, 1) + ' a ' + n(0.95 * P_DIS2, 1), { tam: 12.5, peso: 650, color: K.alerta, halo: true });
+      S.tZona2 = D.t(svg, 496, Y(0.935 * P_DIS2) + 4, 'fuga: ' + n(0.92 * P_DIS2, 1) + ' a ' + n(0.95 * P_DIS2, 1), { tam: 12.5, peso: 650, color: K.alerta, halo: true });
       S.tPct2 = D.t(svg, 440, y0 + 22, 'opera al ' + n(100 * P_NORMAL / P_DIS2, 0) + ' %', { tam: 13, peso: 750, ancla: 'middle', color: K.alerta });
       [S.tDis1, S.tZona1, S.tPct1, S.tDis2, S.tZona2, S.tPct2].forEach(function (e) { e.setAttribute('opacity', 0); });
       return S;
@@ -466,8 +465,8 @@
       { texto: 'V-102 opera a 23,9 bar absolutos, 22,9 barg.', dur: 1.2, ir: function (S, t) { D.ver(S.normal, t); } },
       { texto: 'La regla que se usó para V-102 parte de una presión máxima de operación 1,7 bar por encima de la normal: 24,6 barg.', dur: 1.4, ir: function (S, t) { D.ver(S.col[0], T(t, 0, 0.4)); D.ver(S.max, T(t, 0.3, 1)); } },
       { texto: 'La de diseño es la mayor entre $1{,}1 \\times 24{,}6$ = 27,06 y $24{,}6 + 1{,}7$ = 26,3 barg: 27,06, que se redondea hacia arriba a 27,1 barg. A esa presión se ajusta la PSV-116.', dur: 1.8, ir: function (S, t) { D.ver(S.col[0].dis, T(t, 0, 0.5)); D.ver(S.tDis1, T(t, 0.3, 1)); } },
-      { texto: 'Una válvula de resorte en servicio de gas gotea entre el 92 y el 95 % de su presión de ajuste: de 24,9 a 25,7 barg. V-102 opera al 84,5 %, lejos de esa zona.', dur: 1.8, ir: function (S, t) { S.col[0].zona.setAttribute('opacity', 0.25 * t); D.ver(S.tZona1, T(t, 0.2, 0.7)); D.ver(S.tPct1, T(t, 0.5, 1)); } },
-      { texto: 'Con un margen del 10 % sobre la presión normal, el diseño sería de 25,2 barg; la válvula gotearía desde 23,2 barg, y el recipiente operaría al 91 %, al borde de esa zona.', dur: 2.2, ir: function (S, t) {
+      { texto: 'Una válvula de resorte en servicio de gas empieza a fugar entre el 92 y el 95 % de su presión de ajuste: de 24,9 a 25,7 barg. V-102 opera al 84,5 %, lejos de esa zona.', dur: 1.8, ir: function (S, t) { S.col[0].zona.setAttribute('opacity', 0.25 * t); D.ver(S.tZona1, T(t, 0.2, 0.7)); D.ver(S.tPct1, T(t, 0.5, 1)); } },
+      { texto: 'Con un margen del 10 % sobre la presión normal, el diseño sería de 25,2 barg; la válvula empezaría a fugar desde 23,2 barg, y el recipiente operaría al 91 %, al borde de esa zona.', dur: 2.2, ir: function (S, t) {
         D.ver(S.col[1], T(t, 0, 0.3)); D.ver(S.col[1].dis, T(t, 0.1, 0.4)); D.ver(S.tDis2, T(t, 0.2, 0.5));
         S.col[1].zona.setAttribute('opacity', 0.25 * T(t, 0.4, 0.7)); D.ver(S.tZona2, T(t, 0.5, 0.8)); D.ver(S.tPct2, T(t, 0.7, 1));
       } }
@@ -516,7 +515,7 @@
         s('rect', { x: x0 + k * 84, y: 280, width: 16, height: 12, fill: K.serie[k] }, S.leyenda);
         D.t(S.leyenda, x0 + 22 + k * 84, 291, 'lote ' + (k + 1), { tam: 12, color: K.tinta2 });
       });
-      S.formula = D.t(svg, 320, 312, 'ocho lotes: (8 − 1) × 4 + 14,5 = 42,5 h, contra 8 × 14,5 = 116 h', { tam: 12.5, peso: 650, ancla: 'middle', color: K.tinta });
+      S.formula = D.t(svg, 320, 312, 'ocho lotes: (8 − 1) × 4 + 14,5 = 42,5 h, frente a 8 × 14,5 = 116 h', { tam: 12.5, peso: 650, ancla: 'middle', color: K.tinta });
       S.formula.setAttribute('opacity', 0);
       return S;
     },
@@ -525,7 +524,7 @@
       { texto: 'Si el lote 2 esperara a que saliera el 1, empezaría a las 14,5 h, y la planta haría un lote cada 14,5 h.', dur: 1.6, ir: function (S, t) { S.sombra.lleno(t); D.ver(S.tSombra, T(t, 0.5, 1)); } },
       { texto: 'Pero el lote 2 puede empezar en cuanto el secador quede libre para él: 4 h después del 1, lo que dura el secador, el paso más largo.', dur: 2.4, ir: function (S, t) { D.ver(S.sombra, 1 - T(t, 0, 0.3)); D.ver(S.tSombra, 1 - T(t, 0, 0.3)); S.l2.lleno(T(t, 0.2, 1)); } },
       { texto: 'El lote 3 empieza a las 8 h. El secador queda ocupado sin pausa: él fija el ritmo, un lote cada 4 h.', dur: 2.4, ir: function (S, t) { S.l3.lleno(T(t, 0, 0.8)); D.ver(S.tRitmo, T(t, 0.7, 1)); } },
-      { texto: 'Para $N$ lotes, $t_N = (N - 1)\\,t_\\text{máx} + \\sum t_i$: ocho lotes toman 42,5 h, contra 116 h uno tras otro.', dur: 1.4, ir: function (S, t) { D.ver(S.formula, t); } }
+      { texto: 'Para $N$ lotes, $t_N = (N - 1)\\,t_\\text{máx} + \\sum t_i$: ocho lotes toman 42,5 h, frente a 116 h uno tras otro.', dur: 1.4, ir: function (S, t) { D.ver(S.formula, t); } }
     ]
   });
 
@@ -791,7 +790,10 @@
       caja(svg, 98, 220, 78, 32, { fill: K.zona });
       D.t(svg, 137, 241, 'regeneración', { tam: 11.5, ancla: 'middle' });
       camino(svg, [[176, 236], [190, 236], [190, 178], [196, 178]]);
+      // la bomba de tiempo, rotatoria (ISO 10628-2, 15.3), como en el típico del pasteurizador
       s('circle', { cx: 210, cy: 178, r: 14, fill: K.blanco, stroke: K.tinta, 'stroke-width': 1.8 }, svg);
+      camino(svg, [[210, 164], [224, 178], [210, 192]], { ancho: 1.4 });
+      [181.5, 174.5].forEach(function (y) { s('circle', { cx: 207.6, cy: y, r: 5.9, fill: K.blanco, stroke: K.tinta, 'stroke-width': 1.3 }, svg); });
       D.t(svg, 210, 208, 'P-201', { tam: 12, peso: 650, ancla: 'middle' });
       tubo(svg, [[224, 178], [238, 178]]);
       caja(svg, 238, 162, 84, 32, { fill: K.zona });
@@ -964,7 +966,7 @@
     pasos: [
       { texto: 'La línea sale de una boquilla lateral del reactor R-101, a EL +3,400, con su brida, y corre 790 mm hacia el este.', dur: 1.4, ir: function (S, t) { D.ver(S.el[0], t); D.ver(S.bridas[0], t); S.tramo(0, t); } },
       { texto: 'Un codo la sube 3600 mm, hasta EL +7,000, la elevación a la que cruza el rack.', dur: 1.6, ir: function (S, t) { D.ver(S.codos[0], T(t, 0, 0.2)); S.tramo(1, t); D.ver(S.el[1], T(t, 0.8, 1)); } },
-      { texto: 'Otro codo la lleva 12 200 mm hacia el sur, por encima del rack. En el dibujo ese tramo no mide quince veces el primero: el isométrico de tubería no va a escala, y mandan las cotas.', dur: 2.2, ir: function (S, t) { D.ver(S.codos[1], T(t, 0, 0.2)); S.tramo(2, t); } },
+      { texto: 'Otro codo la lleva 12 200 mm hacia el sur, por encima del rack. En el dibujo ese tramo no mide quince veces el primero: el isométrico de tubería no va a escala, y las longitudes se leen en las cotas.', dur: 2.2, ir: function (S, t) { D.ver(S.codos[1], T(t, 0, 0.2)); S.tramo(2, t); } },
       { texto: 'El tercer codo la baja 2930 mm hasta la boquilla de la coraza de E-102, a EL +4,070.', dur: 1.6, ir: function (S, t) { D.ver(S.codos[2], T(t, 0, 0.2)); S.tramo(3, t); D.ver(S.bridas[1], T(t, 0.8, 1)); D.ver(S.el[2], T(t, 0.8, 1)); } },
       { texto: 'En total, 19 520 mm de tubo recto, tres codos de 90° y dos bridas: lo que necesita el cálculo de la caída de presión de la línea.', dur: 1.2, ir: function (S, t) { D.ver(S.total, t); } }
     ]

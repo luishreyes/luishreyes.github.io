@@ -178,6 +178,16 @@
           "#DFE2E4"
         ]
       },
+      "persona": {
+        "cara": "#DCD3CB",
+        "tapa": "#E7E0DB",
+        "sombras": [
+          "#B3A79C",
+          "#BFB4AA",
+          "#CCC1B8",
+          "#D4CAC2"
+        ]
+      },
       "concreto": {
         "cara": "#E8E6E1",
         "tapa": "#EFEDE9",
@@ -256,6 +266,16 @@
           "#E6A757",
           "#EDBD7E",
           "#F1CB99"
+        ]
+      },
+      "biopelicula": {
+        "cara": "#DBDABF",
+        "tapa": "#E6E5D2",
+        "sombras": [
+          "#B6B47F",
+          "#C1BF92",
+          "#CCCBA5",
+          "#D3D2B2"
         ]
       },
       "cobre": {

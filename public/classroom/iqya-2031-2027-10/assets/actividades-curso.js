@@ -102,7 +102,7 @@
   /* La planta de aceite esencial, paso por paso, con la familia de cada operación. */
   ZB.animacion('planta', {
     vista: [0, 0, 640, 318],
-    alt: 'Los siete pasos de la planta de aceite esencial en dos filas, con una franja del color de su familia: lavado y desgarrado, mecánicos; arrastre de vapor, masa con calor; condensación, calor; florentino, mecánico; winterización, calor, masa y mecánica; rectificación, masa. Las clave son el arrastre, la winterización y la rectificación.',
+    alt: 'Los siete pasos de la planta de aceite esencial en dos filas, con una franja del color de su familia: lavado y desgarrado, mecánicos; arrastre de vapor, masa con calor; condensación, calor; florentino, mecánico; winterización, calor, masa y mecánica; rectificación, masa. Las operaciones clave son el arrastre, la winterización y la rectificación.',
     montar: function (svg) {
       var S = {}, MEC = K.amarillo, CAL = K.oliva, MAS = K.tinta, w = 140, h = 82;
       var B = [
@@ -144,8 +144,8 @@
       { texto: 'La cáscara entra a dos operaciones mecánicas: el lavado le quita la tierra, y el desgarrado la corta en trozos de 5 a 10 mm.', dur: 2, ir: function (S, t) { D.ver(S.ent, T(t, 0, 0.3)); D.ver(S.b[0], T(t, 0.1, 0.5)); D.ver(S.f[0], T(t, 0.5, 0.6)); D.ver(S.b[1], T(t, 0.6, 1)); } },
       { texto: 'El arrastre de vapor saca el aceite a unos 89 °C. Mueve masa y calor, y manda la masa.', dur: 1.6, ir: function (S, t) { D.ver(S.f[1], T(t, 0, 0.3)); D.ver(S.b[2], T(t, 0.2, 1)); } },
       { texto: 'El condensador devuelve los vapores a líquido, y en el florentino el aceite, menos denso, flota sobre el agua y sale por rebose.', dur: 2, ir: function (S, t) { D.ver(S.f[2], T(t, 0, 0.2)); D.ver(S.b[3], T(t, 0.1, 0.5)); D.ver(S.f[3], T(t, 0.5, 0.6)); D.ver(S.b[4], T(t, 0.6, 1)); } },
-      { texto: 'La winterización enfría el aceite entre 5 y 10 °C y lo deja reposar 8 h; el agua que sale de solución se asienta o queda en el filtro: calor, masa y mecánica en un solo paso.', dur: 1.8, ir: function (S, t) { D.ver(S.f[4], T(t, 0, 0.3)); D.ver(S.b[5], T(t, 0.2, 1)); } },
-      { texto: 'La rectificación, a 10 a 20 mbar, separa los hidrocarburos terpénicos de los compuestos oxigenados.', dur: 1.8, ir: function (S, t) { D.ver(S.f[5], T(t, 0, 0.3)); D.ver(S.b[6], T(t, 0.2, 0.8)); D.ver(S.sal, T(t, 0.7, 1)); } },
+      { texto: 'La winterización enfría el aceite a 5 °C y lo deja reposar 8 h; el agua que sale de solución se asienta o queda en el filtro: calor, masa y mecánica en un solo paso.', dur: 1.8, ir: function (S, t) { D.ver(S.f[4], T(t, 0, 0.3)); D.ver(S.b[5], T(t, 0.2, 1)); } },
+      { texto: 'La rectificación, entre 10 y 20 mbar, separa los hidrocarburos terpénicos de los compuestos oxigenados.', dur: 1.8, ir: function (S, t) { D.ver(S.f[5], T(t, 0, 0.3)); D.ver(S.b[6], T(t, 0.2, 0.8)); D.ver(S.sal, T(t, 0.7, 1)); } },
       { texto: 'Tres pasos cambian la composición del aceite y son las operaciones clave: el arrastre, la winterización y la rectificación. Los demás son auxiliares. Ninguno es una reacción: la planta mueve, calienta y separa, y no tiene reactor.', dur: 1.6, ir: function (S, t) { D.ver(S.clave, t); } }
     ]
   });
@@ -161,11 +161,11 @@
   var KV = (bomba(1)(60) - 10) / 3600, RV = Math.sqrt((sist(0.0015)(60) + 0.0025 * 3600) / 40);
   ZB.animacion('valvula-variador', {
     vista: [0, 0, 640, 330],
-    alt: 'Una bomba sobredimensionada debe pasar 60 m³/h en lugar de 86,6. Con la válvula, la bomba sigue en 31 m y la válvula quema 15,6 m; con el variador al 78 %, la curva baja hasta 15,4 m. La potencia hidráulica pasa de 5,1 a 2,5 kW.',
+    alt: 'Una bomba sobredimensionada debe pasar 60 m³/h en lugar de 86,6. Con la válvula, la bomba sigue en 31 m y la válvula disipa 15,6 m; con el variador al 78 %, la curva baja hasta 15,4 m. La potencia hidráulica pasa de 5,1 a 2,5 kW.',
     montar: function (svg) {
       var S = {}, E = S.E = D.ejes(svg, { x: 64, y: 34, w: 540, h: 250, xmin: 0, xmax: 100, ymin: 0, ymax: 45, xt: [0, 20, 40, 60, 80, 100], yt: [0, 10, 20, 30, 40], xr: 'Caudal, Q (m³/h)', yr: 'Cabeza (m)' });
       S.ped = s('line', { x1: E.X(60), x2: E.X(60), y1: E.Y(0), y2: E.Y(44), stroke: K.tinta2, 'stroke-width': 1, 'stroke-dasharray': '4 4' }, svg);
-      D.t(svg, E.X(60) + 5, E.Y(0) - 8, '60 pedidos', { tam: 12, peso: 650, color: K.tinta2 });
+      D.t(svg, E.X(60) + 5, E.Y(0) - 8, '60 requeridos', { tam: 12, peso: 650, color: K.tinta2 });
       S.sis = s('path', { d: D.camino(pts(sist(0.0015), 0, 100, 1), E.X, E.Y), fill: 'none', stroke: K.serie[0], 'stroke-width': 2.6 }, svg);
       D.t(svg, E.X(99), E.Y(sist(0.0015)(99)) + 22, 'Sistema', { tam: 13, peso: 700, color: K.serie[0], ancla: 'end', halo: true });
       S.valv = s('path', { fill: 'none', stroke: K.alerta, 'stroke-width': 2.4, 'stroke-dasharray': '7 5', opacity: 0 }, svg);
@@ -177,7 +177,7 @@
       S.pV = D.punto(svg, E.X(60), E.Y(31), { r: 6.5 });
       S.quema = s('g', { opacity: 0 }, svg);
       s('line', { x1: E.X(60), x2: E.X(60), y1: E.Y(15.4), y2: E.Y(31), stroke: K.alerta, 'stroke-width': 4 }, S.quema);
-      D.t(S.quema, E.X(60) - 10, E.Y(23.2) + 4, 'la válvula quema 15,6 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
+      D.t(S.quema, E.X(60) - 10, E.Y(23.2) + 4, 'la válvula disipa 15,6 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
       S.pF = D.punto(svg, E.X(60), E.Y(15.4), { r: 6.5 });
       S.tVar = D.t(svg, 0, 0, '', { tam: 13, peso: 700, color: K.olivaOsc, halo: true });
       // barras de potencia hidráulica
@@ -200,7 +200,7 @@
         S.valv.setAttribute('d', D.camino(pts(sist(k), 0, Math.min(100, Math.sqrt(35 / k)), 1), S.E.X, S.E.Y));
         D.ver(S.valv, t > 0 ? 1 : 0); D.ver(S.pV, T(t, 0.8, 1));
       } },
-      { texto: 'La línea solo necesita 15,4 m a 60 m³/h: la válvula se come la diferencia, 15,6 m.', dur: 1.4, ir: function (S, t) { D.ver(S.quema, t); } },
+      { texto: 'La línea solo necesita 15,4 m a 60 m³/h: la válvula disipa la diferencia, 15,6 m.', dur: 1.4, ir: function (S, t) { D.ver(S.quema, t); } },
       { texto: 'Con el variador, la válvula queda abierta y la bomba gira más despacio. Al 78 % de la velocidad, su curva $H = 40\\,(0,78)^2 - 0,0025\\,Q^2$ cruza el sistema en 60 m³/h y 15,4 m.', dur: 2.6, ir: function (S, t) {
         var r = ZB.lerp(1, RV, t), E = S.E;
         D.ver(S.valv, 1 - t); D.ver(S.quema, 1 - T(t, 0, 0.4)); D.ver(S.pV, 1 - T(t, 0, 0.4)); D.ver(S.bom0, t > 0 ? 1 : 0);

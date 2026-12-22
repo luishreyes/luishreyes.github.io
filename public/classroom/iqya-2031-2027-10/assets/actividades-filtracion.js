@@ -85,7 +85,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
   /* ================= 18.2 La torta y la tela ================= */
 
   /* La torta que crece: el ensayo V de Ruth a 338,5 kPa, con 440 cm² y 23,5 g/L (ejemplo fil-ruth). La hoja en corte, la
-     presión del líquido y la de los sólidos, y la recta de t/V contra V; el dibujo es el de herramientas/figura-torta.py,
+     presión del líquido y la de los sólidos, y la recta de t/V frente a V; el dibujo es el de herramientas/figura-torta.py,
      con la torta incompresible del video y de la figura: a V litros, la torta se lleva K_p·V/(K_p·V + B) de la caída. */
   var RU = F.ruth_ensayos[4], RU5 = F.ruth[4];
   var TO = (function () {
@@ -99,7 +99,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
 
   ZB.animacion('torta', {
     vista: [0, 0, 720, 400],
-    alt: 'A la izquierda, una celda de ensayo en corte con el lodo de carbonato arriba, la torta que crece sobre la tela y la probeta que se llena de filtrado; al lado, la presión del líquido, que cae a través de la torta y de la tela, y la de los sólidos, que crece hacia la tela. A la derecha, los puntos de t/V contra V que salen cada medio litro, la recta de mínimos cuadrados sin el primero, su ordenada, que es la tela, y su pendiente, que es la torta. El último paso es la figura de la torta que crece.',
+    alt: 'A la izquierda, una celda de ensayo en corte con el lodo de carbonato arriba, la torta que crece sobre la tela y la probeta que se llena de filtrado; al lado, la presión del líquido, que cae a través de la torta y de la tela, y la de los sólidos, que crece hacia la tela. A la derecha, los puntos de t/V frente a V que salen cada medio litro, la recta de mínimos cuadrados sin el primero, su ordenada, que es la tela, y su pendiente, que es la torta. El último paso es la figura de la torta que crece.',
     montar: function (svg) {
       var S = {};
       var CX0 = 78, CX1 = 188, YT = 30, YK = 196, YK2 = 208, HMAX = 56, CX = (CX0 + CX1) / 2;
@@ -141,7 +141,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
       S.lt = rico(svg, QX0, 296, [['t', 600], [' = ', 500]], { color: K.tinta2 }); S.ltv = s('tspan', {}, S.lt);
       S.lv = rico(svg, QX0, 316, [['V', 600], [' = ', 500]], { color: K.tinta2 }); S.lvv = s('tspan', {}, S.lv);
       S.lf = D.t(svg, QX0, 336, '', { tam: 13, color: K.tinta2 });
-      // la gráfica de t/V contra V
+      // la gráfica de t/V frente a V
       var g = s('g', {}, svg);
       for (var v = 1; v <= 6; v++) s('line', { x1: X(v), x2: X(v), y1: GY0, y2: GY1, stroke: K.rejilla, 'stroke-width': 1 }, g);
       [5, 10, 15, 20, 25, 30].forEach(function (tv) { s('line', { x1: GX0, x2: GX1, y1: Y(tv), y2: Y(tv), stroke: K.rejilla, 'stroke-width': 1 }, g); });
@@ -193,7 +193,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     pasos: [
       { texto: 'Una hoja de 440 cm² de tela en la suspensión de carbonato de calcio, a ' + n(TO.dp, 1) + ' kPa constantes: el ensayo V de Ruth. Al empezar no hay torta, y toda la caída de presión está en la tela. En los dos términos de la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-torta" target="_blank" rel="noopener">ecuación de la filtración</a>, la torta se lleva $K_pV/(K_pV + B)$ de la caída. A los ' + n(TO.t[0], 1) + ' s ya pasó medio litro, y la torta, todavía delgada, se lleva ' + n(100 * TO.f1, 0) + ' %.', dur: 2.4,
         ir: function (S, t) { S.ir(TO.t[0] * t); ver(S.gota, t < 1 ? 1 : 0); ver(S.rSol, 0); ver(S.sol, 0); S.recta.dibujar(0); [S.tri, S.lTorta, S.lTela, S.pOrd].forEach(function (g) { ver(g, 0); }); } },
-      { texto: 'Cada litro de filtrado deja ' + n(F.ruth_c, 1) + ' g de carbonato sobre la tela, y la torta crece en proporción al filtrado. Con ella crece su parte de la caída, y el filtrado sale cada vez más despacio. La presión del líquido cae a través de la torta, y lo que pierde el líquido lo ganan los sólidos, que se aprietan contra la tela. A los ' + n(TO.tfin, 1) + ' s han salido ' + n(TO.vfin, 2) + ' L, y la torta se lleva ' + n(100 * TO.ffin, 0) + ' % de la caída. Cada medio litro da un punto de $t/V$ contra $V$.', dur: 4,
+      { texto: 'Cada litro de filtrado deja ' + n(F.ruth_c, 1) + ' g de carbonato sobre la tela, y la torta crece en proporción al filtrado. Con ella crece su parte de la caída, y el filtrado sale cada vez más despacio. La presión del líquido cae a través de la torta, y lo que pierde el líquido lo ganan los sólidos, que se aprietan contra la tela. A los ' + n(TO.tfin, 1) + ' s han salido ' + n(TO.vfin, 2) + ' L, y la torta se lleva ' + n(100 * TO.ffin, 0) + ' % de la caída. Cada medio litro da un punto de $t/V$ en función de $V$.', dur: 4,
         ir: function (S, t) { S.ir(TO.t[0] + (TO.tfin - TO.t[0]) * t); ver(S.gota, t < 1 ? 1 : 0); ver(S.rSol, T(t, 0, 0.2)); ver(S.sol, T(t, 0, 0.2)); } },
       { texto: 'Los puntos caen en una recta, la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-ruth" target="_blank" rel="noopener">recta de Ruth</a>, $t/V = (K_p/2)\\,V + B$. El primero, hueco, queda fuera del ajuste: los primeros segundos son los de más error. La recta de mínimos cuadrados con los otros nueve es $t/V$ = ' + n(TO.pend, 2) + ' $V$ + ' + n(TO.ord, 2) + ', en s/L con $V$ en litros.', dur: 1.8,
         ir: function (S, t) { ver(S.gota, 0); S.recta.dibujar(T(t, 0, 0.9)); } },
@@ -204,11 +204,11 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     ]
   });
 
-  /* ================= 18.3 Cuando la torta se aprieta ================= */
+  /* ================= 18.3 La torta compresible ================= */
 
   /* La resistencia contra la presión en log-log: los cinco ensayos de Ruth, su recta de s = 0,26, lo que compra la
      presión con s = 0 y s = 1, el lodo del caso con y sin polímero y las ayudas filtrantes (ecs. fil-alfa y fil-ruth;
-     ejemplo fil-lodo-alfa). Los ejes y los rótulos son los de la figura de la resistencia contra la presión. */
+     ejemplo fil-lodo-alfa). Los ejes y los rótulos son los de la figura de la resistencia en función de la presión. */
   var CP = (function () {
     var s_ = F.ruth_s, a0 = F.ruth_alfa0, aref = a0 * Math.pow(BAR, s_);
     function lodo(p, acond) { return (acond ? LO.alfa_con : LO.alfa_sin) * Math.pow(p / LO.P_ref, LO.s); }
@@ -218,7 +218,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
 
   ZB.animacion('compresibilidad', {
     vista: [0, 0, 720, 420],
-    alt: 'La resistencia específica contra la caída de presión, en escalas logarítmicas. Aparecen los cinco ensayos de Ruth y su recta de pendiente 0,26; dos guías por 1 bar, una horizontal para una torta rígida y otra de pendiente 1, con la que la presión no cambia el tiempo; el lodo de alumbre del caso con polímero, con su punto a 6 bar, y sin polímero, diez veces más arriba; y la diatomita y la perlita, horizontales y muy abajo. El último paso es la figura de la resistencia contra la presión.',
+    alt: 'La resistencia específica en función de la caída de presión, en escalas logarítmicas. Aparecen los cinco ensayos de Ruth y su recta de pendiente 0,26; dos guías por 1 bar, una horizontal para una torta rígida y otra de pendiente 1, con la que la presión no cambia el tiempo; el lodo de alumbre del caso con polímero, con su punto a 6 bar, y sin polímero, diez veces más arriba; y la diatomita y la perlita, horizontales y muy abajo. El último paso es la figura de la resistencia en función de la presión.',
     montar: function (svg) {
       var S = {}, x0 = 90, y0 = 20, w = 540, h = 340, la = 4, lb = 6.3, ya = 8, yb = 15;
       var X = function (p) { return x0 + (Math.log10(p) - la) / (lb - la) * w; }, Y = function (a) { return y0 + h - (Math.log10(a) - ya) / (yb - ya) * h; };
@@ -265,13 +265,13 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     pasos: [
       { texto: 'Cada ensayo de Ruth da su $\\alpha$ con su recta: ' + F.ruth.map(function (c) { return cientH(c.alfa) + ' m/kg a ' + n(c.dp / 1000, 0) + ' kPa'; }).join('; ') + '. En escalas logarítmicas, la resistencia de la torta sube con la caída de presión.', dur: 2,
         ir: function (S, t) { S.pts.forEach(function (c, i) { ver(c, T(t, i * 0.15, i * 0.15 + 0.3)); }); S.ruth.dibujar(0); S.sin.dibujar(0); S.con.dibujar(0); [S.lRuth, S.pRef, S.guias, S.lLodo, S.pBuch, S.p6, S.ayu].forEach(function (g) { ver(g, 0); }); } },
-      { texto: 'Los cinco puntos caen en una recta de pendiente $s$ = ' + n(CP.s, 2) + ': es la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-alfa" target="_blank" rel="noopener">ley de compresibilidad</a>, $\\alpha = \\alpha_{ref}(\\Delta p/\\Delta p_{ref})^s$, con $\\alpha_{ref}$ = ' + cientH(CP.aref) + ' m/kg a 1 bar. Escrita como $\\alpha_0\\,\\Delta p^{\\,s}$ con la presión en pascales, la misma ley lleva $\\alpha_0$ = ' + cientH(CP.a0, 1) + ', una constante con la unidad de presión escondida.', dur: 1.8,
+      { texto: 'Los cinco puntos caen en una recta de pendiente $s$ = ' + n(CP.s, 2) + ': es la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-alfa" target="_blank" rel="noopener">ley de compresibilidad</a>, $\\alpha = \\alpha_{ref}(\\Delta p/\\Delta p_{ref})^s$, con $\\alpha_{ref}$ = ' + cientH(CP.aref) + ' m/kg a 1 bar. Escrita como $\\alpha_0\\,\\Delta p^{\\,s}$ con la presión en pascales, la misma ley lleva $\\alpha_0$ = ' + cientH(CP.a0, 2) + ', una constante con la unidad de presión escondida.', dur: 1.8,
         ir: function (S, t) { S.ruth.dibujar(T(t, 0, 0.7)); ver(S.lRuth, T(t, 0.4, 0.8)); ver(S.pRef, T(t, 0.6, 1)); } },
-      { texto: 'El tiempo para filtrar un volumen dado va como $\\alpha/\\Delta p$, es decir, como $\\Delta p^{\\,s-1}$. Una torta rígida, con $s$ = 0, sigue la horizontal: doblar la presión ahorra la mitad del tiempo. Con $s$ = 1 la resistencia sube tanto como la presión, y el tiempo no cambia. El carbonato de Ruth, con $s$ = ' + n(CP.s, 2) + ', ahorra $1 - 2^{' + m(CP.s - 1, 2) + '}$ = ' + n(100 * CP.ahorro, 0) + ' % al doblar la presión.', dur: 1.6,
+      { texto: 'El tiempo para filtrar un volumen dado es proporcional a $\\alpha/\\Delta p$, es decir, a $\\Delta p^{\\,s-1}$. Una torta rígida, con $s$ = 0, sigue la horizontal: doblar la presión ahorra la mitad del tiempo. Con $s$ = 1 la resistencia sube tanto como la presión, y el tiempo no cambia. El carbonato de Ruth, con $s$ = ' + n(CP.s, 2) + ', ahorra $1 - 2^{' + m(CP.s - 1, 2) + '}$ = ' + n(100 * CP.ahorro, 0) + ' % al doblar la presión.', dur: 1.6,
         ir: function (S, t) { ver(S.guias, T(t, 0, 0.6)); } },
-      { texto: 'El lodo del caso, con polímero: $5 \\times 10^{12}$ m/kg en un ensayo de Buchner a 0,5 bar (ilustrativo), con el $s$ = ' + n(LO.s, 2) + ' de los hidróxidos. A 6 bar, $\\alpha = 5\\times10^{12}\\,(6/0{,}5)^{0{,}35}$ = ' + cientH(CP.a6) + ' m/kg: doce veces la presión y ' + n(Math.pow(12, LO.s), 1) + ' veces la resistencia, así que el filtrado sale ' + n(CP.rapido, 1) + ' veces más rápido, y no 12; con $s$ = 0,8 saldría ' + n(CP.rapido08, 1) + ' veces más rápido. Sin polímero, en rojo, resiste diez veces más.', dur: 2.2,
+      { texto: 'El lodo del caso, con polímero, tiene $5 \\times 10^{12}$ m/kg en un ensayo de Buchner a 0,5 bar (ilustrativo) y el $s$ = ' + n(LO.s, 2) + ' de los hidróxidos. A 6 bar, $\\alpha = 5\\times10^{12}\\,(6/0{,}5)^{0{,}35}$ = ' + cientH(CP.a6) + ' m/kg: doce veces la presión y ' + n(Math.pow(12, LO.s), 1) + ' veces la resistencia, así que el filtrado sale ' + n(CP.rapido, 1) + ' veces más rápido, y no 12; con $s$ = 0,8 saldría ' + n(CP.rapido08, 1) + ' veces más rápido. Sin polímero, en rojo, resiste diez veces más.', dur: 2.2,
         ir: function (S, t) { ver(S.guias, 1 - T(t, 0, 0.3)); S.con.dibujar(T(t, 0.1, 0.6)); ver(S.pBuch, T(t, 0.1, 0.4)); ver(S.p6, T(t, 0.5, 0.8)); S.sin.dibujar(T(t, 0.6, 1)); ver(S.lLodo, T(t, 0.7, 1)); } },
-      { texto: 'Las ayudas filtrantes casi no se aprietan y se dibujan rígidas: la diatomita Celite 545 resiste ' + cientH(CP.ce, 1) + ' m/kg, y la perlita Harborlite 700, ' + cientH(CP.ha, 1) + '. El lodo acondicionado, a 0,5 bar, resiste unas ' + n(Math.round(LO.alfa_con / CP.ce / 100) * 100, 0) + ' veces lo que la Celite. Es la <a href="https://libro.luishreyes.com/filtracion.html#fig-fil-alfa" target="_blank" rel="noopener">figura de la resistencia contra la presión</a>.', dur: 1.6,
+      { texto: 'Las ayudas filtrantes casi no se aprietan y se dibujan rígidas: la diatomita Celite 545 resiste ' + cientH(CP.ce, 1) + ' m/kg, y la perlita Harborlite 700, ' + cientH(CP.ha, 1) + '. El lodo acondicionado, a 0,5 bar, resiste unas ' + n(Math.round(LO.alfa_con / CP.ce / 100) * 100, 0) + ' veces lo que la Celite. Es la <a href="https://libro.luishreyes.com/filtracion.html#fig-fil-alfa" target="_blank" rel="noopener">figura de la resistencia en función de la presión</a>.', dur: 1.6,
         ir: function (S, t) { ver(S.ayu, T(t, 0, 0.6)); } }
     ]
   });
@@ -311,7 +311,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
 
   ZB.animacion('ciclo', {
     vista: [0, 0, 720, 380],
-    alt: 'A la izquierda, tres cámaras de la prensa en corte, con la torta que crece desde las dos telas, la bomba y el manómetro de la entrada. A la derecha, el filtrado contra el tiempo: una recta mientras la bomba da su caudal constante hasta 6 barg, y después una curva que se aplana a presión constante hasta que las cámaras se llenan a las 4,2 h. Luego la hora muerta, la recta de la producción media del ciclo, la tangente del ciclo óptimo y la banda de lo que cabe en un turno.',
+    alt: 'A la izquierda, tres cámaras de la prensa en corte, con la torta que crece desde las dos telas, la bomba y el manómetro de la entrada. A la derecha, el filtrado en función del tiempo: una recta mientras la bomba da su caudal constante hasta 6 barg, y después una curva que se aplana a presión constante hasta que las cámaras se llenan a las 4,2 h. Luego la hora muerta, la recta de la producción media del ciclo, la tangente del ciclo óptimo y la banda de lo que cabe en un turno.',
     montar: function (svg) {
       var S = {};
       // las cámaras
@@ -410,7 +410,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
   var TA = F.tambor, TL = F.tambor_lodo;
   ZB.animacion('tambor', {
     vista: [0, 0, 720, 360],
-    alt: 'A la izquierda, un tambor rotatorio a vacío en corte, con 30 % de su superficie sumergida en la suspensión de la artesa: la torta crece mientras la tela está sumergida, sale, se seca y la cuchilla la quita antes de que la tela vuelva a entrar. A la derecha, lo que da el tambor de McCabe y lo que pediría el lodo del caso, y una escala logarítmica de minutos por vuelta con la banda de lo que giran los tambores: el tambor de McCabe cae en ella, y el lodo de alumbre queda cientos de veces a la derecha.',
+    alt: 'A la izquierda, un tambor rotatorio a vacío en corte, con 30 % de su superficie sumergida en la suspensión de la artesa: la torta crece mientras la tela está sumergida, sale, se seca y la cuchilla la quita antes de que la tela vuelva a entrar. A la derecha, lo que da el tambor del carbonato y lo que pediría el lodo del caso, y una escala logarítmica de minutos por vuelta con la banda de lo que giran los tambores: el del carbonato cae en ella, y el lodo de alumbre queda cientos de veces a la derecha.',
     montar: function (svg) {
       var S = {}, cx = 170, cy = 160, R = 100, th = 54, LV = cy + R * Math.cos(th * Math.PI / 180), ESP = 12, RAS = 250;
       function P(a, r) { var t = a * Math.PI / 180; return [cx - r * Math.sin(t), cy + r * Math.cos(t)]; }
@@ -446,7 +446,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
       S.lTorta = grupo(svg); D.t(S.lTorta, tq[0] - 4, tq[1], 'torta', { tam: 13, peso: 600, ancla: 'end', color: TXT, halo: K.blanco });
       // lo que se lee: el tambor de McCabe y el lodo
       var XR = 360;
-      S.b1 = grupo(svg); D.t(S.b1, XR, 40, 'Carbonato, McCabe: 67,7 kPa de vacío', { tam: 13, peso: 600, color: AZ });
+      S.b1 = grupo(svg); D.t(S.b1, XR, 40, 'Carbonato: 67,7 kPa de vacío', { tam: 13, peso: 600, color: AZ });
       S.l1 = grupo(svg); D.t(S.l1, XR, 62, 'una vuelta cada 300 s; sumergida, 90 s', { tam: 13, color: TXT });
       S.l2 = grupo(svg); D.t(S.l2, XR, 84, 'W por vuelta = ' + n(TA.W_vuelta, 2) + ' kg/m^{2}; ' + n(TA.flux, 4) + ' kg/(m^{2}·s)', { tam: 13, color: TXT });
       S.l3 = grupo(svg); D.t(S.l3, XR, 106, n(TA.ms, 3) + ' kg/s de sólidos: A_T = ' + n(TA.A, 2) + ' m^{2}', { tam: 13, color: TXT });
@@ -461,7 +461,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
       s('line', { x1: X0, x2: X1, y1: YE, y2: YE, stroke: K.eje, 'stroke-width': 1.2 }, svg);
       [0.1, 1, 10, 100, 1000, 10000].forEach(function (mi) { s('line', { x1: X(mi), x2: X(mi), y1: YE, y2: YE + 5, stroke: K.eje, 'stroke-width': 1.2 }, svg); D.t(svg, X(mi), YE + 20, mi < 1 ? '0,1' : mi === 10000 ? '10 000' : String(mi), { tam: 13, ancla: 'middle', color: K.tinta2 }); });
       D.t(svg, (X0 + X1) / 2, YE + 42, 'minutos por vuelta, escala logarítmica', { tam: 13, ancla: 'middle', color: K.tinta2 });
-      S.pMc = grupo(svg); D.punto(S.pMc, X(5), YE - 17, { r: 6, color: AZ, borde: TXT }); D.t(S.pMc, X(5), YE - 30, 'McCabe', { tam: 13, peso: 600, ancla: 'middle', color: AZ, halo: K.blanco });
+      S.pMc = grupo(svg); D.punto(S.pMc, X(5), YE - 17, { r: 6, color: AZ, borde: TXT }); D.t(S.pMc, X(5), YE - 30, 'carbonato', { tam: 13, peso: 600, ancla: 'middle', color: AZ, halo: K.blanco });
       S.pAl = [['3mm', '3 mm', 30], ['6mm', '6 mm', 48], ['10mm', '10 mm', 30]].map(function (q) {
         var g = grupo(svg), mi = TL[q[0]].t_c_h * 60;
         s('circle', { cx: X(mi), cy: YE - 17, r: 6, fill: AL, stroke: TXT, 'stroke-width': 1.4 }, g);
@@ -473,20 +473,20 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
       return S;
     },
     pasos: [
-      { texto: 'El tambor del ejemplo de McCabe da una vuelta cada 5 min, con 30 % de su superficie sumergida en la suspensión de carbonato y 20 inHg de vacío, 67,7 kPa. Cada pedazo de tela filtra a presión constante el tiempo que pasa sumergido, $t = \\varphi/N$ = 0,30 × 300 = 90 s.', dur: 2.4,
+      { texto: 'El tambor del ejemplo da una vuelta cada 5 min, con 30 % de su superficie sumergida en la suspensión de carbonato y 20 inHg de vacío, 67,7 kPa. Cada pedazo de tela filtra a presión constante el tiempo que pasa sumergido, $t = \\varphi/N$ = 0,30 × 300 = 90 s.', dur: 2.4,
         ir: function (S, t) { S.giro(360 * t); S.ponerTorta(-S.th); [S.lTorta, S.b1, S.l1, S.l2, S.l3, S.b2, S.l4, S.l5, S.pMc, S.pAl[0], S.pAl[1], S.pAl[2]].forEach(function (g) { ver(g, 0); }); ver(S.b1, T(t, 0, 0.3)); ver(S.l1, T(t, 0.3, 0.6)); } },
-      { texto: 'Mientras la tela está sumergida recoge torta, que crece como la raíz del tiempo, porque la tela se desprecia. Al salir, el vacío la seca, y la cuchilla la quita antes de que la tela vuelva a la suspensión. Con la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-tambor-s" target="_blank" rel="noopener">ecuación del tambor con la torta compresible</a> y el $\\alpha_0$ de McCabe en pascales, el tambor produce ' + n(TA.flux, 4) + ' kg de torta seca por metro cuadrado y por segundo, y cada vuelta deja $W$ = ' + n(TA.flux, 4) + ' × 300 = ' + n(TA.W_vuelta, 2) + ' kg/m².', dur: 3,
+      { texto: 'Mientras la tela está sumergida recoge torta, que crece como la raíz del tiempo, porque la tela se desprecia. Al salir, el vacío la seca, y la cuchilla la quita antes de que la tela vuelva a la suspensión. Con la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-tambor-s" target="_blank" rel="noopener">ecuación del tambor con la torta compresible</a> y el $\\alpha_0$ del carbonato con la presión en pascales, el tambor produce ' + n(TA.flux, 4) + ' kg de torta seca por metro cuadrado y por segundo, y cada vuelta deja $W$ = ' + n(TA.flux, 4) + ' × 300 = ' + n(TA.W_vuelta, 2) + ' kg/m².', dur: 3,
         ir: function (S, t) { S.giro(360 * t); S.ponerTorta(-S.th + (S.th + S.RAS) * T(t, 0, 0.9)); ver(S.lTorta, T(t, 0.6, 0.9)); ver(S.l2, T(t, 0.6, 1)); } },
-      { texto: 'Los 10 gal/min de suspensión traen ' + n(TA.ms, 3) + ' kg/s de carbonato, así que el tambor necesita $A_T$ = ' + n(TA.ms, 4) + '/' + n(TA.flux, 4) + ' = ' + n(TA.A, 2) + ' m², los ' + n(TA.A_ft2, 1) + ' ft² de McCabe. Sus 5 min por vuelta caen dentro de lo que giran los tambores, de 0,1 a 2 r/min.', dur: 2,
+      { texto: 'Los 10 gal/min de suspensión traen ' + n(TA.ms, 3) + ' kg/s de carbonato, así que el tambor necesita $A_T$ = ' + n(TA.ms, 4) + '/' + n(TA.flux, 4) + ' = ' + n(TA.A, 2) + ' m², ' + n(TA.A_ft2, 1) + ' ft². Sus 5 min por vuelta caen dentro de lo que giran los tambores, de 0,1 a 2 r/min.', dur: 2,
         ir: function (S, t) { S.giro(360 * t); ver(S.l3, T(t, 0, 0.5)); ver(S.pMc, T(t, 0.4, 0.8)); } },
-      { texto: 'El mismo tambor con el lodo del caso, acondicionado, a 0,5 bar de vacío y con el agua a 15 °C. Una torta de 3 mm, la más delgada que suelta una banda, pide 353 × 0,003 = ' + n(TL['3mm'].W, 2) + ' kg/m², y la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-vuelta" target="_blank" rel="noopener">velocidad que deja una torta dada</a> da $N$ = ' + cientH(1 / (TL['3mm'].t_c_h * 3600), 1) + ' r/s: una vuelta cada ' + n(TL['3mm'].t_c_h, 1) + ' h, ' + n(TL['3mm'].rpm, 3) + ' r/min, cerca de la vigésima parte de lo que gira el tambor más lento.', dur: 2,
+      { texto: 'El mismo tambor filtra ahora el lodo del caso, acondicionado, a 0,5 bar de vacío y con el agua a 15 °C. Una torta de 3 mm, la más delgada que suelta una banda, tiene 353 × 0,003 = ' + n(TL['3mm'].W, 2) + ' kg/m², y la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-vuelta" target="_blank" rel="noopener">velocidad que deja una torta dada</a> da $N$ = ' + cientH(1 / (TL['3mm'].t_c_h * 3600), 1) + ' r/s: una vuelta cada ' + n(TL['3mm'].t_c_h, 1) + ' h, ' + n(TL['3mm'].rpm, 3) + ' r/min, cerca de la vigésima parte de lo que gira el tambor más lento.', dur: 2,
         ir: function (S, t) { S.giro(360); ver(S.b2, T(t, 0, 0.3)); ver(S.l4, T(t, 0.2, 0.6)); ver(S.pAl[0], T(t, 0.5, 0.9)); } },
-      { texto: 'Con 6 mm, la torta que suelta una cuchilla, el tambor daría una vuelta cada ' + n(TL['6mm'].t_c_h, 0) + ' h, y con los 10 mm que piden los precipitados finos, una cada ' + n(TL['10mm'].t_c_h, 0) + ' h. El lodo de alumbre filtra demasiado despacio para un tambor que tiene que descargar una torta, y va a la prensa.', dur: 1.8,
+      { texto: 'Con 6 mm, la torta más delgada que suelta una cuchilla, el tambor daría una vuelta cada ' + n(TL['6mm'].t_c_h, 0) + ' h, y con los 10 mm que necesitan los precipitados finos, una cada ' + n(TL['10mm'].t_c_h, 0) + ' h. El lodo de alumbre filtra demasiado despacio para un tambor que tiene que descargar una torta, y va a la prensa.', dur: 1.8,
         ir: function (S, t) { ver(S.l5, T(t, 0, 0.4)); ver(S.pAl[1], T(t, 0.3, 0.6)); ver(S.pAl[2], T(t, 0.6, 0.9)); } }
     ]
   });
 
-  /* ================= 18.6 Del montón al poro ================= */
+  /* ================= 18.6 La torta de ayuda filtrante ================= */
 
   /* Del montón al poro: un paso por cuadro de la escena de three.js (scripts/animaciones/diatomita/ del público), con
      el cuadro grande, su barra de escala y la marca del ancho del campo que baja por la regla logarítmica; el último
@@ -688,7 +688,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
         ir: function (S, t) { ver(S.frac, T(t, 0, 0.6)); } },
       { texto: 'Al filtro llegan ' + n(WI.libre, 0) + ' × (1 − ' + n(WN.eta, 3) + ') = ' + n(WN.libre, 0) + ' mg/kg de agua libre y ' + n(WN.d20, 0) + ' − ' + n(WN.d5, 0) + ' = ' + n(WN.sale, 0) + ' mg/kg del agua que salió de solución al enfriar: ' + n(WN.mgkg, 0) + ' mg/kg, ' + n(WN.g, 0) + ' g en los ' + n(WN.kg, 0) + ' kg del lote.', dur: 1.4,
         ir: function (S, t) { ver(S.agua, T(t, 0, 0.6)); } },
-      { texto: 'El área de placa, por cada criterio: la caída de presión limpia de 0,1 bar pide ' + n(WN.A250, 3) + ' m² con la K 250 y ' + n(WN.AEKS, 2) + ' con la EKS; el flujo que recomienda Pall, de ' + n(WN.Ap, 2) + ' a ' + n(WN.Af, 2) + ' m²; y el agua, con 100 g/m² (ilustrativo), ' + n(WN.Aw, 2) + ' m²: seis placas de 400 × 400 mm. El agua decide el área, como en la <a href="https://libro.luishreyes.com/filtracion.html#fig-fil-aceite" target="_blank" rel="noopener">figura del área de placa</a>.', dur: 1.8,
+      { texto: 'El área de placa, por cada criterio: para la caída de presión limpia de 0,1 bar bastan ' + n(WN.A250, 3) + ' m² con la K 250 y ' + n(WN.AEKS, 2) + ' con la EKS; para el flujo que recomienda el fabricante, de ' + n(WN.Ap, 2) + ' a ' + n(WN.Af, 2) + ' m²; y para el agua, con 100 g/m² (ilustrativo), hacen falta ' + n(WN.Aw, 2) + ' m²: seis placas de 400 × 400 mm. El área la fija el agua, como en la <a href="https://libro.luishreyes.com/filtracion.html#fig-fil-aceite" target="_blank" rel="noopener">figura del área de placa</a>.', dur: 1.8,
         ir: function (S, t) { ver(S.frac, 1 - T(t, 0, 0.4)); ver(S.area, T(t, 0.3, 0.9)); } }
     ]
   });

@@ -1004,7 +1004,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     P2: { etiqueta: 'Presión del destino', min: -60, max: 800, paso: 5, decimales: 0, unidad: 'kPa', nota: 'manométrica' },
     hfs: { etiqueta: 'Pérdidas en la succión', min: 0, max: 6, paso: 0.05, formato: Hu, nota: 'al caudal de diseño' },
     hfd: { etiqueta: 'Pérdidas en la descarga', min: 0, max: 80, paso: 0.5, formato: Hu, nota: 'al caudal de diseño' },
-    hv: { etiqueta: 'Cabeza que quema la válvula', min: 0, max: 60, paso: 0.5, formato: Hu, nota: 'al caudal de diseño' },
+    hv: { etiqueta: 'Cabeza que disipa la válvula', min: 0, max: 60, paso: 0.5, formato: Hu, nota: 'al caudal de diseño' },
     alt: { etiqueta: 'Altitud del sitio', min: 0, max: 3500, paso: 50, decimales: 0, unidad: 'm', nota: 'Bogotá, 2600 m' },
     imotor: { etiqueta: 'Motor instalado', min: 0, max: M.IEC_MOTORS.length - 1, paso: 1, decimales: 0, formato: function (i) { return kW(M.IEC_MOTORS[Math.round(i)]); }, nota: 'potencia de placa, serie IEC' },
     aire: { etiqueta: 'Aire alrededor del motor', tipo: 'opciones', opciones: [{ valor: 'frio', texto: 'Bajo 30 °C' }, { valor: 'tibio', texto: 'Entre 30 y 40 °C' }], nota: 'sobre 1000 m el motor da menos' },
@@ -1177,7 +1177,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       { p: e.tank, lado: 'i', l: ['tanque de succión', 'z<sub>s</sub> = ' + fz(s.zs) + ' · ' + (s.P1 === 0 ? 'abierto' : 'P<sub>1</sub> = ' + kPa(s.P1))] },
       { p: e.ps, lado: 'i', l: ['succión', kPa(o.kps) + ' manométrica'] },
       { p: e.pd, lado: 'd', l: ['descarga', kPa(o.kpd) + ' manométrica'] },
-      { p: e.gv, lado: 'd', l: ['válvula de regulación', s.hv > 0 ? 'quema ' + Hu(s.hv) + ' a Q<sub>d</sub>' : 'abierta'] },
+      { p: e.gv, lado: 'd', l: ['válvula de regulación', s.hv > 0 ? 'disipa ' + Hu(s.hv) + ' a Q<sub>d</sub>' : 'abierta'] },
       { p: e.dest, lado: 'i', l: ['al destino', 'z<sub>d</sub> = ' + fz(s.zd) + (s.P2 ? ' · P<sub>2</sub> = ' + kPa(s.P2) : '')] },
       { p: e.pump, lado: 'd', l: [bomba, op ? Qu(op.q1) + ' a ' + Hu(op.h1) : 'sin caudal'] }
     ];
@@ -1490,7 +1490,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     h += TX(388, 58, 'β₁ = ' + num(t.beta1, 1) + '°', 'f-ts', 'end');
     h += TX(388, 78, 'álabe a ' + num(t.beta1B, 1) + '° (de trazos)', 'f-ts', 'end');
     h += TX(388, 98, 'incidencia ' + conSigno(t.inc, num(t.inc, 1)) + '°' + (malInc ? (t.inc > 0 ? ', carga parcial' : ', sobrecarga') : ''), malInc ? 'f-ts f-alerta' : 'f-ts', 'end');
-    // la salida: u₂ hacia la izquierda, c₂ con el deslizamiento, la ideal de trazos y w₂; cₘ₂ dibujada tres veces
+    // la salida: u₂ hacia la izquierda, c₂ con el deslizamiento, la ideal de trazos y w₂; c₂ₘ dibujada tres veces
     var cx = 382, cy = 326, k2 = 300 / Math.max(t.u2, 1e-6), fm = Math.min(3, 96 / Math.max(t.cm2 * k2, 1e-6)), cmv = t.cm2 * k2 * fm;
     var xc = cx - t.cu2 * k2, xi = cx - t.cu2inf * k2, xw = cx - t.u2 * k2;
     h += TX(14, 220, 'A la salida, en la punta del álabe (m/s)', 'f-t');
@@ -1498,7 +1498,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     h += flecha(cx, cy, xi, cy - cmv, C.guia, 1.4, '5 4');
     h += flecha(cx, cy, xc, cy - cmv, S4, 2.8) + TX(cx - (cx - xc) * 0.5 - 4, cy - cmv * 0.5 + 20, 'c₂ = ' + num(t.c2, 2), 'f-v f-halo', 'end');
     h += flecha(xw, cy, xc, cy - cmv, S1, 2.2) + TX(xw + (xc - xw) * 0.45 - 8, cy - cmv * 0.45 - 4, 'w₂ = ' + num(t.w2, 2), 'f-v f-azul f-halo', 'end');
-    h += TX(14, 372, 'cᵤ₂ = ' + num(t.cu2, 2) + '; sin deslizamiento, ' + num(t.cu2inf, 2), 'f-ts');
+    h += TX(14, 372, 'c₂ᵤ = ' + num(t.cu2, 2) + '; sin deslizamiento, ' + num(t.cu2inf, 2), 'f-ts');
     h += TX(14, 392, 'γ = ' + num(t.slip, 3) + ', de Wiesner; cₘ₂ dibujada ' + (fm > 2.95 ? 'tres veces' : num(fm, 1) + ' veces'), 'f-ts');
     return h;
   }
@@ -1627,7 +1627,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
   function rVis(r) { return M.calcular(Object.assign({}, r.s, { D: CT.vis.D, vfd: CT.vis.vfd })); }
   var CARTA_H = {
     titulo: 'La carta', tipo: 'svg', vista: [400, 400], ancha: true,
-    alt: 'La carta de la bomba, como la de un catálogo: una curva de cabeza contra caudal por cada diámetro de impulsor, las islas de eficiencia, el mejor punto del impulsor escogido con la franja entre el 70 y el 110 % de su caudal, la curva de la línea y el punto de operación, con la parábola de afinidad punteada. Pase el cursor para leerla en cualquier caudal.',
+    alt: 'La carta de la bomba, como la de un catálogo: una curva de cabeza contra caudal por cada diámetro de impulsor, las islas de eficiencia, el punto de máxima eficiencia del impulsor escogido con la franja entre el 70 y el 110 % de su caudal, la curva de la línea y el punto de operación, con la parábola de afinidad punteada. Pase el cursor para leerla en cualquier caudal.',
     montar: function (g, X) {
       var fig = this; CT.H = this;
       this.g = el('g', {}, g); this.gCur = el('g', {}, g);
@@ -1781,7 +1781,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
   }
   var COMPARACION = {
     titulo: 'La comparación', tipo: 'html',
-    alt: 'Tabla con el caudal, la cabeza, el caudal por bomba, la posición frente al mejor punto, la eficiencia, la potencia y el margen de NPSH de una bomba, de dos en paralelo y de dos en serie en la misma línea.',
+    alt: 'Tabla con el caudal, la cabeza, el caudal por bomba, la posición frente al punto de máxima eficiencia, la eficiencia, la potencia y el margen de NPSH de una bomba, de dos en paralelo y de dos en serie en la misma línea.',
     montar: function (d) { this.d = document.createElement('div'); this.d.className = 'bc-html'; d.appendChild(this.d); },
     poner: function (r) { this.d.innerHTML = tablaArreglos(r); }
   };
@@ -1990,7 +1990,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
   }
   var VISC = {
     titulo: 'La curva con el líquido', tipo: 'svg', vista: [400, 400], ancha: true,
-    alt: 'Arriba, la cabeza contra el caudal del impulsor con agua, de trazos, y con el líquido escogido, corregida con ANSI/HI 9.6.7, con sus dos mejores puntos y la curva de la línea; abajo, las dos eficiencias. Con un líquido viscoso la curva baja y la eficiencia cae mucho más.',
+    alt: 'Arriba, la cabeza contra el caudal del impulsor con agua, de trazos, y con el líquido escogido, corregida con ANSI/HI 9.6.7, con sus dos puntos de máxima eficiencia y la curva de la línea; abajo, las dos eficiencias. Con un líquido viscoso la curva baja y la eficiencia cae mucho más.',
     montar: function (g) { this.g = el('g', {}, g); },
     poner: function (r) { this.g.innerHTML = dibVisc(r); }
   };
@@ -2017,8 +2017,8 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       h += E('rect', { x: fx0, y: y + 3, width: r1(FX(f[1]) - fx0), height: 18, fill: f[1] < 0.7 ? C.fuera : C.aguaM, stroke: C.tinta, 'stroke-width': 0.8 });
       h += TX(fx1 + 6, y + 17, num(f[1], 3), 'f-v');
     });
-    // el mejor punto con agua y con el líquido
-    h += TX(x0, 292, 'el mejor punto', 'f-t');
+    // el punto de máxima eficiencia con agua y con el líquido
+    h += TX(x0, 292, 'el punto de máxima eficiencia', 'f-t');
     h += TX(x0, 316, 'con agua: ' + Qu(pw.qB) + ' · ' + Hu(pw.hB) + ' · ' + pct(pw.eB, 1), 'f-ts');
     h += TX(x0, 338, (hi.on ? 'corregido: ' : 'con el líquido: ') + Qu(pf.qB) + ' · ' + Hu(pf.hB) + ' · ' + pct(pf.eB, 1), 'f-v');
     h += TX(x0, 372, 'ν = ' + un(P.nu * 1e6, P.nu < 1e-5 ? 2 : 1, 'cSt') + ' · ρ = ' + un(P.rho, 0, 'kg/m³') + ' · p<tspan baseline-shift="sub" font-size="75%">v</tspan> = ' + un(P.Pv, P.Pv < 1 ? 3 : 1, 'kPa'), 'f-ts');
@@ -2027,7 +2027,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
   }
   var CORR = {
     titulo: 'La corrección', tipo: 'svg', vista: [400, 400],
-    alt: 'El parámetro B de ANSI/HI 9.6.7 sobre su escala: por debajo de 1 no se corrige y por encima de 40 la norma ya no aplica. Debajo, los factores de caudal, de cabeza y de eficiencia, y el mejor punto con agua y con el líquido.',
+    alt: 'El parámetro B de ANSI/HI 9.6.7 sobre su escala: por debajo de 1 no se corrige y por encima de 40 la norma ya no aplica. Debajo, los factores de caudal, de cabeza y de eficiencia, y el punto de máxima eficiencia con agua y con el líquido.',
     montar: function (g) { this.g = el('g', {}, g); },
     poner: function (r) { this.g.innerHTML = dibCorr(r); }
   };
@@ -2139,7 +2139,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
           texto: 'La bomba solo puede trabajar sobre su curva, y la línea sobre la suya: en estado estacionario el punto de operación es el cruce. La curva de la bomba sale del modelo del caso, la ecuación de Euler con sus pérdidas.' + nb,
           ec: 'H_{bomba}(Q) = H_{sis}(Q)',
           num: 'Q = ' + kn(op.Q * 3600, 2) + '\\ \\mathrm{m^3/h} \\\\ H_{sis} = ' + kn(sys.Hst, 2) + ' + ' + kn(Hd, 2) + '\\left(\\frac{' + kn(op.Q * 3600, 2) + '}{' + kn(Qd * 3600, 1) + '}\\right)^2 = ' + kn(op.H, 2) + '\\ \\mathrm{m}',
-          res: 'La bomba trabaja al ' + pct(r.x) + ' del caudal de su mejor punto, con ' + pct(r.eta, 1) + ' de eficiencia' + (r.drop > 0.005 ? ', y la cavitación le quita el ' + pct(r.drop) + ' de la cabeza.' : '.'),
+          res: 'La bomba trabaja al ' + pct(r.x) + ' de su caudal de máxima eficiencia, con ' + pct(r.eta, 1) + ' de eficiencia' + (r.drop > 0.005 ? ', y la cavitación le quita el ' + pct(r.drop) + ' de la cabeza.' : '.'),
           libro: L('exm-punto', 'Libro, ejemplo 11.5') });
         var vs = r.press.vs, vd = r.press.vd, rg = r.rg, ps = r.press.pts[0].p * rg / 1000 - r.Patm, pd = r.press.pts[5].p * rg / 1000 - r.Patm;
         var Hb = (pd - ps) * 1000 / (rho * G) + (vd * vd - vs * vs) / (2 * G);
@@ -2246,7 +2246,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     kpis: function (r) {
       var pf = r.pf, H0 = pf.H(1e-9), P0 = pf.P(1e-9) / 1000;
       return [
-        { etiqueta: 'Mejor punto (BEP)', valor: fq(pf.qB), unidad: lQ(), nota: Hu(pf.hB) + ' · η ' + pct(pf.eB, 1) },
+        { etiqueta: 'Máxima eficiencia (BEP)', valor: fq(pf.qB), unidad: lQ(), nota: Hu(pf.hB) + ' · η ' + pct(pf.eB, 1) },
         { etiqueta: 'Caudal cero', valor: fh(H0), unidad: lH(), nota: num(H0 / pf.hB, 2) + ' veces la del BEP; ' + Pu(P0) },
         { etiqueta: 'Fin de la curva', valor: fq(pf.qEnd), unidad: lQ(), nota: '130 % del BEP; ' + Pu(r.PmaxCurve) + ' al freno' }
       ];
@@ -2277,13 +2277,13 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         res: 'La carta muestra cinco impulsores entre ' + num(r.Dmin * 1000, 0) + ' y ' + num(r.Dmax * 1000, 0) + ' mm, a ' + num(r.N, 0) + ' r/min' + (r.hi.on ? ', corregidos para el líquido con ANSI/HI 9.6.7.' : '.'),
         libro: L('fig-carta', 'Libro, figura 11.5') });
       pasos.push({ titulo: 'Los cuatro números',
-        texto: 'Cuatro números resumen la curva de un impulsor: el mejor punto, para el que se diseña; la cabeza a caudal cero, que fija la presión máxima en la descarga; la potencia a caudal cero, que se vuelve calor si la descarga queda cerrada; y el final de la curva publicada.',
+        texto: 'Cuatro números resumen la curva de un impulsor: el punto de máxima eficiencia, para el que se diseña; la cabeza a caudal cero, que fija la presión máxima en la descarga; la potencia a caudal cero, que se vuelve calor si la descarga queda cerrada; y el final de la curva publicada.',
         ec: 'H_0 = H(Q \\to 0) \\qquad Q_{fin} = 1{,}3\\,Q_{BEP}',
         num: 'Q_{BEP} = ' + kn(pf.qB * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H_{BEP} = ' + kn(pf.hB, 2) + '\\ \\mathrm{m},\\quad \\eta = ' + kn(100 * pf.eB, 1) + '\\ \\% \\\\ H_0 = ' + kn(H0, 2) + '\\ \\mathrm{m} = ' + kn(H0 / pf.hB, 2) + '\\,H_{BEP} \\\\ P_0 = ' + kn(P0, 3) + '\\ \\mathrm{kW} = ' + kn(P0 / PB, 2) + '\\,P_{BEP} \\\\ Q_{fin} = 1{,}3 \\times ' + kn(pf.qB * 3600, 2) + ' = ' + kn(pf.qEnd * 3600, 1) + '\\ \\mathrm{m^3/h}',
         fuente: 'El final de la curva al 130 % del BEP es el de la bomba del caso en el libro; más allá, el fabricante no garantiza nada.',
         libro: L('sec-bombas-curvas', 'Libro, sección 11.5') });
       if (r.op) pasos.push({ titulo: 'La ventana de operación',
-        texto: 'Una centrífuga funciona bien cerca de su mejor punto y mal lejos de él, a cualquier lado. Se escoge para que el punto de operación caiga entre el 70 y el 110 % del caudal del BEP.',
+        texto: 'Una centrífuga funciona bien cerca de su punto de máxima eficiencia y mal lejos de él, a cualquier lado. Se escoge para que el punto de operación caiga entre el 70 y el 110 % del caudal del BEP.',
         ec: '0{,}7\\,Q_{BEP} \\le Q \\le 1{,}1\\,Q_{BEP}',
         num: kn(0.7 * pf.qB * 3600, 1) + ' \\le Q \\le ' + kn(1.1 * pf.qB * 3600, 1) + '\\ \\mathrm{m^3/h} \\\\ \\frac{Q}{Q_{BEP}} = \\frac{' + kn(r.op.q1 * 3600, 2) + '}{' + kn(pf.qB * 3600, 2) + '} = ' + kn(r.x, 3),
         libro: L('tbl-ventana', 'Libro, tabla 11.4') });
@@ -2294,7 +2294,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         num: 'H = ' + kn(r.op.H, 2) + '\\left(\\frac{Q}{' + kn(r.op.Q * 3600, 2) + '}\\right)^2',
         res: 'Con cabeza estática, el punto de operación no sigue esta parábola: al bajar la velocidad se corre a la izquierda del BEP.',
         libro: L('eq-afinidad', 'Libro, ecuación 11.15') });
-      return { intro: 'La carta es lo que el fabricante sabe de su bomba. El cálculo lee en ella los números que se buscan en cualquier catálogo, ubica el punto de operación frente al mejor punto y revisa el motor.', pasos: pasos,
+      return { intro: 'La carta es lo que el fabricante sabe de su bomba. El cálculo lee en ella los números que se buscan en cualquier catálogo, ubica el punto de operación frente al punto de máxima eficiencia y revisa el motor.', pasos: pasos,
         libro: [L('sec-bombas-curvas', 'Sección 11.5, Las curvas características'), L('fig-carta', 'Figura 11.5, la carta de la bomba del caso'), L('tbl-ventana', 'Tabla 11.4, ventanas de operación'), L('tbl-punto', 'Tabla 11.5, la bomba y el sistema del caso')] };
     }
   };
@@ -2308,7 +2308,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     kpis: function (r) {
       var g = r.regul.at, sv = function (x) { var a = ahorro(x, g.thr); return a > 0.005 ? 'ahorra ' + pct(a) : 'lo mismo que la válvula'; };
       return [
-        { etiqueta: 'Con la válvula', valor: g.thr ? fp(g.thr.P) : 'no alcanza', unidad: g.thr ? lP() : '', nota: g.thr ? 'quema ' + Hu(g.thr.dH) : 'la bomba no da el caudal', alerta: !g.thr },
+        { etiqueta: 'Con la válvula', valor: g.thr ? fp(g.thr.P) : 'no alcanza', unidad: g.thr ? lP() : '', nota: g.thr ? 'disipa ' + Hu(g.thr.dH) : 'la bomba no da el caudal', alerta: !g.thr },
         { etiqueta: 'Con el variador', valor: g.vfd ? fp(g.vfd.P) : 'no alcanza', unidad: g.vfd ? lP() : '', nota: g.vfd ? pct(g.vfd.n) + ' de la velocidad; ' + sv(g.vfd) : 'fuera del rango del variador' },
         { etiqueta: 'Con el recorte', valor: g.trim ? fp(g.trim.P) : 'no alcanza', unidad: g.trim ? lP() : '', nota: g.trim ? num(g.trim.D * 1000, 1) + NB + 'mm; ' + sv(g.trim) : (g.trimMin ? 'sobra aun con el mínimo' : 'ni con el impulsor máximo') }
       ];
@@ -2317,7 +2317,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       var g = r.regul.at, Qd = r.sys.Qd;
       if (!g.thr) return { alerta: true, html: 'A plena velocidad la bomba no alcanza a entregar ' + Qu(Qd) + ': no hay qué estrangular.' };
       var sv = ahorro(g.vfd, g.thr), st = ahorro(g.trim, g.thr);
-      return { alerta: false, html: 'Para entregar ' + Qu(Qd) + ' la válvula pide ' + Pu(g.thr.P) + ' y quema ' + Hu(g.thr.dH) + '; el variador ahorra <b>' + pct(sv) + '</b>' + (g.trim ? ' y el recorte, ' + pct(st) : '') + '.' };
+      return { alerta: false, html: 'Para entregar ' + Qu(Qd) + ' la válvula pide ' + Pu(g.thr.P) + ' y disipa ' + Hu(g.thr.dH) + '; el variador ahorra <b>' + pct(sv) + '</b>' + (g.trim ? ' y el recorte, ' + pct(st) : '') + '.' };
     },
     prediccion: {
       base: { zs: 2, zd: 12 }, llevar: { zs: 2, zd: 2 },
@@ -2328,14 +2328,14 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       correcta: function (rn, rb) { var a = ahorro(rn.regul.at.vfd, rn.regul.at.thr), b = ahorro(rb.regul.at.vfd, rb.regul.at.thr); return a > b + 0.05 ? 0 : a < b - 0.05 ? 1 : 2; },
       explica: function (rn, rb) {
         var a = ahorro(rn.regul.at.vfd, rn.regul.at.thr), b = ahorro(rb.regul.at.vfd, rb.regul.at.thr);
-        return 'Sin cabeza estática el variador ahorra ' + pct(a) + ', y no ' + pct(b) + '. La bomba que sobraba para una línea de pura fricción obliga a la válvula a quemar ' + Hu(rn.regul.at.thr ? rn.regul.at.thr.dH : 0) + ', y el variador baja la curva sin quemar nada. Con cabeza estática esa cabeza hay que darla a cualquier velocidad, y el variador ahorra poco.';
+        return 'Sin cabeza estática el variador ahorra ' + pct(a) + ', y no ' + pct(b) + '. La bomba que sobraba para una línea de pura fricción obliga a la válvula a disipar ' + Hu(rn.regul.at.thr ? rn.regul.at.thr.dH : 0) + ', y el variador baja la curva sin disipar nada. Con cabeza estática esa cabeza hay que darla a cualquier velocidad, y el variador ahorra poco.';
       }
     },
     figuras: [TRES, POTREG],
     calculo: function (r) {
       var reg = r.regul, g = reg.at, s = r.s, sys = r.sys, Qd = sys.Qd, pasos = [], n = r.arr === 'una' ? 1 : 2;
       if (g.thr) pasos.push({ titulo: 'Con la válvula',
-        texto: 'La bomba sigue en su curva, a toda velocidad, y la válvula de la descarga quema la cabeza que sobra en el caudal de diseño. Se estrangula siempre en la descarga: en la succión bajaría el NPSH disponible.',
+        texto: 'La bomba sigue en su curva, a toda velocidad, y la válvula de la descarga disipa la cabeza que sobra en el caudal de diseño. Se estrangula siempre en la descarga: en la succión bajaría el NPSH disponible.',
         ec: '\\Delta H_v = H_{bomba}(Q_d) - H_{sis}(Q_d)',
         num: '\\Delta H_v = ' + kn(sys.H(Qd) + g.thr.dH, 2) + ' - ' + kn(sys.H(Qd), 2) + ' = ' + kn(g.thr.dH, 2) + '\\ \\mathrm{m} \\\\ P_{eje} = ' + kn(g.thr.P, 3) + '\\ \\mathrm{kW},\\quad \\eta = ' + kn(100 * g.thr.eta, 1) + '\\ \\%',
         libro: L('tbl-regulacion', 'Libro, tabla 11.7') });
@@ -2371,7 +2371,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         texto: 'La gráfica de la derecha repite las tres cuentas para caudales de diseño entre el 40 y el 120 % del de la línea, sobre la misma línea. Con la válvula la potencia cae poco, porque la bomba sigue en su curva; con el variador cae mucho más, aunque no con el cubo del caudal, porque la cabeza estática hay que darla a cualquier velocidad.',
         res: 'A ' + Qu(p0.Q) + ': válvula ' + (p0.thr ? Pu(p0.thr.P) : 'no alcanza') + ', variador ' + (p0.vfd ? Pu(p0.vfd.P) : 'no alcanza') + ', recorte ' + (p0.trim ? Pu(p0.trim.P) : 'no alcanza') + '.',
         libro: L('fig-regulacion', 'Libro, figura 11.7') });
-      return { intro: 'La bomba del caso pasa más de lo que pide la línea. El cálculo compara tres maneras de llevarla al caudal de diseño: quemar la cabeza que sobra en la válvula, bajar la velocidad o recortar el impulsor.' + (n > 1 ? ' Con dos bombas, las potencias son de las dos.' : ''),
+      return { intro: 'La bomba del caso pasa más de lo que pide la línea. El cálculo compara tres maneras de llevarla al caudal de diseño: disipar la cabeza que sobra en la válvula, bajar la velocidad o recortar el impulsor.' + (n > 1 ? ' Con dos bombas, las potencias son de las dos.' : ''),
         pasos: pasos,
         libro: [L('sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación'), L('exm-afinidad', 'Ejemplo 11.6, la bomba del caso a 3500 r/min'), L('exm-recorte', 'Ejemplo 11.7, recorte del impulsor del caso para 25 m³/h'), L('tbl-regulacion', 'Tabla 11.7, lo que cuesta cada manera')] };
     }
@@ -2575,8 +2575,8 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         var pts = r.press.pts, pmin = pts[2].p;
         pasos.push({ titulo: 'La presión más baja',
           texto: 'El líquido se acelera en el ojo y rodea el borde de ataque de los álabes: ahí la presión llega a su mínimo de toda la instalación. Si baja de la presión de vapor, el líquido hierve, y las burbujas colapsan unos milímetros adelante, donde la presión sube.',
-          ec: 'p_{min} = p_v + \\left(\\mathrm{NPSH_a} - 1{,}3\\,\\mathrm{NPSH_3}\\right)',
-          num: 'p_{min} = ' + kn(r.press.pv, 3) + ' + (' + kn(r.npsha, 2) + ' - ' + kn(r.npshi, 2) + ') = ' + kn(pmin, 2) + '\\ \\mathrm{m}',
+          ec: 'p_{\\text{mín}} = p_v + \\left(\\mathrm{NPSH_a} - 1{,}3\\,\\mathrm{NPSH_3}\\right)',
+          num: 'p_{\\text{mín}} = ' + kn(r.press.pv, 3) + ' + (' + kn(r.npsha, 2) + ' - ' + kn(r.npshi, 2) + ') = ' + kn(pmin, 2) + '\\ \\mathrm{m}',
           res: pmin < r.press.pv ? 'Queda ' + Hu(r.press.pv - pmin) + ' bajo la presión de vapor: nacen burbujas.' : 'Queda ' + Hu(pmin - r.press.pv) + ' sobre la presión de vapor.',
           fuente: 'Las presiones dentro de la bomba son del explorador, en metros de líquido absolutos; nunca baja más que 5 cm bajo la del ojo.',
           libro: L('fig-presion', 'Libro, figura 11.9') });
@@ -2614,7 +2614,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
     },
     prediccion: {
       base: { fluid: 'agua', T: 20 }, llevar: { fluid: 'aceite', T: 20 },
-      pregunta: function (rb) { return 'Con agua, el impulsor de ' + num(rb.D * 1000, 0) + ' mm tiene su mejor eficiencia en ' + pct(rb.pf.eB, 1) + '. Con aceite ISO VG 32 a 20 °C, unas cien veces más viscoso, ¿cuánta eficiencia pierde?'; },
+      pregunta: function (rb) { return 'Con agua, la eficiencia máxima del impulsor de ' + num(rb.D * 1000, 0) + ' mm es de ' + pct(rb.pf.eB, 1) + '. Con aceite ISO VG 32 a 20 °C, unas cien veces más viscoso, ¿cuánta eficiencia pierde?'; },
       opciones: ['Menos del 15 %', 'Entre 15 y 50 %', 'Más de la mitad'],
       instruccion: 'Escoja el aceite, deje la temperatura en 20 °C y mire el número del centro.',
       cumple: function (st) { return st.fluid === 'aceite' && Math.abs(st.T - 20) < 1e-6; },
@@ -2633,7 +2633,7 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         fuente: { agua: 'El agua, con la viscosidad de IAPWS 2008, del mismo paquete que usa el libro.', etanol: 'El etanol, que el libro no trae, con la viscosidad de Andrade del explorador.', aceite: 'El aceite ISO VG 32: 32 cSt a 40 °C, llevado a otras temperaturas con la ecuación de Walther (ASTM D341).', extracto: 'El extracto, con la viscosidad de referencia que usted fija: mídala en el laboratorio.', custom: 'El líquido «otro», con la viscosidad que usted dio.' }[r.fl.id] || '',
         libro: L('exm-viscoso', 'Libro, ejemplo 11.12') });
       pasos.push({ titulo: 'El parámetro B',
-        texto: 'El método parte del mejor punto de la bomba con agua y calcula un parámetro B, en las unidades de la norma. Si B no pasa de 1, no se corrige nada.',
+        texto: 'El método parte del punto de máxima eficiencia de la bomba con agua y calcula un parámetro B, en las unidades de la norma. Si B no pasa de 1, no se corrige nada.',
         ec: 'B = 16{,}5\\,\\frac{\\nu^{0{,}5}\\,H_{BEP}^{0{,}0625}}{Q_{BEP}^{0{,}375}\\,N^{0{,}25}}',
         num: 'B = 16{,}5\\,\\frac{' + kn(nu, 2) + '^{0{,}5}\\times ' + kn(pw.hB, 2) + '^{0{,}0625}}{' + kn(Qh, 2) + '^{0{,}375}\\times ' + kn(pw.N, 0) + '^{0{,}25}} = ' + kn(hi.B, 3),
         fuente: 'Con ν en cSt, H en m, Q en m³/h y N en r/min; es la versión de 2004 de ANSI/HI 9.6.7, la misma de ISO/TR 17766.',
@@ -2641,11 +2641,11 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
       if (hi.on) {
         var Bc = Math.min(hi.B, 40), lg = Math.log10(Bc);
         pasos.push({ titulo: 'Los factores de corrección',
-          texto: 'Con B salen los factores del caudal y de la eficiencia; el de la cabeza depende del caudal y en el mejor punto es igual al del caudal.' + (hi.B > 40 ? ' Con B mayor que 40 los factores se calculan con 40 y son muy inciertos.' : ''),
+          texto: 'Con B salen los factores del caudal y de la eficiencia; el de la cabeza depende del caudal y en el punto de máxima eficiencia es igual al del caudal.' + (hi.B > 40 ? ' Con B mayor que 40 los factores se calculan con 40 y son muy inciertos.' : ''),
           ec: 'C_Q = 2{,}71^{-0{,}165\\,(\\log B)^{3{,}15}} \\qquad C_\\eta = B^{-0{,}0547\\,B^{0{,}69}} \\qquad C_H = 1 - (1 - C_Q)\\left(\\frac{Q_w}{Q_{BEP}}\\right)^{0{,}75}',
           num: 'C_Q = 2{,}71^{-0{,}165\\times ' + kn(lg, 3) + '^{3{,}15}} = ' + kn(hi.CQ, 3) + ' \\\\ C_\\eta = ' + kn(Bc, 2) + '^{-0{,}0547\\times ' + kn(Bc, 2) + '^{0{,}69}} = ' + kn(hi.Ce, 3),
           libro: L('eq-hi-viscosidad', 'Libro, ecuación 11.20') });
-        pasos.push({ titulo: 'El mejor punto con el líquido',
+        pasos.push({ titulo: 'El punto de máxima eficiencia con el líquido',
           texto: 'Cada punto de la curva de agua se traslada: el caudal se multiplica por C<sub>Q</sub>, la cabeza por C<sub>H</sub> y la eficiencia por C<sub>η</sub>. La potencia sale de la ecuación de la potencia al eje con la densidad del líquido.',
           ec: 'Q = C_Q\\,Q_w \\qquad H = C_H\\,H_w \\qquad \\eta = C_\\eta\\,\\eta_w \\qquad P_{eje} = \\frac{\\rho g Q_w H_w C_Q^2}{\\eta_w C_\\eta}',
           num: 'Q_{BEP} = ' + kn(hi.CQ, 3) + '\\times ' + kn(Qh, 2) + ' = ' + kn(pf.qB * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H_{BEP} = ' + kn(pf.hB, 2) + '\\ \\mathrm{m} \\\\ \\eta_{BEP} = ' + kn(hi.Ce, 3) + '\\times ' + kn(100 * pw.eB, 1) + ' = ' + kn(100 * pf.eB, 1) + '\\ \\% \\\\ P_{eje} = ' + kn(pf.P(pf.qB) / 1000, 3) + '\\ \\mathrm{kW}\\ \\text{(con agua, ' + kn(pw.P(pw.qB) / 1000, 3) + ')}',
@@ -2699,14 +2699,14 @@ var PB_FIGS = {"inundada":{"P":{"origin":[308.6172903464334,381.8810239005338],"
         fuente: 'La eficiencia es la de la tabla 11.15 del libro, interpolada en la potencia de placa del motor instalado: ' + pct(r.etaM, 1) + ' para el de ' + kW(r.motor) + '. Uno de eficiencia premium haría entre 3 y 8 % mejor.',
         libro: L('eq-potencia-electrica', 'Libro, ecuación 11.5') });
       pasos.push({ titulo: 'La velocidad específica',
-        texto: 'La velocidad específica no cambia entre impulsores semejantes y dice qué forma tiene el impulsor. Se evalúa en el mejor punto, con agua.',
+        texto: 'La velocidad específica no cambia entre impulsores semejantes y dice qué forma tiene el impulsor. Se evalúa en el punto de máxima eficiencia, con agua.',
         ec: 'n_q = \\frac{N\\sqrt{Q}}{H^{3/4}}',
         num: 'n_q = \\frac{' + kn(r.N, 0) + '\\sqrt{' + kn(pw.qB * 3600, 2) + '/3600}}{' + kn(pw.hB, 2) + '^{0{,}75}} = ' + kn(r.nq, 1) + ' \\qquad N_s = ' + kn(r.NsUS, 0),
         res: r.nq < 30 ? 'Es una radial de impulsor angosto, en la zona donde la eficiencia cae rápido.' : 'Es una radial.',
         fuente: 'N<sub>s</sub>, en gpm, pies y r/min, es la forma que se usa en Estados Unidos: unas 51,6 veces n<sub>q</sub>.',
         libro: L('eq-nq', 'Libro, ecuación 11.10') });
       pasos.push({ titulo: 'El modelo de la bomba',
-        texto: 'Todo lo anterior sale de una bomba radial de una etapa construida con la ecuación de Euler y el deslizamiento de Wiesner, 6 álabes a 27°, con pérdidas por fricción, por choque a la entrada, por fugas en los anillos, por fricción de disco, mecánicas y por recirculación a caudal bajo. Está calibrada para portarse como una bomba de catálogo: eficiencia máxima entre 70 y 76 %, cabeza a caudal cero entre 1,1 y 1,2 veces la del mejor punto y potencia a caudal cero cerca del 45 % de la del mejor punto. Las tres carcasas son semejantes. Es un modelo para aprender: un diseño de verdad se hace con las curvas del fabricante.',
+        texto: 'Todo lo anterior sale de una bomba radial de una etapa construida con la ecuación de Euler y el deslizamiento de Wiesner, 6 álabes a 27°, con pérdidas por fricción, por choque a la entrada, por fugas en los anillos, por fricción de disco, mecánicas y por recirculación a caudal bajo. Está calibrada para portarse como una bomba de catálogo: eficiencia máxima entre 70 y 76 %, cabeza a caudal cero entre 1,1 y 1,2 veces la del punto de máxima eficiencia y potencia a caudal cero cerca del 45 % de la de ese punto. Las tres carcasas son semejantes. Es un modelo para aprender: un diseño de verdad se hace con las curvas del fabricante.',
         libro: L('sec-bombas-seleccion', 'Libro, sección 11.13') });
       return { intro: 'La selección junta todo lo de las otras escenas: el punto en su ventana, el NPSH con margen, la viscosidad, el motor que no se sobrecarga y la energía que se paga. El cálculo revisa el motor instalado contra la regla y resume lo que se revisa.', pasos: pasos,
         libro: [L('sec-bombas-seleccion', 'Sección 11.13, Selección paso a paso'), L('exm-seleccion', 'Ejemplo 11.17, la revisión del caso'), L('tbl-reglas', 'Tabla 11.15, reglas prácticas'), L('tbl-tipos', 'Tabla 11.3, tipos de bomba según n<sub>q</sub>')] };

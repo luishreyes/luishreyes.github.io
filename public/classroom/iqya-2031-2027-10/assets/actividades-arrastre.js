@@ -66,7 +66,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
   /* ---------- 1. Los dos líquidos que hierven juntos ---------- */
   ZB.animacion('inmiscibles', {
     vista: [0, 0, 720, 410],
-    alt: 'Una gráfica de presión de vapor contra temperatura, entre 60 y 110 °C. La curva del agua corta la recta de 73,7 kPa a 91,29 °C. La del limoneno queda abajo, en unos 6 kPa a 90 °C. La suma de las dos corta la recta a 88,88 °C; a esa temperatura una barra a la derecha reparte los 73,7 kPa en 67,26 del agua y 6,44 del limoneno, y la relación de equilibrio da 0,724 kg de aceite por kilogramo de agua. Al final la recta sube a 101,3 kPa, el corte pasa a 97,39 °C y la relación a 0,736.',
+    alt: 'Una gráfica de presión de vapor en función de la temperatura, entre 60 y 110 °C. La curva del agua corta la recta de 73,7 kPa a 91,29 °C. La del limoneno queda abajo, en unos 6 kPa a 90 °C. La suma de las dos corta la recta a 88,88 °C; a esa temperatura una barra a la derecha reparte los 73,7 kPa en 67,26 del agua y 6,44 del limoneno, y la relación de equilibrio da 0,724 kg de aceite por kilogramo de agua. Al final la recta sube a 101,3 kPa, el corte pasa a 97,39 °C y la relación a 0,736.',
     montar: function (svg) {
       var S = {};
       var o = { x: 70, y: 40, w: 440, h: 300, xmin: 60, xmax: 110, ymin: 0, ymax: 110, xt: [60, 70, 80, 90, 100, 110], yt: [0, 20, 40, 60, 80, 100], xr: 'T (°C)', yr: 'p (kPa)' };
@@ -134,7 +134,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
   function mvDe(tm) { return Math.min(C.vapor_arranque, QN * tm / 60); }
   ZB.animacion('frente', {
     vista: [0, 0, 720, 420],
-    alt: 'A la izquierda, un extractor del caso en corte con su lecho de cáscara de 2,0 m y tres termopares en la pared; el vapor entra por abajo. Un frente de condensación sube por el lecho: debajo la cáscara está caliente, encima fría. Los termopares se encienden al pasar el frente. A los 40,0 min el frente llega arriba con 325 kg de vapor condensado y sale la primera gota hacia el condensador. A la derecha, el vapor condensado en la carga contra el tiempo: sube en línea recta hasta 325 kg a los 40,0 min y después queda plano.',
+    alt: 'A la izquierda, un extractor del caso en corte con su lecho de cáscara de 2,0 m y tres termopares en la pared; el vapor entra por abajo. Un frente de condensación sube por el lecho: debajo la cáscara está caliente, encima fría. Los termopares se encienden al pasar el frente. A los 40,0 min el frente llega arriba con 325 kg de vapor condensado y sale la primera gota hacia el condensador. A la derecha, el vapor condensado en la carga en función del tiempo: sube en línea recta hasta 325 kg a los 40,0 min y después queda plano.',
     montar: function (svg) {
       var S = {};
       var xa = 90, xb = 260, yt = 110, yb = 330, yTapa = 70, yFondo = 370;
@@ -216,7 +216,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
   var TCUT = corte(K2, T0, TC), YCUT = Yde(TCUT, YI, K2, T0), T90 = T0 - Math.log(0.1) / K2;
   ZB.animacion('corte', {
     vista: [0, 0, 720, 400],
-    alt: 'El aceite recogido por kilogramo de cáscara contra el tiempo desde que se abre el vapor, entre −40 y 280 min. La curva es cero hasta el tiempo muerto, 40,0 min, y después sube como un primer orden hacia 8,47 g/kg. Una recta sale del punto de −30 min, el tiempo de descarga y carga, y barre la curva; su pendiente es máxima donde la toca, a 130,7 min y 5,52 g/kg, el corte por máxima producción. Al final se marca el 90 % de recuperación, a 238 min.',
+    alt: 'El aceite recogido por kilogramo de cáscara en función del tiempo desde que se abre el vapor, entre −40 y 280 min. La curva es cero hasta el tiempo muerto, 40,0 min, y después sube como un primer orden hacia 8,47 g/kg. Una recta sale del punto de −30 min, el tiempo de descarga y carga, y barre la curva; su pendiente es máxima donde la toca, a 130,7 min y 5,52 g/kg, el corte por máxima producción. Al final se marca el 90 % de recuperación, a 238 min.',
     montar: function (svg) {
       var S = {};
       var o = { x: 70, y: 40, w: 610, h: 280, xmin: -40, xmax: 280, ymin: 0, ymax: 9, xt: [-40, 0, 40, 80, 120, 160, 200, 240, 280], yt: [0, 2, 4, 6, 8], xr: 'tiempo desde que se abre el vapor (min)', yr: 'Y (g/kg)' };

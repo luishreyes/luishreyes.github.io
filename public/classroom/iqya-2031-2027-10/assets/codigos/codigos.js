@@ -387,7 +387,7 @@
       var p = porCod[r.cod];
       if (!p && r.clase === 'equipo') p = piezas.filter(function (q) { return q.tipo === 'equipo' && q.cod.split(' ')[0] === r.base; })[0];
       if (p) { aplicar(r, p, { origen: 'campo', titulo: r.cod }); return; }
-      var o = { origen: 'campo', extras: [] }, pfd = '<a href="#fig-pfd">PFD</a>';
+      var o = { origen: 'campo', extras: [] }, pfd = '<a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#fig-pfd" target="_blank" rel="noopener">PFD</a>';
       if (r.clase === 'equipo') {
         var nom = D.pfd.equipos[r.cod] || D.pfd.equipos[r.base];
         if (nom) o.extras.push(/^bombas/.test(nom)

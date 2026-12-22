@@ -68,7 +68,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   /* ======================= 23.2 Condensación en película ======================= */
 
-  /* Una pared vertical con su película que se engruesa hacia abajo, y al lado el coeficiente contra la caída de
+  /* Una pared vertical con su película que se engruesa hacia abajo, y al lado el coeficiente frente a la caída de
      temperatura en el tubo horizontal de ¾ in y en el tubo vertical de 3,93 m a 2 bara (las curvas de la figura de
      la película), con los puntos del calentador del capítulo 22. */
   var PE = (function () {
@@ -84,7 +84,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   ZB.animacion('pelicula', {
     vista: [0, 0, 720, 440],
-    alt: 'A la izquierda, una pared vertical en corte con vapor a 2 bara a la derecha; el condensado baja por la pared como una película que nace arriba con espesor cero y se engruesa hacia abajo como la raíz cuarta de la distancia, y unas flechas muestran que el calor que cruza la película es mayor arriba, donde es delgada. A la derecha, el coeficiente de película contra la caída de temperatura de 0 a 30 K: el tubo horizontal de ¾ in baja de unos 30 000 a 10 430 W/(m²·K), con su punto a 4,68 K y 16 937 W/(m²·K) y otro a 9,36 K y unos 14 190; el tubo vertical de 3,93 m va de 11 178 a unos 6500 W/(m²·K), con el punto de 3,98 m a 7,13 K y 6807, y un círculo donde su película se vuelve turbulenta, hacia 9,4 K. Una línea punteada marca los 12 000 W/(m²·K) de los capítulos 21 y 22.',
+    alt: 'A la izquierda, una pared vertical en corte con vapor a 2 bara a la derecha; el condensado baja por la pared como una película que nace arriba con espesor cero y se engruesa hacia abajo como la raíz cuarta de la distancia, y unas flechas muestran que el calor que cruza la película es mayor arriba, donde es delgada. A la derecha, el coeficiente de película frente a la caída de temperatura de 0 a 30 K: el tubo horizontal de ¾ in baja de unos 30 000 a 10 430 W/(m²·K), con su punto a 4,68 K y 16 937 W/(m²·K) y otro a 9,36 K y unos 14 190; el tubo vertical de 3,93 m va de 11 178 a unos 6500 W/(m²·K), con el punto de 3,98 m a 7,13 K y 6807, y un círculo donde su película se vuelve turbulenta, hacia 9,4 K. Una línea punteada marca los 12 000 W/(m²·K) de los capítulos 21 y 22.',
     montar: function (svg) {
       var S = {};
       // la pared con su película
@@ -151,7 +151,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
         ir: function (S, t) { ver(S.ej, TR(t, 0, 0.3)); S.hor.dibujar(TR(t, 0.2, 0.8)); ver(S.labH, TR(t, 0.5, 0.9)); ver(S.p1, TR(t, 0.7, 1)); } },
       { texto: 'Si la caída se duplica, a ' + n(PE.dT2, 2) + ' K, el coeficiente baja a cerca de $2^{-1/4}$ = 0,84 de su valor, unos ' + n(PE.h2, 0) + ' W/(m²·K), y el flujo $q = h\\,(T_{sat} - T_w)$ sube $2^{3/4}$ = 1,68 veces: de ' + n(PE.q1 / 1000, 1) + ' a ' + n(PE.q2 / 1000, 1) + ' kW/m². El flujo crece solo como la caída elevada a 3/4.', dur: 2,
         ir: function (S, t) { ver(S.p2, TR(t, 0, 0.7)); } },
-      { texto: 'De pie, la película corre todo el largo del tubo. Con ' + n(PE.dTk, 1) + ' K, un tubo de 3,98 m da ' + n(PE.hver, 0) + ' W/(m²·K) con la <a href="https://libro.luishreyes.com/condensacion-y-ebullicion.html#eq-co-ondulada" target="_blank" rel="noopener">ecuación de la película ondulada</a>, con $\\mathrm{Re}_\\delta$ = ' + n(PE.Rever, 0) + ', contra ' + n(PE.hhor, 0) + ' acostado: 2,2 veces, no las $0{,}77\\,(3980/19{,}05)^{1/4}$ = 2,9 de dos películas lisas, porque las ondas suben el coeficiente de la película larga.', dur: 2.2,
+      { texto: 'De pie, la película corre todo el largo del tubo. Con ' + n(PE.dTk, 1) + ' K, un tubo de 3,98 m da ' + n(PE.hver, 0) + ' W/(m²·K) con la <a href="https://libro.luishreyes.com/condensacion-y-ebullicion.html#eq-co-ondulada" target="_blank" rel="noopener">ecuación de la película ondulada</a>, con $\\mathrm{Re}_\\delta$ = ' + n(PE.Rever, 0) + ', frente a ' + n(PE.hhor, 0) + ' acostado: 2,2 veces, no las $0{,}77\\,(3980/19{,}05)^{1/4}$ = 2,9 de dos películas lisas, porque las ondas suben el coeficiente de la película larga.', dur: 2.2,
         ir: function (S, t) { S.ver.dibujar(TR(t, 0, 0.6)); ver(S.labV, TR(t, 0.3, 0.7)); ver(S.p3, TR(t, 0.6, 1)); } },
       { texto: 'Con más caída, la película vertical se engruesa hasta volverse turbulenta hacia $\\mathrm{Re}_\\delta$ = 1800, a unos ' + n(PE.dT18, 1) + ' K: de ahí en adelante su coeficiente deja de bajar y vuelve a subir, mientras que el del tubo horizontal, con su película laminar, sigue bajando como la raíz cuarta.', dur: 1.8,
         ir: function (S, t) { ver(S.p4, TR(t, 0, 0.7)); } }
@@ -173,7 +173,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   ZB.animacion('filas', {
     vista: [0, 0, 720, 446],
-    alt: 'A la izquierda, arriba, el haz de 96 tubos del calentador del capítulo 22 a 2 bara: un círculo de 301 mm con su fila central de 12,6 tubos marcada. Abajo, una columna de ocho tubos en la vertical, cada uno con su película de condensado, más gruesa hacia abajo, y gotas que caen de un tubo al siguiente: n_r = 8,4. A la derecha, el coeficiente del haz sobre el del tubo de arriba contra el número de filas, de 1 a 30, en escala logarítmica: la curva de Kern, n_r a la −1/6, y la de Nusselt, a la −1/4. Los puntos: 0,701 y 0,587 con 8,4 filas, a 2 bara; 0,746 y 0,645 con 5,8 filas, a 5 bara; y con 25 filas, 0,585 con Kern, 0,447 con Nusselt y 0,669 con la forma de Sinnott, n_r a la −1/8.',
+    alt: 'A la izquierda, arriba, el haz de 96 tubos del calentador del capítulo 22 a 2 bara: un círculo de 301 mm con su fila central de 12,6 tubos marcada. Abajo, una columna de ocho tubos en la vertical, cada uno con su película de condensado, más gruesa hacia abajo, y gotas que caen de un tubo al siguiente: n_r = 8,4. A la derecha, el coeficiente del haz sobre el del tubo de arriba frente al número de filas, de 1 a 30, en escala logarítmica: la curva de Kern, n_r a la −1/6, y la de Nusselt, a la −1/4. Los puntos: 0,701 y 0,587 con 8,4 filas, a 2 bara; 0,746 y 0,645 con 5,8 filas, a 5 bara; y con 25 filas, 0,585 con Kern, 0,447 con Nusselt y 0,669 con la forma de Sinnott, n_r a la −1/8.',
     montar: function (svg) {
       var S = {};
       // el haz en corte
@@ -347,7 +347,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
   /* ======================= 23.4 Gases incondensables ======================= */
 
   /* Un tubo de condensador con el vapor que entra con 0,1 % de aire: el aire se queda mientras el vapor condensa, y
-     abajo, contra el vapor que queda en escala logarítmica, la fracción del aire y la película con Standiford. */
+     abajo, frente al vapor que queda en escala logarítmica, la fracción del aire y la película con Standiford. */
   var AI = (function () {
     var y0 = 0.001, h = 12000;
     function y(rq) { return 100 * aire(y0, rq); }
@@ -356,7 +356,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   ZB.animacion('aire', {
     vista: [0, 0, 720, 440],
-    alt: 'Arriba, un tubo de condensador por el que el vapor entra a la izquierda con 0,1 % molar de aire; a lo largo del tubo condensa, y el aire se concentra hacia la salida, a la derecha, donde está el venteo. Abajo, dos gráficas contra el vapor que queda sin condensar, de 100 a 1 %, en escala logarítmica: la fracción molar de aire, que sube de 0,1 % a 0,99 % con 90 % condensado y a 9,1 % con 99 %, y la película de 12 000 W/(m²·K) con la resistencia de Standiford, que baja a unos 6770 y 1480 W/(m²·K). Una franja marca el 0,5 % de Frank, con el que la película conserva 8630 W/(m²·K), y una línea el 10 % del Perry.',
+    alt: 'Arriba, un tubo de condensador por el que el vapor entra a la izquierda con 0,1 % molar de aire; a lo largo del tubo condensa, y el aire se concentra hacia la salida, a la derecha, donde está el venteo. Abajo, dos gráficas frente al vapor que queda sin condensar, de 100 a 1 %, en escala logarítmica: la fracción molar de aire, que sube de 0,1 % a 0,99 % con 90 % condensado y a 9,1 % con 99 %, y la película de 12 000 W/(m²·K) con la resistencia de Standiford, que baja a unos 6770 y 1480 W/(m²·K). Una franja marca el 0,5 % de Frank, con el que la película conserva 8630 W/(m²·K), y una línea el 10 % del Perry.',
     montar: function (svg) {
       var S = {};
       // el tubo
@@ -379,7 +379,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
       s('rect', { x: X1 - 6, y: Y - 26, width: 12, height: 22, fill: K.metalM, stroke: K.metalO }, S.venteo);
       D.punto(S.venteo, X1, Y - 32, { r: 6, color: AMA });
       txt(S.venteo, X1 - 14, Y - 26, 'venteo', { ancla: 'end', peso: 650, color: TXT });
-      // las dos gráficas contra el vapor que queda (log, de 100 a 1 %)
+      // las dos gráficas frente al vapor que queda (log, de 100 a 1 %)
       var oy = { x: 90, y: 130, w: 560, h: 120, xmin: 0, xmax: 2, ymin: 0, ymax: 10, yt: [0, 5, 10], xr: '', yr: 'aire, % molar' };
       var oh = { x: 90, y: 290, w: 560, h: 110, xmin: 0, xmax: 2, ymin: 0, ymax: 12000, yt: [0, 6000, 12000], xr: '', yr: 'h_{g}, W/(m²·K)' };
       S.ejes = grupo(svg);
@@ -539,7 +539,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   ZB.animacion('camino', {
     vista: [0, 0, 720, 440],
-    alt: 'A la izquierda, la temperatura del vapor y del condensado del arrastre contra el calor retirado desde el rocío del agua, de −60 a 1200 kW: punteado, el sobrecalentamiento de 134,5 °C a 91,25 °C, 38,9 kW antes del rocío; el agua condensa sola de 91,25 a 88,88 °C en 999,2 kW, la meseta a 88,88 °C se lleva 20,1 kW, el subenfriamiento en E-201 baja a 32 °C con 106,5 kW, hasta 1125,8 kW, y E-202 baja a 20 °C con 22,4 kW, hasta 1148,3 kW. El agua de torre va de 22 °C en el extremo del condensado a 32 °C en el del vapor, y el agua de servicios de 15 a 27 °C. A la derecha, la ampliación de 88,5 a 91,5 °C entre 0 y 1030 kW: la curva baja casi vertical al final del agua sola y queda plana en la meseta.',
+    alt: 'A la izquierda, la temperatura del vapor y del condensado del arrastre frente al calor retirado desde el rocío del agua, de −60 a 1200 kW: punteado, el sobrecalentamiento de 134,5 °C a 91,25 °C, 38,9 kW antes del rocío; el agua condensa sola de 91,25 a 88,88 °C en 999,2 kW, la meseta a 88,88 °C se lleva 20,1 kW, el subenfriamiento en E-201 baja a 32 °C con 106,5 kW, hasta 1125,8 kW, y E-202 baja a 20 °C con 22,4 kW, hasta 1148,3 kW. El agua de torre va de 22 °C en el extremo del condensado a 32 °C en el del vapor, y el agua de servicios de 15 a 27 °C. A la derecha, la ampliación de 88,5 a 91,5 °C entre 0 y 1030 kW: la curva baja casi vertical al final del agua sola y queda plana en la meseta.',
     montar: function (svg) {
       var S = {};
       var o = { x: 70, y: 50, w: 330, h: 300, xmin: -60, xmax: 1200, ymin: 0, ymax: 140, xt: [0, 400, 800, 1200], yt: [0, 20, 40, 60, 80, 100, 120, 140], xr: 'calor retirado (kW)', yr: 'T (°C)' };
@@ -690,7 +690,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
     pasos: [
       { texto: 'El vapor fija los tubos: a 30 m/s, los 1,016 m³/s de vapor piden $1{,}016/(30\\times1{,}948\\times10^{-4})$ = 173,8, así que E-201 lleva 174 tubos de ¾ in, con el vapor a ' + n(E1.v_entrada, 2) + ' m/s. El agua de torre, ' + n(E1.agua.kg_s, 2) + ' kg/s, entra por abajo a 22 °C, llega a ' + n(E1.Tw1, 2) + ' °C al terminar el subenfriamiento y sale arriba a 32 °C.', dur: 2,
         ir: function (S, t) { ver(S.n174, TR(t, 0, 0.5)); ver(S.temps, TR(t, 0.3, 1)); } },
-      { texto: 'Cada zona tiene su media logarítmica: la condensación, de 91,25 y 88,88 °C contra 32 y ' + n(E1.Tw1, 2) + ' °C, ' + n(E1.dT_cond, 2) + ' K, y el subenfriamiento, de 88,88 a 32 °C contra ' + n(E1.Tw1, 2) + ' y 22 °C, ' + n(E1.dT_sub, 2) + ' K. Por dentro, la película ondulada da ' + n(E1.h_cond, 0) + ' W/(m²·K), más que los ' + n(E1.h_boyko, 0) + ' de Boyko y Kruzhilin, y la película que se subenfría, ' + n(E1.h_sub, 0) + '.', dur: 2.4,
+      { texto: 'Cada zona tiene su media logarítmica: la condensación, de 91,25 y 88,88 °C frente a 32 y ' + n(E1.Tw1, 2) + ' °C, ' + n(E1.dT_cond, 2) + ' K, y el subenfriamiento, de 88,88 a 32 °C frente a ' + n(E1.Tw1, 2) + ' y 22 °C, ' + n(E1.dT_sub, 2) + ' K. Por dentro, la película ondulada da ' + n(E1.h_cond, 0) + ' W/(m²·K), más que los ' + n(E1.h_boyko, 0) + ' de Boyko y Kruzhilin, y la película que se subenfría, ' + n(E1.h_sub, 0) + '.', dur: 2.4,
         ir: function (S, t) { ver(S.zonas, TR(t, 0, 0.7)); } },
       { texto: 'Las cinco resistencias, sobre el área de afuera: el agua con Bell-Delaware, su ensuciamiento, la pared, el ensuciamiento del vapor y la película. Suman ' + n(1e4 / E1.U_cond, 2) + '×10⁻⁴ m²·K/W en la condensación, $U$ = ' + n(E1.U_cond, 0) + ' W/(m²·K), y ' + n(1e4 / E1.U_sub, 2) + '×10⁻⁴ en el subenfriamiento, donde la película del condensado pesa dos tercios: $U$ = ' + n(E1.U_sub, 0) + '.', dur: 2.2,
         ir: function (S, t) { ver(S.res, TR(t, 0, 0.7)); } },
@@ -706,7 +706,6 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
 // Lo escribe herramientas/decantadores.py --json; no se edita a mano.
 window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999.9294438768344,0.001471512963978667],[7,999.8908389726042,0.0014270760158820747],[8,999.8376705617684,0.0013847541830458918],[9,999.7703499014084,0.001344411966562887],[10,999.689266678631,0.0013059246540906323],[11,999.5947905369017,0.0012691773063269016],[12,999.487272467095,0.0012340638523934458],[13,999.3670460771704,0.0012004862810093087],[14,999.2344287532845,0.001168353916081966],[15,999.0897227230067,0.0011375827668372186],[16,998.9332160308157,0.0011080949438865664],[17,998.7651834341997,0.0010798181337287327],[18,998.585887228262,0.001052685125125829],[19,998.3955780055411,0.0010266333816091016],[20,998.1944953571686,0.0010016046550726573],[21,997.9828685207391,0.000977544636023056],[22,997.7609169798628,0.0009544026365813508],[23,997.5288510195866,0.0009321313027939945],[24,997.2868722416353,0.0009106863532094732],[25,997.0351740430319,0.0008900263410270743],[26,996.7739420610712,0.0008701124374298295],[27,996.5033545876224,0.0008509082339812492],[28,996.2235829552712,0.0008323795622003911],[29,995.9347918974926,0.0008144943286361756],[30,995.6371398851327,0.0007972223639434048],[31,995.330779440918,0.0007805352846231287],[32,995.0158574337596,0.0007644063662315467],[33,994.6925153544511,0.0007488104269863538],[34,994.3608895740911,0.000733723720810573],[35,994.021111586612,0.0007191238389516734],[36,993.6733082364958,0.0007049896194012966],[37,993.317601932823,0.0006913010634184443],[38,992.9541108505967,0.0006780392585276763],[39,992.5829491202775,0.0006651863074260207],[40,992.2042270063,0.0006527252622865838]],"limoneno":[[5,856.8270500000001,0.0011532765734131533],[6,856.0340500000001,0.0011359848432768791],[7,855.2410500000001,0.0011190730635338962],[8,854.4480500000001,0.0011025306880160085],[9,853.6550500000001,0.0010863475194382943],[10,852.8620500000001,0.0010705136961016556],[11,852.0690500000001,0.0010550196791662971],[12,851.2760500000002,0.0010398562404689638],[13,850.48305,0.0010250144508581768],[14,849.6900500000002,0.0010104856690230483],[15,848.89705,0.0009962615307925289],[16,848.1040500000001,0.0009823339388831086],[17,847.3110500000001,0.0009686950530741276],[18,846.5180500000001,0.0009553372807909208],[19,845.7250500000001,0.0009422532680770114],[20,844.9320500000001,0.0009294358909375198],[21,844.1390500000001,0.0009168782470368525],[22,843.3460500000001,0.0009045736477345851],[23,842.5530500000001,0.0008925156104442396],[24,841.7600500000001,0.0008806978513004383],[25,840.9670500000001,0.000869114278120605],[26,840.1740500000001,0.0008577589836480932],[27,839.3810500000001,0.0008466262390642303],[28,838.5880500000001,0.0008357104877574096],[29,837.7950500000001,0.0008250063393379039],[30,837.00205,0.0008145085638876534],[31,836.2090500000002,0.0008042120864347651],[32,835.41605,0.00079411198164298],[33,834.6230500000001,0.0007842034687068112],[34,833.83005,0.0007744819064434977],[35,833.0370500000001,0.0007649427885733507],[36,832.2440500000001,0.0007555817391804453],[37,831.4510500000001,0.000746394508346005],[38,830.6580500000001,0.0007373769679471705],[39,829.8650500000001,0.000728525107614191],[40,829.0720500000001,0.0007198350308393964]],"floc":{"df":2.2,"drho1":2.0,"x50":0.0007,"sg":1.8},"clarificador":{"Q":[18.0,25.0],"carga_placas":5.0,"ancho":1.3,"agua":3.6,"L":1.5,"d":0.05,"ang":60.0,"A_tanque":6.666666666666667,"A_cubierta":5.0},"flujo":{"lx":[0.0,0.6931471805599453,1.0986122886681098,1.6094379124341003,2.302585092994046,2.70805020110221],"ly":[2.0149030205422647,1.5686159179138452,0.9360933591703348,0.01980262729617973,-1.171182981502945,-1.8325814637483102],"lm":[-0.6438561897747246,-0.9458253097409758,-1.6642764150479892,-1.7570820804895062,-1.6698021269589263,-1.6312093667722618],"datos":[[1,7.5],[2,4.8],[3,2.55],[5,1.02],[10,0.31],[15,0.16]],"inflexion":2.51806442557825},"florentino":{"D":0.6,"H":1.2,"z1":1.08,"z2":1.064646033807036,"z3":0.98},"caso":{"Qc_Lh":1600.0,"aceite_g_kg":13.0,"gota_um":150.0,"T":20.0,"capa":0.1}};
-
 /* Las animaciones y los retos del capítulo 17, «Sedimentación y decantación». Se escriben aquí directo (en bombas pasan
    por el taller interactivo/). Usan el motor de figuras/comun/actividades.js y las piezas de figuras/comun/dibujo.js;
    los colores salen de la paleta del libro (ZB.dib.col y PALETA), nunca a mano.
@@ -826,7 +825,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   }
   function ver(el, t) { D.ver(el, t); }
 
-  /* ================= 17.2 Por qué la arcilla no cae ================= */
+  /* ================= 17.2 La arcilla en suspensión ================= */
 
   /* El alumbre en la línea: el CoV que baja con el largo en el tubo vacío y en el mezclador de vórtice, la caída y el
      gradiente de cada uno (ejemplo sed-mezcla; ecs. mez-cov0, mez-estatico y mez-dp del capítulo 15, sed-g). */
@@ -842,7 +841,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   })();
   ZB.animacion('mezcla', {
     vista: [0, 0, 660, 390],
-    alt: 'Arriba, la línea de agua cruda de 2½ in con la lanza que inyecta la solución de alumbre al centro y, al principio del tramo, el mezclador de vórtice. Abajo, el coeficiente de variación del alumbre contra el largo del tramo, en escala logarítmica, desde 146 hasta la meta de 0,05: en el tubo vacío baja en línea recta y llega a la meta a los 9,8 m; con el mezclador de vórtice llega en 0,58 m. Al final, la caída de presión, el gradiente y el Gt de cada uno: el tubo vacío tarda 4,3 s y da un Gt de 5580; el mezclador, 0,26 s, 6300 s⁻¹ y un Gt de 1630, dentro de lo que piden MWH y Kawamura.',
+    alt: 'Arriba, la línea de agua cruda de 2½ in con la lanza que inyecta la solución de alumbre al centro y, al principio del tramo, el mezclador de vórtice. Abajo, el coeficiente de variación del alumbre en función del largo del tramo, en escala logarítmica, desde 146 hasta la meta de 0,05: en el tubo vacío baja en línea recta y llega a la meta a los 9,8 m; con el mezclador de vórtice llega en 0,58 m. Al final, la caída de presión, el gradiente y el Gt de cada uno: el tubo vacío tarda 4,3 s y da un Gt de 5580; el mezclador, 0,26 s, 6300 s⁻¹ y un Gt de 1630, dentro de lo que se le pide a un mezclador estático.',
     montar: function (svg) {
       var S = {}, X0 = 80, X1 = 630, LM = 10.4;
       var X = function (L) { return X0 + L / LM * (X1 - X0); };
@@ -894,13 +893,13 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
     pasos: [
       { texto: 'La solución de alumbre entra al centro de la línea con una fracción en volumen $\\alpha_a = 30/(643{,}5 \\times 1000) = ' + cientTex(MZ.a, 2) + '$. Con la ecuación del coeficiente de variación de partida del capítulo de mezclado, $\\mathrm{CoV}_0 = ((1 - \\alpha_a)/\\alpha_a)^{1/2}$ = ' + n(MZ.c0, 0) + ', y hay que bajarlo a 0,05. El agua va a ' + n(MZ.v, 2) + ' m/s, con Re = ' + n(sig(MZ.re, 3), 0) + '.', dur: 1.8,
         ir: function (S, t) { ver(S.p0, T(t, 0, 0.5)); ver(S.l0, T(t, 0.2, 0.7)); S.cvac.dibujar(0); S.ckvm.dibujar(0); [S.kvm, S.mvac, S.pv, S.pk, S.r1, S.r2].forEach(function (g) { ver(g, 0); }); D.ponerTexto(S.gv, ''); D.ponerTexto(S.gk, ''); } },
-      { texto: 'En el tubo vacío cada diámetro multiplica el CoV por $K_{iT}$ = 0,95: $L/D = \\ln(0{,}05/146)/\\ln 0{,}95$ = ' + m(MZ.vacio.ld0, 1) + ', y con $D$ = 0,0627 m, ' + n(MZ.vacio.L, 2) + ' m de línea recta. El agua tarda ' + n(MZ.vacio.t, 1) + ' s en recorrerlos, más de ocho veces el medio segundo de MWH.', dur: 2.2,
+      { texto: 'En el tubo vacío cada diámetro multiplica el CoV por $K_{iT}$ = 0,95: $L/D = \\ln(0{,}05/146)/\\ln 0{,}95$ = ' + m(MZ.vacio.ld0, 1) + ', y con $D$ = 0,0627 m, ' + n(MZ.vacio.L, 2) + ' m de línea recta. El agua tarda ' + n(MZ.vacio.t, 1) + ' s en recorrerlos, más de ocho veces el medio segundo de una mezcla rápida.', dur: 2.2,
         ir: function (S, t) { S.cvac.dibujar(T(t, 0, 0.85)); ver(S.mvac, T(t, 0.7, 1)); ver(S.pv, T(t, 0.8, 1)); } },
       { texto: 'El mezclador de vórtice baja el CoV mucho más rápido, con $K_{iT}$ = 0,42: $L/D = \\ln(0{,}05/146)/\\ln 0{,}42$ = ' + m(MZ.kvm.ld0, 2) + ', que se redondea a ' + m(MZ.kvm.ld, 1) + ', y $L$ = ' + n(MZ.kvm.L, 2) + ' m. El agua los recorre en ' + n(MZ.kvm.t, 2) + ' s.', dur: 1.8,
         ir: function (S, t) { ver(S.kvm, T(t, 0, 0.5)); S.ckvm.dibujar(T(t, 0.2, 0.9)); ver(S.pk, T(t, 0.8, 1)); } },
       { texto: 'La caída sale de la ecuación de la caída de un mezclador estático del capítulo de mezclado, $\\Delta p = K_T f (L/D)\\,\\rho v^2/2$, con el factor de Darcy de Colebrook, ' + m(MZ.f, 4) + ': el tubo vacío, con $K_T$ = 1, pierde ' + n(sig(MZ.vacio.dp, 3), 0) + ' Pa, ' + n(MZ.vacio.h, 2) + ' m de agua; el mezclador, con $K_T$ = 24, ' + n(sig(MZ.kvm.dp, 3), 0) + ' Pa, ' + n(MZ.kvm.h, 2) + ' m, que da la bomba de captación.', dur: 2,
         ir: function (S, t) { ver(S.r1, T(t, 0, 0.5)); ver(S.r2, T(t, 0.3, 0.8)); } },
-      { texto: 'El gradiente es la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-g" target="_blank" rel="noopener">ecuación de Camp y Stein</a> con la potencia $Q\\,\\Delta p$ en el volumen del tramo: el tubo vacío da ' + n(sig(MZ.vacio.G, 3), 0) + ' s⁻¹ y un $Gt$ de ' + n(sig(MZ.vacio.Gt, 3), 0) + ', más de tres veces el máximo de Kawamura, 1700; el mezclador, ' + n(sig(MZ.kvm.G, 3), 0) + ' s⁻¹ y ' + n(sig(MZ.kvm.Gt, 3), 0) + ', dentro de los 350 a 1700, y en ' + n(MZ.kvm.t, 2) + ' s, menos del medio segundo de MWH. El caso usa el mezclador de vórtice.', dur: 2.2,
+      { texto: 'El gradiente es la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-g" target="_blank" rel="noopener">ecuación de Camp y Stein</a> con la potencia $Q\\,\\Delta p$ en el volumen del tramo: el tubo vacío da ' + n(sig(MZ.vacio.G, 3), 0) + ' s⁻¹ y un $Gt$ de ' + n(sig(MZ.vacio.Gt, 3), 0) + ', más de tres veces el máximo de 1700; el mezclador, ' + n(sig(MZ.kvm.G, 3), 0) + ' s⁻¹ y ' + n(sig(MZ.kvm.Gt, 3), 0) + ', dentro de los 350 a 1700, y en ' + n(MZ.kvm.t, 2) + ' s, menos de medio segundo. El caso usa el mezclador de vórtice.', dur: 2.2,
         ir: function (S, t) {
           D.ponerTexto(S.gv, t > 0.05 ? 'G = ' + n(sig(MZ.vacio.G, 3), 0) + ' s⁻¹; Gt = ' + n(sig(MZ.vacio.Gt, 3), 0) + ': se pasa de 1700' : '');
           D.ponerTexto(S.gk, t > 0.4 ? 'G = ' + n(sig(MZ.kvm.G, 3), 0) + ' s⁻¹; Gt = ' + n(sig(MZ.kvm.Gt, 3), 0) + ': cumple' : '');
@@ -977,7 +976,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         ir: function (S, t) { [1, 2].forEach(function (k) { var c = S.cam[k]; c.girar(0.6 + 2 * Math.PI * Math.round(FC.cam[k].N * 6) * t); ver(c.dat, T(t, 0.2 + 0.2 * (k - 1), 0.6 + 0.2 * (k - 1))); c.crecer(T(t, 0.3 + 0.2 * (k - 1), 0.8 + 0.2 * (k - 1))); }); } },
       { texto: 'Con la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-argaman" target="_blank" rel="noopener">ecuación de Argaman y Kaufman</a>, $n_0$ = 1 y 400 s por cámara: $n_1 = (1 + 10^{-7} \\times 60^2 \\times 400)/(1 + 4{,}5\\times10^{-5} \\times 60 \\times 400)$ = ' + m(FC.n[1], 3) + ', $n_2$ = ' + m(FC.n[2], 3) + ' y $n_3$ = ' + m(FC.n[3], 3) + ': queda sin flocular 1 de cada ' + n(1 / FC.n[3], 1) + ' partículas.', dur: 2.4,
         ir: function (S, t) { ver(S.barras, T(t, 0, 0.3)); [0, 1, 2].forEach(function (k) { S.poner(k, T(t, 0.15 + 0.25 * k, 0.4 + 0.25 * k)); }); } },
-      { texto: 'Con 70, 50 y 30 s⁻¹ quedaría sin flocular 1 de cada ' + n(1 / FC.n705030[3], 1) + ', y con 40 en las tres, 1 de cada ' + n(1 / FC.n40[3], 1) + ': el modelo pide más gradiente que la norma. El caso sigue la norma, porque el modelo cuenta partículas primarias y no ve el tamaño del flóculo, que crece cuando el gradiente baja.', dur: 2,
+      { texto: 'Con 70, 50 y 30 s⁻¹ quedaría sin flocular 1 de cada ' + n(1 / FC.n705030[3], 1) + ', y con 40 en las tres, 1 de cada ' + n(1 / FC.n40[3], 1) + ': el modelo da un gradiente más alto que el de la norma. El caso sigue la norma, porque el modelo cuenta partículas primarias y no calcula el tamaño del flóculo, que crece cuando el gradiente baja.', dur: 2,
         ir: function (S, t) { ver(S.comp, T(t, 0, 0.6)); } }
     ]
   });
@@ -1059,11 +1058,11 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
     var th = CL.ang * Math.PI / 180, q = 25, Ac = CL.A_cubierta, vft = q / (Ac * Math.sin(th)), den = CL.L * Math.cos(th) + CL.d * Math.sin(th);
     var vs = vft * CL.d / den, paso = CL.d / Math.sin(th), mult = den / paso, v51 = q / (51 * CL.d * CL.ancho), vs51 = v51 * CL.d / den;
     var vf = vft / MH, rh = CL.d / 2;
-    return { th: th, vft: vft, den: den, vs: vs, paso: paso, mult: mult, v51: v51, vs51: vs51, re: vf * rh / NU15, fr: vf * vf / (G * rh), tpl: CL.L / (vf * 60) };
+    return { th: th, vft: vft, den: den, vs: vs, paso: paso, mult: mult, v51: v51, vs51: vs51, re: vf * rh / NU15, fr: vf * vf / (G * rh), tpl: CL.L / v51 * 60 };
   })();
   ZB.animacion('placas', {
     vista: [0, 0, 660, 390],
-    alt: 'A la izquierda, dos placas paralelas de 1,5 m a 60° separadas 50 mm, dibujadas en corte, con el agua que sube entre ellas a 5,77 m/h y el lodo que resbala por la placa de abajo. Una partícula que entra junto a la placa de arriba cae a 0,36 m/h mientras el agua la sube, y toca la placa de abajo justo en la salida del canal. A la derecha, las cuentas: cada canal ocupa 58 mm de planta y su placa proyecta 0,79 m, casi catorce veces más; con los 51 canales que caben de verdad el agua sube a 7,5 m/h y la velocidad crítica pasa a 0,48 m/h; el Reynolds en los canales es 35 y el Froude 1,05 × 10⁻⁵, y el agua pasa 16 min entre las placas.',
+    alt: 'A la izquierda, dos placas paralelas de 1,5 m a 60° separadas 50 mm, dibujadas en corte, con el agua que sube entre ellas a 5,77 m/h y el lodo que resbala por la placa de abajo. Una partícula que entra junto a la placa de arriba cae a 0,36 m/h mientras el agua la sube, y toca la placa de abajo justo en la salida del canal. A la derecha, las cuentas: cada canal ocupa 58 mm de planta y su placa proyecta 0,79 m, casi catorce veces más; con los 51 canales que caben de verdad el agua sube a 7,5 m/h y la velocidad crítica pasa a 0,48 m/h; el Reynolds en los canales es 35 y el Froude 1,05 × 10⁻⁵, y en los 51 canales el agua pasa 12 min entre las placas.',
     montar: function (svg) {
       var S = {}, e = 190, th = PL.th, cs = Math.cos(th), sn = Math.sin(th), ox = 60, oy = 340;
       // el canal: la placa de abajo desde (ox, oy) a lo largo de θ; la de arriba, desplazada s_p en la normal (dibujada a otra escala)
@@ -1089,8 +1088,8 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
       var x = 372;
       S.c1 = grupo(svg); lineas(S.c1, x, 40, ['El canal', 'v_{fθ} = 25/(5 × sen 60°) = ' + n(PL.vft, 2) + ' m/h', '= ' + n(PL.vft / 60, 3) + ' m/min, menos de 0,15'], { titulo: true, colorT: AZ });
       S.c2 = grupo(svg); lineas(S.c2, x, 110, ['El área que multiplica', 'planta de un canal: s_p/sen θ = ' + n(PL.paso * 1000, 0) + ' mm', 'placa proyectada: ' + n(PL.den, 3) + ' m, ' + n(PL.mult, 1) + ' veces', '5 m/h / ' + n(PL.mult, 1) + ' = ' + n(PL.vs, 2) + ' m/h'], { titulo: true, colorT: OL });
-      S.c3 = grupo(svg); lineas(S.c3, x, 196, ['Los 51 canales que caben', '25/(51 × 0,05 × 1,3) = ' + n(PL.v51, 1) + ' m/h', 'v_s = ' + n(PL.vs51, 2) + ' m/h; MWH: 2 m/h'], { titulo: true, colorT: S3 });
-      S.c4 = grupo(svg); lineas(S.c4, x, 264, ['El flujo en los canales', 'R_h = s_p/2 = 0,025 m', 'Re_h = ' + n(PL.re, 0) + '; Fr_h = ' + cient(PL.fr, 2), '16 min entre las placas'], { titulo: true });
+      S.c3 = grupo(svg); lineas(S.c3, x, 196, ['Los 51 canales que caben', '25/(51 × 0,05 × 1,3) = ' + n(PL.v51, 1) + ' m/h', 'v_s = ' + n(PL.vs51, 2) + ' m/h; flóculo: 2 m/h'], { titulo: true, colorT: S3 });
+      S.c4 = grupo(svg); lineas(S.c4, x, 264, ['El flujo en los canales', 'R_h = s_p/2 = 0,025 m', 'Re_h = ' + n(PL.re, 0) + '; Fr_h = ' + cient(PL.fr, 2), n(PL.tpl, 0) + ' min en los 51 canales'], { titulo: true });
       return S;
     },
     pasos: [
@@ -1100,9 +1099,9 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         ir: function (S, t) { ver(S.p, 1); S.mover(T(t, 0, 0.9)); S.tr.dibujar(T(t, 0, 0.9)); ver(S.lv, T(t, 0.7, 1)); } },
       { texto: 'Cada canal ocupa $s_p/\\mathrm{sen}\\,\\theta$ = ' + n(PL.paso * 1000, 0) + ' mm de planta, pero su placa cubre $L_p\\cos\\theta + s_p\\,\\mathrm{sen}\\,\\theta$ = ' + n(PL.den, 3) + ' m de área donde caer: ' + n(PL.mult, 1) + ' veces más. Por eso la carga de 5 m/h sobre el área cubierta se vuelve una velocidad crítica de 5/' + n(PL.mult, 1) + ' = ' + n(PL.vs, 2) + ' m/h.', dur: 2,
         ir: function (S, t) { ver(S.c2, T(t, 0, 0.7)); } },
-      { texto: 'La ecuación cuenta como canal toda el área cubierta. Con el espesor de las placas y los triángulos de los extremos del paquete caben 51 canales: el agua sube a 25/(51 × 0,05 × 1,3) = ' + n(PL.v51, 1) + ' m/h, y la velocidad crítica sube a ' + n(PL.vs51, 2) + ' m/h, todavía menos de la cuarta parte del flóculo más lento de MWH, 2 m/h a 15 °C.', dur: 2,
+      { texto: 'La ecuación cuenta como canal toda el área cubierta. Con el espesor de las placas y los triángulos de los extremos del paquete caben 51 canales: el agua sube a 25/(51 × 0,05 × 1,3) = ' + n(PL.v51, 1) + ' m/h, y la velocidad crítica sube a ' + n(PL.vs51, 2) + ' m/h, todavía menos de la cuarta parte de lo que cae el flóculo más lento a 15 °C, 2 m/h.', dur: 2,
         ir: function (S, t) { ver(S.c3, T(t, 0, 0.7)); } },
-      { texto: 'En los canales, con $R_h = s_p/2$ = 0,025 m y el agua a 15 °C, la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-refr" target="_blank" rel="noopener">ecuación del Reynolds y el Froude</a> da $\\mathrm{Re}_h$ = ' + n(PL.re, 0) + ' y $\\mathrm{Fr}_h$ = ' + cientH(PL.fr, 2) + ': un flujo tranquilo y estable según los criterios de las placas. El agua pasa ' + n(PL.tpl, 0) + ' min entre ellas, dentro de los 15 a 25 min de los sedimentadores de placas.', dur: 2,
+      { texto: 'En los canales, con $R_h = s_p/2$ = 0,025 m y el agua a 15 °C, la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-refr" target="_blank" rel="noopener">ecuación del Reynolds y el Froude</a> da $\\mathrm{Re}_h$ = ' + n(PL.re, 0) + ' y $\\mathrm{Fr}_h$ = ' + cientH(PL.fr, 2) + ': un flujo tranquilo y estable según los criterios de las placas. En los 51 canales el agua recorre los 1,5 m a ' + n(PL.v51, 1) + ' m/h en ' + n(PL.tpl, 0) + ' min, dentro de los 10 a 20 min del RAS.', dur: 2,
         ir: function (S, t) { ver(S.c4, T(t, 0, 0.7)); } }
     ]
   });
@@ -1111,7 +1110,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
 
   /* ================= 17.5 Lo que se junta en el fondo ================= */
 
-  /* La probeta de Kynch, con el modelo de herramientas/figura-kynch.py: la interfaz que baja recta, las capas que
+  /* La probeta de Kynch, con el modelo de herramientas/figura-kynch.py: la interfase que baja recta, las capas que
      suben del fondo, el quiebre, la tangente de la capa de 10 g/L y el final, igual que la figura. */
   var KY = (function () {
     var C0 = 5, H0 = 1, CMAX = 25;
@@ -1136,12 +1135,12 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   })();
   ZB.animacion('kynch', {
     vista: [0, 0, 690, 382],
-    alt: 'Una probeta de 1 m con un lodo de 5 g/L y, a la derecha, la altura de la interfaz contra el tiempo. La interfaz baja en línea recta a 1,02 m/h; desde el fondo suben capas más concentradas, cada una a su velocidad constante, que se dibujan como rectas desde el origen. A las 0,56 h la capa de 5 g/L, que sube a 0,77 m/h, alcanza la interfaz a 0,43 m, y desde ahí la curva se dobla. La tangente donde llega la capa de 10 g/L, a las 0,97 h y a 0,20 m, corta el eje en 0,50 m y tiene una pendiente de 0,31 m/h. Al final, las dos probetas a las 0,30 h y a las 0,97 h, como en la figura de la probeta de Kynch.',
+    alt: 'Una probeta de 1 m con un lodo de 5 g/L y, a la derecha, la altura de la interfase en función del tiempo. La interfase baja en línea recta a 1,02 m/h; desde el fondo suben capas más concentradas, cada una a su velocidad constante, que se dibujan como rectas desde el origen. A las 0,56 h la capa de 5 g/L, que sube a 0,77 m/h, alcanza la interfase a 0,43 m, y desde ahí la curva se dobla. La tangente donde llega la capa de 10 g/L, a las 0,97 h y a 0,20 m, corta el eje en 0,50 m y tiene una pendiente de 0,31 m/h. Al final, las dos probetas a las 0,30 h y a las 0,97 h, como en la figura de la probeta de Kynch.',
     montar: function (svg) {
       var S = {}, YB = 312, ESC = 230, YT = YB - KY.H0 * ESC, PX0 = 8, PW = 50, PPASO = 92, N = 80;
       var X0 = 252, X1 = 670, TMAX = 2;
       var X = function (t) { return X0 + t / TMAX * (X1 - X0); }, Y = function (h) { return YB - h * ESC; };
-      // las dos probetas: cada una con su agua, su lodo en N franjas y su interfaz
+      // las dos probetas: cada una con su agua, su lodo en N franjas y su interfase
       S.prob = [0, 1].map(function (i) {
         var x = PX0 + i * PPASO, cx = x + PW / 2, g = s('g', {}, svg), o = { g: g };
         o.agua = s('rect', { x: x, y: YT, width: PW, height: 0, fill: AGUA }, g);
@@ -1179,7 +1178,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
       [0, 0.5, 1, 1.5, 2].forEach(function (t) { D.t(g, X(t), YB + 18, n(t, 1), { tam: 13, ancla: 'middle', color: K.tinta2 }); });
       [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (h) { D.t(g, X0 - 8, Y(h) + 5, n(h, 1), { tam: 13, ancla: 'end', color: K.tinta2 }); });
       D.t(g, (X0 + X1) / 2, YB + 40, 'tiempo, h', { tam: 13, ancla: 'middle', color: K.tinta2 });
-      rotado(g, X0 - 40, (YT + YB) / 2, 'altura de la interfaz, m', { tam: 13 });
+      rotado(g, X0 - 40, (YT + YB) / 2, 'altura de la interfase, m', { tam: 13 });
       // las capas que suben del fondo (aparecen en el segundo paso)
       S.gCapas = grupo(svg);
       S.capas = [KY.C0, 7, 10, 15, KY.CMAX].map(function (c) {
@@ -1187,7 +1186,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         return { c: c, tc: tc, l: l, poner: function (t) { var te = Math.min(t, tc); l.setAttribute('d', te > 0 ? 'M' + X0 + ' ' + YB + 'L' + X(te).toFixed(1) + ' ' + Y(KY.wDe(c) * te).toFixed(1) : ''); } };
       });
       S.l5 = grupo(svg); D.t(S.l5, X(0.235), Y(0.235), KY.C0 + ' g/L', { tam: 13, peso: 600, ancla: 'end', halo: K.blanco });
-      // la curva de la interfaz, hasta la hora t
+      // la curva de la interfase, hasta la hora t
       S.curva = s('path', { d: '', fill: 'none', stroke: TXT, 'stroke-width': 2.6 }, svg);
       S.hasta = function (t) { var p = []; for (var k = 0; k <= 240; k++) { var tt = k / 240 * KY.TF; if (tt > t) break; p.push([X(tt), Y(KY.hInt(tt))]); } p.push([X(t), Y(KY.hInt(t))]); S.curva.setAttribute('d', dTrazo(p)); };
       S.quiebre = grupo(svg); s('circle', { cx: X(KY.T1), cy: Y(KY.hInt(KY.T1)), r: 3.5, fill: K.tinta2 }, S.quiebre);
@@ -1214,15 +1213,15 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
       return S;
     },
     pasos: [
-      { texto: 'Un lodo de ' + KY.C0 + ' g/L en una probeta de 1 m. Arriba se abre agua clara, y la interfaz baja a $v(C_0)$ = ' + n(KY.V0, 2) + ' m/h, la velocidad de sedimentación del lodo de 5 g/L que da la prueba de MWH: la curva de altura contra tiempo es una recta. A las 0,30 h la interfaz va en $1 - ' + m(KY.V0, 2) + ' \\times 0{,}30$ = ' + n(KY.hInt(KY.TA), 2) + ' m (1).', dur: 2,
+      { texto: 'Un lodo de ' + KY.C0 + ' g/L en una probeta de 1 m. Arriba se abre agua clara, y la interfase baja a $v(C_0)$ = ' + n(KY.V0, 2) + ' m/h, la velocidad de sedimentación del lodo de 5 g/L que da la prueba de sedimentación: la curva de la altura en función del tiempo es una recta. A las 0,30 h la interfase va en $1 - ' + m(KY.V0, 2) + ' \\times 0{,}30$ = ' + n(KY.hInt(KY.TA), 2) + ' m (1).', dur: 2,
         ir: function (S, t) { S.ir(KY.TA * t); ver(S.mov, 1); ver(S.gCapas, 0); ver(S.v0, T(t, 0.4, 0.8)); S.tan.dibujar(0); [S.l5, S.quiebre, S.pcorte, S.p2, S.r1, S.r2].forEach(function (g) { ver(g, 0); }); } },
       { texto: 'Desde el fondo suben capas más concentradas, cada una a velocidad constante. Con el flujo de sólidos $J = C\\,v(C)$, la <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-kynch" target="_blank" rel="noopener">ecuación de Kynch</a> da su velocidad, $v_w = -dJ/dC$: son las rectas que salen del origen. La capa de 5 g/L, la más diluida, sube a ' + n(KY.W0, 2) + ' m/h; la de 10 g/L, a ' + n(KY.w10, 2) + ' m/h.', dur: 2.2,
         ir: function (S, t) { S.ir(KY.TA + (KY.T1 - KY.TA) * T(t, 0, 0.9)); ver(S.gCapas, T(t, 0, 0.25)); ver(S.r1, T(t, 0.3, 0.8)); ver(S.l5, T(t, 0.6, 1)); } },
-      { texto: 'La interfaz y la capa de 5 g/L se encuentran a las $1/(' + m(KY.V0, 2) + ' + ' + m(KY.W0, 2) + ')$ = ' + n(KY.T1, 2) + ' h, a ' + n(KY.hInt(KY.T1), 2) + ' m: es el quiebre. Desde ahí cada capa que llega a la interfaz es más concentrada y cae más despacio, así que la interfaz frena y la curva se dobla. A las ' + n(KY.TB, 2) + ' h llega la capa de 10 g/L, a ' + n(KY.hp, 2) + ' m (2).', dur: 2.4,
+      { texto: 'La interfase y la capa de 5 g/L se encuentran a las $1/(' + m(KY.V0, 2) + ' + ' + m(KY.W0, 2) + ')$ = ' + n(KY.T1, 2) + ' h, a ' + n(KY.hInt(KY.T1), 2) + ' m: es el quiebre. Desde ahí cada capa que llega a la interfase es más concentrada y cae más despacio, así que la interfase frena y la curva se dobla. A las ' + n(KY.TB, 2) + ' h llega la capa de 10 g/L, a ' + n(KY.hp, 2) + ' m (2).', dur: 2.4,
         ir: function (S, t) { ver(S.quiebre, T(t, 0, 0.3)); S.ir(KY.T1 + (KY.TB - KY.T1) * T(t, 0.1, 1)); } },
       { texto: 'La construcción de Kynch: la tangente a la curva donde llega la capa de 10 g/L corta el eje de las alturas en $H_i = C_0H_0/C$ = 5 × 1/10 = ' + n(KY.corte, 2) + ' m, y su pendiente es la velocidad de sedimentación de esa capa, $v$(10 g/L) = ' + n(KY.vp, 2) + ' m/h. Cada punto de la curva da así la velocidad de una concentración.', dur: 2.2,
         ir: function (S, t) { S.tan.dibujar(T(t, 0, 0.7)); ver(S.pcorte, T(t, 0.5, 0.8)); ver(S.p2, T(t, 0.2, 0.6)); ver(S.r2, T(t, 0.6, 1)); } },
-      { texto: 'La interfaz sigue bajando hasta que llega la capa más concentrada, de 25 g/L, a las ' + n(KY.TF, 2) + ' h. Una sola probeta da así la velocidad de cada concentración entre 5 y 25 g/L. Las probetas muestran el lodo a las 0,30 h (1) y a las ' + n(KY.TB, 2) + ' h (2): entre más oscuro, más concentrado.', dur: 2.4,
+      { texto: 'La interfase sigue bajando hasta que llega la capa más concentrada, de 25 g/L, a las ' + n(KY.TF, 2) + ' h. Una sola probeta da así la velocidad de cada concentración entre 5 y 25 g/L. Las probetas muestran el lodo a las 0,30 h (1) y a las ' + n(KY.TB, 2) + ' h (2): entre más oscuro, más concentrado.', dur: 2.4,
         ir: function (S, t) { S.ir(KY.TB + (KY.TF - KY.TB) * T(t, 0, 0.85)); ver(S.mov, 1 - T(t, 0.85, 1)); } }
     ]
   });
@@ -1232,7 +1231,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   var YO = (function () { var a = yoshioka(15), b = yoshioka(20), kg = 83.3 / 24; return { a: a, b: b, kg: kg, A: kg / a.jl, A20: kg / b.jl, ras: 15 / 24, kaw: 49 / 24 }; })();
   ZB.animacion('yoshioka', {
     vista: [0, 0, 660, 380],
-    alt: 'El flujo de sólidos por lotes contra la concentración, con los seis puntos de la tabla 10-1 de MWH y la curva que pasa por ellos: sube hasta un máximo cerca de 2 g/L y después baja. La tangente trazada desde una descarga de 15 g/L toca la curva en 6,3 g/L y corta el eje del flujo en 7,4 kg/(m²·h). Las cargas del RAS, 0,63 kg/(m²·h), y de Kawamura, 2,0 kg/(m²·h), quedan muy por debajo. Al final, la tangente desde 20 g/L, que toca en 8,2 g/L y corta en 6,0.',
+    alt: 'El flujo de sólidos por lotes en función de la concentración, con los seis puntos medidos en un lodo de aguas residuales y la curva que pasa por ellos: sube hasta un máximo cerca de 2 g/L y después baja. La tangente trazada desde una descarga de 15 g/L toca la curva en 6,3 g/L y corta el eje del flujo en 7,4 kg/(m²·h). La carga del RAS, 0,63 kg/(m²·h), y la de 49 kg/(m²·d) para un lodo de alumbre, 2,0 kg/(m²·h), quedan muy por debajo. Al final, la tangente desde 20 g/L, que toca en 8,2 g/L y corta en 6,0.',
     montar: function (svg) {
       var S = {};
       var E = ejesLin(svg, { x: 80, y: 24, w: 540, h: 280, x0: 0, x1: 20, y0: 0, y1: 12, xt: [0, 5, 10, 15, 20], yt: [0, 2, 4, 6, 8, 10, 12], xr: 'concentración de sólidos, g/L', yr: 'flujo de sólidos, kg/(m²·h)', yrdx: 44 });
@@ -1241,7 +1240,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
       S.curva = D.trazo(svg, dTrazo(pts), { color: OL, ancho: 2.4 });
       S.datos = grupo(svg);
       DS.flujo.datos.forEach(function (p) { s('circle', { cx: X(p[0]), cy: Y(p[0] * p[1]), r: 4, fill: K.blanco, stroke: OL, 'stroke-width': 1.6 }, S.datos); });
-      D.t(S.datos, X(7.6), Y(7.9), 'la tabla 10-1 de MWH', { tam: 12, color: OL });
+      D.t(S.datos, X(7.6), Y(7.9), 'lodo de aguas residuales', { tam: 12, color: OL });
       S.tan = D.trazo(svg, 'M' + X(0) + ' ' + Y(YO.a.jl) + 'L' + X(15) + ' ' + Y(0), { color: AZ, ancho: 2 });
       S.pt = grupo(svg); D.punto(S.pt, X(YO.a.cl), Y(flujo(YO.a.cl)), { r: 5.5 }); D.t(S.pt, X(YO.a.cl) + 10, Y(flujo(YO.a.cl)) - 8, 'C_L = ' + n(YO.a.cl, 1) + ' g/L', { tam: 12, peso: 600, halo: K.blanco });
       S.cu = grupo(svg); D.punto(S.cu, X(15), Y(0), { r: 5, color: K.blanco });
@@ -1252,27 +1251,27 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
       // las cargas, a la izquierda, por debajo de las tangentes
       S.cargas = grupo(svg);
       s('line', { x1: X(0), x2: X(20), y1: Y(YO.kaw), y2: Y(YO.kaw), stroke: REF, 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, S.cargas);
-      D.t(S.cargas, X(0.4), Y(YO.kaw) - 6, 'Kawamura, lodo de alumbre: ' + n(YO.kaw, 1), { tam: 12, color: K.tinta2, halo: K.blanco });
+      D.t(S.cargas, X(0.4), Y(YO.kaw) - 6, 'lodo de alumbre con 49 kg/(m²·d): ' + n(YO.kaw, 1), { tam: 12, color: K.tinta2, halo: K.blanco });
       s('line', { x1: X(0), x2: X(20), y1: Y(YO.ras), y2: Y(YO.ras), stroke: AL, 'stroke-width': 1.6, 'stroke-dasharray': '7 5' }, S.cargas);
       D.t(S.cargas, X(0.4), Y(YO.ras) - 6, 'el RAS, la del caso: ' + n(YO.ras, 2), { tam: 12, color: AL, halo: K.blanco });
       // las cuentas, arriba a la derecha
       S.a1 = grupo(svg); lineas(S.a1, X(10.4), Y(11.4), ['C_u = 15 g/L: C_L = ' + n(YO.a.cl, 1) + ' g/L, J_L = ' + n(YO.a.jl, 1)], { tam: 12, peso: 600, color: AZ });
-      S.area = grupo(svg); lineas(S.area, X(10.4), Y(11.4) + 18, ['3,47 kg/h: ' + n(YO.A, 2) + ' m²', 'con el RAS: 5,55 m²; Kawamura: 1,70 m²'], { tam: 12 });
+      S.area = grupo(svg); lineas(S.area, X(10.4), Y(11.4) + 18, ['3,47 kg/h: ' + n(YO.A, 2) + ' m²', 'con el RAS: 5,55 m²; con 49 kg/(m²·d): 1,70 m²'], { tam: 12 });
       S.tan20 = D.trazo(svg, 'M' + X(0) + ' ' + Y(YO.b.jl) + 'L' + X(20) + ' ' + Y(0), { color: S3, ancho: 2, guion: '6 4' });
       S.p20 = grupo(svg); D.punto(S.p20, X(YO.b.cl), Y(flujo(YO.b.cl)), { r: 5, color: K.blanco }); D.punto(S.p20, X(20), Y(0), { r: 5, color: K.blanco });
       lineas(S.p20, X(10.4), Y(11.4) + 54, ['C_u = 20 g/L: C_L = ' + n(YO.b.cl, 1) + ' g/L, J_L = ' + n(YO.b.jl, 1) + '; ' + n(YO.A20, 2) + ' m²'], { tam: 12, peso: 600, color: S3 });
       return S;
     },
     pasos: [
-      { texto: 'La prueba de MWH da la velocidad de sedimentación por lotes de cada concentración: 7,5 m/h a 1 g/L, 4,8 a 2, 2,55 a 3, 1,02 a 5, 0,31 a 10 y 0,16 a 15. El flujo de sólidos, $J = C\\,v(C)$, sube hasta un máximo cerca de 2 g/L y después baja.', dur: 1.8,
+      { texto: 'La prueba de un lodo de aguas residuales da la velocidad de sedimentación por lotes de cada concentración: 7,5 m/h a 1 g/L, 4,8 a 2, 2,55 a 3, 1,02 a 5, 0,31 a 10 y 0,16 a 15. El flujo de sólidos, $J = C\\,v(C)$, sube hasta un máximo cerca de 2 g/L y después baja.', dur: 1.8,
         ir: function (S, t) { ver(S.datos, T(t, 0, 0.4)); S.curva.dibujar(T(t, 0.2, 1)); S.tan.dibujar(0); S.tan20.dibujar(0); [S.pt, S.cu, S.jl, S.cargas, S.a1, S.area, S.p20].forEach(function (g) { ver(g, 0); }); } },
       { texto: 'En un espesador continuo los sólidos bajan porque se asientan y porque la descarga se los lleva. Con una descarga de 15 g/L, la tangente a la curva trazada desde $C_u$ = 15 en el eje de las concentraciones, la construcción de Yoshioka, toca la curva en ' + n(YO.a.cl, 1) + ' g/L.', dur: 2,
         ir: function (S, t) { ver(S.cu, T(t, 0, 0.3)); S.tan.dibujar(T(t, 0.2, 0.9)); ver(S.pt, T(t, 0.7, 1)); } },
       { texto: 'La tangente corta el eje del flujo en $J_L$ = ' + n(YO.a.jl, 1) + ' kg/(m²·h), lo más que el espesador puede pasar. La <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#eq-sed-espesador" target="_blank" rel="noopener">ecuación del área del espesador</a> da lo mismo por Coe y Clevenger, con el máximo de $(1/C - 1/C_u)/v(C)$.', dur: 1.6,
         ir: function (S, t) { ver(S.jl, T(t, 0, 0.6)); ver(S.a1, T(t, 0.4, 1)); } },
-      { texto: 'Los 83 kg/d de las lluvias, ' + n(YO.kg, 2) + ' kg/h, pedirían $A = 3{,}47/' + m(YO.a.jl, 1) + '$ = ' + n(YO.A, 2) + ' m². La carga del RAS para un lodo de hidróxido, 15 kg/(m²·d), ' + n(YO.ras, 2) + ' kg/(m²·h), pide 5,55 m², 12 veces más; la de Kawamura, ' + n(YO.kaw, 1) + ' kg/(m²·h), 1,70 m². Sin la curva del lodo propio, el caso usa la del RAS.', dur: 2.4,
+      { texto: 'Los 83 kg/d de las lluvias, ' + n(YO.kg, 2) + ' kg/h, necesitarían $A = 3{,}47/' + m(YO.a.jl, 1) + '$ = ' + n(YO.A, 2) + ' m². La carga del RAS para un lodo de hidróxido, 15 kg/(m²·d), ' + n(YO.ras, 2) + ' kg/(m²·h), da 5,55 m², 12 veces más; la de 49 kg/(m²·d) que se usa también con un lodo de alumbre, ' + n(YO.kaw, 1) + ' kg/(m²·h), 1,70 m². Sin la curva del lodo propio, el caso usa la del RAS.', dur: 2.4,
         ir: function (S, t) { ver(S.cargas, T(t, 0, 0.6)); ver(S.area, T(t, 0.4, 1)); } },
-      { texto: 'Con una descarga más espesa, de 20 g/L, la tangente toca la curva en ' + n(YO.b.cl, 1) + ' g/L y $J_L$ baja a ' + n(YO.b.jl, 1) + ' kg/(m²·h): los 3,47 kg/h piden ' + n(YO.A20, 2) + ' m² en lugar de ' + n(YO.A, 2) + '. Una descarga más espesa cuesta área.', dur: 2,
+      { texto: 'Con una descarga más espesa, de 20 g/L, la tangente toca la curva en ' + n(YO.b.cl, 1) + ' g/L y $J_L$ baja a ' + n(YO.b.jl, 1) + ' kg/(m²·h): los 3,47 kg/h necesitan ' + n(YO.A20, 2) + ' m² en lugar de ' + n(YO.A, 2) + '. Para espesar más la descarga hace falta un área mayor.', dur: 2,
         ir: function (S, t) { S.tan20.dibujar(T(t, 0, 0.7)); ver(S.p20, T(t, 0.6, 1)); } }
     ]
   });
@@ -1294,7 +1293,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   })();
   ZB.animacion('gota', {
     vista: [0, 0, 660, 390],
-    alt: 'A la izquierda, el florentino de la planta, de 0,60 m de diámetro y 1,20 m de alto, en corte: el agua baja hacia su salida a 1,57 mm/s y una gota de limoneno de 150 µm sube a 1,88 mm/s hasta la capa de aceite, entre la interfase a 0,98 m y el rebose a 1,08 m. A la derecha, el diámetro del florentino contra la gota de diseño, con la regla del área y el 20 %: 0,60 m con 150 µm y 0,90 m con 100 µm; desde unos 220 µm manda el tope de 4 mm/s.',
+    alt: 'A la izquierda, el florentino de la planta, de 0,60 m de diámetro y 1,20 m de alto, en corte: el agua baja hacia su salida a 1,57 mm/s y una gota de limoneno de 150 µm sube a 1,88 mm/s hasta la capa de aceite, entre la interfase a 0,98 m y el rebose a 1,08 m. A la derecha, el diámetro del florentino en función de la gota de diseño, con la regla del área y el 20 %: 0,60 m con 150 µm y 0,90 m con 100 µm; desde unos 220 µm manda el tope de 4 mm/s.',
     montar: function (svg) {
       var S = {}, Z0 = 352, PXm = 270, XA = 60, XB = 60 + 0.60 * 270;
       var Z = function (z) { return Z0 - z * PXm; };
@@ -1337,7 +1336,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         ir: function (S, t) { D.ponerTexto(S.vagua, 'a ' + n(GO.uc * 1000, 2) + ' mm/s'); } },
       { texto: 'Con dos diámetros de alto, 1,20 m, y el aceite rebosando al 90 %, a 1,08 m, el líquido pasa ' + n(GO.tret, 1) + ' min en el florentino. La banda de dispersión, 10 % de la altura, mide 0,12 m, y la gota de diseño la cruza en cerca de un minuto.', dur: 1.6,
         ir: function (S, t) { ver(S.c[2], T(t, 0, 0.6)); } },
-      { texto: 'La gota manda. Con 100 µm la gota sube a ' + n(GO.v100 * 1000, 2) + ' mm/s, el área crece $(150/100)^2$ = 2,25 veces, a ' + n(GO.A100, 3) + ' m², y el diámetro, 50 %, a ' + n(GO.D100, 2) + ' m. Las gotas de más de unos 220 µm subirían a más de 4 mm/s, y desde ahí la regla usa ese tope.', dur: 2.2,
+      { texto: 'El tamaño depende sobre todo de la gota de diseño. Con 100 µm la gota sube a ' + n(GO.v100 * 1000, 2) + ' mm/s, el área crece $(150/100)^2$ = 2,25 veces, a ' + n(GO.A100, 3) + ' m², y el diámetro, 50 %, a ' + n(GO.D100, 2) + ' m. Las gotas de más de unos 220 µm subirían a más de 4 mm/s, y desde ahí la regla usa ese tope.', dur: 2.2,
         ir: function (S, t) { S.curva.dibujar(T(t, 0, 0.6)); ver(S.p150, T(t, 0.3, 0.6)); ver(S.p100, T(t, 0.6, 1)); } }
     ]
   });
@@ -1418,7 +1417,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         ir: function (S, t) { S.poner(PI.z2, PI.z3); S.barras(PI.z2, PI.z3, PI.o, PI.w, 20); } },
       { texto: 'En el fondo, el recipiente pone $0{,}10 \\times ' + m(PI.o.rho, 1) + ' \\times 9{,}807 + 0{,}98 \\times ' + m(PI.w.rho, 1) + ' \\times 9{,}807$ = ' + n(PI.pv, 0) + ' Pa, y la pierna, $' + m(PI.z2, 4) + ' \\times ' + m(PI.w.rho, 1) + ' \\times 9{,}807$ = ' + n(PI.pp, 0) + ' Pa: el mismo peso por los dos lados.', dur: 2,
         ir: function (S, t) { ver(S.pres, T(t, 0, 0.7)); } },
-      { texto: 'Como el aceite pesa casi lo que el agua, la interfase es muy sensible a la pierna: $dz_3/dz_2 = 1/(1 - \\rho_L/\\rho_H)$ = ' + n(PI.sens, 1) + '. Con la pierna en 1,065 m la interfase queda en ' + n(PI.z3a, 3) + ' m; si la pierna sube 3 mm, a 1,068 m, la interfase sube a ' + n(PI.z3b, 3) + ' m, y la capa de aceite baja de ' + n((PI.z1 - PI.z3a) * 100, 1) + ' a ' + n((PI.z1 - PI.z3b) * 100, 1) + ' cm.', dur: 2.4,
+      { texto: 'Como el aceite tiene casi la densidad del agua, la interfase es muy sensible a la pierna: $dz_3/dz_2 = 1/(1 - \\rho_L/\\rho_H)$ = ' + n(PI.sens, 1) + '. Con la pierna en 1,065 m la interfase queda en ' + n(PI.z3a, 3) + ' m; si la pierna sube 3 mm, a 1,068 m, la interfase sube a ' + n(PI.z3b, 3) + ' m, y la capa de aceite baja de ' + n((PI.z1 - PI.z3a) * 100, 1) + ' a ' + n((PI.z1 - PI.z3b) * 100, 1) + ' cm.', dur: 2.4,
         ir: function (S, t) { ver(S.sens, T(t, 0, 0.4)); ver(S.sens35, 0); var f = T(t, 0.3, 1), z2 = 1.065 + 0.003 * f, z3 = PI.z3de(z2, PI.r); S.poner(z2, z3); S.barras(z2, z3, PI.o, PI.w, 20); } },
       { texto: 'La temperatura también la mueve. A 35 °C, con la pierna otra vez en 1,065 m, $\\rho_L/\\rho_H$ = ' + n(PI.o35.rho, 1) + '/' + n(PI.w35.rho, 1) + ' = ' + n(PI.r35, 3) + ' y la interfase sube a ' + n(PI.z335, 3) + ' m. Por eso la parte alta de la pierna es ajustable, y en su punto alto va el rompe-sifón, para que el agua no salga por sifón hasta vaciar el recipiente.', dur: 2.2,
         ir: function (S, t) {
@@ -1447,7 +1446,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
   })();
   ZB.animacion('crema', {
     vista: [0, 0, 660, 380],
-    alt: 'A la izquierda, una tina de leche de 10 cm de hondo vista de lado: los glóbulos de grasa de 3 µm suben despacio y la crema se junta arriba; un racimo sube mucho más rápido. A la derecha, el área de tanque en reposo que pide cada caso para 5 m³/h, en escala logarítmica: 2890 m² con glóbulos sueltos de 3 µm, 28,9 m² con racimos de 30 µm y 0,44 m² en la centrífuga de 6500 veces la gravedad.',
+    alt: 'A la izquierda, una tina de leche de 10 cm de hondo vista de lado: los glóbulos de grasa de 3 µm suben despacio y la crema se junta arriba; un racimo sube mucho más rápido. A la derecha, el área de tanque en reposo que necesita cada caso para 5 m³/h, en escala logarítmica: 2890 m² con glóbulos sueltos de 3 µm, 28,9 m² con racimos de 30 µm y 0,44 m² en la centrífuga de 6500 veces la gravedad.',
     montar: function (svg) {
       var S = {}, X0 = 30, X1 = 300, Y0 = 120, Y1 = 260;
       s('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: LECHE }, svg);
@@ -1485,7 +1484,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
         ir: function (S, t) { ver(S.ar, T(t, 0, 0.4)); ver(S.b[0], T(t, 0.3, 0.8)); } },
       { texto: 'En la tina, un glóbulo que parte del fondo tarda $0{,}10/(' + m(CR.vmh, 2) + '\\times10^{-3})$ = ' + n(CR.th, 0) + ' h en subir 10 cm: dos días y medio, más de lo que aguanta la leche sin refrigerar.', dur: 2.2,
         ir: function (S, t) { S.subir(0.08 + 0.92 * T(t, 0, 0.95)); D.ponerTexto(S.reloj, 'glóbulos de 3 µm: ' + n(CR.th * T(t, 0, 0.95), 0) + ' h'); } },
-      { texto: 'La tina funcionaba porque los glóbulos se juntan en racimos. Un racimo que se comportara como una esfera de grasa de 30 µm subiría cien veces más rápido, ' + n(CR.vr, 0) + ' mm/h, y la tina se descremaría en ' + n(CR.tr, 0) + ' min. El tanque continuo pediría ' + n(sig(CR.A / 100, 3), 1) + ' m².', dur: 2,
+      { texto: 'La tina funcionaba porque los glóbulos se juntan en racimos. Un racimo que se comportara como una esfera de grasa de 30 µm subiría cien veces más rápido, ' + n(CR.vr, 0) + ' mm/h, y la tina se descremaría en ' + n(CR.tr, 0) + ' min. El tanque continuo necesitaría ' + n(sig(CR.A / 100, 3), 1) + ' m².', dur: 2,
         ir: function (S, t) { ver(S.rac, T(t, 0, 0.2)); S.racimo(T(t, 0.1, 0.9)); D.ponerTexto(S.reloj2, 'racimo de 30 µm: ' + n(CR.tr * T(t, 0.1, 0.9), 0) + ' min'); ver(S.b[1], T(t, 0.6, 1)); } },
       { texto: 'Con 6500 veces la gravedad, la centrífuga necesita, para los mismos 5 m³/h, el equivalente de ' + n(sig(CR.A, 3), 0) + '/6500 = ' + n(CR.Ac, 2) + ' m² de tanque en reposo. Por eso la leche se descrema con centrífugas desde hace más de un siglo.', dur: 1.8,
         ir: function (S, t) { ver(S.b[2], T(t, 0, 0.7)); } }

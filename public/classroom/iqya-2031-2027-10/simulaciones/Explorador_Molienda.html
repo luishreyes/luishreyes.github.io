@@ -274,7 +274,7 @@ var MATERIALS = [
    como medida para la máquina, kWh/t, cuando Bond la estima mal. */
 var MILLS = [
   { id: 'mand', name: 'Trituradora de mandíbulas', short: 'Mandíbulas', mech: 'Compresión', fmax: 1500, pmin: 12, pmax: 300, rrMax: 6, capMin: 1, capMax: 800, humMax: 12, wet: false, n: 1.5, note: 'Trituración primaria de material grueso y duro; no produce finos. La abertura del lado abierto fija el producto.' },
-  { id: 'rod', name: 'Molino de rodillos', short: 'Rodillos', mech: 'Compresión', fmax: 75, pmin: 1, pmax: 12, rrMax: 4, capMin: 5, capMax: 300, humMax: 20, wet: false, n: 2.2, note: 'Rodillos lisos: trituración secundaria con producto uniforme y pocos finos; tolera material algo húmedo o pegajoso.' },
+  { id: 'rod', name: 'Trituradora de rodillos', short: 'Rodillos', mech: 'Compresión', fmax: 75, pmin: 1, pmax: 12, rrMax: 4, capMin: 5, capMax: 300, humMax: 20, wet: false, n: 2.2, note: 'Rodillos lisos: trituración secundaria con producto uniforme y pocos finos; tolera material algo húmedo o pegajoso.' },
   { id: 'mart', rrExpl: true, name: 'Molino de martillos', short: 'Martillos', mech: 'Impacto', fmax: 80, pmin: 0.075, pmax: 25, rrMax: 40, capMin: 0.5, capMax: 80, humMax: 12, wet: false, n: 0.9, eMed: [4, 17], note: 'Versátil, gran razón de reducción y distribución amplia. En roca se limita a la caliza y a las piedras más blandas: con más de 5 % de cuarzo los martillos se gastan demasiado.' },
   { id: 'bolas', name: 'Molino de bolas', short: 'Bolas', mech: 'Impacto y frotación', fmax: 15, pmin: 0.015, pmax: 2, rrMax: 200, capMin: 1, capMax: 200, humMax: 4, wet: true, n: 1.1, note: 'Molienda fina, seca o húmeda, con razones de reducción entre 20 y 200; en seco exige alimentación casi seca.' },
   { id: 'cuch', rrExpl: true, name: 'Molino de cuchillas', short: 'Cuchillas', mech: 'Corte', fmax: 120, pmin: 2, pmax: 10, rrMax: 15, capMin: 0.3, capMax: 20, humMax: 400, wet: false, n: 1.8, note: 'Corta en vez de fracturar: es el equipo de los materiales blandos, húmedos y fibrosos, como la cáscara fresca. La criba fija el tamaño de salida, entre 2 y 10 mm, y la energía se estima por consumo específico.' },
@@ -797,7 +797,7 @@ MillAnim.prototype.containJaw = function (j) {
     }
   }
 };
-/* ---------- molino de rodillos ---------- */
+/* ---------- trituradora de rodillos ---------- */
 MillAnim.prototype.step_rod = function (dt) {
   var g = this.geo, P = this.P, G = 900, w = 3.2, xl = g.cx - g.R - g.gap / 2, xr = g.cx + g.R + g.gap / 2;
   this.ang += w * dt;
@@ -1173,7 +1173,7 @@ function jcMove(e) {
   const t0 = Math.atan2(b0[1] - a0[1], b0[0] - a0[0]), t1 = Math.atan2(b1[1] - a1[1], b1[0] - a1[0]), d = t1 - t0, c = Math.cos(d), s = Math.sin(d);
   return (p) => { const x = p[0] - a0[0], z = p[1] - a0[1]; return [a1[0] + x * c - z * s, a1[1] + x * s + z * c]; };
 }
-/* molino de rodillos dobles (600 × 400 mm): los dos rodillos del lienzo, de radio min(0,2 W, 0,34 H) en (cx ∓ (R + 3,5), 0,56 H),
+/* trituradora de rodillos dobles (600 × 400 mm): los dos rodillos del lienzo, de radio min(0,2 W, 0,34 H) en (cx ∓ (R + 3,5), 0,56 H),
    giran a ±3,2 rad/s; con s = 0,18 cm/px cada rodillo mide 60 cm de diámetro y la luz entre ellos 1,3 cm */
 const RC = { AZ: 68, EL: 28, s: 0.18, zc: 100, W2: 20 };
 function rcMap(px, py) { const R = Math.min(0.2 * DEMW, 0.34 * DEMH); return [(px - DEMW / 2) * RC.s, RC.zc + (0.56 * DEMH - py) * RC.s]; }
@@ -1478,7 +1478,7 @@ FMill.prototype.drawMand = function (anim, res) {
   this.flashes(anim, function (f2) { return C.pr((f2.x - cx0) * s, PL, zb + (H86 - f2.y) * s); });
   c.restore();
 };
-/* ---------- molino de rodillos ---------- */
+/* ---------- trituradora de rodillos ---------- */
 /* Los rodillos giran con el ángulo del lienzo (el de la izquierda en un sentido y el de la derecha en el otro, hacia
    la boca); sus juntas, los pernos de sus caras y los de los cubos son lo que se ve girar. Las partículas van en el plano
    de las caras de adelante de los rodillos. */
@@ -1819,7 +1819,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
   function mill(id) { return M.byId(MILLS, id); }
   function mat(id) { return M.byId(MATS, id); }
   var CORTO = { cascarah: 'Cáscara húmeda', caliza: 'Caliza', carbon: 'Carbón', maiz: 'Maíz', azucar: 'Azúcar', arcilla: 'Arcilla', cascara: 'Cáscara seca' };
-  var DEL = { mand: 'la trituradora de mandíbulas', rod: 'el molino de rodillos', mart: 'el molino de martillos', bolas: 'el molino de bolas', cuch: 'el molino de cuchillas', disc: 'el molino de discos' };
+  var DEL = { mand: 'la trituradora de mandíbulas', rod: 'la trituradora de rodillos', mart: 'el molino de martillos', bolas: 'el molino de bolas', cuch: 'el molino de cuchillas', disc: 'el molino de discos' };
   function de(id) { return DEL[id].replace(/^el /, 'del ').replace(/^la /, 'de la '); }
   function nAvisos(n) { return n === 1 ? 'un aviso' : n + NB + 'avisos'; }
   // la primera oración de un aviso del modelo, escapada (los avisos traen «<» y paréntesis)
@@ -1896,7 +1896,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
     cuch: 'Molino de cuchillas con la tapa de adelante quitada. La carcasa, la criba y la transmisión son las del molino de martillos; el rotor es un tambor con tres cuchillas que pasan rozando dos cuchillas fijas de la carcasa. El material entra por el chute de arriba y sale por la criba de abajo hacia la tolva de descarga.',
     bolas: 'Molino de bolas de 3 m con la mitad del tambor que mira al lector quitada entre dos planos: en la artesa de atrás giran los levantadores con la carga de la simulación a lo largo de todo el tambor, y en el corte del lado de la descarga se ve la sección entera de la carga. La corona y el piñón mueven el tambor; el mineral entra por el muñón de la izquierda y sale por el trommel de la derecha.',
     mand: 'Trituradora de mandíbulas de un solo toggle con la placa lateral de adelante quitada. El eje excéntrico, arriba, mueve la biela; el toggle la empuja abajo contra la mandíbula fija y la varilla con su resorte la devuelve. Las rocas de la simulación van en el plano del corte.',
-    rod: 'Molino de rodillos dobles con la tapa lateral de adelante quitada. El rodillo de la derecha es flotante: sus chumaceras se apoyan en resortes que ceden si entra algo que no se rompe. Cada rodillo lleva su polea, sus correas y su motor.',
+    rod: 'Trituradora de rodillos dobles con la tapa lateral de adelante quitada. El rodillo de la derecha es flotante: sus chumaceras se apoyan en resortes que ceden si entra algo que no se rompe. Cada rodillo lleva su polea, sus correas y su motor.',
     mart: 'Molino de martillos con la tapa de adelante quitada. El rotor en voladizo gira con sus cuatro filas de martillos; el material entra por el chute de arriba y sale por la criba perforada de abajo hacia la tolva de descarga.',
     disc: 'Molino de discos de un solo rotor, con la mitad de abajo de la puerta y del disco fijo quitada entre el cubo y el anillo de los pernos. El material baja de la tolva por el tubo que entra al ojo del disco fijo, avanza en espiral por la luz entre los dos discos y sale por la periferia a la carcasa, que lo descarga por abajo al recipiente. La puerta va sostenida por cuatro varillas con resortes: ceden si entra algo que no se rompe, y con sus tuercas se ajusta la luz. El rotor dibujado gira unas diez veces más despacio que uno real, que gira entre 350 y 700 r/min según McCabe.'
   };
@@ -2043,14 +2043,14 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
         pasos: [
           { titulo: 'El producto que alcanza la máquina',
             texto: 'Cada máquina tiene un intervalo de producto. Si el objetivo cae fuera de él, el explorador calcula con el extremo que la máquina sí alcanza, y en ningún caso con un producto más grueso que F₈₀/1,2.',
-            ec: 'P_{80} = \\min\\left[\\max(P_{80,\\text{obj}},\\,P_{\\min}),\\;P_{\\max},\\;F_{80}/1{,}2\\right]',
+            ec: 'P_{80} = \\min\\left[\\max(P_{80,\\text{obj}},\\,P_{\\text{mín}}),\\;P_{\\text{máx}},\\;F_{80}/1{,}2\\right]',
             num: 'P_{80} = \\min\\left[\\max(' + kn(r.P80t, 0) + ',\\,' + kn(r.pminUm, 0) + '),\\;' + kn(r.pmaxUm, 0) + ',\\;' + kn(r.F80 / 1.2, 0) + '\\right] = ' + kn(r.P80, 0) + '\\ \\mu\\mathrm{m}',
             res: r.clamped ? 'El objetivo, ' + tam(r.P80t) + ', queda fuera del alcance ' + de(m.id) + '.' : 'El objetivo queda dentro del alcance ' + de(m.id) + '.',
             fuente: 'Los intervalos son los de la tabla 7.2 del libro donde los da; los que la tabla no trae son del explorador.', libro: ['reduccion-de-tamano.html#tbl-red-maquinas', 'Libro, tabla 7.2'] },
           { titulo: 'La razón de reducción',
             texto: 'La razón de reducción compara el tamaño que entra con el que sale. Una máquina tiene una razón máxima típica; una reducción más grande se hace en varias etapas en serie.',
             ec: 'R_r = \\frac{F_{80}}{P_{80}}',
-            num: 'R_r = \\frac{' + kn(r.F80, 0) + '}{' + kn(r.P80, 0) + '} = ' + kn(r.rr, 1) + ' \\qquad R_{r,\\max} = ' + m.rrMax,
+            num: 'R_r = \\frac{' + kn(r.F80, 0) + '}{' + kn(r.P80, 0) + '} = ' + kn(r.rr, 1) + ' \\qquad R_{r,\\text{máx}} = ' + m.rrMax,
             fuente: 'La razón máxima es la de la tabla 7.2 donde la da; la de la trituradora, 6, es la de cada etapa de trituración en el libro. La tabla no da razón para el molino de martillos, el de cuchillas ni el de discos: sus razones máximas, 40, 15 y 600, son del explorador.', libro: ['reduccion-de-tamano.html#sec-red-equipos', 'Libro, sección 7.4'] },
           r.oss ? { titulo: 'La abertura de la trituradora',
             texto: 'Lo que sale de una trituradora de mandíbulas lo gobierna su abertura del lado abierto, la luz abajo de la cámara cuando la mandíbula móvil está más lejos de la fija. Bond da la abertura que deja un producto, con el índice por tonelada corta.',
@@ -2808,9 +2808,9 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
     },
     prediccion: {
       base: { mill: 'mart', lP: log(5000) }, llevar: { mill: 'rod', lP: log(5000) },
-      pregunta: function (rb) { return 'El molino de martillos entrega un P₈₀ de 5 mm con la mediana en ' + tam(rb.P50) + '. Si el mismo producto sale de un molino de rodillos, ¿dónde queda la mediana?'; },
+      pregunta: function (rb) { return 'El molino de martillos entrega un P₈₀ de 5 mm con la mediana en ' + tam(rb.P50) + '. Si el mismo producto sale de una trituradora de rodillos, ¿dónde queda la mediana?'; },
       opciones: ['Más gruesa, con menos finos', 'En el mismo lugar, porque el P₈₀ es el mismo', 'Más fina'],
-      instruccion: 'Escoja el molino de rodillos con el producto a 5 mm y mire el número de la izquierda.',
+      instruccion: 'Escoja la trituradora de rodillos con el producto a 5 mm y mire el número de la izquierda.',
       cumple: function (st) { return st.mill === 'rod' && Math.abs(st.lP - log(5000)) < 0.006; },
       correcta: function (rn, rb) { return rn.P50 > rb.P50 * 1.01 ? 0 : rn.P50 < rb.P50 * 0.99 ? 2 : 1; },
       explica: function (rn, rb) { return 'Los rodillos comprimen y dan una distribución estrecha, n = ' + num(rn.n, 1) + ', contra n = ' + num(rb.n, 1) + ' del impacto de los martillos. Con el mismo P₈₀, la mediana queda en ' + tam(rn.P50) + ', contra ' + tam(rb.P50) + ' con los martillos, y lo menor de 38 µm es el ' + num(rn.sub38, 2) + ' %, contra ' + num(rb.sub38, 2) + ' %.'; }

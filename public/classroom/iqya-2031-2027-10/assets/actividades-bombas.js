@@ -111,7 +111,7 @@
       // velocidades
       S.vs = D.flechaViva(svg, { color: K.flujo, ancho: 3 });
       S.vd = D.flechaViva(svg, { color: K.flujo, ancho: 3 });
-      S.tvs = D.t(svg, 30, 192, '', { tam: 12.5, peso: 650, color: K.flujo });
+      S.tvs = D.t(svg, 14, 192, '', { tam: 12.5, peso: 650, color: K.flujo });
       S.tvd = D.t(svg, 160, 70, '', { tam: 12.5, peso: 650, color: K.flujo, ancla: 'end' });
       // la suma, a la derecha
       var x = 360;
@@ -152,7 +152,7 @@
         D.ponerTexto(S.tvs, t > 0.5 ? 'v_s = 1,59 m/s' : ''); D.ponerTexto(S.tvd, t > 0.5 ? 'v_d = 3,50 m/s' : '');
         D.ver(S.filas[2], t);
       } },
-      { texto: 'La bomba da 16,6 m. Los dos manómetros solos habrían dicho 15,8 m, un 5 % menos.', dur: 2, ir: function (S, t) {
+      { texto: 'La bomba da 16,6 m. Solo con los dos manómetros saldrían 15,8 m, un 5 % menos.', dur: 2, ir: function (S, t) {
         D.ver(S.luz[2], 0.6 * (1 - t)); D.ver(S.total, t); D.ver(S.barras, Math.min(1, t * 2));
         S.b0.r.setAttribute('width', S.b0.w * T(t, 0.2, 0.8)); S.b1.r.setAttribute('width', S.b1.w * T(t, 0.3, 1));
       } }
@@ -184,7 +184,9 @@
       ];
       S.c1 = D.t(svg, 252, 300, '0,35 kW: calor en el motor', { tam: 12.5, color: K.calienteO, peso: 600 });
       S.c2 = D.t(svg, 468, 300, '0,49 kW: calor en la bomba', { tam: 12.5, color: K.calienteO, peso: 600 });
-      S.fin = D.t(svg, 616, 230, '0,59 de cada kW pagado', { tam: 15, peso: 750, ancla: 'end', color: K.olivaOsc });
+      S.fin = s('g', {}, svg);
+      D.t(S.fin, 616, 224, '0,59 de cada kW', { tam: 15, peso: 750, ancla: 'end', color: K.olivaOsc });
+      D.t(S.fin, 616, 243, 'que se paga', { tam: 15, peso: 750, ancla: 'end', color: K.olivaOsc });
       [S.c1, S.c2, S.fin].concat(S.r).forEach(function (x) { x.setAttribute('opacity', 0); });
       return S;
     },
@@ -231,7 +233,7 @@
 
   ZB.animacion('descarga-cerrada', {
     vista: [0, 0, 640, 360],
-    alt: 'Curvas de cabeza contra caudal de una centrífuga y de una bomba de desplazamiento positivo en el mismo sistema. Al cerrar la válvula, la curva del sistema se empina: la centrífuga baja su caudal hasta llegar a 40 m sin caudal; la otra casi no cambia su caudal y su presión sube hasta que abre la válvula de alivio a 50 m.',
+    alt: 'Curvas de cabeza frente a caudal de una centrífuga y de una bomba de desplazamiento positivo en el mismo sistema. Al cerrar la válvula, la curva del sistema se empina: la centrífuga baja su caudal hasta llegar a 40 m sin caudal; la otra casi no cambia su caudal y su presión sube hasta que abre la válvula de alivio a 50 m.',
     montar: function (svg) {
       var S = {};
       var E = S.E = D.ejes(svg, { x: 62, y: 30, w: 352, h: 270, xmin: 0, xmax: 100, ymin: 0, ymax: 70, xt: [0, 20, 40, 60, 80, 100], yt: [0, 10, 20, 30, 40, 50, 60, 70], xr: 'Q (m³/h)', yr: 'H (m)' });
@@ -276,12 +278,12 @@
       return S;
     },
     pasos: [
-      { texto: 'Con la válvula abierta, cada bomba corta la curva del sistema donde le toca: la centrífuga pasa 86,6 m³/h a 21,3 m, y la de desplazamiento positivo, 57,7 m³/h a 15,0 m.', dur: 2.4, ir: function (S, t) {
+      { texto: 'Con la válvula abierta, cada bomba corta la curva del sistema en su punto: la centrífuga da 86,6 m³/h a 21,3 m, y la de desplazamiento positivo, 57,7 m³/h a 15,0 m.', dur: 2.4, ir: function (S, t) {
         [S.cc, S.cd, S.rc, S.rd, S.rd2].forEach(function (e) { D.ver(e, T(t, 0, 0.5)); });
         D.ver(S.sis, T(t, 0.3, 0.7)); D.ver(S.rs, T(t, 0.3, 0.7));
         poner(S, 0.0015, 1, T(t, 0.6, 1), 'abierta');
       } },
-      { texto: 'Al cerrar la válvula a medias, la curva del sistema se empina. La centrífuga baja a 63,2 m³/h; la otra casi no cambia, 56,1 m³/h, pero su presión sube a 25,8 m. La centrífuga cede caudal; la de desplazamiento positivo, presión.', dur: 2.6, ir: function (S, t) {
+      { texto: 'Al cerrar la válvula a medias, la curva del sistema se empina. La centrífuga baja a 63,2 m³/h; la otra casi no cambia, 56,1 m³/h, pero su presión sube a 25,8 m. En la centrífuga cambia sobre todo el caudal; en la de desplazamiento positivo, la presión.', dur: 2.6, ir: function (S, t) {
         poner(S, kLog(0.0015, 0.005, t), ZB.lerp(1, 0.5, t), 1, 'a medias');
       } },
       { texto: 'Casi cerrada, la centrífuga se queda en 36,5 m³/h a 36,7 m. La de desplazamiento positivo subiría a 62 m, pero la válvula de alivio abre a 50 m y devuelve 7,8 m³/h a la succión.', dur: 2.8, ir: function (S, t) {
@@ -585,7 +587,7 @@
 })();
 
 /* 11-04-euler.js: se escribe en interactivo/bombas/secciones/ y se trae con node interactivo/al-libro.mjs. No se edita aquí. */
-/* 11.4 Por qué una centrífuga da cabeza: tres animaciones y el reto. */
+/* 11.4 La cabeza de una centrífuga: tres animaciones y el reto. */
 (function () {
   'use strict';
   var s = ZB.s, D = ZB.dib, K = D.col, n = ZB.num, T = ZB.tramo;
@@ -612,7 +614,7 @@
   }
   ZB.animacion('alabes', {
     vista: [0, 0, 640, 330],
-    alt: 'La cabeza ideal de Euler contra el caudal para el impulsor del caso con álabes hacia atrás, radiales y hacia adelante: la recta baja, es plana o sube. Debajo, la curva real de la bomba.',
+    alt: 'La cabeza ideal de Euler frente al caudal para el impulsor del caso con álabes hacia atrás, radiales y hacia adelante: la recta baja, es plana o sube. Debajo, la curva real de la bomba.',
     montar: function (svg) {
       var S = {};
       var E = D.ejes(svg, { x: 64, y: 30, w: 340, h: 240, xmin: 0, xmax: 50, ymin: 0, ymax: 45, xt: [0, 10, 20, 30, 40, 50], yt: [0, 10, 20, 30, 40], xr: 'Q (m³/h)', yr: 'H (m)' });
@@ -792,12 +794,12 @@
       return S;
     },
     pasos: [
-      { texto: 'Con el mejor punto de la bomba del caso, 25,3 m³/h y 17,3 m a 1750 r/min, $n_q = 1750\\sqrt{25,3/3600}/17,3^{0,75}$ = 17,3.', dur: 1.4, ir: function (S, t) { D.ver(S.caso, t); } },
-      { texto: 'Un $n_q$ bajo pide mucha cabeza con poco caudal: impulsor radial, grande y angosto, con el ojo chico frente al diámetro exterior. Así es el del caso.', dur: 1.4, ir: function (S, t) { D.ver(S.formas[0], t); } },
+      { texto: 'Con el punto de máxima eficiencia de la bomba del caso, 25,3 m³/h y 17,3 m a 1750 r/min, $n_q = 1750\\sqrt{25,3/3600}/17,3^{0,75}$ = 17,3.', dur: 1.4, ir: function (S, t) { D.ver(S.caso, t); } },
+      { texto: 'Un $n_q$ bajo es de mucha cabeza con poco caudal: el impulsor es radial, grande y angosto, con el ojo pequeño frente al diámetro exterior. Así es el del caso.', dur: 1.4, ir: function (S, t) { D.ver(S.formas[0], t); } },
       { texto: 'Al subir $n_q$ el impulsor se ensancha y el ojo crece. Un impulsor radial llega hasta $n_q$ de unos 100.', dur: 1.4, ir: function (S, t) { D.ver(S.formas[1], t); D.ver(S.rangos[0], t); } },
       { texto: 'Más arriba el flujo sale inclinado: son los impulsores semiaxiales, de flujo mixto, entre 35 y 160.', dur: 1.4, ir: function (S, t) { D.ver(S.formas[2], t); D.ver(S.rangos[1], t); } },
       { texto: 'Entre 160 y 400 el flujo sale axial: es la bomba de hélice, de mucho caudal y poca cabeza.', dur: 1.4, ir: function (S, t) { D.ver(S.formas[3], t); D.ver(S.rangos[2], t); } },
-      { texto: 'Las radiales de una etapa tienen su mejor eficiencia cerca de $n_q$ = 40 a 50. La bomba del caso, con 17,3, está donde la eficiencia cae rápido.', dur: 1.4, ir: function (S, t) { D.ver(S.banda, t); } }
+      { texto: 'Las radiales de una etapa alcanzan su máxima eficiencia cerca de $n_q$ = 40 a 50. La bomba del caso, con 17,3, está donde la eficiencia cae rápido.', dur: 1.4, ir: function (S, t) { D.ver(S.banda, t); } }
     ]
   });
 
@@ -892,10 +894,10 @@
     },
     pasos: [0, 1, 2, 3, 4].map(function (k) {
       var textos = [
-        'Con la válvula de descarga cerrada, el caudal es cero: la bomba da 20,1 m, pide 0,72 kW y su eficiencia es cero, porque no entrega nada.',
+        'Con la válvula de descarga cerrada, el caudal es cero: la bomba da 20,1 m, consume 0,72 kW y su eficiencia es cero, porque no entrega nada.',
         'Se abre la válvula hasta 10 m³/h: 19,8 m, 48 % y 1,12 kW. Cada abertura deja un punto en las tres gráficas.',
         'A 20 m³/h: 18,6 m, 69 % y 1,47 kW. La cabeza empieza a bajar más rápido.',
-        'En 25,3 m³/h la eficiencia llega a su máximo, 72,3 %, con 17,3 m: es el punto de mejor eficiencia, el BEP.',
+        'En 25,3 m³/h la eficiencia llega a su máximo, 72,3 %, con 17,3 m: es el punto de máxima eficiencia, el BEP.',
         'A 32,8 m³/h, el 130 % del caudal del BEP, termina la curva que publica el fabricante.'
       ];
       return { texto: textos[k], dur: k ? 2 : 1.2, ir: function (S, t) { mover(S, k, t); } };
@@ -933,7 +935,7 @@
   }
   ZB.animacion('carta', {
     vista: [0, 0, 640, 350],
-    alt: 'La carta de la carcasa 2×3‑8 a 1750 r/min: las curvas de cabeza de los impulsores de 152, 165, 178, 190 y 203 mm, las islas de eficiencia de 60, 65 y 70 %, el mejor punto de cada impulsor y el punto de operación del caso.',
+    alt: 'La carta de la carcasa 2×3‑8 a 1750 r/min: las curvas de cabeza de los impulsores de 152, 165, 178, 190 y 203 mm, las islas de eficiencia de 60, 65 y 70 %, el punto de máxima eficiencia de cada impulsor y el punto de operación del caso.',
     montar: function (svg) {
       var S = {};
       var E = D.ejes(svg, { x: 64, y: 26, w: 440, h: 270, xmin: 0, xmax: 40, ymin: 0, ymax: 26, xt: [0, 10, 20, 30, 40], yt: [0, 5, 10, 15, 20, 25], xr: 'Q (m³/h)', yr: 'H (m)' });
@@ -1022,7 +1024,7 @@
       return S;
     },
     pasos: [
-      { texto: 'La curva de 190 mm y su mejor punto: 25,3 m³/h y 17,3 m. Debajo, los caudales como porcentaje del caudal del BEP.', dur: 1.8, ir: function (S, t) { S.curva.dibujar(t); D.ver(S.bep, T(t, 0.7, 1)); D.ver(S.pct, T(t, 0.5, 1)); } },
+      { texto: 'La curva de 190 mm y su punto de máxima eficiencia: 25,3 m³/h y 17,3 m. Debajo, los caudales como porcentaje del caudal del BEP.', dur: 1.8, ir: function (S, t) { S.curva.dibujar(t); D.ver(S.bep, T(t, 0.7, 1)); D.ver(S.pct, T(t, 0.5, 1)); } },
       { texto: 'La ventana de 70 a 110 % del caudal del BEP cubre los caudales entre 17,7 y 27,8 m³/h. Ahí se escoge el punto de operación.', dur: 1.4, ir: function (S, t) { zonaVer(S.ven, t); D.ver(S.rv, t); } },
       { texto: 'Por debajo de entre 40 y 75 % del BEP empieza la recirculación: remolinos en el ojo y en la salida que calientan el líquido, hacen vibrar la bomba y pueden cavitar.', dur: 1.8, ir: function (S, t) { zonaVer(S.rec1, t); zonaVer(S.rec2, t); D.ver(S.rr, t); } },
       { texto: 'A la derecha de la ventana sube el NPSH requerido y llega la cavitación. La curva publicada termina en 32,8 m³/h, el 130 %.', dur: 1.8, ir: function (S, t) { zonaVer(S.der, t); D.ver(S.rd, t); } },
@@ -1132,7 +1134,7 @@
       { texto: 'La dinámica crece con $Q^2$: a 25 m³/h son 5,5 m más, 15,5 m en total. La suma es la curva del sistema.', dur: 2.4, ir: function (S, t) { S.sis.dibujar(t); D.ver(S.din, T(t, 0.6, 1)); } },
       { texto: 'Encima va la curva de la bomba de 190 mm, leída de la carta: 20,1 m a caudal cero, y cae con el caudal.', dur: 2.4, ir: function (S, t) { S.bom.dibujar(t); D.ver(S.tBom, T(t, 0, 0.3)); } },
       { texto: 'Las dos se cruzan en 27,3 m³/h y 16,6 m: el punto de operación. La bomba no puede trabajar en otro punto con esta línea.', dur: 1.6, ir: function (S, t) { D.ver(S.guia, t); D.ver(S.pto, t); D.ver(S.tPto, T(t, 0.3, 1)); } },
-      { texto: 'A 22 m³/h la bomba da más cabeza de la que pide la línea y el caudal sube; a 31 m³/h da menos y el caudal baja. Los dos vuelven al cruce: el punto es estable.', dur: 1.8, ir: function (S, t) { D.ver(S.est1, t); } }
+      { texto: 'A 22 m³/h la bomba da más cabeza de la que necesita la línea y el caudal sube; a 31 m³/h da menos y el caudal baja. Los dos vuelven al cruce: el punto es estable.', dur: 1.8, ir: function (S, t) { D.ver(S.est1, t); } }
     ]
   });
 
@@ -1141,7 +1143,7 @@
   var Q178 = bis(function (q) { return H178(q) - sis(q); }, 0, 40);
   ZB.animacion('dos-impulsores', {
     vista: [0, 0, 640, 330],
-    alt: 'La línea del caso pide 25 m³/h y 15,5 m. El impulsor de 178 mm cruza el sistema en 23,4 m³/h; el de 190 mm, en 27,3 m³/h, y con la válvula cerrada lo justo entrega 25 m³/h quemando 1,9 m.',
+    alt: 'La línea del caso necesita 25 m³/h y 15,5 m. El impulsor de 178 mm cruza el sistema en 23,4 m³/h; el de 190 mm, en 27,3 m³/h, y con la válvula un poco cerrada entrega 25 m³/h y la válvula disipa 1,9 m.',
     montar: function (svg) {
       var S = {}, E = S.E = ejesCaso(svg);
       S.sis = s('path', { d: D.camino(pts(sis, 0, 35), E.X, E.Y), fill: 'none', stroke: K.serie[0], 'stroke-width': 2.6 }, svg);
@@ -1149,7 +1151,7 @@
       S.pedido = s('g', {}, svg);
       s('rect', { x: E.X(25) - 6, y: E.Y(15.5) - 6, width: 12, height: 12, fill: K.blanco, stroke: K.tinta, 'stroke-width': 2, transform: 'rotate(45 ' + E.X(25) + ' ' + E.Y(15.5) + ')' }, S.pedido);
       s('line', { x1: E.X(25) + 2, y1: E.Y(15.5) + 8, x2: E.X(30), y2: E.Y(9.4), stroke: K.tinta, 'stroke-width': 1 }, S.pedido);
-      D.t(S.pedido, E.X(34.6), E.Y(9.4) + 15, 'Lo pedido: 25 m³/h y 15,5 m', { tam: 12.5, peso: 650, ancla: 'end', halo: true });
+      D.t(S.pedido, E.X(34.6), E.Y(9.4) + 15, 'Requerido: 25 m³/h y 15,5 m', { tam: 12.5, peso: 650, ancla: 'end', halo: true });
       S.c178 = D.trazo(svg, D.camino(pts(H178, 0, D.cartaFin('178')), E.X, E.Y), { color: K.metalO, ancho: 2.4 });
       S.t178 = D.t(svg, E.X(2), E.Y(H178(0)) - 8, '178 mm', { tam: 13, peso: 700, color: K.tinta2 });
       S.p178 = D.punto(svg, E.X(Q178), E.Y(sis(Q178)), { r: 5.5, color: K.blanco });
@@ -1166,16 +1168,16 @@
       S.quema = s('g', { opacity: 0 }, svg);
       s('line', { x1: E.X(25), x2: E.X(25), y1: E.Y(15.5), y2: E.Y(H190(25)), stroke: K.alerta, 'stroke-width': 3.5 }, S.quema);
       s('line', { x1: E.X(25) + 3, y1: E.Y(16.45), x2: E.X(31), y2: E.Y(5.4), stroke: K.alerta, 'stroke-width': 1 }, S.quema);
-      D.t(S.quema, E.X(34.6), E.Y(5.4) + 15, 'La válvula quema 1,9 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
+      D.t(S.quema, E.X(34.6), E.Y(5.4) + 15, 'La válvula disipa 1,9 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
       S.final = D.punto(svg, E.X(25), E.Y(H190(25)), { r: 7 });
       [S.t178, S.p178, S.l178, S.t190, S.p190, S.l190, S.final].forEach(function (x) { x.setAttribute('opacity', 0); });
       return S;
     },
     pasos: [
-      { texto: 'La línea del caso pide 25 m³/h, y a ese caudal necesita 15,5 m. En el catálogo hay impulsores de 178 y de 190 mm.', dur: 1.2, ir: function (S, t) { D.ver(S.pedido, t); } },
-      { texto: 'El de 178 mm cruza el sistema en ' + n(Q178, 1) + ' m³/h: a 25 m³/h solo da 14,4 m, menos de lo que pide la línea. No sirve.', dur: 2.2, ir: function (S, t) { S.c178.dibujar(T(t, 0, 0.8)); D.ver(S.t178, T(t, 0, 0.3)); D.ver(S.p178, T(t, 0.7, 1)); D.ver(S.l178, T(t, 0.7, 1)); } },
-      { texto: 'El de 190 mm da 17,4 m a 25 m³/h, más de lo pedido; con la válvula abierta cruza en 27,3 m³/h.', dur: 2.2, ir: function (S, t) { S.c190.dibujar(T(t, 0, 0.8)); D.ver(S.t190, T(t, 0, 0.3)); D.ver(S.p190, T(t, 0.7, 1)); D.ver(S.l190, T(t, 0.7, 1)); } },
-      { texto: 'Se escoge el de 190 mm y se cierra un poco la válvula: la curva del sistema se empina hasta cruzar la bomba en 25 m³/h. La válvula quema los 1,9 m que sobran.', dur: 2.6, ir: function (S, t) {
+      { texto: 'La línea del caso necesita 25 m³/h, y a ese caudal, 15,5 m. En el catálogo hay impulsores de 178 y de 190 mm.', dur: 1.2, ir: function (S, t) { D.ver(S.pedido, t); } },
+      { texto: 'El de 178 mm cruza el sistema en ' + n(Q178, 1) + ' m³/h: a 25 m³/h solo da 14,4 m, menos de lo que necesita la línea. No sirve.', dur: 2.2, ir: function (S, t) { S.c178.dibujar(T(t, 0, 0.8)); D.ver(S.t178, T(t, 0, 0.3)); D.ver(S.p178, T(t, 0.7, 1)); D.ver(S.l178, T(t, 0.7, 1)); } },
+      { texto: 'El de 190 mm da 17,4 m a 25 m³/h, más de lo necesario; con la válvula abierta cruza en 27,3 m³/h.', dur: 2.2, ir: function (S, t) { S.c190.dibujar(T(t, 0, 0.8)); D.ver(S.t190, T(t, 0, 0.3)); D.ver(S.p190, T(t, 0.7, 1)); D.ver(S.l190, T(t, 0.7, 1)); } },
+      { texto: 'Se escoge el de 190 mm y se cierra un poco la válvula: la curva del sistema se empina hasta cruzar la bomba en 25 m³/h. La válvula disipa los 1,9 m que sobran.', dur: 2.6, ir: function (S, t) {
         var k = ZB.lerp(5.5 / 625, KV, t), E = S.E;
         S.valv.setAttribute('d', D.camino(pts(function (q) { return 10 + k * q * q; }, 0, Math.min(35, Math.sqrt(14 / k))), E.X, E.Y));
         D.ver(S.valv, t > 0 ? 1 : 0); D.ver(S.quema, T(t, 0.7, 1)); D.ver(S.final, T(t, 0.8, 1));
@@ -1240,7 +1242,7 @@
 })();
 
 /* 11-07-mover.js: se escribe en interactivo/bombas/secciones/ y se trae con node interactivo/al-libro.mjs. No se edita aquí. */
-/* 11.7 Cómo mover el punto de operación: tres animaciones, la figura del costo y el reto. */
+/* 11.7 La regulación del punto de operación: tres animaciones, la figura del costo y el reto. */
 (function () {
   'use strict';
   var s = ZB.s, D = ZB.dib, K = D.col, n = ZB.num, T = ZB.tramo;
@@ -1266,11 +1268,11 @@
   var KV = (bomba(1)(60) - 10) / 3600, RV = Math.sqrt((sist(0.0015)(60) + 0.0025 * 3600) / 40);
   ZB.animacion('valvula-variador', {
     vista: [0, 0, 640, 330],
-    alt: 'Una bomba sobredimensionada debe pasar 60 m³/h en lugar de 86,6. Con la válvula, la bomba sigue en 31 m y la válvula quema 15,6 m; con el variador al 78 %, la curva baja hasta 15,4 m. La potencia hidráulica pasa de 5,1 a 2,5 kW.',
+    alt: 'Una bomba sobredimensionada debe pasar 60 m³/h en lugar de 86,6. Con la válvula, la bomba sigue en 31 m y la válvula disipa 15,6 m; con el variador al 78 %, la curva baja hasta 15,4 m. La potencia hidráulica pasa de 5,1 a 2,5 kW.',
     montar: function (svg) {
       var S = {}, E = S.E = D.ejes(svg, { x: 64, y: 34, w: 540, h: 250, xmin: 0, xmax: 100, ymin: 0, ymax: 45, xt: [0, 20, 40, 60, 80, 100], yt: [0, 10, 20, 30, 40], xr: 'Caudal, Q (m³/h)', yr: 'Cabeza (m)' });
       S.ped = s('line', { x1: E.X(60), x2: E.X(60), y1: E.Y(0), y2: E.Y(44), stroke: K.tinta2, 'stroke-width': 1, 'stroke-dasharray': '4 4' }, svg);
-      D.t(svg, E.X(60) + 5, E.Y(0) - 8, '60 pedidos', { tam: 12, peso: 650, color: K.tinta2 });
+      D.t(svg, E.X(60) + 5, E.Y(0) - 8, '60 requeridos', { tam: 12, peso: 650, color: K.tinta2 });
       S.sis = s('path', { d: D.camino(pts(sist(0.0015), 0, 100, 1), E.X, E.Y), fill: 'none', stroke: K.serie[0], 'stroke-width': 2.6 }, svg);
       D.t(svg, E.X(99), E.Y(sist(0.0015)(99)) + 22, 'Sistema', { tam: 13, peso: 700, color: K.serie[0], ancla: 'end', halo: true });
       S.valv = s('path', { fill: 'none', stroke: K.alerta, 'stroke-width': 2.4, 'stroke-dasharray': '7 5', opacity: 0 }, svg);
@@ -1282,7 +1284,7 @@
       S.pV = D.punto(svg, E.X(60), E.Y(31), { r: 6.5 });
       S.quema = s('g', { opacity: 0 }, svg);
       s('line', { x1: E.X(60), x2: E.X(60), y1: E.Y(15.4), y2: E.Y(31), stroke: K.alerta, 'stroke-width': 4 }, S.quema);
-      D.t(S.quema, E.X(60) - 10, E.Y(23.2) + 4, 'la válvula quema 15,6 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
+      D.t(S.quema, E.X(60) - 10, E.Y(23.2) + 4, 'la válvula disipa 15,6 m', { tam: 12.5, peso: 700, color: K.alerta, ancla: 'end', halo: true });
       S.pF = D.punto(svg, E.X(60), E.Y(15.4), { r: 6.5 });
       S.tVar = D.t(svg, 0, 0, '', { tam: 13, peso: 700, color: K.olivaOsc, halo: true });
       // barras de potencia hidráulica
@@ -1305,7 +1307,7 @@
         S.valv.setAttribute('d', D.camino(pts(sist(k), 0, Math.min(100, Math.sqrt(35 / k)), 1), S.E.X, S.E.Y));
         D.ver(S.valv, t > 0 ? 1 : 0); D.ver(S.pV, T(t, 0.8, 1));
       } },
-      { texto: 'La línea solo necesita 15,4 m a 60 m³/h: la válvula se come la diferencia, 15,6 m.', dur: 1.4, ir: function (S, t) { D.ver(S.quema, t); } },
+      { texto: 'La línea solo necesita 15,4 m a 60 m³/h: la válvula disipa la diferencia, 15,6 m.', dur: 1.4, ir: function (S, t) { D.ver(S.quema, t); } },
       { texto: 'Con el variador, la válvula queda abierta y la bomba gira más despacio. Al 78 % de la velocidad, su curva $H = 40\\,(0,78)^2 - 0,0025\\,Q^2$ cruza el sistema en 60 m³/h y 15,4 m.', dur: 2.6, ir: function (S, t) {
         var r = ZB.lerp(1, RV, t), E = S.E;
         D.ver(S.valv, 1 - t); D.ver(S.quema, 1 - T(t, 0, 0.4)); D.ver(S.pV, 1 - T(t, 0, 0.4)); D.ver(S.bom0, t > 0 ? 1 : 0);
@@ -1367,7 +1369,7 @@
   var QH = bis(function (q) { return H190(q) - PEND * q; }, 5, 40), HH = PEND * QH, ESC = HP / HH, DR = 190 * Math.sqrt(ESC);
   ZB.animacion('recorte', {
     vista: [0, 0, 640, 330],
-    alt: 'La recta del origen que pasa por el punto pedido, 25 m³/h y 15,5 m, corta la curva de 190 mm en 26,9 m³/h y 16,7 m; con m = 2 el impulsor se recorta a 183 mm, y cada punto de la curva se corre por su recta hasta la curva nueva.',
+    alt: 'La recta del origen que pasa por el punto requerido, 25 m³/h y 15,5 m, corta la curva de 190 mm en 26,9 m³/h y 16,7 m; con m = 2 el impulsor se recorta a 183 mm, y cada punto de la curva se corre por su recta hasta la curva nueva.',
     montar: function (svg) {
       var S = {}, E = S.E = ejesCaso(svg);
       S.bom = s('path', { d: D.camino(pts(H190, 0, D.cartaFin('190')), E.X, E.Y), fill: 'none', stroke: K.tinta, 'stroke-width': 2.8 }, svg);
@@ -1375,7 +1377,7 @@
       S.ped = s('g', { opacity: 0 }, svg);
       rombo(S.ped, E.X(QP), E.Y(HP));
       s('line', { x1: E.X(QP) + 4, y1: E.Y(HP) + 8, x2: E.X(26.5), y2: E.Y(10.4), stroke: K.tinta, 'stroke-width': 1 }, S.ped);
-      D.t(S.ped, E.X(26.5), E.Y(10.4) + 14, 'Pedido: 25 m³/h y 15,5 m', { tam: 12.5, peso: 650 });
+      D.t(S.ped, E.X(26.5), E.Y(10.4) + 14, 'Requerido: 25 m³/h y 15,5 m', { tam: 12.5, peso: 650 });
       S.recta = D.trazo(svg, 'M' + E.X(0) + ' ' + E.Y(0) + 'L' + E.X(33) + ' ' + E.Y(PEND * 33), { color: K.serie[1], ancho: 1.8 });
       S.hom = D.punto(svg, E.X(QH), E.Y(HH), { r: 6, color: K.blanco });
       S.tHom = D.t(svg, E.X(QH) - 8, E.Y(HH) - 12, 'homólogo: 26,9 m³/h y 16,7 m', { tam: 12.5, peso: 700, ancla: 'end', halo: true });
@@ -1398,10 +1400,10 @@
       return S;
     },
     pasos: [
-      { texto: 'La curva de 190 mm y el punto que pide la línea: 25 m³/h y 15,5 m, por debajo de la curva.', dur: 1.2, ir: function (S, t) { D.ver(S.ped, t); } },
-      { texto: 'La recta del origen que pasa por el punto pedido, $H = (15,5/25)\\,Q$, corta la curva en su homólogo: 26,9 m³/h y 16,7 m.', dur: 2, ir: function (S, t) { S.recta.dibujar(t); D.ver(S.hom, T(t, 0.7, 1)); D.ver(S.tHom, T(t, 0.7, 1)); } },
+      { texto: 'La curva de 190 mm y el punto que necesita la línea: 25 m³/h y 15,5 m, por debajo de la curva.', dur: 1.2, ir: function (S, t) { D.ver(S.ped, t); } },
+      { texto: 'La recta del origen que pasa por el punto requerido, $H = (15,5/25)\\,Q$, corta la curva en su homólogo: 26,9 m³/h y 16,7 m.', dur: 2, ir: function (S, t) { S.recta.dibujar(t); D.ver(S.hom, T(t, 0.7, 1)); D.ver(S.tHom, T(t, 0.7, 1)); } },
       { texto: 'Con $m = 2$, el diámetro sale de la cabeza del homólogo: $D\' = 190\\sqrt{15,5/16,7} = 183$ mm.', dur: 1.4, ir: function (S, t) { D.ver(S.cuenta, t); } },
-      { texto: 'Cada punto de la curva se corre por su propia recta hacia el origen, en la misma proporción, $(183/190)^2 = 0,93$. La curva recortada pasa por el punto pedido.', dur: 2.8, ir: function (S, t) {
+      { texto: 'Cada punto de la curva se corre por su propia recta hacia el origen, en la misma proporción, $(183/190)^2 = 0,93$. La curva recortada pasa por el punto requerido.', dur: 2.8, ir: function (S, t) {
         var k = ZB.lerp(1, ESC, t), E = S.E;
         S.rayos.forEach(function (r) { D.ver(r.g, T(t, 0, 0.15)); mover(r.p, E.X(r.q * k), E.Y(r.h * k)); });
         S.nueva.setAttribute('d', D.camino(pts(H190, 0, D.cartaFin('190')).map(function (p) { return [p[0] * k, p[1] * k]; }), E.X, E.Y));
@@ -1421,7 +1423,7 @@
   function figuraCosto() {
     var caja = document.getElementById('fig-costo-svg');
     if (!caja) return;
-    var svg = s('svg', { viewBox: '0 0 640 330', role: 'img', 'aria-label': 'Potencia al eje contra caudal requerido: con la válvula baja de 1,64 kW a 1,11 kW entre 25 y 10 m³/h; con el variador, de 1,46 a 0,53 kW; el recorte va casi encima del variador.', style: 'font-family:inherit' }, caja);
+    var svg = s('svg', { viewBox: '0 0 640 330', role: 'img', 'aria-label': 'Potencia al eje frente a caudal requerido: con la válvula baja de 1,64 kW a 1,11 kW entre 25 y 10 m³/h; con el variador, de 1,46 a 0,53 kW; el recorte va casi encima del variador.', style: 'font-family:inherit' }, caja);
     var E = D.ejes(svg, { x: 64, y: 34, w: 540, h: 250, xmin: 10, xmax: 30, ymin: 0, ymax: 2.2, xt: [10, 15, 20, 25, 30], yt: [0, 0.5, 1, 1.5, 2], dy: 1, xr: 'Caudal requerido (m³/h)', yr: 'Potencia al eje (kW)' });
     function serie(clave) { var o = []; COSTO.Q.forEach(function (q, i) { if (COSTO[clave][i] != null) o.push([q, COSTO[clave][i]]); }); return o; }
     s('path', { d: D.camino(serie('valvula'), E.X, E.Y), fill: 'none', stroke: K.alerta, 'stroke-width': 2.6, 'stroke-dasharray': '8 5' }, svg);
@@ -1521,7 +1523,7 @@
       { texto: 'Lo mismo a cada cabeza da la curva del par: $H = 40 - 0,0025\\,(Q/2)^2$, que a cada altura está al doble de distancia del eje.', dur: 2, ir: function (S, t) {
         S.par.dibujar(t); D.ver(S.rPar, T(t, 0.7, 1)); D.ver(S.g30, 1 - 0.65 * T(t, 0.5, 1));
       } },
-      { texto: 'El par cruza el sistema en 118,8 m³/h, a 31,2 m: un 37 % más que una sola bomba. El doble, 173,2 m³/h, no se alcanza porque el sistema pide más cabeza con más caudal.', dur: 2.2, ir: function (S, t) {
+      { texto: 'El par cruza el sistema en 118,8 m³/h, a 31,2 m: un 37 % más que una sola bomba. El doble, 173,2 m³/h, no se alcanza porque el sistema necesita más cabeza con más caudal.', dur: 2.2, ir: function (S, t) {
         D.ver(S.g30, 0.35 * (1 - t)); D.ver(S.pP, T(t, 0, 0.4)); D.ver(S.tP, T(t, 0.1, 0.5)); D.ver(S.doble, T(t, 0.5, 1));
       } },
       { texto: 'Cada bomba pasa la mitad, 59,4 m³/h, a 31,2 m: sube por su curva y queda a la izquierda de donde trabajaba sola.', dur: 1.8, ir: function (S, t) { D.ver(S.cada, t); } }
@@ -1533,7 +1535,7 @@
   var Q1f = Math.sqrt(A / (B + F)), QPf = Math.sqrt(A / (B / 4 + F)), QSf = Math.sqrt(2 * A / (2 * B + F));
   ZB.animacion('serie', {
     vista: [0, 0, 640, 350],
-    alt: 'Curva de dos bombas en serie: en el sistema de cabeza estática alta el paralelo da más caudal; en uno de pura fricción gana la serie.',
+    alt: 'Curva de dos bombas en serie: en el sistema de cabeza estática alta el paralelo da más caudal; en uno de pura fricción, la serie.',
     montar: function (svg) {
       var S = {};
       var e = S.e = ejes(svg, { x: 64, y: 34, w: 540, h: 260, xmin: 0, xmax: 140, ymin: 0, ymax: 80, xt: [0, 20, 40, 60, 80, 100, 120, 140], yt: [0, 20, 40, 60, 80], xr: 'Q (m³/h)', yr: 'H (m)' });
@@ -1579,11 +1581,11 @@
       { texto: 'Lo mismo a cada caudal da la curva del par en serie, $H = 2\\,(40 - 0,0025\\,Q^2)$: el doble de alta que la de una sola.', dur: 2, ir: function (S, t) {
         S.ser.dibujar(t); D.ver(S.rSer, T(t, 0.7, 1)); D.ver(S.g60, 1 - 0.7 * T(t, 0.5, 1));
       } },
-      { texto: 'La serie cruza el sistema en 103,8 m³/h, a 26,2 m; el paralelo daba 118,8. Con mucha cabeza estática gana el paralelo.', dur: 2.2, ir: function (S, t) {
+      { texto: 'La serie cruza el sistema en 103,8 m³/h, a 26,2 m; el paralelo daba 118,8. Con mucha cabeza estática conviene el paralelo.', dur: 2.2, ir: function (S, t) {
         D.ver(S.g60, 0.3 * (1 - t)); D.ver(S.pS, T(t, 0, 0.3)); D.ver(S.tS, T(t, 0.1, 0.4));
         S.par.dibujar(T(t, 0.3, 0.7)); D.ver(S.rPar, T(t, 0.5, 0.8)); D.ver(S.pP, T(t, 0.7, 1)); D.ver(S.tP, T(t, 0.75, 1));
       } },
-      { texto: 'En un sistema de pura fricción, $H_{sis} = 0,006\\,Q^2$, la serie pasa 85,3 m³/h y el paralelo 77,7: ahí gana la serie.', dur: 2.4, ir: function (S, t) {
+      { texto: 'En un sistema de pura fricción, $H_{sis} = 0,006\\,Q^2$, la serie da 85,3 m³/h y el paralelo, 77,7: ahí conviene la serie.', dur: 2.4, ir: function (S, t) {
         var f = 1 - 0.75 * T(t, 0, 0.3);
         [S.sis, S.rSis, S.pS, S.pP, S.p1].forEach(function (x) { x.setAttribute('opacity', f); });
         [S.tS, S.tP].forEach(function (x) { x.setAttribute('opacity', 1 - T(t, 0, 0.3)); });
@@ -1604,7 +1606,7 @@
   var hSola = 10 + kSis * qSola * qSola;
   ZB.animacion('sola', {
     vista: [0, 0, 640, 350],
-    alt: 'Dos bombas del caso con el impulsor de 203 mm en paralelo trabajan cada una al 98 % de su mejor punto; si una se apaga, la otra queda en 35,7 m³/h, al 137 %, más allá del final de su curva.',
+    alt: 'Dos bombas del caso con el impulsor de 203 mm en paralelo trabajan cada una al 98 % del caudal de su punto de máxima eficiencia; si una se apaga, la otra queda en 35,7 m³/h, al 137 %, más allá del final de su curva.',
     montar: function (svg) {
       var S = {};
       var e = S.e = ejes(svg, { x: 64, y: 34, w: 540, h: 260, xmin: 0, xmax: 60, ymin: 0, ymax: 30, xt: [0, 10, 20, 30, 40, 50, 60], yt: [0, 5, 10, 15, 20, 25, 30], xr: 'Q (m³/h)', yr: 'H (m)' });
@@ -1624,7 +1626,7 @@
       S.rSis = rotulo(svg, e.X(58), e.Y(10 + kSis * 58 * 58) - 10, 'sistema', K.tinta2, 'end');
       S.rUna = rotulo(svg, e.X(8), e.Y(D.carta('203', 8, 0)) - 10, 'una bomba, 203 mm', K.serie[0]);
       S.rPar = rotulo(svg, e.X(59.5), e.Y(D.carta('203', 29.75, 0)) + 20, 'dos en paralelo', K.serie[1], 'end');
-      // el mejor punto
+      // el punto de máxima eficiencia
       S.bep = s('path', { d: 'M' + e.X(qB) + ' ' + (e.Y(hB) - 8) + 'l7 8l-7 8l-7 -8z', fill: K.blanco, stroke: K.tinta, 'stroke-width': 1.6, opacity: 0 }, svg);
       S.pPar = punto(svg, e.X(2 * Qc), e.Y(Hc));
       S.tPar = rotulo(svg, e.X(58), e.Y(28.2), 'las dos: ' + n(2 * Qc, 1) + ' m³/h', K.tinta, 'end');
@@ -1640,16 +1642,16 @@
         D.ver(S.rSis, T(t, 0.3, 0.5)); D.ver(S.rUna, T(t, 0.5, 0.7)); D.ver(S.rPar, T(t, 0.7, 0.9));
         D.ver(S.pPar, T(t, 0.85, 1)); D.ver(S.tPar, T(t, 0.85, 1));
       } },
-      { texto: 'Cada bomba pasa ' + n(Qc, 1) + ' m³/h, el 98 % del caudal de su mejor punto (el rombo): bien adentro de su ventana.', dur: 1.6, ir: function (S, t) {
+      { texto: 'Cada bomba pasa ' + n(Qc, 1) + ' m³/h, el 98 % del caudal de su punto de máxima eficiencia (el rombo): bien adentro de su ventana.', dur: 1.6, ir: function (S, t) {
         D.ver(S.bep, T(t, 0, 0.5)); D.ver(S.pCada, T(t, 0.3, 0.8)); D.ver(S.tCada, T(t, 0.4, 1));
       } },
-      { texto: 'Se apaga una. El punto baja por la curva del sistema hasta la de una sola bomba: ' + n(qSola, 1) + ' m³/h, el ' + n(100 * qSola / qB, 0) + ' % de su mejor punto.', dur: 2.4, ir: function (S, t) {
+      { texto: 'Se apaga una. El punto baja por la curva del sistema hasta la de una sola bomba: ' + n(qSola, 1) + ' m³/h, el ' + n(100 * qSola / qB, 0) + ' % del caudal de su punto de máxima eficiencia.', dur: 2.4, ir: function (S, t) {
         var e = S.e, q = 2 * Qc + (qSola - 2 * Qc) * t;
         S.mov.setAttribute('cx', e.X(q)); S.mov.setAttribute('cy', e.Y(10 + kSis * q * q)); D.ver(S.mov, Math.min(1, t * 5));
         D.ver(S.pPar, 1 - 0.6 * t); D.ver(S.tPar, 1 - 0.6 * t); D.ver(S.pCada, 1 - 0.6 * t); D.ver(S.tCada, 1 - 0.6 * t); D.ver(S.par, 1 - 0.5 * t);
         D.ver(S.tSola, T(t, 0.8, 1));
       } },
-      { texto: 'Sulzer pide que la bomba sola no pase de unos 120 % de su mejor punto, y la curva publicada termina en el 130 %. Esta queda más allá de los dos, donde el NPSH requerido se dispara.', dur: 1.8, ir: function (S, t) { D.ver(S.zona, t); } }
+      { texto: 'La bomba sola no debe pasar de un 120 % de ese caudal, y la curva publicada termina en el 130 %. Esta queda más allá de los dos, donde el NPSH requerido sube muy rápido.', dur: 1.8, ir: function (S, t) { D.ver(S.zona, t); } }
     ]
   });
 
@@ -1771,7 +1773,7 @@
         [S.base, S.pvBase, S.tpvBase, S.margen, S.tBase].forEach(function (x) { x.setAttribute('opacity', f); });
         D.ver(S.pvCav, T(t, 0.2, 0.4)); D.ver(S.tpvCav, T(t, 0.25, 0.45)); S.cav.dibujar(T(t, 0.35, 1)); D.ver(S.tCav, T(t, 0.85, 1));
       } },
-      { texto: 'En el borde de ataque la presión baja a 1,13 m, 0,93 m por debajo de la de vapor: ahí el agua hierve y nacen las burbujas.', dur: 2.2, ir: function (S, t) {
+      { texto: 'En el borde de ataque la presión baja a 1,13 m, 0,93 m por debajo de la de vapor: ahí el agua hierve y se forman las burbujas.', dur: 2.2, ir: function (S, t) {
         D.ver(S.sombra, 0.3 * T(t, 0, 0.3)); D.ver(S.lupa, T(t, 0.1, 0.4));
         S.burbujas.forEach(function (b, i) {
           var u = T(t, 0.4 + i * 0.07, 0.7 + i * 0.05), x = xA + 0.02 + (1.3 - xA - 0.02) * (i / 6);
@@ -1797,7 +1799,7 @@
   /* Cómo se arma el NPSH disponible del caso: barras en cascada. */
   ZB.animacion('barras-npsha', {
     vista: [0, 0, 640, 350],
-    alt: 'El NPSH disponible del caso se arma con la atmósfera de Bogotá, 7,54 m, el tanque abierto, el nivel de 2,00 m sobre el eje, las pérdidas de 0,60 m y la presión de vapor de 0,32 m: 8,62 m contra 0,68 m de NPSH3.',
+    alt: 'El NPSH disponible del caso se arma con la atmósfera de Bogotá, 7,54 m, el tanque abierto, el nivel de 2,00 m sobre el eje, las pérdidas de 0,60 m y la presión de vapor de 0,32 m: 8,62 m frente a 0,68 m de NPSH3.',
     montar: function (svg) {
       var S = {};
       var e = D.ejes(svg, { x: 64, y: 36, w: 548, h: 240, xmin: 0, xmax: 7, ymin: 0, ymax: 10, yt: [0, 2, 4, 6, 8, 10], yr: 'm de agua' });
@@ -1831,7 +1833,7 @@
       { texto: 'El nivel está 2,00 m por encima del eje: la succión inundada suma 2,00 m.', dur: 1.4, ir: function (S, t) { crecer(S.c[2], t); } },
       { texto: 'La succión pierde 0,60 m a 27,3 m³/h, y esa energía ya no llega a la bomba.', dur: 1.4, ir: function (S, t) { crecer(S.c[3], t); } },
       { texto: 'Se resta la presión de vapor del agua a 25 °C, 0,32 m: lo que el agua necesita para no hervir.', dur: 1.4, ir: function (S, t) { crecer(S.c[4], t); } },
-      { texto: 'Quedan 8,62 m disponibles contra 0,68 m de NPSH3: sobran casi 8 m.', dur: 2, ir: function (S, t) { crecer(S.c[5], T(t, 0, 0.6)); crecer(S.c[6], T(t, 0.3, 0.8)); D.ver(S.sobra, T(t, 0.7, 1)); } }
+      { texto: 'Quedan 8,62 m disponibles frente a 0,68 m de NPSH3: sobran casi 8 m.', dur: 2, ir: function (S, t) { crecer(S.c[5], T(t, 0, 0.6)); crecer(S.c[6], T(t, 0.3, 0.8)); D.ver(S.sobra, T(t, 0.7, 1)); } }
     ]
   });
   function crecer(c, t) {
@@ -1847,7 +1849,7 @@
   function hasta(x1) { return TEMP.filter(function (p) { return p[0] <= x1; }).concat([[x1, nT(x1)]]); }
   ZB.animacion('npsha-temperatura', {
     vista: [0, 0, 640, 340],
-    alt: 'El NPSH disponible del caso contra la temperatura del agua: cambia poco hasta 60 °C y se desploma cerca de la ebullición; a 91,3 °C el agua hierve en Bogotá y quedan 1,40 m, el doble del NPSH3 de la bomba.',
+    alt: 'El NPSH disponible del caso frente a la temperatura del agua: cambia poco hasta 60 °C y se desploma cerca de la ebullición; a 91,3 °C el agua hierve en Bogotá y quedan 1,40 m, el doble del NPSH3 de la bomba.',
     montar: function (svg) {
       var S = {};
       var e = S.e = D.ejes(svg, { x: 64, y: 34, w: 540, h: 250, xmin: 0, xmax: 100, ymin: 0, ymax: 10, xt: [0, 20, 40, 60, 80, 100], yt: [0, 2, 4, 6, 8, 10], xr: 'temperatura del agua (°C)', yr: 'NPSH disponible (m)' });
@@ -1877,16 +1879,16 @@
         S.tramos[2].dibujar(t); D.ver(S.p80, T(t, 0.6, 0.8)); D.ver(S.t80, T(t, 0.65, 0.85)); D.ver(S.p90, T(t, 0.85, 1)); D.ver(S.t90, T(t, 0.9, 1));
       } },
       { texto: 'A 91,3 °C el agua hierve en Bogotá y un tanque abierto no puede estar más caliente. El término de presión se anula y quedan 1,40 m: la altura menos las pérdidas.', dur: 1.8, ir: function (S, t) { S.tramos[3].dibujar(t); D.ver(S.hierve, T(t, 0.4, 1)); } },
-      { texto: 'La bomba pide 0,68 m. Aun con el agua hirviendo le quedan 1,40 m, el doble, gracias a los 2 m de succión inundada.', dur: 1.4, ir: function (S, t) { D.ver(S.n3, t); } }
+      { texto: 'La bomba necesita 0,68 m. Aun con el agua hirviendo quedan 1,40 m, el doble, gracias a los 2 m de succión inundada.', dur: 1.4, ir: function (S, t) { D.ver(S.n3, t); } }
     ]
   });
 
-  /* El caudal máximo antes de cavitar: NPSH disponible y NPSH3 contra caudal, en la instalación que cavita. */
+  /* El caudal máximo antes de cavitar: NPSH disponible y NPSH3 frente al caudal, en la instalación que cavita. */
   var NQ = [[0, 2.578, 2.538], [2, 2.577, 2.47], [4, 2.571, 2.409], [6, 2.563, 2.355], [8, 2.551, 2.307], [10, 2.535, 2.266], [12, 2.516, 2.23], [14, 2.493, 2.201], [16, 2.467, 2.177], [18, 2.438, 2.16], [20, 2.405, 2.149], [22, 2.368, 2.144], [23, 2.349, 2.143], [24, 2.328, 2.144], [26, 2.285, 2.151], [28, 2.238, 2.165], [30, 2.188, 2.185], [31, 2.161, 2.197], [32, 2.134, 2.211], [34, 2.077, 2.244], [36, 2.016, 2.279], [38, 1.952, 2.317], [40, 1.884, 2.356], [42, 1.813, 2.397], [44, 1.738, 2.441], [46, 1.66, 2.486], [48, 1.578, 2.534], [50, 1.493, 2.583], [52, 1.405, 2.635], [54, 1.313, 2.688], [56, 1.217, 2.744], [58, 1.118, 2.801], [60, 1.016, 2.861]];
   var Qx = 30.1, Nx = 2.186, QOP = 35.8, NAOP = 2.023, N3OP = 2.275;
   ZB.animacion('npsh-caudal', {
     vista: [0, 0, 640, 340],
-    alt: 'NPSH disponible y NPSH3 contra caudal en una instalación con el tanque 3 m bajo el eje, agua a 60 °C y 3500 r/min: se cruzan en 30,1 m³/h; a la derecha la bomba cavita, y con la regla del margen no sirve con ningún caudal.',
+    alt: 'NPSH disponible y NPSH3 frente a caudal en una instalación con el tanque 3 m bajo el eje, agua a 60 °C y 3500 r/min: se cruzan en 30,1 m³/h; a la derecha la bomba cavita, y con la regla del margen no sirve con ningún caudal.',
     montar: function (svg) {
       var S = {};
       var e = S.e = D.ejes(svg, { x: 64, y: 34, w: 540, h: 250, xmin: 0, xmax: 60, ymin: 0, ymax: 4, xt: [0, 10, 20, 30, 40, 50, 60], yt: [0, 1, 2, 3, 4], dy: 0, xr: 'Q (m³/h)', yr: 'NPSH (m)' });
@@ -1897,9 +1899,9 @@
       S.na = D.trazo(svg, D.camino(na, e.X, e.Y), { color: K.serie[0], ancho: 2.8 });
       S.n3 = D.trazo(svg, D.camino(n3, e.X, e.Y), { color: K.alerta, ancho: 2.8 });
       S.mg = D.trazo(svg, D.camino(mg, e.X, e.Y), { color: K.alerta, ancho: 1.8, guion: '7 5' });
-      S.tna = oculto(D.t(svg, e.X(4), e.Y(2.58) - 10, 'NPSH disponible', { tam: 13, peso: 650, color: K.serie[0], halo: true }));
+      S.tna = oculto(D.t(svg, e.X(31), e.Y(1.2), 'NPSH disponible', { tam: 13, peso: 650, color: K.serie[0], halo: true }));
       S.tn3 = oculto(D.t(svg, e.X(9), e.Y(2.27) + 22, 'NPSH3', { tam: 13, peso: 650, color: K.alerta, halo: true }));
-      S.tmg = oculto(D.t(svg, e.X(4), e.Y(3.17) - 8, 'lo que pide la regla del margen', { tam: 12.5, peso: 650, color: K.alerta, halo: true }));
+      S.tmg = oculto(D.t(svg, e.X(4), e.Y(3.17) - 8, 'NPSH con la regla del margen', { tam: 12.5, peso: 650, color: K.alerta, halo: true }));
       S.px = oculto(D.punto(svg, e.X(Qx), e.Y(Nx)));
       S.tx = oculto(D.t(svg, e.X(Qx), e.Y(Nx) - 14, n(Qx, 1) + ' m³/h', { tam: 13, peso: 700, ancla: 'middle', halo: true }));
       S.dis = oculto(s('g', {}, svg));
@@ -1914,9 +1916,9 @@
     pasos: [
       { texto: 'Una instalación que cavita: el tanque 3 m por debajo del eje, el agua a 60 °C y la bomba a 3500 r/min. El NPSH disponible arranca en 2,58 m y baja con el caudal, porque crecen las pérdidas de la succión.', dur: 2, ir: function (S, t) { S.na.dibujar(t); D.ver(S.tna, T(t, 0.6, 1)); } },
       { texto: 'El NPSH3 de la bomba tiene su mínimo hacia 23 m³/h y sube con el caudal, cada vez más rápido.', dur: 2, ir: function (S, t) { S.n3.dibujar(t); D.ver(S.tn3, T(t, 0.6, 1)); } },
-      { texto: 'Las dos curvas se cruzan en 30,1 m³/h. A la derecha del cruce la bomba no tiene el NPSH que pide: cavita.', dur: 1.8, ir: function (S, t) { D.ver(S.px, T(t, 0, 0.4)); D.ver(S.tx, T(t, 0.2, 0.5)); D.ver(S.zona, 0.4 * T(t, 0.4, 1)); D.ver(S.tZona, T(t, 0.6, 1)); } },
-      { texto: 'La instalación se diseñó para 48 m³/h, y ahí faltarían 0,96 m. La bomba se queda en 35,8 m³/h, con 0,25 m menos de lo que pide, y pierde un 20 % de su cabeza.', dur: 2, ir: function (S, t) { D.ver(S.dis, t); } },
-      { texto: 'Con la regla del margen, el mayor entre $1,25\\,\\mathrm{NPSH_3}$ y $\\mathrm{NPSH_3} + 0,6$ m, la curva de lo que hace falta queda siempre por encima: esta instalación no sirve con ningún caudal.', dur: 1.8, ir: function (S, t) { S.mg.dibujar(t); D.ver(S.tmg, T(t, 0.3, 1)); } }
+      { texto: 'Las dos curvas se cruzan en 30,1 m³/h. A la derecha del cruce la bomba no tiene el NPSH que necesita: cavita.', dur: 1.8, ir: function (S, t) { D.ver(S.px, T(t, 0, 0.4)); D.ver(S.tx, T(t, 0.2, 0.5)); D.ver(S.zona, 0.4 * T(t, 0.4, 1)); D.ver(S.tZona, T(t, 0.6, 1)); } },
+      { texto: 'La instalación se diseñó para 48 m³/h, y ahí faltarían 0,96 m. La bomba se queda en 35,8 m³/h, con 0,25 m menos de lo que necesita, y pierde un 20 % de su cabeza.', dur: 2, ir: function (S, t) { D.ver(S.dis, t); } },
+      { texto: 'Con la regla del margen, el mayor entre $1,25\\,\\mathrm{NPSH_3}$ y $\\mathrm{NPSH_3} + 0,6$ m, la curva del NPSH necesario queda siempre por encima de la del disponible: esta instalación no sirve con ningún caudal.', dur: 1.8, ir: function (S, t) { S.mg.dibujar(t); D.ver(S.tmg, T(t, 0.3, 1)); } }
     ]
   });
 
@@ -1942,7 +1944,7 @@
   var B0 = hiB(86, 20.6, 26.0, 1750), CQ0 = hiCQ(B0), CE0 = hiCe(B0);
   ZB.animacion('hi-viscosidad', {
     vista: [0, 0, 640, 380],
-    alt: 'La curva de agua del impulsor de 203 mm se corrige para un aceite de 86 cSt: con B = 8,42, el mejor punto baja de 26,0 m³/h y 20,6 m a 22,9 m³/h y 18,1 m, y la eficiencia de 73,5 a 44,2 %.',
+    alt: 'La curva de agua del impulsor de 203 mm se corrige para un aceite de 86 cSt: con B = 8,42, el punto de máxima eficiencia baja de 26,0 m³/h y 20,6 m a 22,9 m³/h y 18,1 m, y la eficiencia de 73,5 a 44,2 %.',
     montar: function (svg) {
       var S = {};
       var qB = window.CARTA_BOMBA.D['203'].qB;
@@ -1983,11 +1985,11 @@
       return S;
     },
     pasos: [
-      { texto: 'La curva de agua del impulsor de 203 mm a 1750 r/min, con su mejor punto: 26,0 m³/h, 20,6 m y 73,5 % de eficiencia.', dur: 2, ir: function (S, t) {
+      { texto: 'La curva de agua del impulsor de 203 mm a 1750 r/min, con su punto de máxima eficiencia: 26,0 m³/h, 20,6 m y 73,5 % de eficiencia.', dur: 2, ir: function (S, t) {
         S.aguaH.dibujar(T(t, 0, 0.6)); S.aguaE.dibujar(T(t, 0.2, 0.8)); D.ver(S.bepH, T(t, 0.6, 0.9)); D.ver(S.bepE, T(t, 0.6, 0.9)); D.ver(S.tBEPa, T(t, 0.7, 1)); D.ver(S.tBEPe, T(t, 0.7, 1));
       } },
       { texto: 'Con un aceite ISO VG 32 a 20 °C, de 86 cSt, la norma da $B$ = 8,42, y de él salen los factores $C_Q$ = 0,879 y $C_\\eta$ = 0,602.', dur: 1.4, ir: function (S, t) { D.ver(S.caja, t); } },
-      { texto: 'Cada punto de la curva se corre: el caudal se multiplica por $C_Q$ y la cabeza por $C_H$, que vale $C_Q$ en el mejor punto y se acerca a 1 hacia caudal cero. El mejor punto baja a 22,9 m³/h y 18,1 m.', dur: 2.6, ir: function (S, t) {
+      { texto: 'Cada punto de la curva se corre: el caudal se multiplica por $C_Q$ y la cabeza por $C_H$, que vale $C_Q$ en el BEP y se acerca a 1 hacia caudal cero. El BEP baja a 22,9 m³/h y 18,1 m.', dur: 2.6, ir: function (S, t) {
         var X = S.eH.X, Y = S.eH.Y;
         var d = S.ptsH.map(function (p, i) {
           var CH = 1 - (1 - CQ0) * Math.pow(p[0] / S.qB, 0.75);
@@ -1997,7 +1999,7 @@
         S.bepH.mover(X(L(S.qB, CQ0 * S.qB, t)), Y(L(S.hB, CQ0 * S.hB, t)));
         D.ver(S.tAceite, T(t, 0.6, 1)); D.ver(S.tBEPo, T(t, 0.7, 1)); D.ver(S.tBEPa, 1 - T(t, 0, 0.4));
       } },
-      { texto: 'La eficiencia se multiplica por $C_\\eta$ en toda la curva: el mejor punto cae de 73,5 a 44,2 %.', dur: 2.2, ir: function (S, t) {
+      { texto: 'La eficiencia se multiplica por $C_\\eta$ en toda la curva: la del BEP cae de 73,5 a 44,2 %.', dur: 2.2, ir: function (S, t) {
         var Xe = S.eE.X, Ye = S.eE.Y;
         var d = S.ptsE.map(function (p, i) {
           return (i ? 'L' : 'M') + Xe(L(p[0], CQ0 * p[0], t)).toFixed(1) + ' ' + Ye(100 * L(p[1], CE0 * p[1], t)).toFixed(1);
@@ -2006,7 +2008,7 @@
         S.bepE.mover(Xe(L(S.qB, CQ0 * S.qB, t)), Ye(100 * L(S.eB, CE0 * S.eB, t)));
         D.ver(S.tBEPoe, T(t, 0.7, 1)); D.ver(S.tBEPe, 1 - 0.6 * T(t, 0, 0.4));
       } },
-      { texto: 'En el mejor punto la potencia al eje sube de 1,98 a 2,18 kW, aunque el aceite pese 14 % menos que el agua: un motor escogido con la curva de agua quedaría justo.', dur: 1.4, ir: function (S, t) {
+      { texto: 'En el BEP la potencia al eje sube de 1,98 a 2,18 kW, aunque el aceite pese 14 % menos que el agua: un motor escogido con la curva de agua quedaría justo.', dur: 1.4, ir: function (S, t) {
         D.ponerTexto(S.tPot, 'Potencia al eje en el BEP: 1,98 kW con agua; 2,18 kW con el aceite');
         D.ver(S.tPot, t);
       } }
@@ -2075,7 +2077,7 @@
         D.ver(S.muestra, T(t, 0, 0.6));
         D.ponerTexto(S.rho, '1330 kg/m³'); D.ver(S.rho, T(t, 0.4, 1));
       } },
-      { texto: 'Los sólidos no aguantan presión, solo energía cinética: la cabeza cae al 82 % de la de agua, a 24,6 m.', dur: 2, ir: function (S, t) { columna(S, 1, 24.6 * t); } },
+      { texto: 'Los sólidos no transmiten presión y solo llevan energía cinética, así que la cabeza cae al 82 % de la de agua, a 24,6 m.', dur: 2, ir: function (S, t) { columna(S, 1, 24.6 * t); } },
       { texto: 'Aun así la presión sube a 321 kPa, 9 % más que con agua, porque la mezcla pesa 33 % más: $\\Delta p = \\rho_m\\,g\\,f_H\\,H_w$.', dur: 2, ir: function (S, t) { barra(S, 1, 321.0 * t); D.ver(S.fin, T(t, 0.6, 1)); } }
     ]
   });
@@ -2144,7 +2146,7 @@
   /* El deslizamiento de la bomba de engranajes internos del ejemplo: 0,35 L por vuelta a 400 r/min. */
   ZB.animacion('deslizamiento', {
     vista: [0, 0, 640, 330],
-    alt: 'Caudal contra diferencia de presión de una bomba de engranajes: desplaza 140 L/min; con el aceite entrega 133 L/min a 6 bar, y con la mitad de la viscosidad, 126 L/min.',
+    alt: 'Caudal frente a diferencia de presión de una bomba de engranajes: desplaza 140 L/min; con el aceite entrega 133 L/min a 6 bar, y con la mitad de la viscosidad, 126 L/min.',
     montar: function (svg) {
       var S = {};
       S.e = D.ejes(svg, { x: 70, y: 36, w: 400, h: 230, xmin: 0, xmax: 10, ymin: 110, ymax: 145, xt: [0, 2, 4, 6, 8, 10], yt: [110, 120, 130, 140], xr: 'Δp (bar)', yr: 'Q (L/min)' });
@@ -2180,7 +2182,7 @@
         S.ac2.dibujar(T(t, 0.1, 0.7)); D.ver(S.p2, T(t, 0.7, 0.9)); D.ver(S.t2, T(t, 0.8, 1));
         if (t > 0.6) S.f2(X(6) - 10, Y(140) + 3, X(6) - 10, Y(126) - 7); else S.f2(0, 0, 0, 0);
       } },
-      { texto: 'Por eso el caudal garantizado se fija con la viscosidad mínima, la de mayor deslizamiento, y el motor con la máxima, la que pide más potencia.', dur: 1.2, ir: function (S, t) { D.ver(S.t2, 1); } }
+      { texto: 'Por eso el caudal garantizado se fija con la viscosidad mínima, la de mayor deslizamiento, y el motor con la máxima, la que necesita más potencia.', dur: 1.2, ir: function (S, t) { D.ver(S.t2, 1); } }
     ]
   });
 
@@ -2254,7 +2256,7 @@
     pasos: [0, 1, 2, 3].map(function (i) {
       var txt = [
         'Un jugo clarificado: poco viscoso, sin trozos y sin cuidado especial con la cizalla. Pasa las tres preguntas y llega a la centrífuga sanitaria, simple, barata y fácil de limpiar en sitio.',
-        'Un puré de más de unos 500 cP. Ya en la primera pregunta sale de la centrífuga: va una de desplazamiento positivo, lenta.',
+        'Un puré de más de unos 500 cP. Ya la primera pregunta descarta la centrífuga: se usa una de desplazamiento positivo, lenta.',
         'Un producto que la cizalla daña también va a una de desplazamiento positivo y lenta, aunque no sea tan viscoso.',
         'Trozos de 15 mm hacia un proceso aséptico a unos 4 bar: cámaras grandes, bomba lenta y sin válvulas, porque un trozo entre una válvula y su asiento deja escapar la presión.'
       ][i];
@@ -2279,7 +2281,7 @@
   var TAU1 = 0.0177 * RHO * V1 * V1 / 8, TAU2 = 0.0161 * RHO * V2 * V2 / 8;
   ZB.animacion('limpieza-cip', {
     vista: [0, 0, 640, 364],
-    alt: 'Los tres criterios de la limpieza en sitio en la línea de jugo de 48 mm: con el caudal del producto, 6 m³/h, el Reynolds y el esfuerzo en la pared pasan, pero la velocidad no llega a 1,5 m/s; la limpieza pide 9,8 m³/h y la línea pierde 2,7 m en vez de 1,07.',
+    alt: 'Los tres criterios de la limpieza en sitio en la línea de jugo de 48 mm: con el caudal del producto, 6 m³/h, el Reynolds y el esfuerzo en la pared pasan, pero la velocidad no llega a 1,5 m/s; la limpieza necesita 9,8 m³/h y la línea pierde 2,7 m en vez de 1,07.',
     montar: function (svg) {
       var S = {};
       // el tubo
@@ -2317,8 +2319,8 @@
       { texto: 'Con el caudal del producto, 6 m³/h, el jugo va a 0,92 m/s por el tubo de 48 mm.', dur: 1.8, ir: function (S, t) { flujo(S, V1 * t); D.ponerTexto(S.tq, t > 0.5 ? '6 m³/h · 0,92 m/s' : ''); } },
       { texto: 'Si la solución de limpieza circulara igual, el Reynolds sería de 114 000 y el esfuerzo en la pared de 1,8 Pa: los dos criterios se cumplen. La velocidad, 0,92 m/s, no llega a los 1,5 m/s de la regla práctica.', dur: 2.4, ir: function (S, t) { medir(S, 'v1', t); } },
       { texto: 'La bomba de limpieza tiene que dar 1,5 m/s: $1,5 \\times 1,81 \\times 10^{-3} \\times 3600 = 9,8$ m³/h, un 63 % más que el caudal del producto. Ahora pasan los tres criterios.', dur: 2.4, ir: function (S, t) { medir(S, 'v2', 1, t); flujo(S, V1 + (V2 - V1) * t); D.ponerTexto(S.tq, '9,8 m³/h · 1,5 m/s'); } },
-      { texto: 'Con 9,8 m³/h la línea pierde 2,7 m, contra 1,07 m con el producto: la fricción crece casi con el cuadrado del caudal.', dur: 1.8, ir: function (S, t) { D.ver(S.cab, t); D.ponerTexto(S.tcab, n(1.07 + (2.7 - 1.07) * t, 2) + ' m'); } },
-      { texto: 'La limpieza, y no el producto, fija el caudal máximo de la bomba de esta línea.', dur: 1.2, ir: function (S, t) { D.ponerTexto(S.fin, 'La limpieza fija el caudal máximo: 9,8 m³/h'); S.fin.setAttribute('opacity', t); } }
+      { texto: 'Con 9,8 m³/h la línea pierde 2,7 m, frente a 1,07 m con el producto: la fricción es casi proporcional al cuadrado del caudal.', dur: 1.8, ir: function (S, t) { D.ver(S.cab, t); D.ponerTexto(S.tcab, n(1.07 + (2.7 - 1.07) * t, 2) + ' m'); } },
+      { texto: 'El caudal máximo de la bomba de esta línea lo fija entonces la limpieza.', dur: 1.2, ir: function (S, t) { D.ponerTexto(S.fin, 'La limpieza fija el caudal máximo: 9,8 m³/h'); S.fin.setAttribute('opacity', t); } }
     ]
   });
   function flujo(S, v) {
@@ -2370,7 +2372,7 @@
       s('line', { x1: E.X(25), x2: E.X(25), y1: E.Y(15.5), y2: E.Y(5), stroke: K.alerta, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, S.exceso);
       s('line', { x1: E.X(27.3), x2: E.X(27.3), y1: E.Y(16.6), y2: E.Y(5), stroke: K.alerta, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, S.exceso);
       D.flecha(S.exceso, E.X(25), E.Y(6), E.X(27.3), E.Y(6), { color: K.alerta, ancho: 1.8, punta: 6 });
-      D.t(S.exceso, E.X(25) - 4, E.Y(7), '25 pedidos;', { tam: 12, peso: 700, color: K.alerta, ancla: 'end', halo: true });
+      D.t(S.exceso, E.X(25) - 4, E.Y(7), '25 requeridos;', { tam: 12, peso: 700, color: K.alerta, ancla: 'end', halo: true });
       D.t(S.exceso, E.X(25) - 4, E.Y(7) + 15, '2,3 m³/h de más', { tam: 12, peso: 700, color: K.alerta, ancla: 'end', halo: true });
       [S.tVen, S.pto, S.tPto, S.cero, S.tCero].forEach(function (x) { x.setAttribute('opacity', 0); });
       // la lista de revisión
@@ -2405,7 +2407,7 @@
       } },
       { texto: 'El NPSH disponible es de 8,62 m frente a 0,68 m de NPSH3. Con agua a 90 °C bajaría a 1,77 m, que cumple la regla del margen, 1,28 m, y no el margen más exigente de la tabla del libro, 2,18 m.', dur: 1.6, ir: function (S, t) { marcar(S, 2, t); } },
       { texto: 'La potencia al eje es de 1,72 kW en el punto y de 1,92 kW al final de la curva. El motor de 3,0 kW, que a 2600 m y hasta 40 °C da 2,67 kW, cubre las dos con su factor de servicio de reserva.', dur: 1.6, ir: function (S, t) { marcar(S, 3, t); } },
-      { texto: 'Es una selección sana. Lo que se puede mejorar es poco: pasa 2,3 m³/h más de los 25 pedidos, y quitarlos con la válvula cuesta 0,17 kW más que recortar o bajar la velocidad.', dur: 1.8, ir: function (S, t) { D.ver(S.exceso, t); D.ver(S.fin, T(t, 0.4, 1)); } }
+      { texto: 'La bomba está bien escogida y hay poco que mejorar: entrega 2,3 m³/h más de los 25 requeridos, y quitarlos con la válvula cuesta unos 0,17 kW más que recortar o bajar la velocidad.', dur: 1.8, ir: function (S, t) { D.ver(S.exceso, t); D.ver(S.fin, T(t, 0.4, 1)); } }
     ]
   });
   function marcar(S, i, t) { D.ver(S.items[i].g, 0.3 + 0.7 * t); D.ver(S.items[i].ok, t); }
@@ -2466,9 +2468,9 @@
     pasos: [
       { texto: 'Se apaga el motor. El rotor de la bomba y el del motor siguen girando por inercia y se frenan en 10 a 60 s, según el tamaño; una bomba pequeña, en menos.', dur: 2.2, ir: function (S, t) { D.ver(S.para, T(t, 0, 0.3)); S.vel.dibujar(t); D.ver(S.tVel, T(t, 0.6, 1)); } },
       { texto: 'El caudal baja más rápido. Con cabeza estática, la bomba deja de vencerla antes de parar, y el caudal se invierte: el líquido volvería por la bomba y la haría girar al revés, como una turbina.', dur: 2.4, ir: function (S, t) { S.q.dibujar(t); D.ver(S.tQ, T(t, 0, 0.3)); D.ver(S.inv, 0.35 * T(t, 0.6, 1)); D.ver(S.tInv, T(t, 0.7, 1)); } },
-      { texto: 'La válvula de retención lo impide. Si cierra antes de que el caudal se invierta, lo para sin brusquedad y la presión en la descarga baja tranquila hasta la estática.', dur: 2.2, ir: function (S, t) { S.q.setAttribute('opacity', 1 - 0.7 * t); S.qBien.dibujar(T(t, 0, 0.5)); S.pBien.dibujar(T(t, 0.3, 1)); D.ver(S.tBien, T(t, 0.8, 1)); } },
-      { texto: 'Si golpea tarde, contra un caudal que ya se invirtió, detiene el líquido de una vez: de ahí salen los picos de presión más altos de la línea, el golpe de ariete.', dur: 2.4, ir: function (S, t) { S.qMal.dibujar(T(t, 0, 0.5)); S.pMal.dibujar(T(t, 0.3, 1)); D.ver(S.tMal, T(t, 0.7, 1)); } },
-      { texto: 'Por eso la retención se escoge para que cierre antes de que el caudal se invierta. El salto de Joukowski, la separación de la columna y las protecciones están en el capítulo 10.', dur: 1.2, ir: function (S, t) { D.ver(S.nota, 1); } }
+      { texto: 'La válvula de retención lo impide. Si cierra antes de que el caudal se invierta, lo detiene con suavidad y la presión en la descarga baja sin picos hasta la estática.', dur: 2.2, ir: function (S, t) { S.q.setAttribute('opacity', 1 - 0.7 * t); S.qBien.dibujar(T(t, 0, 0.5)); S.pBien.dibujar(T(t, 0.3, 1)); D.ver(S.tBien, T(t, 0.8, 1)); } },
+      { texto: 'Si cierra tarde, contra un caudal que ya se invirtió, detiene el líquido de una vez y produce los picos de presión más altos de la línea: es el golpe de ariete.', dur: 2.4, ir: function (S, t) { S.qMal.dibujar(T(t, 0, 0.5)); S.pMal.dibujar(T(t, 0.3, 1)); D.ver(S.tMal, T(t, 0.7, 1)); } },
+      { texto: 'Por eso la retención se escoge para que cierre antes de que el caudal se invierta. El salto de Joukowski, la separación de la columna y las protecciones están en el capítulo de flujo de fluidos en tuberías.', dur: 1.2, ir: function (S, t) { D.ver(S.nota, 1); } }
     ]
   });
 
@@ -2545,9 +2547,9 @@
     pasos: [
       { texto: 'La entrada desde el tanque, redondeada y sumergida por lo menos entre 2 y 4 diámetros bajo el nivel mínimo, con un rompevórtices si hace falta.', dur: 1.8, ir: function (S, t) { luz(S, 92, 150, 70, 120, t); D.ver(S.ent, t); } },
       { texto: 'Válvulas de paso completo en la succión, y abiertas del todo: la succión nunca se estrangula.', dur: 1.6, ir: function (S, t) { luz(S, 172, 168, 70, 90, t); D.ver(S.val, t); } },
-      { texto: 'La línea, corta y recta, con velocidades de entre 1 y 2 m/s. Con la bomba por encima del tanque, sube hacia ella con 10° o más, sin un punto alto donde se junte el gas.', dur: 2, ir: function (S, t) { luz(S, 150, 210, 200, 110, t); D.ver(S.pend, t); } },
-      { texto: 'Si el líquido puede traer cuerpos extraños, un filtro. Uno que hace su trabajo se tapa, así que lleva su dren y un manómetro diferencial.', dur: 1.8, ir: function (S, t) { luz(S, 240, 170, 100, 130, t); D.ver(S.fil, t); } },
-      { texto: 'La reducción que ensancha la succión es excéntrica y plana por arriba, a unos diámetros de la brida, y antes de la brida van de 5 a 8 diámetros de tubo recto.', dur: 2, ir: function (S, t) { luz(S, 355, 160, 180, 110, t); D.ver(S.rec, t); } }
+      { texto: 'La línea, corta y recta, con velocidades de entre 1 y 2 m/s. Con la bomba por encima del tanque, sube hacia ella con 10° o más, sin un punto alto donde se acumule gas.', dur: 2, ir: function (S, t) { luz(S, 150, 210, 200, 110, t); D.ver(S.pend, t); } },
+      { texto: 'Si el líquido puede traer cuerpos extraños, un filtro. Se tapa con el uso, así que lleva un dren y un manómetro diferencial.', dur: 1.8, ir: function (S, t) { luz(S, 240, 170, 100, 130, t); D.ver(S.fil, t); } },
+      { texto: 'La reducción de la succión es excéntrica y plana por arriba, a unos diámetros de la brida, y antes de la brida van de 5 a 8 diámetros de tubo recto.', dur: 2, ir: function (S, t) { luz(S, 355, 160, 180, 110, t); D.ver(S.rec, t); } }
     ]
   });
   function luz(S, x, y, w, h, t) {

@@ -157,7 +157,7 @@
      esfera corregida. */
   ZB.animacion('esfericidad', {
     vista: [0, 0, 640, 282],
-    alt: 'Un cubo de arista b junto a la esfera de su mismo volumen, de 1,241 b de diámetro: el cubo tiene 6 b² de área y la esfera 4,84 b², así que la esfericidad de Wadell es 0,806. Un cilindro con el largo igual al diámetro junto a la esfera de su volumen, de 1,145 D: 4,71 D² contra 4,12 D², esfericidad 0,874. Con el tamaño nominal, la esfericidad de McCabe vale 1,0 en los dos. Al final, un grano triturado, con esfericidad de cerca de 0,65, y la razón entre área y volumen de una esfera corregida.',
+    alt: 'Un cubo de arista b junto a la esfera de su mismo volumen, de 1,241 b de diámetro: el cubo tiene 6 b² de área y la esfera 4,84 b², así que la esfericidad de Wadell es 0,806. Un cilindro con el largo igual al diámetro junto a la esfera de su volumen, de 1,145 D: 4,71 D² frente a 4,12 D², esfericidad 0,874. Con el tamaño nominal, la esfericidad de McCabe vale 1,0 en los dos. Al final, un grano triturado, con esfericidad de cerca de 0,65, y la razón entre área y volumen de una esfera corregida.',
     montar: function (svg) {
       var S = {}, b = 70;
       function esfera(padre, cx, cy, r) {
@@ -197,15 +197,15 @@
       S.tri = grupo(svg);
       s('path', { d: 'M' + BASE.map(function (p) { return (568 + 0.62 * p[0]).toFixed(1) + ' ' + (112 + 0.62 * p[1]).toFixed(1); }).join('L') + 'Z', fill: SO.relleno, stroke: SO.oscuro, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, S.tri);
       D.t(S.tri, 568, 170, 'triturado', { tam: 12.5, ancla: 'middle' });
-      S.lTri = lineas(svg, 568, 196, [['ψ ≈ 0,65', K.tinta, 700], ['A_p/V_p = 6/(ψ x_v)']]);
+      S.lTri = lineas(svg, 568, 196, [['ψ ≈ 0,65', K.tinta, 700], ['A_s/V_p = 6/(ψ x_v)']]);
       return S;
     },
     pasos: [
       { texto: 'Un cubo de arista $b$: su volumen es $b^3$ y su área, $6b^2$.', dur: 1.4, ir: function (S, t) { D.ver(S.cubo, T(t, 0, 0.6)); D.ver(S.lCubo[0], T(t, 0.4, 1)); } },
       { texto: 'La esfera del mismo volumen, dibujada a la misma escala, mide $x_v = 1,241\\,b$ y tiene un área de $4,84\\,b^2$. La esfericidad de Wadell es el cociente: $\\psi = 4,84/6 = 0,806$.', dur: 2, ir: function (S, t) { D.ver(S.esf1, T(t, 0, 0.5)); D.ver(S.lEsf1[0], T(t, 0.4, 0.7)); D.ver(S.lEsf1[1], T(t, 0.7, 1)); } },
-      { texto: 'Un cilindro con el largo igual al diámetro: la esfera de su volumen mide $1,145\\,D$, con $4,12\\,D^2$ de área contra los $4,71\\,D^2$ del cilindro, y $\\psi$ = 0,874.', dur: 2, ir: function (S, t) { D.ver(S.cil, T(t, 0, 0.4)); D.ver(S.esf2, T(t, 0.3, 0.6)); S.lCil.forEach(function (e, i) { D.ver(e, T(t, 0.5 + 0.15 * i, 0.7 + 0.15 * i)); }); } },
-      { texto: 'Con el tamaño nominal, el lado del cubo o el diámetro del cilindro, la esfericidad de McCabe, $\\Phi_s = 6V_p/(x A_p)$, vale 1,0 en los dos, como en la esfera, aunque el cubo tenga 1,24 veces el área de la esfera de su volumen.', dur: 1.8, ir: function (S, t) { D.ver(S.mc1, T(t, 0, 0.6)); D.ver(S.mc2, T(t, 0.3, 0.9)); } },
-      { texto: 'Un grano triturado queda alrededor de 0,65. Con la esfericidad, su razón entre área y volumen es la de una esfera corregida: $A_p/V_p = 6/(\\psi\\,x_v)$.', dur: 1.6, ir: function (S, t) { D.ver(S.tri, T(t, 0, 0.5)); D.ver(S.lTri[0], T(t, 0.4, 0.7)); D.ver(S.lTri[1], T(t, 0.6, 1)); } }
+      { texto: 'Un cilindro con el largo igual al diámetro: la esfera de su volumen mide $1,145\\,D$, con $4,12\\,D^2$ de área frente a los $4,71\\,D^2$ del cilindro, y $\\psi$ = 0,874.', dur: 2, ir: function (S, t) { D.ver(S.cil, T(t, 0, 0.4)); D.ver(S.esf2, T(t, 0.3, 0.6)); S.lCil.forEach(function (e, i) { D.ver(e, T(t, 0.5 + 0.15 * i, 0.7 + 0.15 * i)); }); } },
+      { texto: 'Con el tamaño nominal, el lado del cubo o el diámetro del cilindro, la esfericidad de McCabe, $\\Phi_s = 6V_p/(x A_s)$, vale 1,0 en los dos, como en la esfera, aunque el cubo tenga 1,24 veces el área de la esfera de su volumen.', dur: 1.8, ir: function (S, t) { D.ver(S.mc1, T(t, 0, 0.6)); D.ver(S.mc2, T(t, 0.3, 0.9)); } },
+      { texto: 'Un grano triturado queda alrededor de 0,65. Con la esfericidad, su razón entre área y volumen es la de una esfera corregida: $A_s/V_p = 6/(\\psi\\,x_v)$.', dur: 1.6, ir: function (S, t) { D.ver(S.tri, T(t, 0, 0.5)); D.ver(S.lTri[0], T(t, 0.4, 0.7)); D.ver(S.lTri[1], T(t, 0.6, 1)); } }
     ]
   });
 
@@ -309,7 +309,7 @@
   function vRR(q) { return Math.log(-Math.log(1 - q)); }
   ZB.animacion('ajuste-rrb', {
     vista: [0, 0, 640, 404],
-    alt: 'Los once puntos del caso en la curva acumulada, cada uno con una banda de 3 puntos porcentuales de pasante por debajo. Arriba aparece el modelo de Rosin-Rammler, Q3 = 1 − exp[−(x/x′)^n], con x′ el tamaño por el que pasa el 63,2 % y n, que dice qué tan angosta es la distribución. Con R = 1 − Q3, la forma lineal ln ln(1/R) = n ln x − n ln x′ deja los puntos casi en línea recta y estira las bandas: la del punto de 99,8 % unas siete veces más que la del medio. La recta de mínimos cuadrados tiene pendiente n = 1,148 y corte 0,932, con r² de 0,998, y cruza el cero en ln x′ = −0,812, es decir, x′ = 0,444 mm. De vuelta en la curva, cada punto queda a su distancia del modelo, que una franja de abajo muestra en puntos de pasante; el error medio es de 1,3 puntos. Del modelo se leen x50,3 = 0,323 mm y x80,3 = 0,672 mm, contra 0,339 y 0,696 mm interpolados.',
+    alt: 'Los once puntos del caso en la curva acumulada, cada uno con una banda de 3 puntos porcentuales de pasante por debajo. Arriba aparece el modelo de Rosin-Rammler, Q3 = 1 − exp[−(x/x′)^n], con x′ el tamaño por el que pasa el 63,2 % y n, que indica qué tan angosta es la distribución. Con R = 1 − Q3, la forma lineal ln ln(1/R) = n ln x − n ln x′ deja los puntos casi en línea recta y estira las bandas: la del punto de 99,8 % unas siete veces más que la del medio. La recta de mínimos cuadrados tiene pendiente n = 1,148 y corte 0,932, con r² de 0,998, y cruza el cero en ln x′ = −0,812, es decir, x′ = 0,444 mm. De vuelta en la curva, cada punto queda a su distancia del modelo, que una franja de abajo muestra en puntos de pasante; el error medio es de 1,3 puntos. Del modelo se leen x50,3 = 0,323 mm y x80,3 = 0,672 mm, frente a 0,339 y 0,696 mm interpolados.',
     montar: function (svg) {
       var S = {}, x0 = 80, w = 520, y0 = 98, h = 210, base = y0 + h, X = eje(x0, w, 0.05, 2.6);
       S.X = X;
@@ -408,7 +408,7 @@
         S.p.forEach(function (p, i) { D.ver(p.c, T(t, 0.04 * i, 0.04 * i + 0.4)); });
         S.estado(0, T(t, 0.5, 1));
       } },
-      { texto: 'El modelo de Rosin-Rammler tiene dos parámetros. $x\'$ es el tamaño por el que pasa el 63,2 %, porque en $x = x\'$ el exponente vale 1 y $Q_3 = 1 - e^{-1}$; $n$ dice qué tan angosta es la distribución. ¿Cómo se sacan de once puntos?', dur: 1.6, ir: function (S, t) { S.franjaArriba(1, T(t, 0, 0.5)); D.ver(S.l63, T(t, 0.4, 1)); } },
+      { texto: 'El modelo de Rosin-Rammler tiene dos parámetros. $x\'$ es el tamaño por el que pasa el 63,2 %, porque en $x = x\'$ el exponente vale 1 y $Q_3 = 1 - e^{-1}$; $n$ indica qué tan angosta es la distribución. ¿Cómo se sacan de once puntos?', dur: 1.6, ir: function (S, t) { S.franjaArriba(1, T(t, 0, 0.5)); D.ver(S.l63, T(t, 0.4, 1)); } },
       { texto: 'Con $R = 1 - Q_3$, dos logaritmos vuelven el modelo una recta, $\\ln\\ln(1/R) = n\\ln x - n\\ln x\'$, y los puntos quedan casi en línea. Las bandas ya no miden lo mismo: la del punto de 99,8 % se estira unas siete veces más que la del medio, y la del tamiz más fino, unas cuatro.', dur: 2.4, ir: function (S, t) {
         S.franjaArriba(2, T(t, 0, 0.3)); D.ver(S.l63, 1 - T(t, 0, 0.2));
         S.estado(T(t, 0.1, 0.85), 1); D.ver(S.cero, T(t, 0.8, 1));
@@ -487,7 +487,7 @@
     },
     pasos: [
       { texto: 'Las fracciones en masa del caso, clase por clase, con el tamaño en escala logarítmica. El fondo, 11,0 %, no tiene límite de abajo: por ahora se deja por fuera, y su masa se reparte entre las demás clases.', dur: 1.6, ir: function (S, t) { D.ver(S.barras, T(t, 0, 0.6)); D.ver(S.fondoV, T(t, 0.4, 1)); } },
-      { texto: 'El diámetro de masa, $\\sum w_i \\bar x_i$: 0,491 mm. Cada clase pesa por su masa, y las gruesas mandan.', dur: 1.4, ir: function (S, t) { D.ver(S.m[0].g, t); } },
+      { texto: 'El diámetro de masa, $\\sum w_i \\bar x_i$: 0,491 mm. Cada clase cuenta por su masa, y las gruesas son las que más aportan.', dur: 1.4, ir: function (S, t) { D.ver(S.m[0].g, t); } },
       { texto: 'El de Sauter, $1/\\sum (w_i/\\bar x_i)$: 0,272 mm. Ahora cada clase pesa por el área que pone, y las finas pesan más.', dur: 1.4, ir: function (S, t) { D.ver(S.m[1].g, t); } },
       { texto: 'El de volumen, con $w_i/\\bar x_i^3$: 0,169 mm. Las clases finas pesan todavía más.', dur: 1.4, ir: function (S, t) { D.ver(S.m[2].g, t); } },
       { texto: 'Con el fondo en una clase de 0 a 0,063 mm, a 0,0315 mm: el de masa apenas baja, a 0,440 mm; el de Sauter cae a 0,148 mm y el de volumen, a 0,065 mm. Las líneas punteadas son las de antes.', dur: 2.4, ir: function (S, t) {
@@ -557,7 +557,7 @@
       { texto: 'Cuánta área pone cada clase, $w_i/\\bar x_i$, con el fondo a 0,0315 mm: las clases finas ponen más que las gruesas, y el fondo, con el 11 % de la masa, pone el 52 % del área.', dur: 1.8, ir: function (S, t) { D.ver(S.area, T(t, 0, 0.7)); D.ver(S.leyA, T(t, 0, 0.5)); } },
       { texto: 'Con el fondo por fuera, los tamices suman 3,670 mm⁻¹, y con $\\Phi_s$ = 0,70 y 2711 kg/m³ el área específica es de 11,6 m²/kg.', dur: 1.4, ir: function (S, t) { D.ver(S.filas[0], t); } },
       { texto: 'Con el fondo en su media aritmética, 0,0315 mm, la suma sube a 6,752 mm⁻¹ y el área, a 21,3 m²/kg.', dur: 1.4, ir: function (S, t) { D.ver(S.filas[1], t); } },
-      { texto: 'Con el modelo de Rosin-Rammler, los finos valen como si midieran 7,8 μm: 17,35 mm⁻¹ y 54,9 m²/kg, con el 81 % del área en el fondo. Los finos que el tamizado no ve deciden el área.', dur: 1.8, ir: function (S, t) { D.ver(S.filas[2], t); } }
+      { texto: 'Con el modelo de Rosin-Rammler, los finos valen como si midieran 7,8 μm: 17,35 mm⁻¹ y 54,9 m²/kg, con el 81 % del área en el fondo. La mayor parte del área está en los finos que el tamizado no mide.', dur: 1.8, ir: function (S, t) { D.ver(S.filas[2], t); } }
     ]
   });
 
@@ -622,7 +622,7 @@
       { texto: 'Un trozo de calcita sin poros: su masa entre su volumen es la densidad verdadera, $\\rho_t$ = 2711 kg/m³.', dur: 1.4, ir: function (S, t) { D.ver(S.trozo, t); } },
       { texto: 'Un grano con poros internos ocupa más volumen con la misma masa: su densidad de partícula es $\\rho_p = \\rho_t(1 - \\chi)$, con $\\chi$ la fracción de poros. Los granos de la caliza del caso no tienen poros: $\\chi$ = 0 y $\\rho_p$ = 2711 kg/m³.', dur: 2, ir: function (S, t) { D.ver(S.grano, T(t, 0, 0.6)); D.ver(S.caso, T(t, 0.6, 1)); } },
       { texto: 'Muchos granos vertidos suavemente en un recipiente dejan aire entre ellos, la porosidad $\\varepsilon$ del lecho: la densidad a granel es $\\rho_b = \\rho_p(1 - \\varepsilon)$.', dur: 1.8, ir: function (S, t) { D.ver(S.lecho, T(t, 0, 0.6)); D.ver(S.lSuelto, T(t, 0.6, 1)); } },
-      { texto: 'Golpeado, el lecho se asienta: baja el aire entre los granos y sube la densidad a granel, de 1 a 10 % en partículas regulares y no cohesivas, y hasta 40 % cuando la distribución es ancha.', dur: 2.4, ir: function (S, t) {
+      { texto: 'Golpeado, el lecho se asienta: baja el aire entre los granos y sube la densidad a granel, de 1 a 10 % en partículas regulares, no cohesivas y de tamaño parecido, y hasta 40 % cuando la distribución es ancha.', dur: 2.4, ir: function (S, t) {
         var u = T(t, 0, 0.85);
         S.granos.forEach(function (g) { g.c.setAttribute('cy', L(g.yl, g.yt, u)); });
         S.ponerNivel(L(S.yS, S.yA, u)); D.ver(S.lSuelto, 1 - T(t, 0, 0.3)); D.ver(S.lAsent, T(t, 0.8, 1));
@@ -635,7 +635,7 @@
      pasada con I_C = 100(1 − 1/H), y la caliza del ejemplo de la probeta. */
   ZB.animacion('escalas', {
     vista: [0, 0, 640, 262],
-    alt: 'Tres franjas sobre un mismo eje del índice de Carr, de 0 a 55 %. La escala de Carr: muy buena hasta 15, buena hasta 20, regular hasta 35, mala hasta 45 y muy mala. La de Koç para la razón de Hausner, con sus cortes de 1,2 y 1,4 en 16,7 y 28,6 %: cohesión baja, media y alta. La de Hayes, con sus cortes de 1,1, 1,25 y 1,4 en 9,1, 20,0 y 28,6 %: flujo libre, medio, difícil y muy difícil. Una línea vertical marca la caliza del caso, índice de Carr de 19,3 % y razón de Hausner de 1,24: buena, media y medio.',
+    alt: 'Tres franjas sobre un mismo eje del índice de Carr, de 0 a 55 %. La escala de Carr: muy buena hasta 15, buena hasta 20, regular hasta 35, mala hasta 45 y muy mala. La de la cohesión, con la razón de Hausner, con sus cortes de 1,2 y 1,4 en 16,7 y 28,6 %: baja, media y alta. La del flujo, también con la razón de Hausner, con sus cortes de 1,1, 1,25 y 1,4 en 9,1, 20,0 y 28,6 %: libre, medio, difícil y muy difícil. Una línea vertical marca la caliza del caso, índice de Carr de 19,3 % y razón de Hausner de 1,24: buena, media y medio.',
     montar: function (svg) {
       var S = {}, x0 = 150, w = 470, X = function (ic) { return x0 + ic / 55 * w; };
       function franja(y, clases, rot) {
@@ -658,8 +658,8 @@
       [0, 10, 20, 30, 40, 50].forEach(function (v) { D.t(svg, X(v), 26, n(v, 0), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); s('line', { x1: X(v), x2: X(v), y1: 31, y2: 36, stroke: K.tinta2, 'stroke-width': 1 }, svg); });
       D.t(svg, x0 - 10, 26, 'I_C (%)', { tam: 12, peso: 600, ancla: 'end' });
       S.carr = franja(40, [[0, 15, 'muy buena'], [15, 20, 'buena'], [20, 35, 'regular'], [35, 45, 'mala'], [45, 55, 'muy mala']], 'Carr');
-      S.koc = franja(90, [[0, 100 / 6, 'baja'], [100 / 6, 200 / 7, 'media'], [200 / 7, 55, 'alta']], 'Hausner, Koç');
-      S.hay = franja(140, [[0, 100 / 11, 'libre'], [100 / 11, 20, 'medio'], [20, 200 / 7, 'difícil'], [200 / 7, 55, 'muy difícil']], 'Hausner, Hayes');
+      S.koc = franja(90, [[0, 100 / 6, 'baja'], [100 / 6, 200 / 7, 'media'], [200 / 7, 55, 'alta']], 'Hausner, cohesión');
+      S.hay = franja(140, [[0, 100 / 11, 'libre'], [100 / 11, 20, 'medio'], [20, 200 / 7, 'difícil'], [200 / 7, 55, 'muy difícil']], 'Hausner, flujo');
       S.ejeH = grupo(svg);
       [1.1, 1.2, 1.25, 1.4, 1.6, 1.8, 2.0].forEach(function (hh) {
         var ic = 100 * (1 - 1 / hh), x = X(ic);
@@ -673,9 +673,9 @@
     },
     pasos: [
       { texto: 'La escala de Carr, sobre el índice de Carr: fluidez muy buena por debajo de 15 %, buena hasta 20, regular hasta 35, mala hasta 45 y muy mala por encima.', dur: 1.6, ir: function (S, t) { D.ver(S.carr, t); } },
-      { texto: 'La escala de Koç para la razón de Hausner, puesta en el mismo eje con $I_C = 100\\,(1 - 1/H)$: su corte de 1,2 cae en 16,7 %, en medio de la clase «buena» de Carr, y el de 1,4, en 28,6 %, en medio de la «regular».', dur: 2.2, ir: function (S, t) { D.ver(S.koc, T(t, 0, 0.6)); D.ver(S.ejeH, T(t, 0.3, 0.8)); } },
-      { texto: 'La escala de Hayes corta en 1,1, 1,25 y 1,4, que son 9,1, 20,0 y 28,6 %: otras clases, con otros nombres y otros cortes.', dur: 1.8, ir: function (S, t) { D.ver(S.hay, t); } },
-      { texto: 'La caliza del caso, $I_C$ = 19,3 % y $H$ = 1,24: fluidez buena, cerca de la regular, para Carr; cohesión media para Koç, y flujo medio, en el borde con el difícil, para Hayes. Las tres lecturas salen de la misma medición.', dur: 2, ir: function (S, t) { D.ver(S.caso, t); D.ver(S.marcas, t); } }
+      { texto: 'La escala de la cohesión, que se lee con la razón de Hausner, puesta en el mismo eje con $I_C = 100\\,(1 - 1/H)$: su corte de 1,2 cae en 16,7 %, dentro de la clase «buena» de Carr, y el de 1,4, en 28,6 %, dentro de la «regular».', dur: 2.2, ir: function (S, t) { D.ver(S.koc, T(t, 0, 0.6)); D.ver(S.ejeH, T(t, 0.3, 0.8)); } },
+      { texto: 'La escala del flujo, también con la razón de Hausner, corta en 1,1, 1,25 y 1,4, que son 9,1, 20,0 y 28,6 %: otras clases, con otros nombres y otros cortes.', dur: 1.8, ir: function (S, t) { D.ver(S.hay, t); } },
+      { texto: 'La caliza del caso, $I_C$ = 19,3 % y $H$ = 1,24: fluidez buena, cerca de la regular, por el índice de Carr; cohesión media y flujo medio, en el borde con el difícil, por la razón de Hausner. Las tres lecturas salen de la misma medición.', dur: 2, ir: function (S, t) { D.ver(S.caso, t); D.ver(S.marcas, t); } }
     ]
   });
 
@@ -689,7 +689,7 @@
      margen de la práctica. */
   ZB.animacion('gy', {
     vista: [0, 0, 640, 300],
-    alt: 'Gráfica doble logarítmica de la masa mínima de la muestra, relativa a la que pide el tamaño de liberación L, contra el tamaño de los fragmentos más gruesos, de L/4 a 16 L. Por debajo de L, una recta de pendiente 3; por encima, de pendiente 2,5, con la de 3 punteada como referencia. Al pasar de 4L a 8L, la masa crece 5,7 veces con el componente encerrado y 8 con el material liberado. Con la mitad del error, toda la curva sube cuatro veces. Al final, una franja de dos a tres veces el mínimo, lo que se toma en la práctica.',
+    alt: 'Gráfica doble logarítmica de la masa mínima de la muestra, relativa a la del tamaño de liberación L, frente al tamaño de los fragmentos más gruesos, de L/4 a 16 L. Por debajo de L, una recta de pendiente 3; por encima, de pendiente 2,5, con la de 3 punteada como referencia. Al pasar de 4L a 8L, la masa crece 5,7 veces con el componente encerrado y 8 con el material liberado. Con la mitad del error, toda la curva sube cuatro veces. Al final, una franja de dos a tres veces el mínimo, lo que se toma en la práctica.',
     montar: function (svg) {
       var S = {}, x0 = 90, w = 480, y0 = 30, h = 210, base = y0 + h;
       var X = function (d) { return x0 + Math.log(d / 0.25) / Math.log(64) * w; };
@@ -735,7 +735,7 @@
     pasos: [
       { texto: 'Con el material molido por debajo de su tamaño de liberación, $l$ = 1 y la masa mínima de Gy crece con $d^3$: en escala doble logarítmica, una recta de pendiente 3.', dur: 1.6, ir: function (S, t) { S.lib.dibujar(T(t, 0, 0.7)); D.ver(S.lLib, T(t, 0.5, 1)); D.ver(S.lL, T(t, 0.5, 1)); } },
       { texto: 'Por encima de $L$, el componente sigue encerrado en los fragmentos: $l = \\sqrt{L/d}$ baja con el tamaño, y la pendiente queda en 2,5. La punteada gris sería la de pendiente 3.', dur: 1.8, ir: function (S, t) { S.enc.dibujar(T(t, 0, 0.7)); S.ref.dibujar(T(t, 0.3, 0.8)); D.ver(S.lEnc, T(t, 0.5, 1)); } },
-      { texto: 'Duplicar el tamaño de los fragmentos más gruesos pide 8 veces la masa con el material liberado, de $L/4$ a $L/2$, y $2^{2,5}$ = 5,7 veces mientras el componente está encerrado, de $4L$ a $8L$.', dur: 2, ir: function (S, t) { D.ver(S.dup, t); } },
+      { texto: 'Duplicar el tamaño de los fragmentos más gruesos multiplica la masa por 8 con el material liberado, de $L/4$ a $L/2$, y por $2^{2,5}$ = 5,7 mientras el componente está encerrado, de $4L$ a $8L$.', dur: 2, ir: function (S, t) { D.ver(S.dup, t); } },
       { texto: 'Pedir la mitad del error, $\\sigma/2$, sube toda la curva cuatro veces, porque la masa va con $1/\\sigma^2$.', dur: 1.6, ir: function (S, t) { S.mitad.dibujar(T(t, 0, 0.7)); D.ver(S.lMitad, T(t, 0.5, 1)); } },
       { texto: 'La fórmula da un mínimo: en la práctica, la muestra es de dos a tres veces esa masa, porque las divisiones posteriores y el análisis suman su propia varianza.', dur: 1.6, ir: function (S, t) { S.franja.setAttribute('opacity', T(t, 0, 0.6)); D.ver(S.lPrac, T(t, 0.4, 1)); } }
     ]
@@ -800,7 +800,6 @@
   /* Reto: cuánto crece la masa de Gy con el tamaño y con el error, la masa mínima con los cuatro factores y las
      pasadas por un divisor de rifles. */
 })();
-
 /* ===== Del capítulo 6, «Tamizado y análisis granulométrico»: libro/figuras/tamizado-y-analisis-granulometrico/actividades.js ===== */
 /* Las animaciones y los retos del capítulo 6, «Tamizado y análisis granulométrico». Se escriben aquí directo
    (en bombas pasan por el taller interactivo/). Usan el motor de figuras/comun/actividades.js y las piezas de
@@ -951,11 +950,11 @@
       return S;
     },
     pasos: [
-      { texto: 'Cuatro celdas de la tela de 1 mm. Cada abertura mide $a$ = 1 mm, y el alambre, $d$ = 0,56 mm; la celda de una abertura con su alambre mide $a + d$ = 1,56 mm. Con la <a href="#eq-tam-foa">ecuación del área abierta</a>, la fracción abierta es $F_{oa} = (1/1,56)^2$ = 0,41.', dur: 1.8, ir: function (S, t) { D.ver(S.celda, T(t, 0, 0.5)); D.ver(S.lFoa, T(t, 0.5, 1)); } },
+      { texto: 'Cuatro celdas de la tela de 1 mm. Cada abertura mide $a$ = 1 mm, y el alambre, $d$ = 0,56 mm; la celda de una abertura con su alambre mide $a + d$ = 1,56 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-foa" target="_blank" rel="noopener">ecuación del área abierta</a>, la fracción abierta es $F_{oa} = (1/1,56)^2$ = 0,41.', dur: 1.8, ir: function (S, t) { D.ver(S.celda, T(t, 0, 0.5)); D.ver(S.lFoa, T(t, 0.5, 1)); } },
       { texto: 'En una pulgada, 25,4 mm, caben $25,4/1,56$ = 16 celdas: la tela tiene 16 mallas. La ASTM E11 llama n.º 18 a ese tamiz, y el número no es la malla; por eso el tamiz se nombra por su abertura.', dur: 1.8, ir: function (S, t) { D.ver(S.pulg, t); } },
       { texto: 'La serie principal de la ISO 565, la R 20/3, avanza con razón $10^{3/20}$ = 1,4125: de 0,71 a 1,00 y a 1,41 mm. El área de la abertura crece con el cuadrado, $1,4125^2$ = 1,995: se duplica de un tamiz al siguiente, como en la serie Tyler con $\\sqrt 2$.', dur: 2, ir: function (S, t) { D.ver(S.tres, t); } },
       { texto: 'Los nueve tamices del caso, de 4,00 a 0,250 mm, dibujados a la misma escala: cada uno es el de arriba entre 1,4125, redondeado a su abertura nominal.', dur: 1.8, ir: function (S, t) { D.ver(S.tres, 1 - T(t, 0, 0.3)); D.ver(S.nueve, T(t, 0.3, 1)); } },
-      { texto: 'Si hacen falta pasos más pequeños, se toman de una sola serie suplementaria. La R 40/3, con razón $10^{3/40}$ = 1,1885, mete un tamiz entre cada dos: el de 600 µm, n.º 30, va entre el de 710 y el de 500. Esa razón casi es la $\\sqrt[4]{2}$ = 1,1892 de los intermedios de Tyler.', dur: 2, ir: function (S, t) { D.ver(S.r403, t); } }
+      { texto: 'Si hacen falta pasos más pequeños, se toman de una sola serie suplementaria. La R 40/3, con razón $10^{3/40}$ = 1,1885, intercala un tamiz entre cada dos: el de 600 µm, n.º 30, va entre el de 710 y el de 500. Esa razón casi es la $\\sqrt[4]{2}$ = 1,1892 de los intermedios de Tyler.', dur: 2, ir: function (S, t) { D.ver(S.r403, t); } }
     ]
   });
 
@@ -969,12 +968,12 @@
      partícula más grande arriba y abajo. */
   ZB.animacion('carga', {
     vista: [0, 0, 640, 330],
-    alt: 'La pila de nueve tamices y el fondo, con la fracción del producto que queda en cada uno: 15,3 % en 1,40 mm, 27,7 % en 1,00 mm, 28,2 % en 710 µm, 20,6 % en 500 µm, 7,6 % en 355 µm y 0,6 % en 250 µm. Manda la clase de 710 µm: 120 cm³ de carga, 56,4 g con 0,470 g/cm³. Al lado de cada tamiz, una barra con el volumen que queda en él contra su máximo: 33,8 de 60 cm³ en el de 710 µm, 33,2 de 70 en el de 1,00 mm, 24,7 de 50 en el de 500 µm. Ninguno se pasa. La partícula más grande en el tamiz de arriba puede medir 26,4 mm; en el de 250 µm, 3,8 mm.',
+    alt: 'La pila de nueve tamices y el fondo, con la fracción del producto que queda en cada uno: 15,3 % en 1,40 mm, 27,7 % en 1,00 mm, 28,2 % en 710 µm, 20,6 % en 500 µm, 7,6 % en 355 µm y 0,6 % en 250 µm. Manda la clase de 710 µm: 120 cm³ de carga, 56,4 g con 0,470 g/cm³. Al lado de cada tamiz, una barra con el volumen que queda en él frente a su máximo: 33,8 de 60 cm³ en el de 710 µm, 33,2 de 70 en el de 1,00 mm, 24,7 de 50 en el de 500 µm. Ninguno se pasa. La partícula más grande en el tamiz de arriba puede medir 26,4 mm; en el de 250 µm, 3,8 mm.',
     montar: function (svg) {
       var S = {}, y0 = 70, h = 22, xp = 132;
       D.t(svg, 70, y0 - 12, 'Tamiz (mm)', { tam: 12.5, peso: 700, ancla: 'middle' });
       D.t(svg, 236, y0 - 12, '% del producto', { tam: 12.5, peso: 700, ancla: 'middle' });
-      S.cab2 = oculto(svg, 330, y0 - 12, 'volumen que queda contra el máximo (cm³)', { tam: 12.5, peso: 700 });
+      S.cab2 = oculto(svg, 330, y0 - 12, 'volumen que queda frente al máximo (cm³)', { tam: 12.5, peso: 700 });
       S.fila = [];
       SERIE.forEach(function (t, i) {
         var y = y0 + i * h;
@@ -1007,7 +1006,7 @@
       return S;
     },
     pasos: [
-      { texto: 'La pila de la <a href="#tbl-tam-serie">tabla de los nueve tamices</a> con la fracción del producto que queda en cada tamiz. Las dos clases más pesadas quedan sobre los tamices de 710 µm y de 1,00 mm, con 28,2 y 27,7 % de la masa.', dur: 1.8, ir: function (S, t) { S.fila.forEach(function (f, i) { D.ver(f.fw, T(t, 0.06 * i, 0.06 * i + 0.4)); }); D.ver(S.fondo, T(t, 0.6, 1)); } },
+      { texto: 'La pila de la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#tbl-tam-serie" target="_blank" rel="noopener">tabla de los nueve tamices</a> con la fracción del producto que queda en cada tamiz. Las dos clases más pesadas quedan sobre los tamices de 710 µm y de 1,00 mm, con 28,2 y 27,7 % de la masa.', dur: 1.8, ir: function (S, t) { S.fila.forEach(function (f, i) { D.ver(f.fw, T(t, 0.06 * i, 0.06 * i + 0.4)); }); D.ver(S.fondo, T(t, 0.6, 1)); } },
       { texto: 'Manda la clase de 710 µm, por poco: para ese tamiz la norma recomienda una carga de 120 cm³, y la masa sale de la densidad a granel, $m = V\\rho_b = 120 \\times 0,470$ = 56,4 g.', dur: 1.8, ir: function (S, t) { D.ver(S.dom, T(t, 0, 0.4)); D.ver(S.carga, T(t, 0.4, 1)); } },
       { texto: 'Lo que queda en cada tamiz ocupa su fracción de la carga dividida por la densidad a granel: en el de 710 µm, $0,282 \\times 56,4/0,470$ = 33,8 cm³. La línea punteada de cada barra es el retenido máximo, la mitad de la carga recomendada para ese tamiz.', dur: 2.4, ir: function (S, t) { D.ver(S.cab2, T(t, 0, 0.2)); S.fila.forEach(function (f, i) { D.ver(f.g, T(t, 0.05 + 0.05 * i, 0.25 + 0.05 * i)); f.bv.largo(f.f * T(t, 0.3 + 0.05 * i, 0.75 + 0.03 * i)); }); } },
       { texto: 'Ninguno se pasa: el más lleno, el de 710 µm, llega a 33,8 de sus 60 cm³, y el de 1,00 mm a 33,2 de 70. Si mandara el de 1,00 mm, la carga sería de $140 \\times 0,470$ = 65,8 g: la tabla da solo un punto de partida.', dur: 1.6, ir: function (S, t) { S.fila.forEach(function (f, i) { if (i === 4 || i === 5) f.lv.setAttribute('font-weight', t > 0.3 ? 700 : 500); }); } },
@@ -1018,7 +1017,7 @@
   /* Reto: la carga de una pila, la partícula más grande y la pérdida de masa con tres reglas. */
   var ISO_SIN_250 = SERIE.slice(0, 8);
 
-  /* ================= 6.4 Por qué una partícula tarda en pasar ================= */
+  /* ================= 6.4 El tiempo de paso por el tamiz ================= */
 
   /* Cabe, pero casi nunca pasa: la celda de la tela de 1 mm de la figura de la abertura y el cuadrado en que tiene
      que caer el centro de la partícula, que se encoge para 0,6, 0,9 y 0,99 mm; la probabilidad de paso de la
@@ -1065,7 +1064,7 @@
     },
     pasos: [
       { texto: 'Una celda de la tela de 1 mm, con alambre de 0,56 mm: la celda mide $a + d$ = 1,56 mm de lado, y la abertura es $F_{oa} = (1/1,56)^2$ = 0,411 de su área. Una partícula muy pequeña pasa en casi cualquier intento que caiga sobre la abertura.', dur: 1.6, ir: function (S, t) { D.ver(S.lF, t); } },
-      { texto: 'Una partícula de 0,6 mm pasa sin tocar el alambre si su centro cae a más de 0,3 mm de cada borde: en el cuadrado de lado $a - x$ = 0,4 mm. Con la <a href="#eq-tam-p">ecuación de la probabilidad de paso</a>, $p = 0,411 \\times (1 - 0,6)^2$ = 0,066.', dur: 2, ir: function (S, t) {
+      { texto: 'Una partícula de 0,6 mm pasa sin tocar el alambre si su centro cae a más de 0,3 mm de cada borde: en el cuadrado de lado $a - x$ = 0,4 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-p" target="_blank" rel="noopener">ecuación de la probabilidad de paso</a>, $p = 0,411 \\times (1 - 0,6)^2$ = 0,066.', dur: 2, ir: function (S, t) {
         S.ponerX(0.6); [S.cuad, S.part, S.cen].forEach(function (e) { D.ver(e, T(t, 0, 0.5)); });
         D.ver(S.fil[0].g, T(t, 0.5, 1)); D.ver(S.lP, T(t, 0.6, 1));
       } },
@@ -1080,7 +1079,7 @@
   var FOA5 = foa(0.5, 0.315), KMIN = 2.5 * 60 * 0.7 * FOA5;     // por minuto, sin el (1 − x/a)²
   ZB.animacion('cercanas', {
     vista: [0, 0, 640, 300],
-    alt: 'Gráfica de la fracción que sigue sobre el tamiz de 500 µm contra el tiempo, de 0 a 20 minutos, para cuatro tamaños. Con x/a = 0,5 no queda nada al minuto; con 0,8 queda 21 % al minuto y casi nada a los 4; con 0,9 queda 67 % al minuto y 2 % a los 10; con 0,95 queda 37 % a los 10 minutos y 14 % a los 20. Las cercanas a la abertura son las que todavía pasan cuando el resto ya pasó.',
+    alt: 'Gráfica de la fracción que sigue sobre el tamiz de 500 µm en función del tiempo, de 0 a 20 minutos, para cuatro tamaños. Con x/a = 0,5 no queda nada al minuto; con 0,8 queda 21 % al minuto y casi nada a los 4; con 0,9 queda 67 % al minuto y 2 % a los 10; con 0,95 queda 37 % a los 10 minutos y 14 % a los 20. Las cercanas a la abertura son las que todavía pasan cuando el resto ya pasó.',
     montar: function (svg) {
       var S = {};
       var E = D.ejes(svg, { x: 64, y: 50, w: 360, h: 200, xmin: 0, xmax: 20, ymin: 0, ymax: 1, xt: [0, 5, 10, 15, 20], yt: [0, 0.5, 1], dy: 1, xr: 't (min)', yr: 'm/m_0, lo que sigue sobre la malla' });
@@ -1108,7 +1107,7 @@
       return S;
     },
     pasos: [
-      { texto: 'Con la <a href="#eq-tam-intentos">ecuación de los intentos</a>, lo que sigue sobre el tamiz de 500 µm cae como $\\exp[-\\nu\\,\\varphi\\,F_{oa}(1 - x/a)^2\\,t]$. En el ensayo, $\\nu$ = 2,5 por segundo, casi el 70 % de las partículas toca la malla y $F_{oa}$ = 0,376: sin el último factor, 39,5 por minuto.', dur: 1.8, ir: function (S, t) {} },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-intentos" target="_blank" rel="noopener">ecuación de los intentos</a>, lo que sigue sobre el tamiz de 500 µm cae como $\\exp[-\\nu\\,\\varphi\\,F_{oa}(1 - x/a)^2\\,t]$. En el ensayo, $\\nu$ = 2,5 por segundo, casi el 70 % de las partículas toca la malla y $F_{oa}$ = 0,376: sin el último factor, 39,5 por minuto.', dur: 1.8, ir: function (S, t) {} },
       { texto: 'Con $x/a$ = 0,5, el exponente es $39,5 \\times 0,25$ = 9,9 por minuto: en un minuto queda $e^{-9,9}$, nada. Las partículas mucho menores que la abertura salen en el primer minuto.', dur: 1.6, ir: function (S, t) { S.c[0].dibujar(T(t, 0, 0.8)); D.ver(S.ley[0], T(t, 0.5, 1)); } },
       { texto: 'Con 0,8, el exponente es $39,5 \\times 0,04$ = 1,58 por minuto: queda el 21 % al minuto y casi nada a los 4.', dur: 1.6, ir: function (S, t) { S.c[1].dibujar(T(t, 0, 0.8)); D.ver(S.ley[1], T(t, 0.5, 1)); } },
       { texto: 'Con 0,9, 0,40 por minuto: queda el 67 % al minuto y todavía el 2 % a los 10. Estas son las que salen poco a poco.', dur: 1.8, ir: function (S, t) { S.c[2].dibujar(T(t, 0, 0.8)); D.ver(S.ley[2], T(t, 0.5, 1)); } },
@@ -1157,7 +1156,7 @@
       // las cuentas de abajo, un juego por paso
       S.fr = franja(svg, [
         null,
-        ['Piso de 2,00 mm: X_F = 0,119, X_O = 0,707, X_U = 0', 'E_O = 1,00 y E_U = 0,94, pero su rechazo tiene solo 71 % de gruesos'],
+        ['Piso de 2,00 mm: R_F = 0,119, R_O = 0,707, R_U = 0', 'E_O = 1,00 y E_U = 0,94, pero su rechazo tiene solo 71 % de gruesos'],
         [MD + '_O/' + MD + '_F = (0,8574 − 0)/(0,9183 − 0) = 0,9337', MD + '_O = 0,9337 × 831,6 = 776,5 kg/h;  ' + MD + '_U = 831,6 − 776,5 = 55,1 kg/h'],
         ['E_O = 0,9337 × 0,9183/0,8574 = 1,000', 'E_U = (1 − 0,9337)/(1 − 0,8574) = 0,465;  E = 1,000 × 0,465 = 0,465'],
         ['168,4 + 776,5 + 55,1 = 1000 kg/h', 'el producto lleva 1 − 0,9183 = 8,2 % de finos, y cumple']
@@ -1165,11 +1164,11 @@
       return S;
     },
     pasos: [
-      { texto: 'La criba de dos pisos de la <a href="#fig-tam-circuito">figura del circuito</a>: una alimentación, 1000 kg/h del secador, y tres salidas. El rechazo del piso de 2,00 mm va al triturador; el del piso de 0,500 mm es el producto, y su cernido son los finos que vuelven al aglomerador.', dur: 1.6, ir: function (S, t) { D.ver(S.fF, t); } },
+      { texto: 'La criba de dos pisos de la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#fig-tam-circuito" target="_blank" rel="noopener">figura del circuito</a>: una alimentación, 1000 kg/h del secador, y tres salidas. El rechazo del piso de 2,00 mm va al triturador; el del piso de 0,500 mm es el producto, y su cernido son los finos que vuelven al aglomerador.', dur: 1.6, ir: function (S, t) { D.ver(S.fF, t); } },
       { texto: 'El piso de 2,00 mm manda 168,4 kg/h al triturador y deja pasar 831,6. Con 11,9 % de gruesos en la alimentación, recupera el 100 % de los gruesos y el 94 % de los finos, pero su rechazo tiene solo 71 % de gruesos: casi un tercio de lo que va al triturador es producto bueno.', dur: 2.2, ir: function (S, t) { S.fr(1, T(t, 0, 0.4)); D.ver(S.u1, T(t, 0.2, 0.6)); D.ver(S.fO1, T(t, 0.4, 0.8)); } },
-      { texto: 'El piso de 0,500 mm, con los análisis del <a href="#exm-tam-balance">ejemplo del piso fino</a>: con la <a href="#eq-tam-of">ecuación de la palanca</a>, la alimentación queda entre los dos productos, como en una palanca. Sale el 93,37 % como producto, 776,5 kg/h, y 55,1 kg/h de finos.', dur: 2.2, ir: function (S, t) { S.fr(2, T(t, 0, 0.4)); D.ver(S.fP, T(t, 0.4, 0.8)); D.ver(S.fU, T(t, 0.6, 1)); } },
-      { texto: 'Con la <a href="#eq-tam-rec">ecuación de las recuperaciones</a>, todo lo mayor que 500 µm sale en el producto, $E_O$ = 1,000, y el piso deja pasar solo el 46,5 % de los finos que recibe. Como el cernido no lleva gruesos, la combinada es igual a la de Taggart.', dur: 2, ir: function (S, t) { S.fr(3, T(t, 0, 0.4)); } },
-      { texto: 'Los tres flujos suman lo que entra: 168,4 + 776,5 + 55,1 = 1000 kg/h. El producto lleva 8,2 % de finos y cumple, aunque poco mérito tiene la criba: la especificación admite 10 %.', dur: 1.8, ir: function (S, t) { S.fr(4, T(t, 0, 0.4)); } }
+      { texto: 'El piso de 0,500 mm, con los análisis del <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#exm-tam-balance" target="_blank" rel="noopener">ejemplo del piso fino</a>: con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-of" target="_blank" rel="noopener">ecuación de la palanca</a>, la alimentación queda entre los dos productos, como en una palanca. Sale el 93,37 % como producto, 776,5 kg/h, y 55,1 kg/h de finos.', dur: 2.2, ir: function (S, t) { S.fr(2, T(t, 0, 0.4)); D.ver(S.fP, T(t, 0.4, 0.8)); D.ver(S.fU, T(t, 0.6, 1)); } },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-rec" target="_blank" rel="noopener">ecuación de las recuperaciones</a>, todo lo mayor que 500 µm sale en el producto, $E_O$ = 1,000, y el piso deja pasar solo el 46,5 % de los finos que recibe. Como el cernido no lleva gruesos, la combinada es igual a la de Taggart.', dur: 2, ir: function (S, t) { S.fr(3, T(t, 0, 0.4)); } },
+      { texto: 'Los tres flujos suman lo que entra: 168,4 + 776,5 + 55,1 = 1000 kg/h. El producto lleva 8,2 % de finos y cumple, aunque la criba tiene poco mérito: la especificación admite 10 %.', dur: 1.8, ir: function (S, t) { S.fr(4, T(t, 0, 0.4)); } }
     ]
   });
 
@@ -1224,10 +1223,10 @@
       return S;
     },
     pasos: [
-      { texto: 'Cada clase de la <a href="#tbl-tam-reparto">tabla del reparto</a> da su propio reparto con la <a href="#eq-tam-of">ecuación de la palanca</a>: $(f_k - u_k)/(o_k - u_k)$. Siete de las ocho caen entre 0,925 y 0,941; la de 2,00 a 2,80 mm da 1,000, pero con 0,1 % en dos corrientes no dice nada.', dur: 2, ir: function (S, t) { S.pt.forEach(function (p, i) { D.ver(p, T(t, 0.08 * i, 0.08 * i + 0.3)); }); } },
-      { texto: 'En la <a href="#eq-tam-reparto">ecuación del reparto</a>, cada clase pesa con $(o_k - u_k)^2$: pesan más las que la criba cambia más. Las dos clases justo bajo la abertura, que van casi todas al cernido, pesan más que las cuatro de arriba juntas.', dur: 2, ir: function (S, t) { D.ver(S.peso, t); } },
+      { texto: 'Cada clase de la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#tbl-tam-reparto" target="_blank" rel="noopener">tabla del reparto</a> da su propio reparto con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-of" target="_blank" rel="noopener">ecuación de la palanca</a>: $(f_k - u_k)/(o_k - u_k)$. Siete de las ocho caen entre 0,925 y 0,941; la de 2,00 a 2,80 mm da 1,000, pero con 0,1 % en dos corrientes no dice nada.', dur: 2, ir: function (S, t) { S.pt.forEach(function (p, i) { D.ver(p, T(t, 0.08 * i, 0.08 * i + 0.3)); }); } },
+      { texto: 'En la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-reparto" target="_blank" rel="noopener">ecuación del reparto</a>, cada clase pesa con $(o_k - u_k)^2$: pesan más las que la criba cambia más. Las dos clases justo bajo la abertura, que van casi todas al cernido, pesan más que las cuatro de arriba juntas.', dur: 2, ir: function (S, t) { D.ver(S.peso, t); } },
       { texto: 'Con las ocho juntas, en puntos porcentuales, el estimado es $5320,1/5693,8$ = 0,9344, y el producto, $0,9344 \\times 831,6$ = 777,0 kg/h.', dur: 1.8, ir: function (S, t) { D.ver(S.recta, T(t, 0, 0.5)); D.ver(S.suma, T(t, 0.3, 1)); } },
-      { texto: 'El estimado no pone de acuerdo los análisis. En la clase de 0,355 a 0,500 mm el residuo es $r_k = 8,5 - 0,9344 \\times 5,9 - 0,0656 \\times 50,2$ = −0,31, y con la <a href="#eq-tam-reconciliar">ecuación de la reconciliación</a>, $\\delta_k = -0,31/1,877$ = −0,16.', dur: 2.2, ir: function (S, t) { D.ver(S.res, t); } },
+      { texto: 'Con el estimado, los análisis siguen sin concordar entre sí. En la clase de 0,355 a 0,500 mm el residuo es $r_k = 8,5 - 0,9344 \\times 5,9 - 0,0656 \\times 50,2$ = −0,31, y con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-reconciliar" target="_blank" rel="noopener">ecuación de la reconciliación</a>, $\\delta_k = -0,31/1,877$ = −0,16.', dur: 2.2, ir: function (S, t) { D.ver(S.res, t); } },
       { texto: 'La alimentación sube 0,16 puntos, a 8,66 %; el producto baja $0,9344 \\times 0,16$ = 0,15, a 5,75 %, y el cernido casi no se mueve. Así el balance de la clase cierra, y la corrección más grande cae en la clase crítica.', dur: 1.8, ir: function (S, t) { D.ver(S.rec, t); } }
     ]
   });
@@ -1300,24 +1299,24 @@
       return S;
     },
     pasos: [
-      { texto: 'Con la <a href="#eq-tam-t">definición de la curva de partición</a> en su forma de diferencias, cada clase de la <a href="#tbl-tam-particion">tabla de la partición</a> da un escalón: lo que sale en el producto dividido por lo que trae la alimentación. Las cuatro clases de 0,500 a 2,00 mm salen enteras en el producto: $T$ = 1,000.', dur: 1.8, ir: function (S, t) { for (var i = 0; i < 4; i++) D.ver(S.esc[i], T(t, 0.1 * i, 0.1 * i + 0.4)); D.ver(S.l1, T(t, 0.5, 1)); } },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-t" target="_blank" rel="noopener">definición de la curva de partición</a> en su forma de diferencias, cada clase de la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#tbl-tam-particion" target="_blank" rel="noopener">tabla de la partición</a> da un escalón: lo que sale en el producto dividido por lo que trae la alimentación. Las cuatro clases de 0,500 a 2,00 mm salen enteras en el producto: $T$ = 1,000.', dur: 1.8, ir: function (S, t) { for (var i = 0; i < 4; i++) D.ver(S.esc[i], T(t, 0.1 * i, 0.1 * i + 0.4)); D.ver(S.l1, T(t, 0.5, 1)); } },
       { texto: 'La clase de 0,355 a 0,500 mm deja 58,8 de sus 79,7 kg/h en el producto: $T$ = 0,737. Tres cuartas partes de los aglomerados que no deberían estar en el producto se quedan en él.', dur: 1.8, ir: function (S, t) { D.ver(S.esc[4], T(t, 0, 0.5)); D.ver(S.l2, T(t, 0.4, 1)); } },
       { texto: 'Más abajo, $4,4/29,7$ = 0,149 y $0,3/9,1$ = 0,029. Los escalones son promedios sobre cada clase; la curva del modelo, en negro, pasa por ellos y sube en forma de S.', dur: 2, ir: function (S, t) { D.ver(S.esc[5], T(t, 0, 0.3)); D.ver(S.esc[6], T(t, 0.15, 0.45)); D.ver(S.l3, T(t, 0.2, 0.5)); S.cb.dibujar(T(t, 0.45, 1)); } },
-      { texto: 'El corte es el tamaño que sale mitad y mitad: $x_{50}$ = 0,391 mm, bajo la abertura de 0,500 mm, la línea punteada vertical.', dur: 1.6, ir: function (S, t) { D.ver(S.x50, T(t, 0, 0.6)); D.ver(S.l4, T(t, 0.4, 1)); } },
-      { texto: 'La curva vale 25 % en 0,345 mm y 75 % en 0,430 mm. Con la <a href="#eq-tam-kappa">definición de la nitidez</a>, la nitidez es $\\kappa = 0,345/0,430$ = 0,80, y la imperfección, $I = (0,430 - 0,345)/(2 \\times 0,391)$ = 0,11.', dur: 2, ir: function (S, t) { D.ver(S.x2575, T(t, 0, 0.6)); D.ver(S.l5, T(t, 0.4, 1)); } },
-      { texto: 'En los finos la curva no baja a cero: se queda en el corto circuito, $\\tau$ = 0,02. Son los finos pegados a los aglomerados, que llegan al rechazo sin clasificarse.', dur: 1.6, ir: function (S, t) { D.ver(S.tau, t); } },
+      { texto: 'El corte es el tamaño del que sale la mitad por cada lado: $x_{50}$ = 0,391 mm, bajo la abertura de 0,500 mm, la línea punteada vertical.', dur: 1.6, ir: function (S, t) { D.ver(S.x50, T(t, 0, 0.6)); D.ver(S.l4, T(t, 0.4, 1)); } },
+      { texto: 'La curva vale 25 % en 0,345 mm y 75 % en 0,430 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-kappa" target="_blank" rel="noopener">definición de la nitidez</a>, la nitidez es $\\kappa = 0,345/0,430$ = 0,80, y la imperfección, $I = (0,430 - 0,345)/(2 \\times 0,391)$ = 0,11.', dur: 2, ir: function (S, t) { D.ver(S.x2575, T(t, 0, 0.6)); D.ver(S.l5, T(t, 0.4, 1)); } },
+      { texto: 'En los finos la curva no baja a cero: se queda en el cortocircuito, $\\tau$ = 0,02. Son los finos pegados a los aglomerados, que llegan al rechazo sin clasificarse.', dur: 1.6, ir: function (S, t) { D.ver(S.tau, t); } },
       { texto: 'Con el doble de alimentación, la curva punteada se corre hacia los finos y se tiende: corta en 0,345 mm, con nitidez 0,70, y el producto llega a 10,0 % de finos.', dur: 1.8, ir: function (S, t) { S.cd.dibujar(T(t, 0, 0.6)); D.ver(S.l7, T(t, 0.4, 1)); } }
     ]
   });
 
-  /* Treinta y nueve intentos contra mil: la misma partícula de 0,9 veces la abertura del piso fino, en la criba
-     (15 sacudidas por segundo, 9,6 s, la cuarta parte del lecho sobre la malla, 0,27) y en el tamiz de ensayo (2,5 por segundo, 600 s, φ cerca de
+  /* Los intentos en la criba y en el ensayo: la misma partícula de 0,9 veces la abertura del piso fino, en la criba
+     (15 sacudidas por segundo, 9,6 s, el 27 % del lecho a la entrada del piso) y en el tamiz de ensayo (2,5 por segundo, 600 s, φ cerca de
      0,7), con el doble de alimentación (el lecho a la descarga de 1,75 a 3,6 mm, la mitad de los intentos) y el
      largo que haría falta. */
   var P9 = FOA5 * 0.01;
   ZB.animacion('intentos', {
     vista: [0, 0, 640, 306],
-    alt: 'Arriba, la probabilidad de paso de una partícula de 0,9 veces la abertura del piso fino: 0,0038. A la izquierda, la criba: 15 sacudidas por segundo durante 9,6 s, con la cuarta parte del lecho sobre la malla, dan unos 39 intentos, y pasa el 14 %. A la derecha, el tamiz de ensayo: 2,5 por segundo durante 600 s con el 70 % sobre la malla, unos 1000 intentos, y pasa el 98 %. Con el doble de alimentación, la criba da unos 19 intentos y pasa el 7 %. Abajo, a escala, los 2,4 m de la criba, los 8 m de la criba más larga y los 30 a 60 m que harían falta.',
+    alt: 'Arriba, la probabilidad de paso de una partícula de 0,9 veces la abertura del piso fino: 0,0038. A la izquierda, la criba: 15 sacudidas por segundo durante 9,6 s, con el 27 % del lecho sobre la malla, dan unos 39 intentos, y pasa el 14 %. A la derecha, el tamiz de ensayo: 2,5 por segundo durante 600 s con el 70 % sobre la malla, unos 1000 intentos, y pasa el 98 %. Con el doble de alimentación, la criba da unos 19 intentos y pasa el 7 %. Abajo, a escala, los 2,4 m de la criba, los 8 m de la criba más larga y los 30 a 60 m que harían falta.',
     montar: function (svg) {
       var S = {};
       D.t(svg, 20, 28, 'p = F_{oa} (1 − x/a)^2 = 0,376 × 0,01 = 0,0038, con x = 0,9 a', { tam: 13.5, peso: 700 });
@@ -1363,11 +1362,11 @@
       return S;
     },
     pasos: [
-      { texto: 'Una partícula de 0,9 veces la abertura del piso fino tiene, con la <a href="#eq-tam-p">ecuación de la probabilidad de paso</a>, una probabilidad de paso de $0,376 \\times 0,01$ = 0,0038 en cada intento. Cuántos intentos tiene decide si pasa.', dur: 1.4, ir: function (S, t) {} },
-      { texto: 'En la criba, la malla vibra 15 veces por segundo y el café tarda $2,4/0,25$ = 9,6 s en recorrerla; solo la cuarta parte del lecho, 0,27, toca la malla. Son unos 39 intentos, y pasa $1 - e^{-39 \\times 0,0038}$ = 14 % de esas partículas.', dur: 2.4, ir: function (S, t) { D.ver(S.criba, T(t, 0, 0.4)); S.bc.largo(0.135 * T(t, 0.5, 0.9)); D.ver(S.lc, T(t, 0.7, 1)); } },
-      { texto: 'En el tamiz de ensayo, a 2,5 encuentros por segundo durante 10 minutos y con casi el 70 % de las partículas sobre la malla, son $2,5 \\times 600 \\times 0,7$ = 1050, unos 1000 intentos, y pasa el 98 %. La criba y el ensayo no ven la misma partición.', dur: 2.2, ir: function (S, t) { D.ver(S.tamiz, T(t, 0, 0.4)); S.bt.largo(0.981 * T(t, 0.4, 0.9)); D.ver(S.lt, T(t, 0.7, 1)); } },
+      { texto: 'Una partícula de 0,9 veces la abertura del piso fino tiene, con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-p" target="_blank" rel="noopener">ecuación de la probabilidad de paso</a>, una probabilidad de paso de $0,376 \\times 0,01$ = 0,0038 en cada intento. Cuántos intentos tiene decide si pasa.', dur: 1.4, ir: function (S, t) {} },
+      { texto: 'En la criba, la malla vibra 15 veces por segundo y el café tarda $2,4/0,25$ = 9,6 s en recorrerla; solo el 27 % del lecho a la entrada del piso toca la malla. Son unos 39 intentos, y pasa $1 - e^{-39 \\times 0,0038}$ = 14 % de esas partículas.', dur: 2.4, ir: function (S, t) { D.ver(S.criba, T(t, 0, 0.4)); S.bc.largo(0.135 * T(t, 0.5, 0.9)); D.ver(S.lc, T(t, 0.7, 1)); } },
+      { texto: 'En el tamiz de ensayo, a 2,5 encuentros por segundo durante 10 minutos y con casi el 70 % de las partículas sobre la malla, son $2,5 \\times 600 \\times 0,7$ = 1050, unos 1000 intentos, y pasa el 98 %. La criba y el ensayo no dan la misma partición.', dur: 2.2, ir: function (S, t) { D.ver(S.tamiz, T(t, 0, 0.4)); S.bt.largo(0.981 * T(t, 0.4, 0.9)); D.ver(S.lt, T(t, 0.7, 1)); } },
       { texto: 'Con el doble de alimentación, el lecho a la descarga pasa de 1,75 a 3,6 mm y la fracción que toca la malla cae a la mitad: unos 19 intentos, y pasa el 7 %. Por eso el corte baja y el producto se llena de finos.', dur: 2.2, ir: function (S, t) { D.ver(S.doble, T(t, 0, 0.5)); S.bc.largo(L(0.135, 0.070, T(t, 0.3, 0.8))); D.ver(S.lc, 1 - T(t, 0.3, 0.6)); D.ver(S.ld, T(t, 0.6, 1)); } },
-      { texto: 'Visto al revés, la separación que un tamiz de laboratorio logra en 1 a 3 minutos pediría una criba de 30 a 60 m de largo, y la más larga que se fabrica mide 8 m. El corte de una criba siempre queda bajo sus aberturas más grandes.', dur: 1.8, ir: function (S, t) { D.ver(S.largo, t); } }
+      { texto: 'Visto al revés, la separación que un tamiz de laboratorio logra en 1 a 3 minutos necesitaría una criba de 30 a 60 m de largo, y la más larga que se fabrica mide 8 m. El corte de una criba siempre queda bajo sus aberturas más grandes.', dur: 1.8, ir: function (S, t) { D.ver(S.largo, t); } }
     ]
   });
 
@@ -1375,7 +1374,7 @@
 
   /* ================= 6.7 Cribas en la planta ================= */
 
-  /* El lecho que se engruesa sobre el piso fino: la ecuación de Metso con el rechazo de 776,5 kg/h y de 1583 kg/h,
+  /* El lecho que se engruesa sobre el piso fino: la ecuación del lecho con el rechazo de 776,5 kg/h y de 1583 kg/h,
      las reglas de 2, 3 y 5 veces la abertura a la descarga y la capa de una abertura que toca la malla. */
   ZB.animacion('lecho', {
     vista: [0, 0, 640, 300],
@@ -1385,7 +1384,7 @@
       S.fr = franja(svg, [
         ['Piso fino: 1,2 × 2,4 m; el café avanza a 0,25 m/s', 'recibe 831,6 kg/h y descarga 776,5 kg/h de producto'],
         ['Q = 776,5/470 = 1,652 m³/h', 'h_b = 1,652/[3,6 × 0,25 × (1,2 − 0,15)] = 1,75 mm'],
-        ['h_b/a = 1,75/0,500 = 3,5', 'entre 2 y 5 de Metso; apenas sobre las 3 de un material liviano'],
+        ['h_b/a = 1,75/0,500 = 3,5', 'entre 2 y 5; apenas sobre las 3 de un material liviano'],
         ['con 2000 kg/h: Q = 1583/470 = 3,368 m³/h', 'h_b = 3,368/0,945 = 3,6 mm: 7,1 veces la abertura'],
         ['la capa que toca la malla sigue de 0,5 mm', 'φ = 0,5/3,6 = 0,14, la mitad: el rechazo fija el ancho']
       ], 20, 26);
@@ -1423,8 +1422,8 @@
     },
     pasos: [
       { texto: 'El piso fino de la criba del caso, visto de lado y con el lecho a escala vertical: recibe 831,6 kg/h, el café avanza a 0,25 m/s y descarga 776,5 kg/h de producto, que es su rechazo.', dur: 1.6, ir: function (S, t) { S.fr(0, T(t, 0, 0.5)); } },
-      { texto: 'Con la <a href="#eq-tam-lecho">ecuación del lecho</a> y el caudal del rechazo, $Q = 776,5/470$ = 1,652 m³/h y $h_b = 1,652/[3,6 \\times 0,25 \\times (1,2 - 0,15)]$ = 1,75 mm a la descarga; a la entrada, con 831,6 kg/h, 1,87 mm.', dur: 2, ir: function (S, t) { S.fr(1, T(t, 0, 0.4)); D.ver(S.cifras, T(t, 0.4, 1)); } },
-      { texto: 'A la descarga, el lecho no debe pasar de 3 a 5 veces la abertura ni bajar de 2, y un material liviano se queda en 3. Con 1,75 mm son 3,5 veces: dentro de la regla de Metso, apenas por encima de las 3 veces de un material liviano.', dur: 2, ir: function (S, t) { S.fr(2, T(t, 0, 0.4)); D.ver(S.reglas, T(t, 0.3, 1)); } },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-lecho" target="_blank" rel="noopener">ecuación del lecho</a> y el caudal del rechazo, $Q = 776,5/470$ = 1,652 m³/h y $h_b = 1,652/[3,6 \\times 0,25 \\times (1,2 - 0,15)]$ = 1,75 mm a la descarga; a la entrada, con 831,6 kg/h, 1,87 mm.', dur: 2, ir: function (S, t) { S.fr(1, T(t, 0, 0.4)); D.ver(S.cifras, T(t, 0.4, 1)); } },
+      { texto: 'A la descarga, el lecho no debe pasar de 3 a 5 veces la abertura ni bajar de 2, y para un material liviano el límite es 3. Con 1,75 mm son 3,5 veces: dentro de la regla, apenas por encima de las 3 veces de un material liviano.', dur: 2, ir: function (S, t) { S.fr(2, T(t, 0, 0.4)); D.ver(S.reglas, T(t, 0.3, 1)); } },
       { texto: 'Con 2000 kg/h el rechazo es de 1583 kg/h: $Q$ = 3,368 m³/h y $h_b$ = 3,6 mm a la descarga, 7,1 veces la abertura, fuera de todas las reglas.', dur: 2, ir: function (S, t) {
         S.fr(3, T(t, 0, 0.4)); var u = T(t, 0.2, 0.8);
         S.l2.setAttribute('opacity', u); S.borde1.setAttribute('opacity', u); D.ver(S.cifras, 1 - u); D.ver(S.cifras2, T(t, 0.6, 1));
@@ -1433,12 +1432,12 @@
     ]
   });
 
-  /* El método de Metso, factor por factor, con los números del ejemplo del área: la capacidad básica llevada a
+  /* El método del área (Metso), factor por factor, con los números del ejemplo del área: la capacidad básica llevada a
      0,500 mm, los seis factores que no valen 1, el área que pide y la del piso. */
-  var MET = [['q_b en 1 mm, de la tabla de Metso', 6.7], ['× 0,5^{0,6}: q_b en 0,500 mm', 4.4], ['× k_B = 0,59: 85,7 % de rechazo', 2.596], ['× k_C = 0,41: 1,1 % bajo a/2', 1.0644], ['× k_D = 0,9: el segundo piso', 0.958], ['× k_F = 0,52: sólido de 1,4 t/m³', 0.4981], ['× k_G = 0,75: 37,6 % abierta', 0.3736], ['× k_K = 0,9: horizontal, lineal', 0.3362]];
+  var MET = [['q_b en 1 mm, de la tabla', 6.7], ['× 0,5^{0,6}: q_b en 0,500 mm', 4.4], ['× k_B = 0,59: 85,7 % de rechazo', 2.596], ['× k_C = 0,41: 1,1 % bajo a/2', 1.0644], ['× k_D = 0,9: el segundo piso', 0.958], ['× k_F = 0,52: sólido de 1,4 t/m³', 0.4981], ['× k_G = 0,75: 37,6 % abierta', 0.3736], ['× k_K = 0,9: horizontal, lineal', 0.3362]];
   ZB.animacion('metso', {
     vista: [0, 0, 640, 330],
-    alt: 'Barras horizontales de la capacidad del piso fino, en t/(h·m²): 6,7 en 1 mm, 4,4 llevada a 0,500 mm con la potencia 0,6, y después multiplicada por cada factor que no vale 1: 2,60 con k_B, 1,06 con k_C, 0,96 con k_D, 0,50 con k_F, 0,37 con k_G y 0,34 con k_K. Abajo, el área que pide, 0,35 m² a 1000 kg/h y 0,70 m² a 2000, dibujada contra los 2,88 m² del piso de 1,2 × 2,4 m.',
+    alt: 'Barras horizontales de la capacidad del piso fino, en t/(h·m²): 6,7 en 1 mm, 4,4 llevada a 0,500 mm con la potencia 0,6, y después multiplicada por cada factor que no vale 1: 2,60 con k_B, 1,06 con k_C, 0,96 con k_D, 0,50 con k_F, 0,37 con k_G y 0,34 con k_K. Abajo, el área necesaria, 0,35 m² a 1000 kg/h y 0,70 m² a 2000, dibujada frente a los 2,88 m² del piso de 1,2 × 2,4 m.',
     montar: function (svg) {
       var S = {}, xb = 236, sc = 300 / 6.7, y0 = 36, h = 22;
       D.t(svg, 20, 22, 'Capacidad específica, t/(h·m²) de finos', { tam: 12.5, peso: 700 });
@@ -1463,18 +1462,18 @@
       return S;
     },
     pasos: [
-      { texto: 'La capacidad básica de Metso es de 6,7 t/(h·m²) en una separación de 1 mm, y su curva no baja de 0,87 mm. La potencia 0,6 de McCabe la lleva a 0,500 mm: $6,7 \\times 0,5^{0,6}$ = 4,4.', dur: 1.8, ir: function (S, t) { for (var i = 0; i < 2; i++) { D.ver(S.f[i].g, T(t, 0.3 * i, 0.3 * i + 0.3)); S.f[i].b.largo(T(t, 0.3 * i + 0.1, 0.3 * i + 0.5)); } } },
+      { texto: 'La capacidad básica es de 6,7 t/(h·m²) en una separación de 1 mm, y su curva no baja de 0,87 mm. La potencia 0,6 de la abertura la lleva a 0,500 mm: $6,7 \\times 0,5^{0,6}$ = 4,4.', dur: 1.8, ir: function (S, t) { for (var i = 0; i < 2; i++) { D.ver(S.f[i].g, T(t, 0.3 * i, 0.3 * i + 0.3)); S.f[i].b.largo(T(t, 0.3 * i + 0.1, 0.3 * i + 0.5)); } } },
       { texto: 'Los dos factores que más pesan en este piso: casi toda la alimentación es rechazo, 85,7 %, y $k_B$ = 0,59; casi no hay finos menores que la mitad de la separación, 1,1 %, y $k_C$ = 0,41.', dur: 2, ir: function (S, t) { for (var i = 2; i < 4; i++) { var a = 0.4 * (i - 2); D.ver(S.f[i].g, T(t, a, a + 0.3)); S.f[i].b.largo(T(t, a + 0.1, a + 0.5)); } } },
-      { texto: 'Después, el segundo piso, 0,9; el sólido de 1,4 t/m³, 0,52; el área abierta de 37,6 % entre 50 %, 0,75, y la criba horizontal de movimiento lineal, 0,9. Los que valen 1 no cambian nada. Con la <a href="#eq-tam-area">ecuación del área de Metso</a>, $q_s$ = 0,34 t/(h·m²).', dur: 2.6, ir: function (S, t) { for (var i = 4; i < 8; i++) { var a = 0.2 * (i - 4); D.ver(S.f[i].g, T(t, a, a + 0.2)); S.f[i].b.largo(T(t, a + 0.05, a + 0.3)); } } },
+      { texto: 'Después, el segundo piso, 0,9; el sólido de 1,4 t/m³, 0,52; el área abierta de 37,6 % entre 50 %, 0,75, y la criba horizontal de movimiento lineal, 0,9. Los que valen 1 no cambian nada. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-area" target="_blank" rel="noopener">ecuación del área</a>, $q_s$ = 0,34 t/(h·m²).', dur: 2.6, ir: function (S, t) { for (var i = 4; i < 8; i++) { var a = 0.2 * (i - 4); D.ver(S.f[i].g, T(t, a, a + 0.2)); S.f[i].b.largo(T(t, a + 0.05, a + 0.3)); } } },
       { texto: 'Los finos de la alimentación son $831,6 \\times 0,1426$ = 118,6 kg/h: el área es $0,1186/0,34$ = 0,35 m², y 0,70 m² a 2000 kg/h. El piso tiene 2,88 m²: con el área, el piso aguantaría el doble con holgura.', dur: 2.2, ir: function (S, t) { D.ver(S.area, t); } },
-      { texto: 'El lecho dice otra cosa: a 2000 kg/h llega a 7,1 veces la abertura. Aquí manda el lecho, porque el método del área dimensiona para los finos, que son pocos, y el trabajo difícil del piso es llevar el 93 % de la alimentación sobre la tela.', dur: 2, ir: function (S, t) { D.ver(S.lecho, t); } }
+      { texto: 'Según el lecho, no: a 2000 kg/h llega a 7,1 veces la abertura. Aquí manda el lecho, porque el método del área dimensiona para los finos, que son pocos, y la tarea difícil del piso es llevar el 93 % de la alimentación sobre la tela.', dur: 2, ir: function (S, t) { D.ver(S.lecho, t); } }
     ]
   });
 
   /* Reto: la intensidad de vibración y la velocidad crítica de un trommel, el lecho a la descarga y el área por el
      método de Metso. */
 
-  /* ================= 6.8 Preparar la materia prima ================= */
+  /* ================= 6.8 Preparación de la materia prima ================= */
 
   /* La seleccionadora del ejemplo de la naranja: sus tres corrientes, con la fracción de fruta buena en cada una,
      los aciertos y los errores en kilogramos por hora y las dos recuperaciones. */
@@ -1520,10 +1519,10 @@
       return S;
     },
     pasos: [
-      { texto: 'La seleccionadora del <a href="#exm-tam-color">ejemplo de la naranja</a>, con sus tres corrientes. Entran 10 000 kg/h de naranja con 94 % de fruta buena, en oliva en la barra, y 6 % de defectuosa, en naranja.', dur: 1.6, ir: function (S, t) {} },
-      { texto: 'Los balances total y de fruta buena, como en la <a href="#eq-tam-of">ecuación de la palanca</a>: $\\dot m_P/\\dot m_F = (0,94 - 0,20)/(0,99 - 0,20)$ = 0,9367. Salen 9367 kg/h de producto, con 99 % de fruta buena, y 633 kg/h de rechazo, con 20 %.', dur: 2.2, ir: function (S, t) { D.ver(S.fP, T(t, 0, 0.4)); D.ver(S.cP, T(t, 0.2, 0.6)); D.ver(S.fR, T(t, 0.4, 0.8)); D.ver(S.cR, T(t, 0.6, 1)); } },
+      { texto: 'La seleccionadora del <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#exm-tam-color" target="_blank" rel="noopener">ejemplo de la naranja</a>, con sus tres corrientes. Entran 10 000 kg/h de naranja con 94 % de fruta buena, en oliva en la barra, y 6 % de defectuosa, en naranja.', dur: 1.6, ir: function (S, t) {} },
+      { texto: 'Los balances total y de fruta buena, como en la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-of" target="_blank" rel="noopener">ecuación de la palanca</a>: $\\dot m_P/\\dot m_F = (0,94 - 0,20)/(0,99 - 0,20)$ = 0,9367. Salen 9367 kg/h de producto, con 99 % de fruta buena, y 633 kg/h de rechazo, con 20 %.', dur: 2.2, ir: function (S, t) { D.ver(S.fP, T(t, 0, 0.4)); D.ver(S.cP, T(t, 0.2, 0.6)); D.ver(S.fR, T(t, 0.4, 0.8)); D.ver(S.cR, T(t, 0.6, 1)); } },
       { texto: 'En kilogramos por hora: entran 9400 buenas y 600 defectuosas. El producto lleva $0,99 \\times 9367$ = 9273 buenas y 94 defectuosas; el rechazo, $0,20 \\times 633$ = 127 buenas y 506 defectuosas.', dur: 2.2, ir: function (S, t) { D.ver(S.kF, T(t, 0, 0.4)); D.ver(S.kP, T(t, 0.3, 0.7)); D.ver(S.kR, T(t, 0.6, 1)); } },
-      { texto: 'Con la <a href="#eq-tam-eficacia">ecuación de la eficacia</a>, la máquina deja pasar el 98,7 % de la fruta buena y saca el 84,4 % de la defectuosa: su eficacia es 0,833.', dur: 1.8, ir: function (S, t) { D.ver(S.rec, t); } },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-eficacia" target="_blank" rel="noopener">ecuación de la eficacia</a>, la máquina deja pasar el 98,7 % de la fruta buena y saca el 84,4 % de la defectuosa: su eficacia es 0,833.', dur: 1.8, ir: function (S, t) { D.ver(S.rec, t); } },
       { texto: 'Los errores tienen destino: los 94 kg/h de fruta defectuosa que quedan en el producto son los que un cliente reclama, y los 127 kg/h de naranja buena del rechazo van a la planta de jugo. Un ajuste más estricto baja el primero y sube el segundo.', dur: 2, ir: function (S, t) { D.ver(S.e1, T(t, 0, 0.5)); D.ver(S.e2, T(t, 0.4, 0.9)); } }
     ]
   });

@@ -199,7 +199,7 @@
 
   /* ======================= El COP contra las temperaturas ======================= */
 
-  /* Dos gráficas del COP del enfriador: a la izquierda contra la condensación, con la evaporación a −5 °C; a la
+  /* Dos gráficas del COP del enfriador: a la izquierda en función de la condensación, con la evaporación a −5 °C; a la
      derecha contra la evaporación, con la condensación a 33 °C. El ciclo real del propano en azul y el de Carnot en el
      gris de referencia, a trazos; el punto que se lee, en amarillo. */
   var OI = { x: 70, y: 66, w: 262, h: 300, xmin: 20, xmax: 50, ymin: 0, ymax: 12, xt: [20, 25, 30, 35, 40, 45, 50], yt: [0, 2, 4, 6, 8, 10, 12], xr: 'condensación, °C', yr: 'COP' };
@@ -217,7 +217,7 @@
 
   ZB.animacion('cop', {
     vista: [0, 0, 720, 440],
-    alt: 'Dos gráficas del COP del enfriador de la winterización. A la izquierda, contra la temperatura de condensación, de 20 a 50 °C, con la evaporación a −5 °C; a la derecha, contra la de evaporación, de −25 a 5 °C, con la condensación a 33 °C. En las dos, el COP de Carnot va arriba, a trazos, y el del ciclo real del propano, con 6 K de sobrecalentamiento y una eficiencia de 0,75, debajo, entre 53 y 66 % del de Carnot. En el punto de diseño, −5 y 33 °C, el real es 4,32 y el de Carnot 7,06. Si la condensación sube a 40 °C, el COP baja a 3,47 y la potencia sube 24 %; si la evaporación baja a −15 °C, el COP baja a 3,15 y la potencia sube 37 %. Cerca del punto de diseño, cada kelvin de evaporación mueve el COP real 0,15 y cada kelvin de condensación 0,14.',
+    alt: 'Dos gráficas del COP del enfriador de la winterización. A la izquierda, en función de la temperatura de condensación, de 20 a 50 °C, con la evaporación a −5 °C; a la derecha, en función de la de evaporación, de −25 a 5 °C, con la condensación a 33 °C. En las dos, el COP de Carnot va arriba, a trazos, y el del ciclo real del propano, con 6 K de sobrecalentamiento y una eficiencia de 0,75, debajo, entre 53 y 66 % del de Carnot. En el punto de diseño, −5 y 33 °C, el real es 4,32 y el de Carnot 7,06. Si la condensación sube a 40 °C, el COP baja a 3,47 y la potencia sube 24 %; si la evaporación baja a −15 °C, el COP baja a 3,15 y la potencia sube 37 %. Cerca del punto de diseño, cada kelvin de evaporación mueve el COP real 0,15 y cada kelvin de condensación 0,14.',
     montar: function (svg) {
       var S = {};
       S.ejes = grupo(svg, 1);

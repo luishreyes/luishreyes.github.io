@@ -159,9 +159,9 @@ var FLUIDS = [
   { id: 'extracto', name: 'Extracto acuoso caliente', color: '#D0913A', T: [20, 90], custom: 'mu', project: true, src: 'ρ y Pv del agua; μ a medir',
     props: function (T, s) { return { rho: waterRho(T) + 8, mu: s.pMu / 1000, Pv: waterPv(T) }; },
     note: 'Un extracto acuoso caliente de una planta de alimentos, con cerca de 1 % de sólidos. Su densidad y su presión de vapor son las del agua a la misma temperatura; la viscosidad depende de los sólidos disueltos y en suspensión, y puede ser pseudoplástica: el valor que se usa aquí es un dato de referencia que se mide en el laboratorio.' },
-  { id: 'papilla', name: 'Papilla de manzana', color: '#B5823A', T: [20, 90], pl: { m: 2.4, n: 0.5 }, src: 'Ibarz, a 90 °C · ley de potencia',
+  { id: 'papilla', name: 'Puré de manzana', color: '#B5823A', T: [20, 90], pl: { m: 2.4, n: 0.5 }, src: 'Ibarz, a 90 °C · ley de potencia',
     props: function (T) { return { rho: 1200, mu: 0.68, Pv: waterPv(T) }; },
-    note: 'La papilla de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Su viscosidad aparente sale de Metzner y Otto, μₐₚ = m·(kₛN)ⁿ⁻¹, y cambia con el impulsor y la velocidad. Las propiedades son las de 90 °C y el explorador no las cambia con la temperatura.' },
+    note: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Su viscosidad aparente sale de Metzner y Otto, μₐₚ = m·(kₛN)ⁿ⁻¹, y cambia con el impulsor y la velocidad. Las propiedades son las de 90 °C y el explorador no las cambia con la temperatura.' },
   { id: 'custom', name: 'Personalizado', color: '#6F9BC4', T: null, custom: 'all', src: 'propiedades del usuario',
     props: function (T, s) { return { rho: s.cRho, mu: Math.pow(10, s.cMuExp), Pv: s.cPv }; },
     note: 'Defina densidad, viscosidad y presión de vapor a la temperatura de proceso.' }
@@ -337,7 +337,7 @@ var PAREDES = {
    con las propiedades del condensado a T_s − 3ΔT_o/4; las dos películas, con las caras de la pared, por tanteo (pelicula).
    El lote se integra paso a paso, m·cₚ·dT/dt = U·A·(T_s − T), con U y cₚ a la temperatura de cada paso, en pasos de 10 s, los
    del libro, o más cortos si el lote se calienta en pocos minutos (ejemplo 15.3). Si las propiedades del lote no cambian con la
-   temperatura (la papilla, el líquido personalizado), U se toma constante, el de media carrera, y el tiempo sale de la forma
+   temperatura (el puré, el líquido personalizado), U se toma constante, el de media carrera, y el tiempo sale de la forma
    cerrada, ln((T_s − T₀)/(T_s − T)) = U·A·t/(m·cₚ), como en el ejemplo 15.4. U, las películas y las resistencias que se
    muestran son las de media carrera, como en el libro, y la cara de la pared también se da con el lote ya en el objetivo. La integración (el tiempo, el vapor, el área para el tiempo deseado y la curva) se hace
    la primera vez que se pide, para que las cuentas que barren la velocidad no la paguen. */
@@ -523,7 +523,7 @@ function diagnose(R) {
   if (imp.close && R.Re > 1e4) add('w', imp.short + ' en régimen turbulento (Re = ' + fmtRe(R.Re) + '): un impulsor de pared gasta potencia sin ventaja con un líquido poco viscoso, que mezcla mejor una hélice o una turbina.');
   if (imp.id === 'cinta' && R.Re > 10) add('w', 'El libro da la potencia de la cinta helicoidal solo en laminar, Nₚ = 52/Re; con Re = ' + fmtRe(R.Re) + ' la transición de la curva es del explorador.');
   if (imp.id === 'ancla' && R.Re > 1e4) add('w', 'La curva del ancla de Hemrajani y Tatterson llega hasta Re = 10⁴; más arriba el explorador deja Nₚ en 0,50.');
-  if (R.mo && R.Re > 1e4) add('w', 'Metzner y Otto no valen en turbulento pleno (capítulo 14): la viscosidad aparente de la papilla es aquí una estimación.');
+  if (R.mo && R.Re > 1e4) add('w', 'Metzner y Otto no valen en turbulento pleno (capítulo 14): la viscosidad aparente del puré es aquí una estimación.');
   else if (R.mo && R.Re > 10 && !imp.close) add('w', 'Metzner y Otto valen en laminar para todos los impulsores y en la transición solo para el ancla y la cinta (capítulo 14): con Re = ' + fmtRe(R.Re) + ' y este impulsor, la viscosidad aparente es una estimación.');
   if (R.vx.on && R.vx.depth > 0.03 * R.geo.T) add(R.airEntr ? 'c' : 'w', R.airEntr ? 'El vórtice llega al impulsor: arrastra aire al seno del líquido, el número de potencia cae y la mezcla se degrada. Ponga bafles o baje la velocidad.' : 'Sin bafles el líquido gira en bloque y se forma un vórtice, que el explorador dibuja de unos ' + fmtN(100 * R.vx.depth, 0) + ' cm bajo el nivel en reposo. La circulación de arriba abajo es débil y el mezclado es más lento.');
   var tm = tipMax(imp);
@@ -905,7 +905,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
   /* ================= Los controles: cada uno cambia solo su clave ================= */
   function pot10(v) { return Math.pow(10, v); }
   var IMP_OP = M.IMPS.map(function (m) { return { valor: m.id, texto: m.short }; });
-  var FLU_CORTO = { agua: 'Agua', etanol: 'Etanol', glicerina: 'Glicerina', aceite: 'Aceite VG 32', extracto: 'Extracto', papilla: 'Papilla', custom: 'Propio' };
+  var FLU_CORTO = { agua: 'Agua', etanol: 'Etanol', glicerina: 'Glicerina', aceite: 'Aceite VG 32', extracto: 'Extracto', papilla: 'Puré', custom: 'Propio' };
   var FLU_OP = M.FLUIDS.map(function (f) { return { valor: f.id, texto: FLU_CORTO[f.id] || f.name }; });
   var CRIT_OP = M.SCALE_CRIT.map(function (c) { return { valor: c.id, texto: c.short }; });
   var FLU_NOTA = {
@@ -914,7 +914,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
     glicerina: 'Un líquido newtoniano muy viscoso: a 20 °C es unas 1400 veces más viscoso que el agua. Sirve para ver el flujo laminar.',
     aceite: 'Un aceite mineral ligero, de grado ISO VG 32, de los de lubricación e hidráulica. Trabaja en laminar o en transición en casi toda la escala de diseño.',
     extracto: 'Un extracto acuoso caliente de una planta de alimentos, con cerca de 1 % de sólidos. Su densidad y su presión de vapor son las del agua a la misma temperatura; su viscosidad depende de los sólidos y puede ser pseudoplástica, así que la de los controles es un dato de referencia que se mide en el laboratorio.',
-    papilla: 'La papilla de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Sus propiedades son las de 90 °C y el explorador no las cambia con la temperatura.',
+    papilla: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Sus propiedades son las de 90 °C y el explorador no las cambia con la temperatura.',
     custom: 'Un líquido con la densidad y la viscosidad que usted le pone en «Más ajustes»; la conductividad y el calor específico son los de un líquido acuoso.'
   };
   function fluDe(st) { return byId(M.FLUIDS, st.fluid); }
@@ -1009,11 +1009,11 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
         return 'Reproduce el libro: ' + fW(r.Pw) + ', ' + un(r.PV, 0, 'W/m³') + ' y t₉₅ de ' + fT(r.th95) + '; la turbina va al ' + pct(r.sol.ratio) + ' de los ' + rpm(r.sol.NJ * 60) + ' que pide Joosten. El arranque en frío pide ' + fW(r.Pmot) +
           ', así que el motor debe dar por lo menos ' + fW(r.Pmot / (r.s.alt * r.s.tope)) + ': el de ' + fKW(r.motor) + '. El lote llega a 85 °C en ' + fTm(r.heat.t) + ' con U = ' + un(r.heat.U, 0, 'W/(m²·K)') + '. El piloto, con la misma potencia por volumen, gira a ' + rpm(v.rpm2) + '.' + resumen(r);
       } },
-    { id: 'marmita', ceja: 'Libro · capítulos 14 y 15', titulo: 'Marmita de papilla con ancla', alerta: problema,
-      fija: 'La marmita de los ejemplos 14.8 y 15.4: 1,2 m de diámetro con 1,2 m de papilla de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar la papilla, que arranca a 20 °C, hasta 90 °C. La papilla adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del explorador.',
+    { id: 'marmita', ceja: 'Libro · capítulos 14 y 15', titulo: 'Marmita de puré con ancla', alerta: problema,
+      fija: 'La marmita de los ejemplos 14.8 y 15.4: 1,2 m de diámetro con 1,2 m de puré de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar el puré, que arranca a 20 °C, hasta 90 °C. El puré adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del explorador.',
       resultado: function (r) {
         return 'Con ' + un(r.mo.gam, 1, 's⁻¹') + ' la viscosidad aparente es de ' + fMu(r.P.mu) + ', el Reynolds ' + fRe(r.Re) + ' y el ancla toma ' + fW(r.Pw) + ' con Nₚ = ' + npTxt(r.Np) + '. U = ' + un(r.heat.U, 0, 'W/(m²·K)') +
-          ', porque la película de la papilla, de ' + un(r.heat.hp, 0, 'W/(m²·K)') + ', pone casi toda la resistencia, y la papilla tarda unos ' + fTm(r.heat.t) + '. A media carrera la cara de la pared llega a ' + un(r.heat.Tface, 0, '°C') + ': por eso las marmitas llevan raspadores.' + resumen(r);
+          ', porque la película del puré, de ' + un(r.heat.hp, 0, 'W/(m²·K)') + ', pone casi toda la resistencia, y el puré tarda unos ' + fTm(r.heat.t) + '. A media carrera la cara de la pared llega a ' + un(r.heat.Tface, 0, '°C') + ': por eso las marmitas llevan raspadores.' + resumen(r);
       } },
     { id: 'lab', ceja: 'Ejemplo del explorador', titulo: 'Tanque de laboratorio con Rushton', alerta: problema,
       fija: 'La geometría normalizada a escala de banco: un tanque de 0,3 m con H = Dₜ, una Rushton de D = Dₜ/3 a 300 r/min, cuatro bafles y agua a 20 °C, con la que se calibró el trazador simulado contra Grenville. Los números son del explorador; la otra escala son los 2,2 m³ del tanque de lavado con la misma geometría.',
@@ -1812,7 +1812,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             res: imp.close ? 'El ' + imp.short.toLowerCase() + ' fija su diámetro, ' + num(imp.dt, 2) + ' del tanque, y barre la pared: no lleva bafles.' : 'Para este impulsor el D/Dₜ típico es ' + num(imp.dt, 2) + '.',
             fuente: 'Las proporciones del tanque normalizado y el fondo elíptico del reactor son las del libro.', libro: [C14 + '#tbl-agi-proporciones', 'Libro, tabla 14.2'] },
           { titulo: 'El Reynolds del impulsor',
-            texto: 'El régimen lo dice el Reynolds del impulsor: laminar por debajo de 10, turbulento por encima de 10⁴ y en transición entre los dos. ' + (r.mo ? 'La papilla adelgaza, y su viscosidad es la aparente de Metzner y Otto (escena La potencia).' : 'Las propiedades del líquido salen de su temperatura.'),
+            texto: 'El régimen lo dice el Reynolds del impulsor: laminar por debajo de 10, turbulento por encima de 10⁴ y en transición entre los dos. ' + (r.mo ? 'El puré adelgaza, y su viscosidad es la aparente de Metzner y Otto (escena La potencia).' : 'Las propiedades del líquido salen de su temperatura.'),
             ec: '\\mathrm{Re} = \\frac{\\rho N D^2}{\\mu}',
             num: 'N = ' + kn(r.s.rpm, r.s.rpm < 10 ? 1 : 0) + '/60 = ' + kn(r.N, 3) + '\\ \\mathrm{r/s} \\\\ \\mathrm{Re} = \\frac{' + kn(r.P.rho, 1) + ' \\times ' + kn(r.N, 3) + ' \\times ' + kn(g.D, 3) + '^2}{' + kc(r.P.mu, 3) + '} = ' + kRe(r.Re),
             res: 'Régimen ' + regTxt(r) + '.',
@@ -2047,8 +2047,8 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           libro: [C14 + '#eq-agi-altura', 'Libro, ecuación 14.4'] },
         { titulo: 'El motor',
           texto: 'El motor se escoge para la mayor potencia que puede pedir el impulsor: sin gas, con el número de potencia corregido por la altura y, si el lote arranca frío, con el líquido más denso y más viscoso del arranque. Esa potencia se divide por lo que el motor da en la altitud (a 2600 m, el 95 % con aire de menos de 30 °C y el 89 % entre 30 y 40 °C) y por el tope, entre 85 y 90 %, que se le deja al impulsor. El factor de servicio de la placa queda de reserva.',
-          ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\max}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
-          num: 'P_{\\max} = ' + kW(r.Pmot) + (r.Tfrio !== null ? '\\ (\\text{lote a } ' + kn(r.Tfrio, 0) + '\\ ^\\circ\\mathrm{C})' : '') + ' \\\\ P_{\\text{motor}} \\ge \\frac{' + kW(r.Pmot) + '}{' + kn(r.s.alt, 2) + ' \\times ' + kn(r.s.tope, 2) + '} = ' + kW(need),
+          ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\text{máx}}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
+          num: 'P_{\\text{máx}} = ' + kW(r.Pmot) + (r.Tfrio !== null ? '\\ (\\text{lote a } ' + kn(r.Tfrio, 0) + '\\ ^\\circ\\mathrm{C})' : '') + ' \\\\ P_{\\text{motor}} \\ge \\frac{' + kW(r.Pmot) + '}{' + kn(r.s.alt, 2) + ' \\times ' + kn(r.s.tope, 2) + '} = ' + kW(need),
           res: 'El motor normalizado es el de ' + fKW(r.motor) + '.',
           fuente: 'Los tamaños son los de la serie IEC.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3, El motor'] },
         { titulo: 'La potencia por volumen',
@@ -2472,7 +2472,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           { titulo: 'La escala de Kolmogorov',
             texto: 'El tamaño de los remolinos más pequeños depende de la viscosidad cinemática y de la potencia por unidad de masa. La disipación no es pareja: la mejor estimación del máximo es la del volumen que barre el impulsor, Nₚ·N³·D². En los tanques agitados la escala suele quedar entre 10 y 30 µm.',
             ec: '\\lambda_K = \\left(\\frac{\\nu^3}{\\varepsilon}\\right)^{1/4} \\qquad \\varepsilon = \\frac{P}{\\rho V}',
-            num: '\\varepsilon = ' + kn(r.eps, r.eps < 0.1 ? 4 : 3) + '\\ \\mathrm{W/kg} \\qquad \\lambda_K = \\left(\\frac{(' + kc(P.nu, 3) + ')^3}{' + kn(r.eps, 4) + '}\\right)^{1/4} = ' + kn(r.etaK * 1e6, 0) + '\\ \\mathrm{\\mu m} \\\\ \\varepsilon_{\\max} = N_P N^3 D^2 = ' + kn(r.epsMax, 2) + '\\ \\mathrm{W/kg} \\;\\Rightarrow\\; \\lambda_K = ' + kn(r.etaKmin * 1e6, 0) + '\\ \\mathrm{\\mu m}',
+            num: '\\varepsilon = ' + kn(r.eps, r.eps < 0.1 ? 4 : 3) + '\\ \\mathrm{W/kg} \\qquad \\lambda_K = \\left(\\frac{(' + kc(P.nu, 3) + ')^3}{' + kn(r.eps, 4) + '}\\right)^{1/4} = ' + kn(r.etaK * 1e6, 0) + '\\ \\mathrm{\\mu m} \\\\ \\varepsilon_{\\text{máx}} = N_P N^3 D^2 = ' + kn(r.epsMax, 2) + '\\ \\mathrm{W/kg} \\;\\Rightarrow\\; \\lambda_K = ' + kn(r.etaKmin * 1e6, 0) + '\\ \\mathrm{\\mu m}',
             libro: [C14 + '#eq-agi-kolmogorov', 'Libro, ecuación 14.9'] },
           { titulo: 'El Weber',
             texto: 'El Weber compara la inercia del líquido que golpea la gota con la tensión interfacial que la mantiene entera. Con la fase continua como líquido del tanque:',
@@ -2938,7 +2938,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             num: (function () { var t = hq.res.map(function (q) { return kn(q[1] * 1e4, 2); }), m = Math.ceil(t.length / 2); return '\\frac{1}{U} = (' + t.slice(0, m).join(' + ') + ' \\\\ + ' + t.slice(m).join(' + ') + ') \\times 10^{-4} \\\\ = ' + kn(Rt * 1e4, 2) + ' \\times 10^{-4}'; })() + ' \\\\ U = ' + kn(hq.U, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-U', 'Libro, ecuación 15.7'] },
           { titulo: 'La película del lote',
-            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y 0,76 para la turbina de disco. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con la papilla la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
+            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y 0,76 para la turbina de disco. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con el puré la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
             ec: '\\frac{h_p D_t}{k} = K_h\\,\\mathrm{Re}^{2/3}\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} G_c',
             num: 'T_m = ' + kn(hq.Tm, 1) + '\\ ^\\circ\\mathrm{C} \\qquad \\mathrm{Re} = ' + kRe(hq.Re) + ' \\qquad \\mathrm{Pr} = ' + kn(hq.Pr, hq.Pr < 10 ? 3 : 0) + ' \\qquad T_{\\text{cara}} = ' + kn(hq.Tface, 1) + '\\ ^\\circ\\mathrm{C} \\\\ h_p = \\frac{' + kn(hq.k, 4) + '}{' + kn(g.T, 3) + '} \\times ' + kn(hq.Kh, 2) + ' \\times (' + kRe(hq.Re) + ')^{2/3} \\\\ \\times ' + kn(hq.Pr, 3) + '^{1/3} \\times \\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} \\times ' + kn(hq.Gc, 3) + ' \\\\ = ' + kn(hq.hp, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-nu', 'Libro, ecuación 15.8'] },
@@ -2948,7 +2948,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             num: 'T_s = ' + kn(s.Tw, 1) + '\\ ^\\circ\\mathrm{C} \\qquad \\hat H_{fg} = ' + kn(hq.hfg / 1000, 1) + '\\ \\mathrm{kJ/kg} \\\\ \\Delta T_o = ' + kn(hq.dTo, 2) + '\\ \\mathrm{K} \\qquad L_w = ' + kn(hq.Lw, 3) + '\\ \\mathrm{m} \\\\ h_s = ' + kn(hq.hs, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             fuente: 'El condensado sale de IAPWS-95 a 0,5 MPa y el calor latente, de la saturación de IAPWS-95, como en el libro.', libro: [C15 + '#eq-mez-nusselt', 'Libro, ecuación 15.10'] },
           { titulo: 'El tiempo del lote',
-            texto: hq.fija ? 'Las propiedades de ' + (r.fl.pl ? 'la papilla' : 'este líquido') + ' no cambian con la temperatura, y U se toma constante, el de media carrera, como en el ejemplo de la marmita del libro. El balance del lote, m·cₚ·dT/dt = U·A·(Tₛ − T), da entonces la forma cerrada, con el tiempo hasta el objetivo; con el tiempo deseado, el área que haría falta.'
+            texto: hq.fija ? 'Las propiedades de ' + (r.fl.pl ? 'el puré' : 'este líquido') + ' no cambian con la temperatura, y U se toma constante, el de media carrera, como en el ejemplo de la marmita del libro. El balance del lote, m·cₚ·dT/dt = U·A·(Tₛ − T), da entonces la forma cerrada, con el tiempo hasta el objetivo; con el tiempo deseado, el área que haría falta.'
               : 'U cambia con la temperatura del lote, y el balance m·cₚ·dT/dt = U·A·(Tₛ − T) se integra por pasos, como en el libro: en cada paso, U sale de las dos películas y las caras de la pared por tanteo, y cₚ, de la temperatura del lote. El tiempo va con 1/A, y de ahí sale el área para el tiempo deseado. Con U constante, el de media carrera, la forma cerrada da casi lo mismo.',
             ec: hq.fija ? '\\ln\\frac{T_s - T_0}{T_s - T} = \\frac{U A\\,t}{m_b\\,c_p} \\qquad A = \\pi D_t L_w' : 'm_b\\,c_p\\,\\frac{dT}{dt} = U A\\,(T_s - T) \\qquad A = \\pi D_t L_w',
             num: 'm_b = ' + kn(hq.mass, 0) + '\\ \\mathrm{kg} \\quad c_p = ' + kn(hq.cp, 0) + '\\ \\mathrm{J/(kg\\cdot K)} \\quad A = ' + kn(hq.A, 2) + '\\ \\mathrm{m^2} \\\\ ' + (!hq.t ? '\\text{el lote no se calienta o no llega}' : (hq.fija
@@ -3026,7 +3026,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
         pasos: [
           { titulo: 'El motor',
             texto: 'De todos los números de la hoja, el que se compra es el motor: la mayor potencia que puede pedir el impulsor, dividida por lo que el motor da en la altitud y por el tope, y redondeada al tamaño normalizado que sigue.',
-            ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\max}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
+            ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\text{máx}}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
             num: 'P_{\\text{motor}} \\ge \\frac{' + kW(r.Pmot) + '}{' + kn(r.s.alt, 2) + ' \\times ' + kn(r.s.tope, 2) + '} = ' + kW(need) + ' \\qquad \\Rightarrow\\; ' + (r.motor ? iec(r.motor).replace(',', '{,}') + '\\ \\mathrm{kW}' : '\\text{más de 315 kW}'),
             libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3, El motor'] },
           { titulo: 'La hoja de datos',

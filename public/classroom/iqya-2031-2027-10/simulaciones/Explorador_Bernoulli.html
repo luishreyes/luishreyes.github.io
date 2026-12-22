@@ -426,7 +426,7 @@ function motorPick(Pmax, fAlt) { for (var i = 0; i < IEC_MOTORS.length; i++) if 
 
 /* Las bombas con una misma interfaz: H1(q1, nn), la cabeza de una a su velocidad relativa nn; H(Q, nn), la del arreglo;
    eta(Q, nn); P1(q1, nn), la potencia al eje de una en kW; npsh3(q1, nn) si la bomba lo trae; qBn(nn), el caudal del
-   mejor punto de una; qEnd(nn), el final de su curva publicada; Qmax(nn), el caudal del arreglo con cabeza cero;
+   punto de máxima eficiencia de una; qEnd(nn), el final de su curva publicada; Qmax(nn), el caudal del arreglo con cabeza cero;
    nFor(Q, H), la velocidad relativa que da H con Q. */
 /* la genérica del explorador: H = H0·n² − a·Q², H0 = 1,25·H_BEP; η = η_BEP·(2x − x²), x = (Q/n)/Q_BEP. Dos bombas
    iguales (sección 11.8 del libro): en serie se suman las cabezas al mismo caudal; en paralelo, los caudales a la
@@ -675,7 +675,7 @@ function diagnose(R) {
       var vck = Math.min.apply(null, chk.map(function (o) { return o.s < R.geo.LsE ? ts.v : td.v; }));
       if (vck < R.vmin) add('w', 'La retención de bisagra va a ' + fmtN(vck, 2) + ' m/s, menos que los ' + fmtN(R.vmin, 2) + ' m/s que la abren del todo (sección 10.4): pierde más de lo que dice su K.');
     }
-    if (R.mode === 'operacion' && R.x != null && (R.x < 0.7 || R.x > 1.1)) add('w', 'La bomba opera al ' + fmtN(100 * R.x, 0) + ' % de su caudal de mejor eficiencia (BEP), fuera de la ventana del capítulo 11 del libro, entre el 70 y el 110 %: más vibración, recirculación o riesgo de cavitación. η = ' + fmtN(100 * R.eta, 0) + ' %.');
+    if (R.mode === 'operacion' && R.x != null && (R.x < 0.7 || R.x > 1.1)) add('w', 'La bomba opera al ' + fmtN(100 * R.x, 0) + ' % de su caudal de máxima eficiencia (BEP), fuera de la ventana del capítulo 11 del libro, entre el 70 y el 110 %: más vibración, recirculación o riesgo de cavitación. η = ' + fmtN(100 * R.eta, 0) + ' %.');
     if (s.corr === 'swamee' && td.Re > RE_LAM && (td.Re < 1e4 || td.Re > 1e8)) add('w', 'Swamee-Jain se usa fuera de su rango de validez (10⁴ < Re < 10⁸). Compare con Colebrook en la escena del factor de fricción.');
     var gl = R.C.fitD.filter(function (o) { return o.ft.id === 'globo' && o.op < 50; });
     if (gl.length) add('w', 'La válvula de globo está estrangulada al ' + fmtN(gl[0].op, 0) + ' %: disipa ' + fmtN(gl[0].K * td.vh, 1) + ' m de cabeza. Un variador de velocidad entregaría el mismo caudal sin ese gasto.');
@@ -821,9 +821,9 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     bomba: { etiqueta: 'La bomba dada', tipo: 'opciones', opciones: [{ valor: 'carta', texto: 'La 2×3‑8 del libro' }, { valor: 'generica', texto: 'Una genérica' }], ver: function (e) { return e.mode === 'operacion'; } },
     D: { etiqueta: 'Diámetro del impulsor', min: 152, max: 203, paso: 1, decimales: 0, unidad: 'mm', nota: '2×3‑8 a 1750 r/min; el caso, 190 mm', ver: carta },
     pArr: { etiqueta: 'Arreglo', tipo: 'opciones', columnas: 3, opciones: [{ valor: '1', texto: 'Una' }, { valor: 'serie', texto: 'En serie' }, { valor: 'paralelo', texto: 'En paralelo' }], ver: function (e) { return e.mode === 'operacion'; } },
-    qB: { etiqueta: 'Caudal en el mejor punto', min: 0.5, max: 400, paso: 0.5, decimales: 1, unidad: 'm³/h', nota: 'de cada bomba · genérica, del explorador', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
-    hB: { etiqueta: 'Cabeza en el mejor punto', min: 2, max: 150, paso: 0.5, decimales: 1, unidad: 'm', nota: 'de cada bomba', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
-    eB: { etiqueta: 'Eficiencia en el mejor punto', min: 0.35, max: 0.9, paso: 0.01, formato: function (v) { return pct(v); }, ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
+    qB: { etiqueta: 'Caudal de máxima eficiencia', min: 0.5, max: 400, paso: 0.5, decimales: 1, unidad: 'm³/h', nota: 'de cada bomba · genérica, del explorador', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
+    hB: { etiqueta: 'Cabeza con máxima eficiencia', min: 2, max: 150, paso: 0.5, decimales: 1, unidad: 'm', nota: 'de cada bomba', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
+    eB: { etiqueta: 'Eficiencia máxima', min: 0.35, max: 0.9, paso: 0.01, formato: function (v) { return pct(v); }, ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
     N: { etiqueta: 'Velocidad con el variador', min: 40, max: 110, paso: 1, decimales: 0, unidad: '%', nota: 'leyes de afinidad', ver: function (e) { return e.mode === 'operacion'; } },
     aire: { etiqueta: 'Aire alrededor del motor', tipo: 'opciones', opciones: [{ valor: 'frio', texto: 'Bajo 30 °C' }, { valor: 'tibio', texto: 'Entre 30 y 40 °C' }], nota: 'reduce el motor con la altitud', ver: function (e) { return e.mode !== 'gravedad'; } },
     imotor: { etiqueta: 'Motor instalado', min: 0, max: M.IEC_MOTORS.length - 1, paso: 1, decimales: 0, formato: function (i) { return kWm(M.IEC_MOTORS[Math.round(i)]); }, nota: 'potencia de placa, serie IEC', ver: function (e) { return e.mode !== 'gravedad'; } },
@@ -922,7 +922,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     { id: 'caso', ceja: 'Capítulo 10 · tabla 10.1', titulo: 'La línea de agua de servicios', cambios: {}, conserva: PROPIO, resultado: resCfg, alerta: critico,
       fija: 'La línea del caso de los capítulos 10 y 11: 25 m³/h de agua a 25 °C en Bogotá, succión de 3 in y 9,5 m, descarga de 2½ in y 24 m que cruza a 13 m sobre el tanque de llegada, niveles a 2 y 12 m, Colebrook, los K de la tabla 10.4 y la ampliación de la brida de 2 in. Pide ' + hm(R_CASO.hA) + ': ' + hm(R_CASO.sc.stat) + ' de estática, ' + hm(R_CASO.sc.hfs) + ' en la succión y ' + hm(hfd(R_CASO)) + ' en la descarga. El agua y su temperatura vienen con la tarjeta.' },
     { id: 'punto', ceja: 'Capítulo 11 · ejemplo 11.5', titulo: 'El punto de operación del caso', cambios: C_PUNTO, conserva: PROPIO, resultado: resCfg, alerta: critico, escena: 'curva',
-      fija: 'La misma línea con la bomba del caso, la 2×3‑8 con su impulsor de 190 mm a 1750 r/min. Las dos curvas se cruzan en ' + Qu(R_PUNTO.Q) + ' y ' + hm(R_PUNTO.hA) + ', con ' + num(100 * R_PUNTO.eta, 1) + NB + '% de eficiencia, al ' + pct(R_PUNTO.x) + ' del caudal de su mejor punto, y con ' + hm(R_PUNTO.npsha) + ' de NPSH disponible.' },
+      fija: 'La misma línea con la bomba del caso, la 2×3‑8 con su impulsor de 190 mm a 1750 r/min. Las dos curvas se cruzan en ' + Qu(R_PUNTO.Q) + ' y ' + hm(R_PUNTO.hA) + ', con ' + num(100 * R_PUNTO.eta, 1) + NB + '% de eficiencia, al ' + pct(R_PUNTO.x) + ' de su caudal de máxima eficiencia, y con ' + hm(R_PUNTO.npsha) + ' de NPSH disponible.' },
     { id: 'aceite', ceja: 'Capítulo 10 · ejemplo 10.3', titulo: 'La línea con aceite', cambios: C_ACEITE, conserva: PROPIO, resultado: resCfg, alerta: critico, escena: 'accesorios',
       fija: 'La línea del caso con aceite ISO VG 32 a 20 °C, de ' + un(R_ACEITE.P.nu * 1e6, 0, 'cSt') + ': la descarga pasa a laminar, con Re = ' + fRe(R_ACEITE.sc.td.Re) + ', y pierde ' + hm(hfd(R_ACEITE)) + ' con los K laminares del libro, contra ' + hm(hfd(R_CASO) - R_CASO.sc.hbD) + ' con agua. Como el ejemplo, sin la ampliación de la brida.' },
     { id: 'rebose', ceja: 'Capítulo 10 · ejemplo 10.4', titulo: 'Un rebose por gravedad', cambios: C_REBOSE, conserva: PROPIO, resultado: resCfg, alerta: critico,
@@ -930,7 +930,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     { id: 'tanque', ceja: 'Ejemplo del explorador · Swamee y Jain', titulo: 'Bombeo a un tanque elevado', cambios: C_VIEJO, conserva: PROPIO, resultado: resCfg, alerta: critico,
       fija: 'De un tanque abierto a otro 18 m más arriba, 36 m³/h de agua a 25 °C por 120 m de tubo de acero de 2 in con seis codos de radio largo y dos compuertas. Pide ' + hm(R_VIEJO.hA) + ' y ' + kW(R_VIEJO.Pshaft) + ' al eje con 70 % de eficiencia, con un motor de ' + kWm(R_VIEJO.motor.kW) + '; la descarga va a ' + un(R_VIEJO.sc.td.v, 1, 'm/s') + ', muy por encima de la tabla 10.7.' },
     { id: 'filtro', ceja: 'Datos supuestos', titulo: 'Bombeo a un filtro prensa', cambios: C_FILTRO, resultado: resCfg, alerta: critico,
-      fija: 'De un tanque de proceso al filtro prensa, presurizado a 150 kPa, por inoxidable con retención, globo y una te, con una bomba genérica que tiene su mejor punto en 6 m³/h y 21 m. Con la solución acuosa a 85 °C entrega ' + Qu(R_FILTRO.Q) + ' con ' + hm(R_FILTRO.npsha) + ' de NPSH disponible; con agua a 25 °C, ' + Qu(R_FILTRO_A.Q) + '.' },
+      fija: 'De un tanque de proceso al filtro prensa, presurizado a 150 kPa, por inoxidable con retención, globo y una te, con una bomba genérica que tiene su punto de máxima eficiencia en 6 m³/h y 21 m. Con la solución acuosa a 85 °C entrega ' + Qu(R_FILTRO.Q) + ' con ' + hm(R_FILTRO.npsha) + ' de NPSH disponible; con agua a 25 °C, ' + Qu(R_FILTRO_A.Q) + '.' },
     { id: 'gravedad', ceja: 'Ejemplo del explorador', titulo: 'Trasiego entre tanques por gravedad', cambios: C_GRAV, resultado: resCfg, alerta: critico,
       fija: 'El tanque de origen está 7 m más alto que el de llegada y la línea no tiene bomba: corre el caudal que gasta todo el desnivel en pérdidas, por 50 m de PVC de 2 in. Con agua a 25 °C bajan ' + Qu(R_GRAV.Q) + '.' },
     { id: 'cavita', ceja: 'Ejemplo del explorador', titulo: 'Bomba por encima del tanque', cambios: C_CAVITA, resultado: resCfg, alerta: critico, escena: 'npsh',
@@ -1857,7 +1857,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
 
   /* ================= El punto y la bomba que se escoge ================= */
   /* la bomba para un punto: la 2×3-8 con el impulsor que da esa cabeza a ese caudal, si cabe entre 152 y 203 mm y el
-     caudal queda en la ventana de su mejor punto; si no, la genérica con su mejor punto en el punto pedido */
+     caudal queda en la ventana de su punto de máxima eficiencia; si no, la genérica con su punto de máxima eficiencia en el punto pedido */
   function bombaPara(r, Q, H) {
     var ns = r.s.pArr === 'serie' ? 2 : 1, np = r.s.pArr === 'paralelo' ? 2 : 1;
     var hq = function (d) { return M.bombaCarta(Object.assign({}, r.s, { D: d, N: 100, pArr: '1' }), r.P); };
@@ -1881,8 +1881,8 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     h += '<div><span class="k">Potencia al freno</span><span class="v">' + (r.Pshaft > 0 ? kW(r.Pshaft) : 'sin bomba') + '</span><span class="s">' + (r.Phyd > 0 ? 'hidráulica ' + kW(r.Phyd) + ' · η ' + pct(r.eta) : '') + '</span></div>';
     h += '<div' + (r.motor && !r.motor.ok ? ' class="mal"' : '') + '><span class="k">' + (r.nP > 1 ? 'Motor instalado en cada bomba' : 'Motor instalado') + '</span><span class="v">' + (r.motor ? (r.nP > 1 ? r.nP + ' × ' : '') + kWm(r.motor.kW) : 'sin motor') + '</span><span class="s">' + motorTxt(r) + '</span></div></div>';
     var pm = r.pm, quien = r.s.bomba === 'carta' ? 'La 2×3‑8 con su impulsor de ' + un(r.s.D, 0, 'mm') : 'La bomba genérica';
-    if (m === 'diseno') h += '<p class="br-nota">La línea pide ' + hm(r.Hs(r.Qd)) + ' a ' + Qu(r.Qd) + '. El botón pone la 2×3‑8 del libro con el impulsor que da ese punto, o una genérica con su mejor punto ahí si la 2×3‑8 no sirve; vea dónde cruza.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="aOper">Poner una bomba para este punto</button>';
-    else if (m === 'operacion') h += '<p class="br-nota">' + quien + ' tiene su mejor punto en ' + Qu(pm.qBn() ) + ' y ' + hm(pm.H1(pm.qBn())) + (pm.count > 1 ? ', cada una' : '') + '. El proceso pide ' + Qu(r.Qd) + ', y la línea ' + hm(r.Hs(r.Qd)) + ' a ese caudal.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="ajustar">Escoger la bomba para el caudal del proceso</button>';
+    if (m === 'diseno') h += '<p class="br-nota">La línea pide ' + hm(r.Hs(r.Qd)) + ' a ' + Qu(r.Qd) + '. El botón pone la 2×3‑8 del libro con el impulsor que da ese punto, o una genérica con su punto de máxima eficiencia ahí si la 2×3‑8 no sirve; vea dónde cruza.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="aOper">Poner una bomba para este punto</button>';
+    else if (m === 'operacion') h += '<p class="br-nota">' + quien + ' tiene su punto de máxima eficiencia en ' + Qu(pm.qBn() ) + ' y ' + hm(pm.H1(pm.qBn())) + (pm.count > 1 ? ', cada una' : '') + '. El proceso pide ' + Qu(r.Qd) + ', y la línea ' + hm(r.Hs(r.Qd)) + ' a ese caudal.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="ajustar">Escoger la bomba para el caudal del proceso</button>';
     else h += '<p class="br-nota">Sin bomba, el caudal sale del cruce de la curva de la línea con H = 0: a ese caudal las pérdidas gastan todo el desnivel.</p>';
     return h + '</div>';
   }
@@ -1911,10 +1911,10 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
   function htmlReg(r) {
     var m = modo(r), th = r.thr;
     if (m === 'gravedad') return '<div class="br-html"><p class="br-t">La línea no tiene bomba</p><p class="br-nota">Sin bomba no hay velocidad que regular: el caudal lo fija el desnivel.</p></div>';
-    if (m === 'diseno') return '<div class="br-html"><p class="br-t">Hace falta una bomba dada</p><p class="br-nota">La comparación necesita la curva de una bomba. Ponga una con su mejor punto en el punto de diseño, ' + Qu(r.Qd) + ' y ' + hm(r.Hs(r.Qd)) + '.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="aOper">Poner una bomba para este punto</button></div>';
+    if (m === 'diseno') return '<div class="br-html"><p class="br-t">Hace falta una bomba dada</p><p class="br-nota">La comparación necesita la curva de una bomba. Ponga una con su punto de máxima eficiencia en el punto de diseño, ' + Qu(r.Qd) + ' y ' + hm(r.Hs(r.Qd)) + '.</p><button type="button" class="xl-b xl-b--navy br-b" data-accion="aOper">Poner una bomba para este punto</button></div>';
     if (th.grav) return '<div class="br-html"><p class="br-t">El caudal corre solo</p><p class="br-nota">A ' + Qu(th.Qd) + ' el desnivel ya supera las pérdidas: la línea pide ' + hm(th.Hsys) + '. La bomba sobra; basta una válvula que regule.</p></div>';
     if (!th.can) return '<div class="br-html"><p class="br-t br-mal">La bomba no llega</p><p class="br-nota">A toda velocidad la bomba da ' + hm(th.Hp100) + ' a ' + Qu(th.Qd) + ' y la línea pide ' + hm(th.Hsys) + ': ni abriendo todo se llega al caudal. Hace falta una bomba mayor, más velocidad o menos pérdidas.</p></div>';
-    return '<div class="br-html"><div class="br-cmp"><div><p class="br-t">Con la válvula</p><p class="big">' + kW(th.Pthr) + '</p><p class="br-nota">La bomba sigue al 100 % y da ' + hm(th.Hp100) + '; la válvula quema ' + hm(th.dHvalve) + ', un K adicional de ' + num(th.Kadd, 0) + (th.globeOpen ? ', con la globo al ' + pct(Math.min(100, th.globeOpen) / 100) : '') + '. η = ' + pct(th.etaThr) + '.</p>' +
+    return '<div class="br-html"><div class="br-cmp"><div><p class="br-t">Con la válvula</p><p class="big">' + kW(th.Pthr) + '</p><p class="br-nota">La bomba sigue al 100 % y da ' + hm(th.Hp100) + '; la válvula disipa ' + hm(th.dHvalve) + ', un K adicional de ' + num(th.Kadd, 0) + (th.globeOpen ? ', con la globo al ' + pct(Math.min(100, th.globeOpen) / 100) : '') + '. η = ' + pct(th.etaThr) + '.</p>' +
       (th.globeOpen ? '<button type="button" class="xl-b xl-b--blanco br-b" data-accion="valvula">Cerrar la globo</button>' : '<p class="br-nota">Agregue una válvula de globo en la descarga para aplicarlo.</p>') + '</div>' +
       '<div><p class="br-t">Con el variador</p><p class="big">' + kW(th.Pvfd) + '</p><p class="br-nota">La bomba gira al ' + pct(th.nV) + ' y da solo los ' + hm(th.Hsys) + ' que pide la línea. η = ' + pct(th.etaV) + '.</p><button type="button" class="xl-b xl-b--blanco br-b" data-accion="variador">Llevar la velocidad al ' + pct(th.nV) + '</button></div></div>' +
       '<p class="br-nota">El variador ahorra ' + pct(th.save) + ' de la potencia al freno, ' + kW(th.Pthr - th.Pvfd) + '; en 8000 h al año, ' + un((th.Pthr - th.Pvfd) * 8000, 0, 'kWh') + '.</p></div>';
@@ -2020,7 +2020,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       texto: 'Entre la superficie del tanque de succión y la llegada, la energía que entra con el líquido más la que da la bomba es la que sale más la que se pierde. En las superficies la velocidad es casi cero y las presiones son manométricas: la atmosférica está en los dos lados y se cancela.' + (s.dest === 'chorro' ? ' Con chorro libre, la energía cinética sale con el líquido.' : ''),
       ec: '\\frac{p_1}{\\rho g} + z_1 + \\frac{\\alpha_1 v_1^2}{2g} + H = \\frac{p_2}{\\rho g} + z_2 + \\frac{\\alpha_2 v_2^2}{2g} + h_f',
       num: kp(p1, 2) + ' + ' + kp(s.z1, 2) + ' + 0 + ' + kn(r.hA, 2) + ' = ' + kp(p2, 2) + ' + ' + kp(s.z2, 2) + ' + ' + kn(sc.hkin, 2) + ' + ' + kn(hLx, 2) + ' \\\\ ' + kn(p1 + s.z1 + r.hA, 2) + '\\ \\mathrm{m} = ' + kn(p2 + s.z2 + sc.hkin + hLx, 2) + '\\ \\mathrm{m}',
-      res: modo(r) === 'diseno' && r.excess > 0 ? 'A ese caudal sobran ' + hm(r.excess) + ': una válvula tendría que quemarlos, y por eso entran en h<sub>f</sub>.' : '',
+      res: modo(r) === 'diseno' && r.excess > 0 ? 'A ese caudal sobran ' + hm(r.excess) + ': una válvula tendría que disiparlos, y por eso entran en h<sub>f</sub>.' : '',
       fuente: 'α vale 1 en turbulento y 2 en laminar.',
       libro: L(TUB + 'eq-tub-energia', 'Libro, ecuación 10.1') };
   }
@@ -2037,10 +2037,10 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La bomba es la del caso, la 2×3‑8 a 1750 r/min con su impulsor, con el modelo del Explorador de bombas centrífugas, que da la carta del capítulo 11; el variador la lleva a otra velocidad con el mismo modelo.',
       ec: 'H_{bomba}(Q) = H_{sis}(Q)',
       num: 'D = ' + kn(r.s.D, 0) + '\\ \\mathrm{mm},\\quad N = ' + kn(1750 * pm.n, 0) + '\\ \\mathrm{r/min} \\\\ Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H = ' + kn(r.hA, 2) + '\\ \\mathrm{m},\\quad \\eta = ' + kn(100 * r.eta, 1) + '\\ \\%,\\quad Q/Q_{BEP} = ' + kn(100 * x, 0) + '\\ \\%',
-      fuente: 'El libro da para el caso 27,3 m³/h y 16,6 m, con 71,6 % de eficiencia, al 108 % del caudal de su mejor punto.',
+      fuente: 'El libro da para el caso 27,3 m³/h y 16,6 m, con 71,6 % de eficiencia, al 108 % de su caudal de máxima eficiencia.',
       libro: L(BOM + 'exm-punto', 'Libro, ejemplo 11.5') };
     return { titulo: 'El punto de operación',
-      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La curva es la genérica del explorador, escalada con su mejor punto y con la velocidad del variador.',
+      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La curva es la genérica del explorador, escalada con su punto de máxima eficiencia y con la velocidad del variador.',
       ec: 'H_{bomba}(Q) = n_s\\left[H_0\\,n^2 - a\\left(\\frac{Q}{n_p}\\right)^2\\right] = H_{sis}(Q)',
       num: 'H_0 = 1{,}25 \\times ' + kn(pm.hB, 1) + ' = ' + kn(pm.H0, 2) + '\\ \\mathrm{m},\\quad n = ' + kn(pm.n, 2) + ',\\quad n_s = ' + pm.ns + ',\\quad n_p = ' + pm.np + ' \\\\ Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H = ' + kn(r.hA, 2) + '\\ \\mathrm{m}',
       fuente: 'La forma de la curva es del explorador; el capítulo 11 trabaja con la carta de la 2×3‑8, que se escoge en el control de la bomba.',
@@ -2092,7 +2092,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       var m = modo(r);
       if (r.noFlow) return sinFlujo(r);
       if (hierve(r)) return { alerta: true, html: 'El líquido hierve en ' + dondeMin(r) + ': la presión absoluta baja a <b>' + un(r.minP.pabs, 1, 'kPa') + '</b>, menos que su presión de vapor.' };
-      if (m === 'diseno' && r.excess > 0) return { alerta: false, html: 'A ese caudal la línea no necesita bomba: <b>sobran ' + hm(r.excess) + '</b> que una válvula tendría que quemar.' };
+      if (m === 'diseno' && r.excess > 0) return { alerta: false, html: 'A ese caudal la línea no necesita bomba: <b>sobran ' + hm(r.excess) + '</b> que una válvula tendría que disipar.' };
       if (m === 'diseno') return { alerta: false, html: 'Para mover ' + Qu(r.Q) + ' la bomba tiene que dar <b>' + hm(r.hA) + '</b>: ' + hm(r.sc.stat) + ' de cabeza estática y ' + hm(r.sc.hL) + ' de pérdidas.' };
       if (m === 'operacion') return { alerta: false, html: 'La bomba y la línea se cruzan en <b>' + Qu(r.Q) + ' a ' + hm(r.hA) + '</b>, con ' + pct(r.eta) + ' de eficiencia.' };
       return { alerta: false, html: 'El desnivel de ' + hm(-r.H0sys) + ' mueve <b>' + Qu(r.Q) + '</b>: a ese caudal las pérdidas gastan toda la energía disponible.' };
@@ -2451,7 +2451,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       return [
         { etiqueta: 'Caudal', valor: r.noFlow ? '0' : fQ(r.Q), unidad: 'm³/h', nota: { diseno: 'lo pide el proceso', operacion: 'el cruce', gravedad: 'donde la línea pide 0 m' }[m] },
         { etiqueta: 'Cabeza', valor: r.noFlow ? 'sin dato' : num(m === 'gravedad' ? 0 : r.hA, 1), unidad: 'm', nota: 'estática ' + hm(r.H0sys), alerta: r.noFlow },
-        { etiqueta: 'Eficiencia', valor: m === 'gravedad' ? 'sin bomba' : num(100 * r.eta, m === 'operacion' ? 1 : 0), unidad: m === 'gravedad' ? '' : '%', nota: m === 'diseno' ? 'supuesta' : (x != null ? 'al ' + pct(x) + ' del mejor punto' : ''), alerta: x != null && (x < 0.7 || x > 1.1) }
+        { etiqueta: 'Eficiencia', valor: m === 'gravedad' ? 'sin bomba' : num(100 * r.eta, m === 'operacion' ? 1 : 0), unidad: m === 'gravedad' ? '' : '%', nota: m === 'diseno' ? 'supuesta' : (x != null ? 'al ' + pct(x) + ' del caudal de máxima eficiencia' : ''), alerta: x != null && (x < 0.7 || x > 1.1) }
       ];
     },
     veredicto: function (r) {
@@ -2460,8 +2460,8 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       if (m === 'diseno') return { alerta: false, html: 'La línea pide <b>' + hm(r.hA) + ' a ' + Qu(r.Q) + '</b>: con ese par se escoge la bomba.' };
       if (m === 'gravedad') return { alerta: false, html: 'Sin bomba, el caudal es el del cruce con H = 0: <b>' + Qu(r.Q) + '</b>.' };
       var x = r.x;
-      if (x < 0.7 || x > 1.1) return { alerta: true, html: 'El cruce cae en ' + Qu(r.Q) + ', al <b>' + pct(x) + '</b> del caudal del mejor punto: fuera de la ventana, entre el 70 y el 110 %.' };
-      return { alerta: false, html: 'El cruce cae en <b>' + Qu(r.Q) + ' a ' + hm(r.hA) + '</b>, al ' + pct(x) + ' del caudal del mejor punto.' };
+      if (x < 0.7 || x > 1.1) return { alerta: true, html: 'El cruce cae en ' + Qu(r.Q) + ', al <b>' + pct(x) + '</b> del caudal de máxima eficiencia: fuera de la ventana, entre el 70 y el 110 %.' };
+      return { alerta: false, html: 'El cruce cae en <b>' + Qu(r.Q) + ' a ' + hm(r.hA) + '</b>, al ' + pct(x) + ' del caudal de máxima eficiencia.' };
     },
     prediccion: { base: { mode: 'operacion', N: 100 }, llevar: { mode: 'operacion', N: 90 },
       pregunta: function (rb) { return rb.noFlow ? 'A toda velocidad esta bomba no vence la línea. Al 90 %, ¿pasa algo?' : 'Con la bomba dada a toda velocidad pasan ' + Qu(rb.Q) + '. Si el variador la lleva al 90 %, ¿cuánto baja el caudal?'; },
@@ -2470,7 +2470,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       cumple: function (st) { return st.mode === 'operacion' && st.N === 90; },
       correcta: function (rn, rb) { if (rb.noFlow) return 1; var d = 1 - (rn.noFlow ? 0 : rn.Q) / rb.Q; return Math.abs(d - 0.1) < 0.01 ? 0 : (d > 0.1 ? 1 : 2); },
       explica: function (rn, rb) { if (rb.noFlow) return 'Si a toda velocidad no vence la línea, más despacio tampoco.'; return 'La afinidad mueve la curva de la bomba, no el punto: su cabeza a caudal cero cae al 81 %. Con ' + hm(rb.H0sys) + ' de cabeza estática el cruce baja a ' + (rn.noFlow ? 'cero' : Qu(rn.Q)) + ', ' + pct(1 - (rn.noFlow ? 0 : rn.Q) / rb.Q) + ' menos. Sin cabeza estática bajaría justo un 10 %.'; } },
-    figuras: [figCurvas('Las dos curvas', 'punto', 'La curva de la línea, que crece con el caudal desde la cabeza estática, y la de la bomba cuando hay una dada, con su eficiencia, su mejor punto, el punto de diseño y el de operación. Pase el cursor para leer cada caudal.'), PUNTO],
+    figuras: [figCurvas('Las dos curvas', 'punto', 'La curva de la línea, que crece con el caudal desde la cabeza estática, y la de la bomba cuando hay una dada, con su eficiencia, su punto de máxima eficiencia, el punto de diseño y el de operación. Pase el cursor para leer cada caudal.'), PUNTO],
     calculo: function (r) {
       var m = modo(r), pm = r.pm, sc = r.sc, pasos = [];
       pasos.push({ titulo: 'La curva del sistema',
@@ -2488,7 +2488,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
             fuente: 'Con el impulsor de 190 mm, la tabla del ejemplo 11.5 da 19,8, 18,6 y 17,4 m a 10, 20 y 25 m³/h.',
             libro: L(BOM + 'exm-punto', 'Libro, ejemplo 11.5, y figura de la carta') });
         } else pasos.push({ titulo: 'La curva de la bomba',
-          texto: 'La bomba es la genérica del explorador: una parábola que da 1,25 veces la cabeza del mejor punto a caudal cero, con la eficiencia como otra parábola que es máxima en el mejor punto.',
+          texto: 'La bomba es la genérica del explorador: una parábola que a caudal cero da 1,25 veces la cabeza del punto de máxima eficiencia, con la eficiencia como otra parábola que tiene su máximo en ese punto.',
           ec: '\\begin{gathered} H = H_0\\,n^2 - a\\,Q^2,\\quad H_0 = 1{,}25\\,H_{BEP},\\quad a = \\frac{H_0 - H_{BEP}}{Q_{BEP}^2} \\\\ \\eta = \\eta_{BEP}\\,(2x - x^2),\\quad x = \\frac{Q}{n\\,Q_{BEP}} \\end{gathered}',
           num: 'H_0 = ' + kn(pm.H0, 2) + '\\ \\mathrm{m},\\quad a = ' + kc(pm.a, 3) + '\\ \\mathrm{m/(m^3/s)^2},\\quad n = ' + kn(pm.n, 2),
           fuente: 'La forma es del explorador; el capítulo 11 lee la curva y la eficiencia en la carta de la 2×3‑8, que se escoge en el control de la bomba.',
@@ -2556,7 +2556,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       pasos.push({ titulo: 'Dos bombas en paralelo',
         texto: 'Lado a lado, con la succión y la descarga comunes: a cada cabeza, los caudales se suman. El caudal de la línea no se duplica, porque la línea pide más cabeza a más caudal.',
         ec: 'H_{paralelo}(Q) = H\\!\\left(\\frac{Q}{2}\\right)',
-        num: 'Q_{max,paralelo} = 2 \\times ' + kn(pm.Qmax() / pm.np * 3600, 1) + ' = ' + kn(2 * pm.Qmax() / pm.np * 3600, 1) + '\\ \\mathrm{m^3/h}',
+        num: 'Q_{\\text{máx, paralelo}} = 2 \\times ' + kn(pm.Qmax() / pm.np * 3600, 1) + ' = ' + kn(2 * pm.Qmax() / pm.np * 3600, 1) + '\\ \\mathrm{m^3/h}',
         libro: L(BOM + 'sec-bombas-arreglos', 'Libro, sección 11.8') });
       if (modo(r) === 'operacion' && !r.noFlow) pasos.push({ titulo: 'El punto del arreglo',
         texto: 'El arreglo trabaja donde su curva cruza la de la línea. Cada bomba lleva su motor, escogido con la mayor potencia de la curva de una sola.',
@@ -2577,7 +2577,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     kpis: function (r) {
       var th = r.thr, ok = th && th.can;
       return [
-        { etiqueta: 'Con la válvula', valor: ok ? num(th.Pthr, th.Pthr < 10 ? 2 : 1) : 'sin dato', unidad: ok ? 'kW' : '', nota: ok ? 'quema ' + hm(th.dHvalve) : (modo(r) === 'operacion' ? 'la bomba no llega al caudal' : 'hace falta una bomba dada') },
+        { etiqueta: 'Con la válvula', valor: ok ? num(th.Pthr, th.Pthr < 10 ? 2 : 1) : 'sin dato', unidad: ok ? 'kW' : '', nota: ok ? 'disipa ' + hm(th.dHvalve) : (modo(r) === 'operacion' ? 'la bomba no llega al caudal' : 'hace falta una bomba dada') },
         { etiqueta: 'Con el variador', valor: ok ? num(th.Pvfd, th.Pvfd < 10 ? 2 : 1) : 'sin dato', unidad: ok ? 'kW' : '', nota: ok ? 'al ' + pct(th.nV) + ' de la velocidad' : '' },
         { etiqueta: 'Ahorro', valor: ok ? num(100 * th.save, 0) : 'sin dato', unidad: ok ? '%' : '', nota: ok ? un((th.Pthr - th.Pvfd) * 8000, 0, 'kWh') + ' en 8000 h' : '' }
       ];
@@ -2598,21 +2598,21 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         instruccion: 'Lleve el caudal que pide el proceso a ' + fq(Math.pow(10, b)) + NB + 'm³/h.',
         cumple: function (st) { return st.mode === 'operacion' && Math.abs(st.lQ - b) < 0.002; },
         correcta: function (rn, rb) { var x = rb.thr && rb.thr.can ? rb.thr.save : 0, y = rn.thr && rn.thr.can ? rn.thr.save : 0; return Math.abs(y - x) < 0.005 ? 2 : (y > x ? 0 : 1); },
-        explica: function (rn, rb) { var t = rn.thr; if (!t || !t.can) return 'Con este caudal la comparación no se puede hacer.'; return 'Con menos caudal la válvula tiene que quemar más cabeza, ' + hm(t.dHvalve) + ', mientras el variador baja la velocidad al ' + pct(t.nV) + '. El ahorro pasa a ' + pct(t.save) + '.'; } };
+        explica: function (rn, rb) { var t = rn.thr; if (!t || !t.can) return 'Con este caudal la comparación no se puede hacer.'; return 'Con menos caudal la válvula tiene que disipar más cabeza, ' + hm(t.dHvalve) + ', mientras el variador baja la velocidad al ' + pct(t.nV) + '. El ahorro pasa a ' + pct(t.save) + '.'; } };
     },
     figuras: [figCurvas('Estrangular o bajar la velocidad', 'reg', 'La curva de la línea y la de la bomba; la línea estrangulada, que cruza la bomba en el caudal del proceso, y la bomba a la velocidad que da justo la cabeza de la línea en ese caudal.'), REG],
     calculo: function (r) {
       var th = r.thr, pm = r.pm;
-      if (modo(r) !== 'operacion' || !th || !th.can) return { intro: 'La comparación necesita una bomba dada que alcance el caudal del proceso.', pasos: [{ titulo: 'Sin comparación', texto: 'Escoja «Una bomba dada» con su mejor punto cerca del punto de diseño.' }], libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación')] };
-      return { intro: 'Hay dos maneras de bajar el caudal de una bomba dada hasta el que pide el proceso: cerrar una válvula, que quema la cabeza que sobra, o bajar la velocidad, que deja de producirla.',
+      if (modo(r) !== 'operacion' || !th || !th.can) return { intro: 'La comparación necesita una bomba dada que alcance el caudal del proceso.', pasos: [{ titulo: 'Sin comparación', texto: 'Escoja «Una bomba dada» con su punto de máxima eficiencia cerca del punto de diseño.' }], libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, La regulación del punto de operación')] };
+      return { intro: 'Hay dos maneras de bajar el caudal de una bomba dada hasta el que pide el proceso: cerrar una válvula, que disipa la cabeza que sobra, o bajar la velocidad, que deja de producirla.',
         pasos: [
           { titulo: 'Con la válvula',
-            texto: 'La bomba sigue a toda velocidad y da su cabeza en el caudal del proceso; la válvula quema lo que sobra sobre la curva de la línea.',
+            texto: 'La bomba sigue a toda velocidad y da su cabeza en el caudal del proceso; la válvula disipa lo que sobra sobre la curva de la línea.',
             ec: '\\Delta H = H_{bomba}(Q_d) - H_{sis}(Q_d) \\qquad K_{ad} = \\frac{\\Delta H}{v_d^2/2g} \\qquad P = \\frac{\\rho g Q_d H_{bomba}}{\\eta}',
             num: '\\Delta H = ' + kn(th.Hp100, 2) + ' - ' + kn(th.Hsys, 2) + ' = ' + kn(th.dHvalve, 2) + '\\ \\mathrm{m},\\quad K_{ad} = ' + kn(th.Kadd, 1) + ' \\\\ P = \\frac{' + kn(r.P.rho, 1) + ' \\times ' + GK + ' \\times ' + kn(th.Qd, 5) + ' \\times ' + kn(th.Hp100, 2) + '}{' + kn(th.etaThr, 3) + '} = ' + kn(th.Pthr, 3) + '\\ \\mathrm{kW}',
             libro: L(BOM + 'sec-bombas-regulacion', 'Libro, sección 11.7') },
           { titulo: 'Con el variador',
-            texto: 'La velocidad baja hasta que la bomba da justo la cabeza de la línea en ese caudal; con la afinidad, el mejor punto se corre con ella.' + (r.s.bomba === 'carta' ? ' Con la 2×3‑8, la velocidad se busca por bisección con el mismo modelo de la bomba.' : ''),
+            texto: 'La velocidad baja hasta que la bomba da justo la cabeza de la línea en ese caudal; con la afinidad, el punto de máxima eficiencia se corre con ella.' + (r.s.bomba === 'carta' ? ' Con la 2×3‑8, la velocidad se busca por bisección con el mismo modelo de la bomba.' : ''),
             ec: (r.s.bomba === 'carta' ? 'H_{bomba}(Q_d,\\,n) = H_{sis}(Q_d)' : 'n = \\sqrt{\\frac{H_{sis}/n_s + a\\,(Q_d/n_p)^2}{H_0}}') + ' \\qquad P = \\frac{\\rho g Q_d H_{sis}}{\\eta(n)}',
             num: 'n = ' + kn(th.nV, 3) + ' \\qquad P = \\frac{' + kn(r.P.rho, 1) + ' \\times ' + GK + ' \\times ' + kn(th.Qd, 5) + ' \\times ' + kn(th.Hsys, 2) + '}{' + kn(th.etaV, 3) + '} = ' + kn(th.Pvfd, 3) + '\\ \\mathrm{kW}',
             libro: L(BOM + 'eq-afinidad', 'Libro, ecuación 11.15') },
@@ -2722,12 +2722,12 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       return { intro: 'La revisión junta lo que las otras escenas miden y lo compara con un criterio. Cada criterio tiene su fuente; los que no vienen del libro van marcados como del explorador.',
         pasos: [
           { titulo: 'Que el líquido no hierva', texto: 'En ningún punto la presión absoluta puede bajar de la de vapor: el líquido hierve, la columna se rompe y el caudal calculado no se alcanza.',
-            ec: 'p_{abs} \\ge p_v', num: 'p_{abs,min} = ' + kn(r.minP ? r.minP.pabs : NaN, 1) + '\\ \\mathrm{kPa} \\qquad p_v = ' + kn(r.P.Pv, 2) + '\\ \\mathrm{kPa}', libro: L(TUB + 'sec-tub-energia', 'Libro, sección 10.1') },
+            ec: 'p_{abs} \\ge p_v', num: 'p_{\\text{abs, mín}} = ' + kn(r.minP ? r.minP.pabs : NaN, 1) + '\\ \\mathrm{kPa} \\qquad p_v = ' + kn(r.P.Pv, 2) + '\\ \\mathrm{kPa}', libro: L(TUB + 'sec-tub-energia', 'Libro, sección 10.1') },
           { titulo: 'El NPSH disponible', texto: 'Con la 2×3‑8 dada, por lo menos el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m; si no llega al NPSH3, la bomba cavita. Sin curva de bomba, crítico por debajo de 0,6 m, donde ninguna bomba cumple la regla.', ec: '\\mathrm{NPSH_a} = \\frac{p_0 - p_v}{\\rho g} + z_0 - h_{f,s}', libro: L(BOM + 'eq-npsha', 'Libro, ecuación 11.18, y sección 11.9') },
           { titulo: 'Las velocidades', texto: 'Las de partida de la tabla 10.7: en la descarga, entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + '; en la succión, entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + (g.visc ? ', las de los líquidos viscosos' : '') + '.', libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.7') },
           { titulo: 'El régimen', texto: 'Un tramo en la transición tiene un factor de fricción incierto: se avisa. Con flujo laminar y accesorios, el codo estándar, la compuerta, la globo y la retención llevan los K laminares del libro; los demás, los de turbulento, que se quedan cortos.', libro: L(TUB + 'sec-tub-regimen', 'Libro, sección 10.2') },
           { titulo: 'La retención', texto: 'Una retención de bisagra abre del todo con más de 35 ρ<sup>−1/2</sup> pies por segundo, con ρ en libras por pie cúbico: con agua, ' + un(r.vmin, 2, 'm/s') + '. Más despacio, pierde más de lo que dice su K.', libro: L(TUB + 'sec-tub-accesorios', 'Libro, sección 10.4') },
-          { titulo: 'La ventana de la bomba', texto: 'Con una bomba dada, el punto de operación debe caer entre el 70 y el 110 % del caudal de su mejor punto.', libro: L(BOM + 'tbl-ventana', 'Libro, tabla 11.4') },
+          { titulo: 'La ventana de la bomba', texto: 'Con una bomba dada, el punto de operación debe caer entre el 70 y el 110 % de su caudal de máxima eficiencia.', libro: L(BOM + 'tbl-ventana', 'Libro, tabla 11.4') },
           { titulo: 'El motor', texto: 'El motor instalado, reducido por la altitud, tiene que cubrir la mayor potencia al eje de la curva de la bomba: crítico si no cubre ni el punto, aviso si no cubre la curva. La regla da el mínimo de la serie IEC; el factor de servicio queda de reserva.' + (r.motor ? ' Aquí: instalado ' + kWm(r.motor.kW) + ', mínimo ' + (r.motor.min ? kWm(r.motor.min) : 'ninguno de la tabla') + '.' : ''), libro: L(BOM + 'sec-bombas-curvas', 'Libro, sección 11.5') },
           { titulo: 'Los codos del trazado', texto: 'El dibujo necesita un codo de 90° en cada cambio de dirección; si la línea declara menos, el explorador avisa. Es una regla del explorador.' }
         ],

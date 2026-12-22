@@ -10,7 +10,7 @@
    herramientas/molienda-carbonato.py): la ley de Bond con el índice de la caliza, las tres etapas del ejemplo de
    la energía y de la figura de la planta, el molino del ejemplo del molino, el circuito del modelo con sus
    cargas circulantes, el balance de Dahl con el tamiz de 45 µm, el desgaste y el calor del molino; los cubos de
-   zanahoria del ejemplo del corte; la paja de trigo de Mani y sus colegas; el aglomerador del café con el reciclo
+   zanahoria del ejemplo del corte; la paja de trigo de Mani y sus coautores; el aglomerador del café con el reciclo
    del modelo del capítulo 6 (168,4 kg/h) y el plato del cacao. Cada animación que dibuja un equipo lo dibuja con
    todas sus corrientes, con los mismos nombres y números que la figura o el esquema de su ejemplo. Un color hace un
    solo trabajo dentro de cada animación: Bond y el circuito cerrado en azul (la primera serie de las gráficas),
@@ -95,7 +95,7 @@
     return g;
   }
 
-  /* ================= 7.2 Cómo se rompe un sólido ================= */
+  /* ================= 7.2 La rotura de un sólido ================= */
 
   /* De mil unidades de energía, una: lo que sale del motor, lo que le entrega la máquina al material (eficiencia
      mecánica de 25 a 60 %), la grieta que se abre y suelta la energía como calor, la milésima que queda en la
@@ -143,7 +143,7 @@
     pasos: [
       { texto: 'Mil unidades de energía salen del motor del molino.', dur: 1.2, ir: function (S, t) { D.ver(S.f1, t); } },
       { texto: 'La máquina le entrega al material entre 25 y 60 % de lo que toma del motor, entre 250 y 600 unidades: es su eficiencia mecánica. El resto no llega al material.', dur: 1.8, ir: function (S, t) { D.ver(S.f2, T(t, 0, 0.3)); S.b2a.largo(T(t, 0.2, 0.6)); S.b2b.largo(T(t, 0.5, 1)); } },
-      { texto: 'La partícula absorbe energía de deformación hasta que falla su defecto más débil; al romperse suelta casi toda esa energía como calor, y lo que queda es una grieta nueva. Por eso Bond ata la energía útil a la longitud de las grietas.', dur: 2.2, ir: function (S, t) { D.ver(S.part, T(t, 0, 0.3)); S.grieta.dibujar(T(t, 0.25, 0.7)); D.ver(S.calor, T(t, 0.6, 1)); } },
+      { texto: 'La partícula absorbe energía de deformación hasta que falla su defecto más débil; al romperse suelta casi toda esa energía como calor, y lo que queda es una grieta nueva. Por eso Bond relaciona la energía útil con la longitud de las grietas.', dur: 2.2, ir: function (S, t) { D.ver(S.part, T(t, 0, 0.3)); S.grieta.dibujar(T(t, 0.25, 0.7)); D.ver(S.calor, T(t, 0.6, 1)); } },
       { texto: 'La superficie nueva guarda más o menos una de las mil unidades, una milésima, según Bond; otras estimaciones dan de 0,06 a 1 %, de 0,6 a 10 unidades, y ninguna pasa de 5 %.', dur: 1.8, ir: function (S, t) { D.ver(S.f3, t); } },
       { texto: 'Casi todo sale como calor. Una máquina perfecta le entregaría al material las mil unidades, y el material las soltaría igual al romperse: el desperdicio está en la física de la fractura.', dur: 1.8, ir: function (S, t) { D.ver(S.f4, T(t, 0, 0.3)); S.b4.largo(T(t, 0.2, 0.9)); } }
     ]
@@ -153,12 +153,12 @@
 
   /* Tres leyes ajustadas al mismo molino: la ecuación de Walker con sus tres exponentes, el punto del caso (de 3 mm a
      34,9 µm, 19,3 kWh/t sin correcciones), las constantes de Kick y de Rittinger que salen de ese punto, y lo que
-     pide cada ley a 10 µm y a 1 mm, en escala logarítmica. Los mismos números de la figura de las tres leyes. */
+     da cada ley a 10 µm y a 1 mm, en escala logarítmica. Los mismos números de la figura de las tres leyes. */
   var W45 = bond(3000, 34.9), CR = W45 / (1 / 34.9 - 1 / 3000), CK = W45 / Math.log(3000 / 34.9);
   function leyes(P) { return [CK * Math.log(3000 / P), bond(3000, P), CR * (1 / P - 1 / 3000)]; }
   ZB.animacion('leyes', {
     vista: [0, 0, 640, 300],
-    alt: 'Barras en escala logarítmica de la energía que pide cada ley para moler caliza desde 3 mm: Kick en naranja, Bond en azul, Rittinger en oliva. En el punto del caso, 34,9 µm, las tres piden 19,3 kWh/t porque se ajustaron ahí: la constante de Kick sale 4,34 kWh/t y la de Rittinger 683 kWh·µm/t. A 10 µm, Rittinger pide 68,0, Bond 38,1 y Kick 24,8 kWh/t. A 1 mm el orden se invierte: Kick 4,77, Bond 1,71 y Rittinger 0,46.',
+    alt: 'Barras en escala logarítmica de la energía que da cada ley para moler caliza desde 3 mm: Kick en naranja, Bond en azul, Rittinger en oliva. En el punto del caso, 34,9 µm, las tres dan 19,3 kWh/t porque se ajustaron ahí: la constante de Kick sale 4,34 kWh/t y la de Rittinger 683 kWh·µm/t. A 10 µm, Rittinger da 68,0, Bond 38,1 y Kick 24,8 kWh/t. A 1 mm el orden se invierte: Kick 4,77, Bond 1,71 y Rittinger 0,46.',
     montar: function (svg) {
       var S = {}, y0 = 262, h = 160, lo = -1, hi = 2;
       var Y = function (v) { return y0 - (Math.log(Math.max(v, 0.1)) / Math.LN10 - lo) / (hi - lo) * h; };
@@ -192,7 +192,7 @@
         ['dW = −C dx/x^n: n = 1, Kick; n = 1,5, Bond; n = 2, Rittinger'],
         ['Bond, de 3 mm a 34,9 µm: W = 128 (1/√34,9 − 1/√3000) = 19,3 kWh/t'],
         ['C_K = 19,3/ln(3000/34,9) = 4,34 kWh/t', 'C_R = 19,3/(1/34,9 − 1/3000) = 683 kWh·µm/t'],
-        ['A 10 µm: Rittinger pide más que Bond, y Kick menos'],
+        ['A 10 µm: Rittinger da más que Bond, y Kick menos'],
         ['A 1 mm el orden se invierte'],
         ['Kick sobre 1 cm; Bond en barras y bolas; Rittinger de 10 a 1000 µm']
       ], 60, 24);
@@ -201,10 +201,10 @@
     },
     pasos: [
       { texto: 'La ecuación de Walker, $dW = -C\\,dx/x^n$: con $n$ = 1 sale la ley de Kick, con 1,5 la de Bond y con 2 la de Rittinger. Las tres se aplican a la caliza que entra al molino de bolas con un $F_{80}$ de 3 mm.', dur: 1.6, ir: function (S, t) { S.fr(0, t); } },
-      { texto: 'El punto del caso. Con la <a href="#eq-red-bond">ley de Bond</a> y $W_i$ = 12,80 kWh/t, de 3 mm a 34,9 µm: $W = 128\\,(1/\\sqrt{34,9} - 1/\\sqrt{3000})$ = 19,3 kWh/t. Las otras dos se ajustan para pasar por ahí.', dur: 1.8, ir: function (S, t) { S.fr(1, t); D.ver(S.g[1], T(t, 0, 0.3)); S.subir(1, T(t, 0.2, 1)); } },
-      { texto: 'Las constantes salen de ese punto con la <a href="#eq-red-rk">ecuación de Rittinger y Kick</a>: $C_K = 19,3/\\ln(3000/34,9)$ = 4,34 kWh/t y $C_R = 19,3/(1/34,9 - 1/3000)$ = 683 kWh·µm/t.', dur: 1.8, ir: function (S, t) { S.fr(2, t); } },
-      { texto: 'Hacia lo fino, a 10 µm, las leyes se separan: Rittinger pide 68,0 kWh/t, Bond 38,1 y Kick 24,8.', dur: 1.8, ir: function (S, t) { S.fr(3, t); D.ver(S.g[2], T(t, 0, 0.3)); S.subir(2, T(t, 0.2, 1)); } },
-      { texto: 'Hacia lo grueso, a 1 mm, el orden se invierte: Kick pide 4,77 kWh/t, Bond 1,71 y Rittinger 0,46.', dur: 1.8, ir: function (S, t) { S.fr(4, t); D.ver(S.g[0], T(t, 0, 0.3)); S.subir(0, T(t, 0.2, 1)); } },
+      { texto: 'El punto del caso. Con la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-bond" target="_blank" rel="noopener">ley de Bond</a> y $W_i$ = 12,80 kWh/t, de 3 mm a 34,9 µm: $W = 128\\,(1/\\sqrt{34,9} - 1/\\sqrt{3000})$ = 19,3 kWh/t. Las otras dos se ajustan para pasar por ahí.', dur: 1.8, ir: function (S, t) { S.fr(1, t); D.ver(S.g[1], T(t, 0, 0.3)); S.subir(1, T(t, 0.2, 1)); } },
+      { texto: 'Las constantes salen de ese punto con la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-rk" target="_blank" rel="noopener">ecuación de Rittinger y Kick</a>: $C_K = 19,3/\\ln(3000/34,9)$ = 4,34 kWh/t y $C_R = 19,3/(1/34,9 - 1/3000)$ = 683 kWh·µm/t.', dur: 1.8, ir: function (S, t) { S.fr(2, t); } },
+      { texto: 'Hacia lo fino, a 10 µm, las leyes se separan: Rittinger da 68,0 kWh/t, Bond 38,1 y Kick 24,8.', dur: 1.8, ir: function (S, t) { S.fr(3, t); D.ver(S.g[2], T(t, 0, 0.3)); S.subir(2, T(t, 0.2, 1)); } },
+      { texto: 'Hacia lo grueso, a 1 mm, el orden se invierte: Kick da 4,77 kWh/t, Bond 1,71 y Rittinger 0,46.', dur: 1.8, ir: function (S, t) { S.fr(4, t); D.ver(S.g[0], T(t, 0, 0.3)); S.subir(0, T(t, 0.2, 1)); } },
       { texto: 'Lejos del punto de ajuste las leyes no coinciden, y cada una vale en su intervalo: el mapa de Hukki pone a Kick por encima de un centímetro, a Bond en el intervalo de los molinos de barras y de bolas, y a Rittinger en la molienda fina, de 10 a 1000 µm.', dur: 1.8, ir: function (S, t) { S.fr(5, t); } }
     ]
   });
@@ -215,7 +215,7 @@
   var REG = function (x) { return 10 * WIT / Math.sqrt(x); };
   ZB.animacion('etapas', {
     vista: [0, 0, 640, 300],
-    alt: 'La curva del registro de energía de Bond, 10 Wi/√x, contra el tamaño de 20 µm a 300 mm en escala logarítmica. Es casi cero en los tamaños gruesos y sube rápido en los finos. La trituradora pasa de 200 a 40 mm y gasta la diferencia de registros, 0,354 kWh/t; el molino de martillos, de 40 a 3 mm, 1,697 kWh/t; el molino de bolas, de 3 mm a 34,9 µm, 19,33 kWh/t sin correcciones y 29,6 con ellas. A 139,6 µm el registro es de 10,8 kWh/t, y a la cuarta parte de ese tamaño, 34,9 µm, de 21,7: el doble.',
+    alt: 'La curva del registro de energía de Bond, 10 Wi/√x, en función del tamaño de 20 µm a 300 mm en escala logarítmica. Es casi cero en los tamaños gruesos y sube rápido en los finos. La trituradora pasa de 200 a 40 mm y gasta la diferencia de registros, 0,354 kWh/t; el molino de martillos, de 40 a 3 mm, 1,697 kWh/t; el molino de bolas, de 3 mm a 34,9 µm, 19,33 kWh/t sin correcciones y 29,6 con ellas. A 139,6 µm el registro es de 10,8 kWh/t, y a la cuarta parte de ese tamaño, 34,9 µm, de 21,7: el doble.',
     montar: function (svg) {
       var S = {}, xa = 70, xb = 600, ya = 250, yb = 60, la = Math.log10(20), lb = Math.log10(300000), vmax = 24;
       var X = function (x) { return xa + (Math.log10(x) - la) / (lb - la) * (xb - xa); };
@@ -260,7 +260,7 @@
       return S;
     },
     pasos: [
-      { texto: 'Bond le da a cada tamaño su registro de energía, $10\\,W_i/\\sqrt{x}$: la energía para llevar una tonelada de un tamaño infinito a $x$. Con la caliza, $W_i$ = 12,80 kWh por tonelada métrica. Es casi cero en los tamaños gruesos y sube rápido en los finos.', dur: 1.8, ir: function (S, t) { S.curva.dibujar(t); } },
+      { texto: 'Bond le asigna a cada tamaño un registro de energía, $10\\,W_i/\\sqrt{x}$: la energía para llevar una tonelada de un tamaño infinito a $x$. Con la caliza, $W_i$ = 12,80 kWh por tonelada métrica. Es casi cero en los tamaños gruesos y sube rápido en los finos.', dur: 1.8, ir: function (S, t) { S.curva.dibujar(t); } },
       { texto: 'La energía de una etapa es el registro del producto menos el de la alimentación. La trituradora, de 200 a 40 mm: $0,640 - 0,286$ = 0,354 kWh/t, 1,77 kW con 5 t/h.', dur: 1.8, ir: function (S, t) { D.ver(S.et[0], t); } },
       { texto: 'El molino de martillos, de 40 a 3 mm: $2,337 - 0,640$ = 1,697 kWh/t, 8,48 kW. Bond da aquí solo una primera estimación: los molinos de martillos gastan varias veces más.', dur: 1.8, ir: function (S, t) { D.ver(S.et[1], t); } },
       { texto: 'El molino de bolas, de 3 mm a 34,9 µm: $21,67 - 2,34$ = 19,33 kWh/t. Con las correcciones de la molienda en seco, la finura y el diámetro, $19,33 \\times 1,30 \\times 1,131 \\times 1,040$ = 29,6 kWh/t y 148 kW.', dur: 2, ir: function (S, t) { D.ver(S.et[2], T(t, 0, 0.6)); D.ver(S.corr, T(t, 0.5, 1)); } },
@@ -324,15 +324,15 @@
     },
     pasos: [
       { texto: 'El eje va de 1 m a 10 µm en escala logarítmica: cada marca es diez veces más fina que la anterior. Arriba, lo que entrega cada clase de máquina: las trituradoras primarias, de 150 a 250 mm; las secundarias, unos 6 mm; los molinos finos, casi todo por 74 µm, y los ultrafinos, de 1 a 50 µm.', dur: 1.8, ir: function (S, t) { D.ver(S.clases, t); } },
-      { texto: 'Bond pone la frontera entre triturar y moler en un cuarto de pulgada, 6,35 mm: producir partículas más grandes sigue siendo trituración.', dur: 1.4, ir: function (S, t) { D.ver(S.bond, t); } },
+      { texto: 'La frontera entre triturar y moler se pone en un cuarto de pulgada, 6,35 mm: producir partículas más grandes sigue siendo trituración.', dur: 1.4, ir: function (S, t) { D.ver(S.bond, t); } },
       { texto: 'La trituradora de mandíbulas lleva los trozos de 200 a 40 mm: una razón de reducción de $200/40$ = 5, dentro de los 3 a 6 de una etapa de trituración.', dur: 1.6, ir: function (S, t) { D.ver(S.et[0], t); } },
-      { texto: 'El molino de martillos, de 40 a 3 mm: $40/3$ = 13,3. Su producto ya pasa la frontera de Bond: es molienda.', dur: 1.6, ir: function (S, t) { D.ver(S.et[1], t); } },
+      { texto: 'El molino de martillos, de 40 a 3 mm: $40/3$ = 13,3. Su producto ya pasa esa frontera: es molienda.', dur: 1.6, ir: function (S, t) { D.ver(S.et[1], t); } },
       { texto: 'El molino de bolas, de 3 mm a 34,9 µm: $3000/34,9$ = 86, dentro de los 20 a 200 de los molinos de bolas.', dur: 1.6, ir: function (S, t) { D.ver(S.et[2], t); } },
       { texto: 'La razón total es el producto de las tres: $5 \\times 13,3 \\times 86$ = 5730. En la escala logarítmica, la etapa de bolas sola recorre casi dos décadas de tamaño, y por eso se lleva casi toda la energía.', dur: 1.6, ir: function (S, t) { D.ver(S.total, t); } }
     ]
   });
 
-  /* Reto: las etapas que pide una reducción, la capacidad de un par de rodillos y la partícula más grande que agarran. */
+  /* Reto: las etapas que necesita una reducción, la capacidad de un par de rodillos y la partícula más grande que agarran. */
 
   /* ================= 7.5 El molino de bolas por dentro ================= */
 
@@ -422,7 +422,7 @@
     },
     pasos: [
       { texto: 'El molino del caso, de 2,0 m, con la carga en reposo a 40 % del volumen. Gira en el sentido contrario al de las agujas del reloj, y la bola de afuera sube pegada al revestimiento por la derecha. Su velocidad crítica, con la forma de diseño, es $N_c = 42,3/\\sqrt{2,0}$ = 29,9 r/min.', dur: 1.4, ir: function (S, t) { } },
-      { texto: 'A 50 % de la crítica, 15,0 r/min, la <a href="#eq-red-suelta">ecuación de la bola que se suelta</a> da $\\cos\\theta = 0,50^2 = 0,25$: la bola se suelta a 75,5° de la vertical y cae enseguida sobre la carga, del mismo lado. Las bolas ruedan sobre la carga: es la cascada.', dur: 2, ir: function (S, t) { S.ver(0, t); D.ver(S.f[0], T(t, 0.6, 1)); } },
+      { texto: 'A 50 % de la crítica, 15,0 r/min, la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-suelta" target="_blank" rel="noopener">ecuación de la bola que se suelta</a> da $\\cos\\theta = 0,50^2 = 0,25$: la bola se suelta a 75,5° de la vertical y cae enseguida sobre la carga, del mismo lado. Las bolas ruedan sobre la carga: es la cascada.', dur: 2, ir: function (S, t) { S.ver(0, t); D.ver(S.f[0], T(t, 0.6, 1)); } },
       { texto: 'A 75 %, 22,4 r/min, la velocidad del caso: $\\cos\\theta = 0,75^2 = 0,5625$ y $\\theta$ = 56°. La bola vuela en parábola y cae cerca de la mitad de la carga: es la catarata, donde se hace la mayor parte de la molienda.', dur: 2, ir: function (S, t) { S.ver(1, t); D.ver(S.f[1], T(t, 0.6, 1)); } },
       { texto: 'A 90 %, 26,9 r/min: $\\cos\\theta = 0,81$ y $\\theta$ = 36°. La bola cae sobre el pie de la carga, al otro lado.', dur: 2, ir: function (S, t) { S.ver(2, t); D.ver(S.f[2], T(t, 0.6, 1)); } },
       { texto: 'A 95 %, 28,4 r/min: $\\theta$ = 25°, y la bola pasa por encima del pie y golpea el revestimiento. Por encima de unos 92 % el molino gasta acero sin moler; en marcha, con el pie de la carga más alto, eso pasa antes.', dur: 2, ir: function (S, t) { S.ver(3, t); D.ver(S.f[3], T(t, 0.6, 1)); } },
@@ -435,7 +435,7 @@
      peso, todo a la misma escala. */
   ZB.animacion('bola', {
     vista: [0, 0, 640, 280],
-    alt: 'A la izquierda, tres bolas de 1, 2 y 3 pulgadas junto a las partículas de 1, 4 y 9 mm que rompen, a la misma escala: la bola va como la raíz del tamaño. A la derecha, la bola de reposición del caso, 1,63 pulgadas o 41 mm, junto a una partícula de 3 mm, y el canto rodado de sílice del mismo peso, 2,34 pulgadas o 59 mm.',
+    alt: 'A la izquierda, tres bolas de 1, 2 y 3 pulgadas junto a las partículas de 1, 4 y 9 mm que rompen, a la misma escala: la bola crece como la raíz del tamaño. A la derecha, la bola de reposición del caso, 1,64 pulgadas o 42 mm, junto a una partícula de 3 mm, y el canto rodado de sílice del mismo peso, 2,35 pulgadas o 60 mm.',
     montar: function (svg) {
       var S = {}, k = 1.5, yb = 226;
       S.regla = grupo(svg);
@@ -449,32 +449,32 @@
       s('line', { x1: 20, x2: 330, y1: yb, y2: yb, stroke: K.guia, 'stroke-width': 1 }, S.regla);
       // el caso
       S.caso = grupo(svg);
-      var rB = 41.4 * k / 2, rp3 = 3 * k / 2;
+      var rB = 41.6 * k / 2, rp3 = 3 * k / 2;
       s('line', { x1: 360, x2: 630, y1: yb, y2: yb, stroke: K.guia, 'stroke-width': 1 }, S.caso);
       s('circle', { cx: 410, cy: yb - rB, r: rB, fill: K.metalM, stroke: K.metalO, 'stroke-width': 1.2 }, S.caso);
       s('circle', { cx: 410 + rB + rp3 + 4, cy: yb - rp3, r: rp3, fill: SO.relleno, stroke: SO.oscuro, 'stroke-width': 0.8 }, S.caso);
-      D.t(S.caso, 414, yb + 18, '1,63 pulgadas, 41 mm', { tam: 12, peso: 650, ancla: 'middle', color: AZ });
+      D.t(S.caso, 414, yb + 18, '1,64 pulgadas, 42 mm', { tam: 12, peso: 650, ancla: 'middle', color: AZ });
       D.t(S.caso, 414, yb + 34, 'para 3 mm', { tam: 12, ancla: 'middle', color: K.tinta2 });
       S.canto = grupo(svg);
-      var rC = 59.5 * k / 2;
+      var rC = 59.6 * k / 2;
       s('circle', { cx: 556, cy: yb - rC, r: rC, fill: SO.relleno, stroke: SO.oscuro, 'stroke-width': 1.2 }, S.canto);
       D.t(S.canto, 556, yb + 18, 'canto de sílice', { tam: 12, peso: 650, ancla: 'middle', color: OL });
-      D.t(S.canto, 556, yb + 34, '2,34 pulgadas, 59 mm', { tam: 12, ancla: 'middle', color: K.tinta2 });
+      D.t(S.canto, 556, yb + 34, '2,35 pulgadas, 60 mm', { tam: 12, ancla: 'middle', color: K.tinta2 });
       S.fr = franja(svg, [
-        ['La bola va como la raíz del tamaño que rompe'],
+        ['La bola crece como la raíz del tamaño que rompe'],
         ['(F/K_B)^{1/2} = (3000/335)^{1/2} = 2,99', 'en seco, K_B = 335, con el F de 3000 µm del caso'],
-        ['(S_g W_i/(100 φ √D))^{1/3} = (2,69 × 11,61/(100 × 0,75 × √6,56))^{1/3} = 0,546'],
-        ['B = 2,99 × 0,546 = 1,63 pulgadas = 41 mm', 'la regla de la raíz daría √3 = 1,73 pulgadas'],
-        ['B_c = 1,63 × (7,8/2,65)^{1/3} = 2,34 pulgadas = 59 mm', 'el mismo peso con un tercio de la densidad']
+        ['(S_g W_i/(100 φ √D))^{1/3} = (2,711 × 11,61/(100 × 0,75 × √6,56))^{1/3} = 0,547'],
+        ['B = 2,99 × 0,547 = 1,64 pulgadas = 42 mm', 'la regla de la raíz daría √3 = 1,73 pulgadas'],
+        ['B_c = 1,64 × (7,8/2,65)^{1/3} = 2,35 pulgadas = 60 mm', 'el mismo peso con un tercio de la densidad']
       ], 20, 26, { tam: 13 });
       return S;
     },
     pasos: [
-      { texto: 'La bola de reposición correcta es la que apenas rompe las partículas más grandes de la alimentación, y va como la raíz del tamaño que tiene que romper: 1 pulgada para 1 mm, 2 pulgadas para 4 mm y 3 pulgadas para 9 mm, dibujadas a la misma escala.', dur: 1.8, ir: function (S, t) { S.fr(0, t); D.ver(S.regla, t); } },
-      { texto: 'La <a href="#eq-red-bola">ecuación de la bola</a>, en seco, con $K_B$ = 335 y la alimentación de 3000 µm del caso: el primer factor es $(3000/335)^{1/2}$ = 2,99.', dur: 1.6, ir: function (S, t) { S.fr(1, t); } },
-      { texto: 'El segundo factor lleva el material y el molino: la caliza, con $S_g$ = 2,69 y $W_i$ = 11,61; la fracción de la crítica, 0,75, y el diámetro, 6,56 pies. Da 0,546.', dur: 1.6, ir: function (S, t) { S.fr(2, t); } },
-      { texto: 'La bola de reposición es $B = 2,99 \\times 0,546$ = 1,63 pulgadas, 41 mm, para una alimentación de 3 mm. La regla de la raíz daría $\\sqrt 3$ = 1,73 pulgadas; la ecuación ajusta por el material y el molino.', dur: 1.8, ir: function (S, t) { S.fr(3, t); D.ver(S.caso, t); } },
-      { texto: 'Un canto rodado de sílice del mismo peso, con la <a href="#eq-red-canto">ecuación del canto</a>: $B_c = 1,63 \\times (7,8/2,65)^{1/3}$ = 2,34 pulgadas, 59 mm. Pesa lo mismo con un tercio de la densidad, y por eso el molino de cantos rodados es más grande.', dur: 1.8, ir: function (S, t) { S.fr(4, t); D.ver(S.canto, t); } }
+      { texto: 'La bola de reposición correcta es la que apenas rompe las partículas más grandes de la alimentación, y crece como la raíz del tamaño que tiene que romper: 1 pulgada para 1 mm, 2 pulgadas para 4 mm y 3 pulgadas para 9 mm, dibujadas a la misma escala.', dur: 1.8, ir: function (S, t) { S.fr(0, t); D.ver(S.regla, t); } },
+      { texto: 'La <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-bola" target="_blank" rel="noopener">ecuación de la bola</a>, en seco, con $K_B$ = 335 y la alimentación de 3000 µm del caso: el primer factor es $(3000/335)^{1/2}$ = 2,99.', dur: 1.6, ir: function (S, t) { S.fr(1, t); } },
+      { texto: 'El segundo factor depende del material y del molino: el carbonato, con $S_g$ = 2,711 (la calcita) y $W_i$ = 11,61; la fracción de la crítica, 0,75, y el diámetro, 6,56 pies. Da 0,547.', dur: 1.6, ir: function (S, t) { S.fr(2, t); } },
+      { texto: 'La bola de reposición es $B = 2,99 \\times 0,547$ = 1,64 pulgadas, 42 mm, para una alimentación de 3 mm. La regla de la raíz daría $\\sqrt 3$ = 1,73 pulgadas; la ecuación ajusta por el material y el molino.', dur: 1.8, ir: function (S, t) { S.fr(3, t); D.ver(S.caso, t); } },
+      { texto: 'Un canto rodado de sílice del mismo peso, con la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-canto" target="_blank" rel="noopener">ecuación del canto</a>: $B_c = 1,64 \\times (7,8/2,65)^{1/3}$ = 2,35 pulgadas, 60 mm. Pesa lo mismo con un tercio de la densidad, y por eso el molino de cantos rodados es más grande.', dur: 1.8, ir: function (S, t) { S.fr(4, t); D.ver(S.canto, t); } }
     ]
   });
 
@@ -487,7 +487,7 @@
      carga circulante, los caudales con los 17,5 t/h de la descarga y lo que mueve un punto de error. */
   ZB.animacion('dahl', {
     vista: [0, 0, 640, 290],
-    alt: 'El clasificador con sus tres corrientes, cada una con su muestra: la descarga del molino, L, que entra por la izquierda; el producto, P, que sale por la derecha, y el retorno al molino, R, que sale por abajo. Una barra al lado de cada una muestra lo que retiene un tamiz de 45 µm: 56,5 %, 9,2 % y 75,4 %. El balance da R = 0,714 y una carga circulante de 2,50; con 17,5 t/h de descarga vuelven 12,5 t/h y salen 5,0 de producto. Con un punto de error en el retorno, la carga sale 2,38.',
+    alt: 'El clasificador con sus tres corrientes, cada una con su muestra: la descarga del molino, L, que entra por la izquierda; el producto, P, que sale por la derecha, y el retorno al molino, O, que sale por abajo. Una barra al lado de cada una muestra lo que retiene un tamiz de 45 µm: 56,5 %, 9,2 % y 75,4 %. El balance da que vuelve una fracción de 0,7145 de la descarga y una carga circulante de 2,50; con 17,5 t/h de descarga vuelven 12,5 t/h y salen 5,0 de producto. Con un punto de error en el retorno, la carga sale 2,38.',
     montar: function (svg) {
       var S = {};
       // el clasificador
@@ -499,7 +499,7 @@
       tubo(svg, [[330, 186], [330, 232], [30, 232]], { ancho: 2.2 });
       D.t(svg, 30, 118, 'L: descarga del molino', { tam: 12.5, peso: 650 });
       D.t(svg, 400, 76, 'P: producto', { tam: 12.5, peso: 650 });
-      D.t(svg, 40, 222, 'R: retorno al molino', { tam: 12.5, peso: 650 });
+      D.t(svg, 40, 222, 'O: retorno al molino', { tam: 12.5, peso: 650 });
       // las muestras: barras de lo que retiene el tamiz de 45 µm, de 0 a 100 % en 120 px
       var bar = function (x, y, Y, et) {
         var g = grupo(svg);
@@ -508,31 +508,31 @@
         var tx = D.t(g, x + 126, y + 11, et, { tam: 12.5, peso: 650 });
         return { g: g, b: b, f: Y / 100, tx: tx };
       };
-      S.L = bar(40, 138, 56.5, 'Y_L = 56,5 %');
-      S.P = bar(400, 96, 9.2, 'Y_P = 9,2 %');
-      S.R = bar(40, 242, 75.4, 'Y_R = 75,4 %');
+      S.L = bar(40, 138, 56.5, 'R_L = 56,5 %');
+      S.P = bar(400, 96, 9.2, 'R_P = 9,2 %');
+      S.R = bar(40, 242, 75.4, 'R_O = 75,4 %');
       S.err = s('rect', { x: 40 + 120 * 0.754, y: 242, width: 1.2, height: 12, fill: NA, opacity: 0 }, svg);
-      S.errT = oculto(svg, 40, 272, 'con 76,4 % en lugar de 75,4: R = 47,3/67,2 = 0,704 y C_L = 2,38', { tam: 12, peso: 650, color: NA });
+      S.errT = oculto(svg, 40, 272, 'con 76,4 % en lugar de 75,4: ṁ_O/ṁ_L = 47,3/67,2 = 0,704 y C_L = 2,38', { tam: 12, peso: 650, color: NA });
       // los caudales
       S.q = grupo(svg);
       D.t(S.q, 200, 118, '17,5 t/h', { tam: 12.5, peso: 650, color: AZ });
       D.t(S.q, 490, 76, '5,0 t/h', { tam: 12.5, peso: 650, color: AZ });
-      D.t(S.q, 345, 214, '0,714 × 17,5 = 12,5 t/h', { tam: 12.5, peso: 650, color: AZ });
+      D.t(S.q, 345, 214, '0,7145 × 17,5 = 12,5 t/h', { tam: 12.5, peso: 650, color: AZ });
       S.fr = franja(svg, [
         null,
-        ['ṁ_L = ṁ_P + ṁ_R;   Y_L ṁ_L = Y_P ṁ_P + Y_R ṁ_R'],
-        ['R = (56,5 − 9,2)/(75,4 − 9,2) = 0,714;   C_L = R/(1 − R) = 2,50'],
+        ['ṁ_L = ṁ_P + ṁ_O;   R_L ṁ_L = R_P ṁ_P + R_O ṁ_O'],
+        ['ṁ_O/ṁ_L = (56,5 − 9,2)/(75,4 − 9,2) = 0,7145;   C_L = 0,7145/(1 − 0,7145) = 2,50'],
         null,
         null
       ], 20, 30);
       return S;
     },
     pasos: [
-      { texto: 'Tres muestras donde las corrientes caen libres: la descarga del molino (L), el producto (P) y el retorno (R). Un tamiz de 45 µm retiene el 56,5 %, el 9,2 % y el 75,4 % de cada una.', dur: 2, ir: function (S, t) { [S.L, S.P, S.R].forEach(function (m, i) { D.ver(m.g, T(t, 0.1 * i, 0.1 * i + 0.3)); m.b.largo(m.f * T(t, 0.2 + 0.1 * i, 0.7 + 0.1 * i)); }); } },
+      { texto: 'Tres muestras donde las corrientes caen libres: la descarga del molino (L), el producto (P) y el retorno (O). Un tamiz de 45 µm retiene el 56,5 %, el 9,2 % y el 75,4 % de cada una.', dur: 2, ir: function (S, t) { [S.L, S.P, S.R].forEach(function (m, i) { D.ver(m.g, T(t, 0.1 * i, 0.1 * i + 0.3)); m.b.largo(m.f * T(t, 0.2 + 0.1 * i, 0.7 + 0.1 * i)); }); } },
       { texto: 'Todo lo que entra al clasificador sale por el producto o por el retorno, y lo mismo pasa con la parte que el tamiz retiene. Son los dos balances de la criba del capítulo 6.', dur: 1.6, ir: function (S, t) { S.fr(1, t); } },
-      { texto: 'De los dos balances sale la fracción de la descarga que vuelve, sin pesar nada, con la <a href="#eq-red-dahl">ecuación de Dahl</a>: $R = (56,5 - 9,2)/(75,4 - 9,2)$ = 0,714, y la carga circulante, $C_L = R/(1 - R)$ = 2,50, el 250 % del modelo.', dur: 2, ir: function (S, t) { S.fr(2, t); } },
-      { texto: 'Con las 17,5 t/h de la descarga, vuelven $0,714 \\times 17,5$ = 12,5 t/h al molino y salen 5,0 t/h de producto: los caudales del caso, sin pesar ninguna corriente.', dur: 1.6, ir: function (S, t) { S.fr(2, 1); D.ver(S.q, t); } },
-      { texto: 'Si el análisis del retorno se equivocara en un punto, 76,4 % en lugar de 75,4, saldría $R = 47,3/67,2$ = 0,704 y $C_L$ = 2,38: un punto del análisis mueve la carga en doce puntos. Por eso el balance sirve más para revisar los análisis que para calcular la carga.', dur: 2, ir: function (S, t) { S.fr(2, 1); poner(S.err, { width: 120 * 0.01 * T(t, 0, 0.5) + 0.01 }); D.ver(S.err, T(t, 0, 0.3)); D.ver(S.errT, T(t, 0.4, 1)); } }
+      { texto: 'De los dos balances sale la fracción de la descarga que vuelve, sin pesar nada, con la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-dahl" target="_blank" rel="noopener">ecuación de Dahl</a>: $\\dot m_O/\\dot m_L = (56,5 - 9,2)/(75,4 - 9,2)$ = 0,7145, y la carga circulante, $C_L = 0,7145/(1 - 0,7145)$ = 2,50, el 250 % del modelo.', dur: 2, ir: function (S, t) { S.fr(2, t); } },
+      { texto: 'Con las 17,5 t/h de la descarga, vuelven $0,7145 \\times 17,5$ = 12,5 t/h al molino y salen 5,0 t/h de producto: los caudales del caso, sin pesar ninguna corriente.', dur: 1.6, ir: function (S, t) { S.fr(2, 1); D.ver(S.q, t); } },
+      { texto: 'Si el análisis del retorno se equivocara en un punto, 76,4 % en lugar de 75,4, saldría $\\dot m_O/\\dot m_L = 47,3/67,2$ = 0,704 y $C_L$ = 2,38: un punto del análisis cambia la carga en doce puntos. Por eso el balance sirve más para revisar los análisis que para calcular la carga.', dur: 2, ir: function (S, t) { S.fr(2, 1); poner(S.err, { width: 120 * 0.01 * T(t, 0, 0.5) + 0.01 }); D.ver(S.err, T(t, 0, 0.3)); D.ver(S.errT, T(t, 0.4, 1)); } }
     ]
   });
 
@@ -618,7 +618,7 @@
 
   /* Reto: el balance de Dahl, la energía de cada pasada y el corte del clasificador. */
 
-  /* ================= 7.7 Lo que el molino le deja al producto ================= */
+  /* ================= 7.7 Los efectos del molino en el producto ================= */
 
   /* El acero que se acumula en el carbonato: la regla de Bond con el divisor del medio, en seco y con el
      revestimiento, los gramos por tonelada del ejemplo del hierro y el acero que se lleva el producto de 5 t/h,
@@ -640,7 +640,7 @@
         if (l[1]) D.t(g, 20, y + 18, l[1], { tam: 12, color: K.tinta2 });
         return g;
       });
-      // la gráfica: kg de acero contra horas
+      // la gráfica: kg de acero en función de las horas
       var o = { x: 380, y: 50, w: 230, h: 180, xmin: 0, xmax: 24, ymin: 0, ymax: 50, xt: [0, 6, 12, 18, 24], yt: [0, 10, 20, 30, 40, 50], xr: 'horas', yr: 'acero en el producto (kg)' };
       S.ejes = D.ejes(svg, o);
       S.ejes.g.setAttribute('opacity', 0);
@@ -652,7 +652,7 @@
       S.ptT = oculto(svg, X(24) - 6, Y(24 * gh) - 10, '35 kg', { tam: 12.5, peso: 700, ancla: 'end' });
       S.cantos = grupo(svg);
       camino(S.cantos, [[X(0), Y(0) - 1], [X(24), Y(0) - 1]], { color: OL, ancho: 2.6 });
-      D.t(S.cantos, 20, 270, 'Sin hierro: cantos rodados de sílice de 59 mm, en un molino de 2,72 × 3,22 m', { tam: 12, peso: 650, color: OL });
+      D.t(S.cantos, 20, 270, 'Sin hierro: cantos rodados de sílice de 60 mm, en un molino de 2,72 × 3,22 m', { tam: 12, peso: 650, color: OL });
       return S;
     },
     pasos: [
@@ -660,7 +660,7 @@
       { texto: 'El molino del caso muele en seco, y en seco se pierde un séptimo: 0,0195 lb/kWh, 8,9 g/kWh. El revestimiento suma un octavo de eso: $8,9 \\times 9/8$ = 9,97 g/kWh.', dur: 1.8, ir: function (S, t) { D.ver(S.l[1], t); } },
       { texto: 'Con los 29,6 kWh/t del molino, el carbonato se lleva $9,97 \\times 29,6$ = 295 g de acero por tonelada, unos 300 mg por kilogramo; con los divisores de 9 y de 6, de 246 a 368 g/t.', dur: 1.8, ir: function (S, t) { D.ver(S.l[2], t); } },
       { texto: 'Con 5 t/h de producto, son $5 \\times 295$ = 1,47 kg de acero por hora, que se acumulan en el carbonato: en un día, unos 35 kg, de 29 a 44 kg con los dos divisores.', dur: 2.2, ir: function (S, t) { D.ver(S.l[3], T(t, 0, 0.3)); D.ver(S.ejes.g, T(t, 0, 0.3)); D.ver(S.banda, 0.5 * T(t, 0.3, 0.7)); S.recta.dibujar(T(t, 0.3, 0.9)); D.ver(S.pt, T(t, 0.85, 1)); D.ver(S.ptT, T(t, 0.85, 1)); } },
-      { texto: 'Si el comprador no admite ese hierro, se saca con separadores magnéticos o no se pone: con cantos rodados de sílice de 59 mm en lugar de bolas, el molino que hace el mismo trabajo mide 2,72 × 3,22 m, dos veces y media el volumen del de bolas.', dur: 1.8, ir: function (S, t) { D.ver(S.cantos, t); } }
+      { texto: 'Si el comprador no admite ese hierro, se saca con separadores magnéticos o no se pone: con cantos rodados de sílice de 60 mm en lugar de bolas, el molino que hace el mismo trabajo mide 2,72 × 3,22 m, dos veces y media el volumen del de bolas.', dur: 1.8, ir: function (S, t) { D.ver(S.cantos, t); } }
     ]
   });
 
@@ -724,7 +724,7 @@
   /* Reto: el acero que deja un molino, el canto rodado y su carga, y a dónde va el calor. */
   var ABR = [{ n: 'caliza', a: 0.0256 }, { n: 'cuarzo', a: 0.1831 }, { n: 'cuarcita', a: 0.6905 }];
 
-  /* ================= 7.8 Cortar ================= */
+  /* ================= 7.8 Corte ================= */
 
   /* Tres cortes y la superficie que dejan: una pieza de 4 × 3 × 3 cubos de 10 mm, como la de la figura de los
      cortes, con 1040 kg/m³; la superficie por kilogramo antes y después de cada corte, que termina en 6/(ρ b),
@@ -760,11 +760,11 @@
       return S;
     },
     pasos: [
-      { texto: 'Una pieza de 40 × 30 × 30 mm, como la de la <a href="#fig-red-cortes">figura de los tres cortes</a>, con 1040 kg/m³: pesa 37,4 g y tiene 6600 mm² de superficie, así que $A_w$ = 0,0066/0,0374 = 0,176 m²/kg.', dur: 1.6, ir: function (S, t) { D.ver(S.b[0].g, t); S.b[0].b.largo(T(t, 0.2, 1)); } },
+      { texto: 'Una pieza de 40 × 30 × 30 mm, como la de la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#fig-red-cortes" target="_blank" rel="noopener">figura de los tres cortes</a>, con 1040 kg/m³: pesa 37,4 g y tiene 6600 mm² de superficie, así que $A_w$ = 0,0066/0,0374 = 0,176 m²/kg.', dur: 1.6, ir: function (S, t) { D.ver(S.b[0].g, t); S.b[0].b.largo(T(t, 0.2, 1)); } },
       { texto: 'El primer corte saca cuatro tajadas de 10 × 30 × 30 mm, de 3000 mm² cada una: 12 000 mm², 0,321 m²/kg.', dur: 1.6, ir: function (S, t) { D.ver(S.c1, T(t, 0, 0.4)); D.ver(S.b[1].g, T(t, 0.2, 0.5)); S.b[1].b.largo(T(t, 0.3, 1)); } },
       { texto: 'El segundo corte, en ángulo recto, deja doce tiras de 10 × 10 × 30 mm, de 1400 mm² cada una: 16 800 mm², 0,449 m²/kg.', dur: 1.6, ir: function (S, t) { D.ver(S.c2, T(t, 0, 0.4)); D.ver(S.b[2].g, T(t, 0.2, 0.5)); S.b[2].b.largo(T(t, 0.3, 1)); } },
       { texto: 'El tercero deja 36 cubos de 10 mm, de 600 mm² cada uno: 21 600 mm², 0,577 m²/kg, que es $6/(\\rho b) = 6/(1040 \\times 0,010)$, el área de los cubos del ejemplo de la zanahoria. Los tres cortes multiplicaron el área por 3,3.', dur: 1.8, ir: function (S, t) { D.ver(S.c3, T(t, 0, 0.4)); D.ver(S.b[3].g, T(t, 0.2, 0.5)); S.b[3].b.largo(T(t, 0.3, 1)); } },
-      { texto: 'Cortar deja poca superficie nueva, porque lo que busca es una forma: un kilogramo del carbonato del caso expone 101 m²/kg, unas 174 veces lo de los cubos. Pero esa poca superficie es tejido roto, y por eso los cubos van enseguida al escaldador.', dur: 1.6, ir: function (S, t) { D.ver(S.carb, t); } }
+      { texto: 'Cortar deja poca superficie nueva: un kilogramo del carbonato del caso expone 101 m²/kg, unas 174 veces lo de los cubos. Pero esa superficie es tejido roto, y por eso los cubos van enseguida al escaldador.', dur: 1.6, ir: function (S, t) { D.ver(S.carb, t); } }
     ]
   });
 
@@ -772,7 +772,7 @@
 
   /* ================= 7.9 Alimentos, fibras y fármacos ================= */
 
-  /* Ninguna ley da una constante con la paja: la paja de trigo de Mani y sus colegas, picada a 7,67 mm, con 8,3 %
+  /* Ninguna ley da una constante con la paja: la paja de trigo de Mani y sus coautores, picada a 7,67 mm, con 8,3 %
      de humedad, con las tres cribas, sus energías (11,4, 37,0 y 51,6 kWh/t) y los diámetros medios del producto
      (0,64 mm del texto, y 0,34 y 0,28 mm de su tabla 2); el índice de Bond aparente y las constantes de Kick y de
      Rittinger con cada criba, cada una sobre la de la criba gruesa. */
@@ -782,7 +782,7 @@
   PJ.ritt = PJ.W.map(function (w, i) { return w / (1 / PJ.P[i] - 1 / PJ.F); });
   ZB.animacion('paja', {
     vista: [0, 0, 640, 300],
-    alt: 'Arriba, los datos de la paja de trigo picada a 7,67 mm: con las cribas de 3,2, 1,6 y 0,8 mm pidió 11,4, 37,0 y 51,6 kWh/t, y el producto salió de 0,64, 0,34 y 0,28 mm. Abajo, tres grupos de barras, cada barra dividida entre la de la criba gruesa: el índice de Bond aparente pasa de 40,6 a 86,4 y 106,7 kWh/t, 2,6 veces; la constante de Kick, de 4,59 a 11,9 y 15,6, 3,4 veces; la de Rittinger, de 7960 a 13 160 y 15 000 kWh·µm/t, 1,9 veces. Ninguna es constante; la de Rittinger es la que menos varía.',
+    alt: 'Arriba, los datos de la paja de trigo picada a 7,67 mm: con las cribas de 3,2, 1,6 y 0,8 mm gastó 11,4, 37,0 y 51,6 kWh/t, y el producto salió de 0,64, 0,34 y 0,28 mm. Abajo, tres grupos de barras, cada barra dividida entre la de la criba gruesa: el índice de Bond aparente pasa de 40,6 a 86,4 y 106,7 kWh/t, 2,6 veces; la constante de Kick, de 4,59 a 11,9 y 15,6, 3,4 veces; la de Rittinger, de 7960 a 13 160 y 15 000 kWh·µm/t, 1,9 veces. Ninguna es constante; la de Rittinger es la que menos varía.',
     montar: function (svg) {
       var S = {};
       // los datos
@@ -822,9 +822,9 @@
       return S;
     },
     pasos: [
-      { texto: 'La paja de trigo, picada a 7,67 mm y con 8,3 % de humedad, en el molino de martillos piloto: las cribas de 3,2, 1,6 y 0,8 mm pidieron 11,4, 37,0 y 51,6 kWh/t, y el producto salió con diámetros medios de 0,64, 0,34 y 0,28 mm.', dur: 1.8, ir: function (S, t) { D.ver(S.dat, t); } },
-      { texto: 'El índice de Bond aparente, despejado de la <a href="#eq-red-bond">ley de Bond</a>: $W_i = W/(10/\\sqrt P - 10/\\sqrt F)$. Con la criba gruesa, $11,4/(10/\\sqrt{640} - 10/\\sqrt{7670})$ = 40,6 kWh/t; con las otras dos, 86,4 y 106,7: 2,6 veces más.', dur: 2, ir: function (S, t) { S.subir(0, t); } },
-      { texto: 'La constante de Kick, de la <a href="#eq-red-rk">ecuación de Rittinger y Kick</a>, $C_K = W/\\ln(F/P)$: 4,59, 11,9 y 15,6 kWh/t, 3,4 veces de la criba gruesa a la fina.', dur: 2, ir: function (S, t) { S.subir(1, t); } },
+      { texto: 'La paja de trigo, picada a 7,67 mm y con 8,3 % de humedad, en el molino de martillos piloto: las cribas de 3,2, 1,6 y 0,8 mm gastaron 11,4, 37,0 y 51,6 kWh/t, y el producto salió con diámetros medios de 0,64, 0,34 y 0,28 mm.', dur: 1.8, ir: function (S, t) { D.ver(S.dat, t); } },
+      { texto: 'El índice de Bond aparente, despejado de la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-bond" target="_blank" rel="noopener">ley de Bond</a>: $W_i = W/(10/\\sqrt P - 10/\\sqrt F)$. Con la criba gruesa, $11,4/(10/\\sqrt{640} - 10/\\sqrt{7670})$ = 40,6 kWh/t; con las otras dos, 86,4 y 106,7: 2,6 veces más.', dur: 2, ir: function (S, t) { S.subir(0, t); } },
+      { texto: 'La constante de Kick, de la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-rk" target="_blank" rel="noopener">ecuación de Rittinger y Kick</a>, $C_K = W/\\ln(F/P)$: 4,59, 11,9 y 15,6 kWh/t, 3,4 veces de la criba gruesa a la fina.', dur: 2, ir: function (S, t) { S.subir(1, t); } },
       { texto: 'La de Rittinger, $C_R = W/(1/P - 1/F)$: 7960, 13 160 y 15 000 kWh·µm/t, 1,9 veces.', dur: 2, ir: function (S, t) { S.subir(2, t); } },
       { texto: 'Ninguna ley da una constante; la que menos varía es la de Rittinger. Para un material fibroso el dato de diseño es la energía medida con la criba y la humedad de la planta, y la criba no es el tamaño del producto: la de 3,2 mm dejó partículas de 0,64 mm, porque las fibras pasan a lo largo.', dur: 1.6, ir: function (S, t) { } }
     ]
@@ -833,15 +833,15 @@
   /* Reto: el índice de Bond aparente de un material fibroso, sus constantes de Kick y de Rittinger, y la energía de
      un molino harinero. */
 
-  /* ================= 7.10 Aumentar el tamaño ================= */
+  /* ================= 7.10 Aumento de tamaño ================= */
 
   /* El agua en los poros del aglomerado: el aglomerador del ejemplo con todas sus corrientes (fresco, reciclo de la
      criba con 168,4 + 55,1 kg/h, vapor, aglomerado húmedo, secador, agua evaporada y el producto a la criba), la
-     saturación y la resistencia de Rumpf, el techo de 95 % y la otra densidad a granel; un puente de agua entre dos
+     saturación y la resistencia de Rumpf, el límite de 95 % y la otra densidad a granel; un puente de agua entre dos
      granos que crece con la saturación. */
   ZB.animacion('puente', {
     vista: [0, 0, 640, 300],
-    alt: 'Arriba, el aglomerador del café con sus corrientes: entran 776,5 kg/h de polvo fresco y 223,5 kg/h que devuelve la criba, con 2,5 % de humedad; el vapor condensa 59,8 kg/h y deja 1059,8 kg/h con 8 %; el secador evapora 59,8 kg/h y entrega 1000 kg/h a la criba. Abajo a la izquierda, dos granos con un puente de agua que crece con la saturación. Abajo a la derecha, un eje de saturación de 0 a 1 con el caso en 0,143, el estado capilar de 0,8 a 1 y el techo de 0,95; con la otra densidad a granel, 0,08.',
+    alt: 'Arriba, el aglomerador del café con sus corrientes: entran 776,5 kg/h de polvo fresco y 223,5 kg/h que devuelve la criba, con 2,5 % de humedad; el vapor condensa 59,8 kg/h y deja 1059,8 kg/h con 8 %; el secador evapora 59,8 kg/h y entrega 1000 kg/h a la criba. Abajo a la izquierda, dos granos con un puente de agua que crece con la saturación. Abajo a la derecha, un eje de saturación de 0 a 1 con el caso en 0,143, el estado capilar de 0,8 a 1 y el límite de 0,95; con la otra densidad a granel, 0,08.',
     montar: function (svg) {
       var S = {};
       // el diagrama
@@ -886,7 +886,7 @@
       D.t(svg, X(0.12), ye - 24, 'pendular', { tam: 12, ancla: 'middle', color: K.tinta2 });
       S.techo = grupo(svg);
       camino(S.techo, [[X(0.95), ye - 46], [X(0.95), ye]], { color: K.alerta, ancho: 1.6, guion: '4 3' });
-      D.t(S.techo, X(0.95) - 4, ye - 50, 'techo: 0,95, barro', { tam: 12, peso: 650, ancla: 'end', color: K.alerta });
+      D.t(S.techo, X(0.95) - 4, ye - 50, 'límite: 0,95; más, barro', { tam: 12, peso: 650, ancla: 'end', color: K.alerta });
       S.mk = D.punto(svg, X(0.143), ye, { r: 6 });
       S.mkT = D.t(svg, X(0.143), ye - 40, '', { tam: 12, peso: 700, ancla: 'start' });
       S.marca = function (v, et) { poner(S.mk, { cx: X(v) }); var alto = v > 0.6; poner(S.mkT, { x: alto ? X(v) - 10 : X(v) - 6, y: alto ? ye - 26 : ye - 40, 'text-anchor': alto ? 'end' : 'start' }); D.ponerTexto(S.mkT, et); };
@@ -897,10 +897,10 @@
     },
     pasos: [
       { texto: 'El aglomerador con todas sus corrientes: entran 776,5 kg/h de polvo fresco y 223,5 kg/h que devuelve la criba, todo con 2,5 % de humedad; el vapor condensa 59,8 kg/h y los deja en 1059,8 kg/h con 8 %; el secador evapora los mismos 59,8 kg/h y le entrega 1000 kg/h a la criba.', dur: 1.8, ir: function (S, t) { D.ver(S.dg, t); } },
-      { texto: 'En base seca, el aglomerado húmedo lleva $X = 0,08/0,92$ = 0,087 kg de agua por kilogramo de sólido. Con $1 - \\chi$ = 0,522, la <a href="#eq-red-saturacion">ecuación de la saturación</a> da $S$ = 0,143: el agua llena la séptima parte de los poros, en puentes separados entre los granos. Es el estado pendular.', dur: 2, ir: function (S, t) { D.ver(S.puente, T(t, 0, 0.4)); S.ponerPuente(0.143 * T(t, 0, 1), false); D.ver(S.mk, T(t, 0.4, 0.8)); D.ver(S.mkT, T(t, 0.4, 0.8)); S.marca(0.143, 'S = 0,143, el caso'); D.ponerTexto(S.ptx, 'puente líquido'); } },
-      { texto: 'En el estado pendular, $K_R$ = 9/4, y la <a href="#eq-red-rumpf">ecuación de Rumpf</a> da $\\sigma_T$ = 3540 Pa, unos 3,5 kPa: el aglomerado verde, débil, que se seca sin golpearlo.', dur: 1.8, ir: function (S, t) { D.ver(S.res, t); } },
-      { texto: 'Más agua sube la saturación. De 80 a 100 % de los poros llenos el estado es capilar, pero el techo es 95 %: con $X_\\text{máx}$ = 0,579 kg/kg, 36,7 % en base húmeda. Un poco más y toda la masa se vuelve barro.', dur: 2.2, ir: function (S, t) { var v = L(0.143, 0.95, T(t, 0, 0.8)); S.ponerPuente(v, false); S.marca(v, v > 0.9 ? 'S = 0,95, X = 0,579' : 'S = ' + n(v, 2)); D.ver(S.techo, T(t, 0.6, 1)); D.ver(S.res, 1 - T(t, 0, 0.3)); } },
-      { texto: 'Con la otra densidad a granel del café instantáneo, 330 kg/m³, la porosidad sube a 0,63 y la saturación baja a 0,08: el mismo estado pendular. Al secarse, el café que el agua disolvió en los puentes los vuelve sólidos, y el secador evapora otra vez los 59,8 kg/h.', dur: 2, ir: function (S, t) { var v = L(0.95, 0.08, T(t, 0, 0.6)); S.ponerPuente(v, t > 0.7); S.marca(v, t > 0.6 ? 'S = 0,08 con 330 kg/m³' : 'S = ' + n(v, 2)); D.ver(S.techo, 1 - 0.35 * T(t, 0, 0.5)); D.ponerTexto(S.ptx, t > 0.7 ? 'puente sólido, al secarse' : 'puente líquido'); } }
+      { texto: 'En base seca, el aglomerado húmedo lleva $X = 0,08/0,92$ = 0,087 kg de agua por kilogramo de sólido. Con $1 - \\chi$ = 0,522, la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-saturacion" target="_blank" rel="noopener">ecuación de la saturación</a> da $S$ = 0,143: el agua llena la séptima parte de los poros, en puentes separados entre los granos. Es el estado pendular.', dur: 2, ir: function (S, t) { D.ver(S.puente, T(t, 0, 0.4)); S.ponerPuente(0.143 * T(t, 0, 1), false); D.ver(S.mk, T(t, 0.4, 0.8)); D.ver(S.mkT, T(t, 0.4, 0.8)); S.marca(0.143, 'S = 0,143, el caso'); D.ponerTexto(S.ptx, 'puente líquido'); } },
+      { texto: 'En el estado pendular, $K_R$ = 9/4, y la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-rumpf" target="_blank" rel="noopener">ecuación de Rumpf</a> da $\\sigma_T$ = 3540 Pa, unos 3,5 kPa: el aglomerado verde, débil, que se seca sin golpearlo.', dur: 1.8, ir: function (S, t) { D.ver(S.res, t); } },
+      { texto: 'Más agua sube la saturación. De 80 a 100 % de los poros llenos el estado es capilar, pero el límite es 95 %: con $X_\\text{máx}$ = 0,579 kg/kg, 36,7 % en base húmeda. Un poco más y toda la masa se vuelve barro.', dur: 2.2, ir: function (S, t) { var v = L(0.143, 0.95, T(t, 0, 0.8)); S.ponerPuente(v, false); S.marca(v, v > 0.9 ? 'S = 0,95, X = 0,579' : 'S = ' + n(v, 2)); D.ver(S.techo, T(t, 0.6, 1)); D.ver(S.res, 1 - T(t, 0, 0.3)); } },
+      { texto: 'Con la otra densidad a granel del café instantáneo, 330 kg/m³, la porosidad sube a 0,63 y la saturación baja a 0,08: el mismo estado pendular. Al secarse, el café disuelto en el agua de los puentes los vuelve sólidos, y el secador evapora los 59,8 kg/h que puso el vapor.', dur: 2, ir: function (S, t) { var v = L(0.95, 0.08, T(t, 0, 0.6)); S.ponerPuente(v, t > 0.7); S.marca(v, t > 0.6 ? 'S = 0,08 con 330 kg/m³' : 'S = ' + n(v, 2)); D.ver(S.techo, 1 - 0.35 * T(t, 0, 0.5)); D.ponerTexto(S.ptx, t > 0.7 ? 'puente sólido, al secarse' : 'puente líquido'); } }
     ]
   });
 
@@ -959,11 +959,11 @@
       return S;
     },
     pasos: [
-      { texto: 'En el plato de 1,0 m que gira a 27 r/min, los gránulos chocan a $v_c = ND/2 = (27/60) \\times 1,0/2$ = 0,225 m/s, con la <a href="#eq-red-uc">velocidad de choque</a>. Cada uno lleva una capa de líquido.', dur: 1.6, ir: function (S, t) { S.pos(70 - 30 * t, 1); D.ponerTexto(S.res, ''); } },
+      { texto: 'En el plato de 1,0 m que gira a 27 r/min, los gránulos chocan a $v_c = ND/2 = (27/60) \\times 1,0/2$ = 0,225 m/s, con la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-uc" target="_blank" rel="noopener">velocidad de choque</a>. Cada uno lleva una capa de líquido.', dur: 1.6, ir: function (S, t) { S.pos(70 - 30 * t, 1); D.ponerTexto(S.res, ''); } },
       { texto: 'El Stokes crítico, con $e$ = 0,5 y la capa diez veces más gruesa que las asperezas: $\\mathrm{Stk}^* = (1 + 1/0,5)\\ln 10$ = 6,91. Por debajo de ese número, el choque une los gránulos.', dur: 1.6, ir: function (S, t) { S.pos(40, 1); D.ver(S.stk, t); } },
       { texto: 'Con agua, de 1 mPa·s: $\\mathrm{Stk}_v = 4 \\times 1200 \\times 0,225 \\times 0,002/(9 \\times 0,001)$ = 240, mucho más que 6,91. La capa no alcanza a disipar la energía del choque, y los gránulos de 2 mm rebotan.', dur: 2.4, ir: function (S, t) { var d = t < 0.45 ? 40 * (1 - t / 0.45) : 60 * (t - 0.45) / 0.55; S.pos(d, t < 0.45 ? 1 : -1); D.ver(S.pA, T(t, 0, 0.3)); D.ponerTexto(S.res, t > 0.6 ? 'con agua: rebotan' : ''); S.res.setAttribute('fill', AZ); } },
       { texto: 'Con jarabe, de 0,1 Pa·s, cien veces más viscoso: $\\mathrm{Stk}_v$ = 2,4, menos que 6,91. La capa disipa la energía del choque y los gránulos se quedan juntos.', dur: 2.4, ir: function (S, t) { var d = t < 0.5 ? 60 - 66 * (t / 0.5) : -6; S.pos(d, t < 0.5 ? 1 : 0); D.ver(S.pJ, T(t, 0, 0.3)); D.ponerTexto(S.res, t > 0.6 ? 'con jarabe: se quedan juntos' : ''); S.res.setAttribute('fill', OL); } },
-      { texto: 'El tamaño límite, de la <a href="#eq-red-dlimite">ecuación del gránulo más grande</a>: con agua, $x^*$ = 58 µm, y con jarabe, cien veces más, 5,8 mm. Los gránulos de 2 mm siguen creciendo con jarabe; con agua solo se forman núcleos. Girar más rápido sube $v_c$ y baja el límite.', dur: 1.8, ir: function (S, t) { D.ver(S.tam, t); } }
+      { texto: 'El tamaño límite, de la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-dlimite" target="_blank" rel="noopener">ecuación del gránulo más grande</a>: con agua, $x^*$ = 58 µm, y con jarabe, cien veces más, 5,8 mm. Los gránulos de 2 mm siguen creciendo con jarabe; con agua solo se forman núcleos. Girar más rápido sube $v_c$ y baja el límite.', dur: 1.8, ir: function (S, t) { D.ver(S.tam, t); } }
     ]
   });
 
