@@ -26,3 +26,26 @@ export const ROTULOS = [
 ];
 
 export const DESCRIPCION = 'Columna de platos de destilación continua en isométrico, cortada por el plano de su eje, con una persona de 1,75 m al pie como escala. Un tramo del cuerpo está interrumpido: se dibujan los cinco platos de abajo, con el de alimentación, y los cuatro de arriba. Cada plato tiene su bajante, de lados alternos. A la derecha, el rehervidor de termosifón con su línea de vapor de calentamiento y su trampa; a la izquierda, el condensador, el tambor de reflujo y la bomba, con las líneas de vapor de cabeza, de reflujo y de destilado.';
+
+// La lámina de la edición en inglés (--lamina) lleva menos rótulos, y más apartados del dibujo: la columna es alta, y lo que se
+// abre la hoja a los lados es lo que baja su alto a 428 pt de ancho.
+export const ROTULOS_EN = [
+  ['VAPOR_CABEZA', 'Overhead vapor', 790, 50, 'der'],
+  ['platoT1.plato', 'Tray', 1035, 500, 'der'],
+  ['platoT2.bajante', 'Downcomer', 1035, 620, 'der'],
+  ['plato3.vertedero', 'Feed tray', 1035, 930, 'der'],
+  ['ALIM', 'Feed line', 1035, 1050, 'der'],
+  ['VAPOR_LINEA', 'Steam line', 1035, 1370, 'der'],
+  ['CORAZA', 'Thermosiphon\nreboiler', 1035, 1500, 'der'],
+  ['TRAMPA', 'Steam trap', 1035, 1650, 'der'],
+  ['REFLUJO_LINEA', 'Reflux\nline', 512, 690, 'der'],
+  ['CONDENSADOR', 'Condenser', 0, 1270, 'izq'],
+  ['TAMBOR', 'Reflux drum', -45, 1480, 'izq'],
+  ['DESTILADO', 'Distillate outlet', -45, 1660, 'izq'],
+  ['BOMBA', 'Reflux pump', 20, 1800, 'izq'],
+  ['FONDO', 'Bottoms\noutlet', 588, 1696, 'izq'],
+  ['FALDON', 'Skirt', 588, 1800, 'izq'],
+  ['PERSONA', 'Person,\n1.75 m', 505, 1520, 'der'],
+];
+
+export const DESCRIPCION_EN = 'A continuous tray column in isometric, cut by the plane of its axis, with a 1.75 m person at its foot for scale. A stretch of the shell is broken out: only the five bottom trays, with the feed tray among them, and the four top trays are drawn. Each tray has its downcomer, on alternating sides. On the right, the thermosiphon reboiler with its heating steam line and its trap; on the left, the condenser, the reflux drum, and the reflux pump, with the overhead vapor, reflux, and distillate lines.';

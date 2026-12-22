@@ -3,6 +3,7 @@
 //
 //   node build.mjs --audit
 //   node libro.mjs [--salida ../../../../libro-operaciones-unitarias/libro] [--anclas]
+//   node libro.mjs --lamina [ruta.svg]     la lámina de la edición en inglés (con CHROME_PATH)
 //
 // Escribe figuras/destilacion-continua/_columna.qmd en el libro: la vista con los rótulos (línea y punto, como las demás
 // figuras del libro); y out/libro-preview.html y out/libro-preview-620.html para revisarla. Con --anclas, una página que
@@ -10,9 +11,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROTULOS, DESCRIPCION } from './rotulos.mjs';
+import { ROTULOS, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta, cssAnatomia } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const VISTA = 'destilacion-continua/_columna';
@@ -47,7 +49,18 @@ function contorno(svg) {
 }
 const CAJA = contorno(CUERPO.replace(/<defs>[\s\S]*?<\/defs>/g, ''));
 
+// el repositorio del libro, al lado de este (en la nube va con mayúscula)
+const REPO_LIBRO = ['../../../../libro-operaciones-unitarias', '../../../../Libro-operaciones-unitarias'].map((r) => join(AQUI, r)).find((r) => existsSync(r)) || join(AQUI, '../../../../libro-operaciones-unitarias');
+
 if (process.argv.includes('--anclas')) anclas();
+else if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: CAJA, cuerpo: CUERPO, estilo: estiloDe(FIG.svg),
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [punto(a), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/33/tray-column.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+}
 else libro();
 
 /* las anclas, para acomodar los rótulos */

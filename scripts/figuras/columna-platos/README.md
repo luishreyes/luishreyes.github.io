@@ -25,11 +25,12 @@ columna del libro (43 platos reales, alimentación en el 40 contado desde arriba
 node build.mjs --audit        # unos 40 segundos; debe terminar en «audit passed»
 node build.mjs --orden        # solo el orden de pintura, sin audit: para mirar la geometría
 node libro.mjs --salida ../../../../Libro-operaciones-unitarias/libro [--anclas]
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés, en/figuras/33/tray-column.svg (con ../lamina-libro.mjs)
 ```
 
 `libro.mjs` pasa la vista por `../paleta-libro.mjs` y escribe `figuras/destilacion-continua/_columna.qmd` del libro, y
 `out/libro-preview.html` y `out/libro-preview-620.html` para revisarla (`--anclas`: una página con las anclas, para
-acomodar los rótulos de `rotulos.mjs`). No hay lámina en inglés todavía.
+acomodar los rótulos de `rotulos.mjs`).
 
 Las medidas del caso, de dónde sale cada pieza y lo que va supuesto están en el repositorio del libro, en
 `notas/figuras-isometricas.md`.
