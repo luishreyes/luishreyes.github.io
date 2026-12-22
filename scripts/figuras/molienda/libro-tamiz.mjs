@@ -13,26 +13,32 @@
 // granos de una vez (snap) hasta el tamiz que los retiene, para la pila y el martillo, y saca el SVG con los rótulos de las
 // piezas y de cada tamiz. Escribe el .qmd con el SVG en un bloque de HTML crudo y el CSS propio de la tamizadora en
 // estilo/anatomia-molienda.css del libro, con el de los molinos (las clases del kit van en estilo/anatomia.css, que escribe bomba/libro.mjs).
-import { chromium } from 'playwright';
+//
+// Con --rotular, no hace falta out/: toma la vista que ya está en el libro (la misma foto de la simulación, con los
+// mismos granos), le quita los rótulos y le pone los de ahora:
+//
+//   node libro-tamiz.mjs --rotular --caso caso.json --salida {libro}/figuras/{capítulo}
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores salen de la paleta del libro (estilo/paleta.json): los granos van en la rampa del sólido
 import { aplicarPaleta, cssMolienda } from '../paleta-libro.mjs';
 
+const { chromium } = createRequire(import.meta.url)('playwright');   // también el global, con NODE_PATH
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const CASO = JSON.parse(readFileSync(resolve(arg('--caso', 'caso.json')), 'utf8'));
 const DEST = resolve(arg('--salida', '.'));
-const n = CASO.rows.length;
+const n = CASO.rows.length, nombre = CASO.nombre || '_tamizadora.qmd', ROTULAR = process.argv.includes('--rotular');
 if (n < 3 || n > 9) throw new Error('La tamizadora lleva de 3 a 9 tamices');
 if (CASO.masas.length !== n + 1) throw new Error('Hacen falta n masas más la del fondo');
-for (const f of [`out/tamiz-${n}-libro.svg`, `out/tamiz-${n}-libro.json`, 'out/fig.js', 'out/fig.css'])
+if (!ROTULAR) for (const f of [`out/tamiz-${n}-libro.svg`, `out/tamiz-${n}-libro.json`, 'out/fig.js', 'out/fig.css'])
   if (!existsSync(join(AQUI, f))) throw new Error(`Falta ${f}: corra node build.mjs --eq=tamiz --n=${n} --libro --audit`);
-const SVG = readFileSync(join(AQUI, `out/tamiz-${n}-libro.svg`), 'utf8');
-const D = JSON.parse(readFileSync(join(AQUI, `out/tamiz-${n}-libro.json`), 'utf8'));
-const JS = readFileSync(join(AQUI, 'out/fig.js'), 'utf8');
-const CSS = readFileSync(join(AQUI, 'out/fig.css'), 'utf8');
+const lee = f => ROTULAR ? '' : readFileSync(join(AQUI, f), 'utf8');
+const SVG = ROTULAR ? readFileSync(join(DEST, nombre), 'utf8').match(/<svg[\s\S]*<\/svg>/)[0].replace(/<g class="rotulos">[\s\S]*?<\/g>(?=<\/svg>)/, '')
+  : lee(`out/tamiz-${n}-libro.svg`);
+const D = ROTULAR ? null : JSON.parse(lee(`out/tamiz-${n}-libro.json`)), JS = lee('out/fig.js'), CSS = lee('out/fig.css');
 
 // los granos: tantos como pida el caso, repartidos por masa; cada uno con un tamaño al azar (log) dentro de su clase
 const total = CASO.masas.reduce((a, b) => a + b, 0), N = CASO.granos || 360;
@@ -54,34 +60,38 @@ const pagina = await navegador.newPage({ viewport: { width: 1200, height: 1100 }
 await pagina.setContent(`<!doctype html><meta charset="utf-8"><style>${CSS}</style><div id="host" class="iso" data-theme="light">${SVG}</div><script>${JS}</script>`);
 const { svg, cajas } = await pagina.evaluate(({ D, res, parts }) => {
   const host = document.getElementById('host');
-  const f = new window.FSieve(host, D);
-  f.setRows(res);
-  f.update({ sim: { rows: res.rows, parts, done: parts.length, total: parts.length }, dt: 0, snap: true });
-  f.update({ sim: { rows: res.rows, parts, done: parts.length, total: parts.length }, dt: 0.05, snap: true });
+  if (D) {
+    const f = new window.FSieve(host, D);
+    f.setRows(res);
+    f.update({ sim: { rows: res.rows, parts, done: parts.length, total: parts.length }, dt: 0, snap: true });
+    f.update({ sim: { rows: res.rows, parts, done: parts.length, total: parts.length }, dt: 0.05, snap: true });
+  }
   const raiz = host.querySelector('svg'), cajas = {};
   for (const g of raiz.querySelectorAll('[data-name]')) { const b = g.getBBox(); cajas[g.getAttribute('data-name')] = [b.x, b.y, b.width, b.height]; }
   return { svg: raiz.outerHTML, cajas };
 }, { D, res, parts });
 await navegador.close();
+const dibujo = ROTULAR ? SVG : svg;   // la vista del libro, tal como estaba escrita
 
 // Rótulos de las piezas: [pieza, fx, fy, y del texto, texto]; el punto va en (fx, fy) de la caja de la pieza. Los de la
-// izquierda terminan en x = 140 y los de la derecha empiezan en x = 500, donde el dibujo deja espacio a cualquier altura;
-// el viewBox se abre 70 unidades a la izquierda para los rótulos de los tamices.
-const r1 = v => Math.round(v * 10) / 10, letra = 13, IZQ = 140, DER = 500;
+// izquierda terminan en x = 60, a la izquierda de la varilla y de la cara de arriba de la caja, y los de la derecha
+// empiezan en x = 500, donde el dibujo deja espacio; el viewBox se abre 112 unidades a la izquierda para los rótulos de
+// los tamices.
+const r1 = v => Math.round(v * 10) / 10, letra = 13, IZQ = 60, DER = 500;
 const cj = p => { const c = cajas[p]; if (!c || !c[2]) throw new Error(`La pieza ${p} no está en el dibujo`); return c; };
 const en = (p, fx, fy) => { const c = cj(p); return [c[0] + c[2] * fx, c[1] + c[3] * fy]; };
 const linea = ([ax, ay], y, t, der) => `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${der ? DER - 4 : IZQ + 4} ${r1(y)}"/>` +
   `<circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="2.6"/>` +
   `<text class="rot-texto" x="${der ? DER : IZQ}" y="${r1(y + letra * 0.35)}" text-anchor="${der ? 'start' : 'end'}" font-size="${letra}">${t}</text>`;
 const centro = p => { const c = cj(p); return c[1] + c[3] / 2; };
-const yTapa = cj('tz.cover')[1] + 10, yFondo = centro('tz.pan.wall');
+const yTapa = cj('tz.cover')[1] + 10, yFondo = centro('tz.s0.band') + 14.5;
 const trazos = [
   linea(en('tz.rod-1b', 0, 0.16), cj('tz.rod-1b')[1] + 15, 'Varilla roscada'),
   linea(en('tz.head', 0.25, 0.2), yTapa - 72, 'Martillo'),
   linea(en('tz.bar-1', 0.15, 0.35), yTapa - 30, 'Barra de sujeción'),
   linea(en('tz.cover', 0.03, 0.55), yTapa, 'Tapa con su corcho'),
-  linea(en('tz.pan.wall', 0.04, 0.6), yFondo + 4, 'Fondo'),
-  linea(en('tz.lcd', 0.5, 0.6), 610, 'Temporizador'),
+  linea(en('tz.pan.wall', 0.04, 0.6), yFondo, 'Fondo'),
+  linea(en('tz.lcd', 0.5, 0.6), 640, 'Temporizador'),
   linea(en('tz.tower', 0.95, 0.3), cj('tz.tower')[1] + cj('tz.tower')[3] * 0.3, 'Torre del martillo', true),
   linea(en('tz.carrier', 0.97, 0.55), centro('tz.carrier') + 15, 'Plato portatamices', true),
 ];
@@ -97,18 +107,18 @@ for (let k = 0; k < n; k++) {
 trazos.push(linea(en('mano', 0.6, 0.3), cj('mano')[1] + cj('mano')[3] * 0.3, 'Mano', true));
 const etiqueta = (CASO.titulo || `Tamizadora de golpeteo con una pila de ${n} tamices de 200 mm abierta por delante: cada tamiz retiene los granos que no pasan por su malla.`) +
   ' Una mano apoyada en la caja, junto a la torre del martillo, da la escala.';
-const cuerpo = aplicarPaleta(svg.replace(/(\d+\.\d)\d+/g, '$1')
-  .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role)="[^"]*"/g, '')} viewBox="-70 12 710 650" role="img" aria-label="${etiqueta}">`)
-  .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos.join('')}</g></svg>`), 'tamizado-y-analisis-granulometrico/_tamizadora');
+const pintar = ROTULAR ? s => s : s => aplicarPaleta(s, 'tamizado-y-analisis-granulometrico/_tamizadora');
+const cuerpo = pintar((ROTULAR ? dibujo : dibujo.replace(/(\d+\.\d)\d+/g, '$1'))
+  .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role)="[^"]*"/g, '')} viewBox="-112 12 740 650" role="img" aria-label="${etiqueta}">`)
+  .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos.join('')}</g></svg>`));
 mkdirSync(DEST, { recursive: true });
-const nombre = CASO.nombre || '_tamizadora.qmd';
 writeFileSync(join(DEST, nombre), '```{=html}\n<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>\n```\n');
 console.log(join(DEST, nombre), Math.round(cuerpo.length / 1024), 'KB');
 
 // el CSS propio de la molienda (las reglas ml-, ds- y tz- de ml.css), sin el lienzo vivo ni el tema azul de planos y
 // con los colores de la paleta; libro-molinos.mjs escribe el mismo archivo con las mismas reglas
 const LIBRO = resolve(DEST, '../..');
-if (existsSync(join(LIBRO, 'estilo'))) {
+if (!ROTULAR && existsSync(join(LIBRO, 'estilo'))) {
   writeFileSync(join(LIBRO, 'estilo/anatomia-molienda.css'), cssMolienda(readFileSync(join(AQUI, 'ml.css'), 'utf8')));
   console.log(join(LIBRO, 'estilo/anatomia-molienda.css'));
 }

@@ -33,21 +33,21 @@ const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${
 
 /* ── 1. El isométrico, con rótulos ───────────────────────────────────── */
 {
-  const letra = 14;
+  const letra = 17.5;
   const R = [
-    ['H101', 5, 600, 'H-101 · Horno', -12, 60],
+    ['H101', 9, 604, 'H-101 · Horno', -12, 60],
     ['R101', 430, 200, 'R-101 · Reactor', 25, 0],
     ['PLAT', 430, 140, 'Plataforma y escalera', 0, 0],
-    ['E101', 115, 690, 'E-101 · Precalentador', 0, 0],
+    ['E101', 90, 712, 'E-101 · Precalentador', 0, 0],
     ['RACK', 440, 690, 'Rack de tuberías', 0, 0],
-    ['FLARE', 300, 740, 'Cabezal de tea', 0, 0],
-    ['E102', 560, 640, 'E-102 · Enfriador', 0, 0],
+    ['FLARE', 310, 742, 'Cabezal de tea', 0, 0],
+    ['E102', 520, 640, 'E-102 · Enfriador', 0, 0],
     ['CW', 700, 690, 'Agua de enfriamiento', 0, 0],
     ['V102', 830, 250, 'V-102 · Separador de alta', 0, 0],
     ['PSV', 830, 200, 'Válvula de seguridad a la tea', 0, 0],
     ['LV', 900, 400, 'Válvula de nivel', 0, 0],
     ['C101B', 860, 640, 'C-101 A/B · Compresores', 0, 0],
-    ['PERSONA', 950, 470, 'Persona de 1,75 m', 0, 0],
+    ['PERSONA', 930, 470, 'Persona de 1,75 m', 0, 0],
   ];
   /* La persona de referencia va en las dos ediciones: la impresa en inglés toma esta figura de la página del libro web
      (en/herramientas/figuras-02.mjs, con impresion-figuras.mjs) y traduce sus rótulos. */
@@ -61,7 +61,7 @@ const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${
   if (!svg.includes('<g class="it" data-name="persona"')) throw new Error('Falta la persona en out/fig.svg: corra antes node build.mjs');
   const etiqueta = 'Isométrico de la sección de reacción de la planta de benceno: el rack de tuberías en el centro; al norte, el horno H-101, el precalentador E-101 y el reactor R-101 con su plataforma y su escalera; al sur, el enfriador E-102, el separador V-102 con su válvula de seguridad y los compresores C-101 A/B. Las líneas de proceso van de un equipo al otro por el rack. Junto a los compresores, una persona de 1,75 m de pie en el piso da la escala.';
   const cuerpo = aplicarPaleta(svg
-    .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="0 80 1090 680" role="img" aria-label="${etiqueta}">`)
+    .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="0 80 1096 680" role="img" aria-label="${etiqueta}">`)
     .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos}</g></svg>`), 'los-diagramas-de-ingenieria/_planta-iso');
   escribir('_planta-iso.qmd', '<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>');
 }
@@ -94,18 +94,19 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   C101.ys.forEach(y => { rect(C101.m0 - 4, y - 9, C101.x1 + 4, y + 9, 'kt'); rect(C101.m0, y - C101.mR, C101.m1, y + C101.mR); rect(C101.x0, y - C101.R, C101.x1, y + C101.R); });
   rect(E102.x1 + 4, E102.y + 10, E102.x1 + 14, E102.y + 22, 'kt');
   // códigos y coordenadas (E y N en mm desde el eje del rack en x = 0, y = 0)
-  // los rótulos llevan un halo de papel para que los ejes de los pórticos no los crucen
-  const halo = h => h.replace('<text ', '<text style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round" ');
-  const tag = (x, y, t, c, anc = 'start') => out.push(halo(txt(X(x), Y(y), t, 'lbl', anc)) + halo(txt(X(x), Y(y) + 16, c, 'lbl-ms muted', anc)));
+  // cada rótulo va entre dos ejes, encima o debajo de su equipo, para que ninguno lo cruce
+  const tag = (x, y, t, c, anc = 'start') => out.push(txt(X(x), Y(y), t, 'lbl', anc) + txt(X(x), Y(y) + 16, c, 'lbl-ms muted', anc));
   const neg = v => mm(v).replace('-', '−');
   const co = (x, y) => `E ${neg(x)} · N ${neg(-y)}`;
   tag(H101.x - 18, H101.y - 30, 'H-101', co(H101.x, H101.y), 'start');
-  tag(R101.x + 22, R101.y - 6, 'R-101', co(R101.x, R101.y));
+  tag(R101.x - 20, R101.y - 30, 'R-101', co(R101.x, R101.y));
   tag(E101.x0 - 10, E101.y + 16, 'E-101', co((E101.x0 + E101.x1) / 2, E101.y));
-  tag(E102.x0, E102.y + 16, 'E-102', co((E102.x0 + E102.x1) / 2, E102.y));
-  tag(V102.x + 10, V102.y - 14, 'V-102', co(V102.x, V102.y));
+  tag(RACK.xs[3] + 4, E102.y - E102.R - 10, 'E-102', co((E102.x0 + E102.x1) / 2, E102.y));
+  tag(V102.x - 14, V102.y - V102.R - 10, 'V-102', co(V102.x, V102.y));
   tag(C101.m0 - 4, C101.ys[1] + 18, 'C-101 A/B', `E ${neg((C101.m0 + C101.x1) / 2)} · N ${neg(-C101.ys[0])} y ${neg(-C101.ys[1])}`);
-  out.push(txt(X(RACK.x0), Y(-RACK.y) - 8, 'Rack de tuberías', 'lbl-s', 'start'));
+  out.push(txt(X(RACK.xs[0]) + 8, Y(-RACK.y) - 10, 'Rack de tuberías', 'lbl-s', 'start'));
+  // la fosa por la que llega y se va el agua de enfriamiento de E-102 (el cuadro de línea delgada junto a su cabezal)
+  out.push(txt(X(E102.x1 + 1), Y(E102.y + 16) - 3, 'Fosa del agua', 'lbl-ms', 'end') + txt(X(E102.x1 + 1), Y(E102.y + 16) + 12, 'de enfriamiento', 'lbl-ms', 'end'));
   // cotas: separación de los pórticos y ancho del rack
   const cota = (x0, x1, y, t) => out.push(`<path d="M ${X(x0)} ${Y(y)} H ${X(x1)} M ${X(x0)} ${Y(y) - 5} v 10 M ${X(x1)} ${Y(y) - 5} v 10" class="dim"/>` + txt((X(x0) + X(x1)) / 2, Y(y) - 5, t, 'lbl-ms annot', 'middle'));
   cota(RACK.xs[3], RACK.xs[4], -RACK.y - 9, mm(RACK.xs[4] - RACK.xs[3]));
@@ -116,7 +117,7 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   const ex = X(-40), ey = Y(150);
   out.push(`<path d="M ${ex} ${ey} h ${100 * s} M ${ex} ${ey - 5} v 10 M ${ex + 50 * s} ${ey - 4} v 8 M ${ex + 100 * s} ${ey - 5} v 10" class="k" style="stroke-width:1.4"/>` +
     txt(ex, ey + 18, '0', 'lbl-ms', 'middle') + txt(ex + 50 * s, ey + 18, '5', 'lbl-ms', 'middle') + txt(ex + 100 * s, ey + 18, '10 m', 'lbl-ms', 'middle'));
-  const W = r1(pad * 2 + (318 - X0) * s), H = r1(pad + 26 + (162 - Y0) * s);
+  const W = r1(pad * 2 + (318 - X0) * s), H = r1(pad + 26 + (162 - Y0) * s + 14);
   const defs = '<defs><marker id="dg-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fi"/></marker></defs>';
   escribir('_planta-planta.qmd', `<div class="dg-marco">${`<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta de la sección de reacción: el rack de tuberías de oeste a este con sus pórticos A a F cada 6 m, el horno, el precalentador y el reactor al norte, y el enfriador, el separador y los compresores al sur, con las coordenadas de cada equipo y la flecha del norte.">${defs}${out.join('')}</svg>`}</div>`);
 }
@@ -163,8 +164,8 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   const el = (z, t, x = -46) => out.push(`<path d="M ${X(x) - 46} ${Z(z)} h 40" class="dim"/><path d="M ${X(x) - 10} ${Z(z) - 7} l 6 7 l 6 -7 z" class="fi"/>` + txt(X(x) - 48, Z(z) - 4, t, 'lbl-ms annot', 'end'));
   el(0, 'EL. ±0,000'); el(RACK.z + RACK.t, 'EL. +5,500'); el(Rr.z1, 'EL. +14,400'); el(H.stack, 'EL. +16,000');
   const tag = (x, z, t) => out.push(txt(X(x), Z(z), t, 'lbl', 'middle'));
-  tag(H.x, H.stack + 5, 'H-101'); tag(Rr.x, Rr.z1 + 22, 'R-101'); tag(E101.x0 + 10, E101.z + E101.R + 18, 'E-101');
-  tag((E102.x0 + E102.x1) / 2, E102.z + E102.R + 4, 'E-102'); tag(V.x, V.z1 + V.hd + 4, 'V-102'); out.push(txt(X(C101.x1 + 6), Z(C101.z + 2), 'C-101 A/B', 'lbl', 'start'));
+  tag(H.x, H.stack + 5, 'H-101'); tag(Rr.x, Rr.z1 + 22, 'R-101'); tag(E101.x0 + 10, E101.z + E101.R + 4, 'E-101');
+  tag((E102.x0 + E102.x1) / 2, E102.z + E102.R + 4, 'E-102'); tag(V.x, V.z1 + V.hd + 4, 'V-102'); tag((C101.m0 + C101.x1) / 2, -7.5, 'C-101 A/B');
   const W = r1(pad * 2 + IZQ + (330 - X0) * s), Hh = r1(pad * 2 + Z1 * s);
   escribir('_planta-elevacion.qmd', `<div class="dg-marco"><svg class="dg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Elevación de la sección de reacción mirando al norte: el horno con su chimenea, el reactor sobre su faldón con la plataforma de la cabeza, el rack de tuberías a 5,5 m y, adelante, el enfriador, el separador y los compresores, con las elevaciones principales.">${out.join('')}</svg></div>`);
 }
@@ -197,9 +198,10 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
     const o = 34, a = [p[0] + nx * o, p[1] + ny * o], b = [q[0] + nx * o, q[1] + ny * o];
     out.push(`<path d="M ${r1(p[0] + nx * 8)} ${r1(p[1] + ny * 8)} L ${r1(a[0] + nx * 6)} ${r1(a[1] + ny * 6)} M ${r1(q[0] + nx * 8)} ${r1(q[1] + ny * 8)} L ${r1(b[0] + nx * 6)} ${r1(b[1] + ny * 6)} M ${r1(a[0])} ${r1(a[1])} L ${r1(b[0])} ${r1(b[1])}" class="dim"/>`);
     // en un tramo vertical la cifra se alinea por el borde que mira a su cota, a 8 px de la línea
+    const lejos = 7 + mm(largo(d)).length * 4.6 * Math.abs(nx) + 6 * Math.abs(ny);
     out.push(Math.abs(ny) < 0.2
       ? txt((a[0] + b[0]) / 2 + nx * 8, (a[1] + b[1]) / 2 + 5, mm(largo(d)), 'lbl-m annot', nx < 0 ? 'end' : 'start')
-      : txt((a[0] + b[0]) / 2 + nx * 16, (a[1] + b[1]) / 2 + ny * 16 + 5, mm(largo(d)), 'lbl-m annot', 'middle'));
+      : txt((a[0] + b[0]) / 2 + nx * lejos, (a[1] + b[1]) / 2 + ny * lejos + 5, mm(largo(d)), 'lbl-m annot', 'middle'));
   });
   // rótulos de los extremos, número de línea, elevaciones y flecha de flujo
   const elev = z => `EL. +${(z / 10).toFixed(3).replace('.', ',')}`;
