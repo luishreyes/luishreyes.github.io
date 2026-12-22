@@ -63,7 +63,7 @@ export const ROTULOS_EN = [
   ['ENTRADA_TUBOS', 'Tube inlet', 900, 1006, 'der'],
   ['CONDENSADO_BOCA', 'Condensate outlet', 900, 1072, 'der'],
   ['TRAMPA', 'Steam trap', 900, 1180, 'der'],
-  ['PERSONA', '1.75 m person', 900, 1330, 'der'],
+  ['PERSONA', 'Person, 1.75 m', 900, 1330, 'der'],
 ];
 
 export const DESCRIPCION = 'El fondo de una columna de platos y su rehervidor de termosifón vertical, en isométrico, abiertos por el plano vertical que pasa por los dos ejes. ' +

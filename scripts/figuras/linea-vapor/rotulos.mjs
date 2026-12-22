@@ -59,7 +59,7 @@ export const ROTULOS_EN = [
   ['PIERNA', 'fig', 'Drip leg', 631, 770, 'der'],
   ['ZAPATA', 'fig', 'Welded\nshoe', 200, 340, 'der'],
   ['VIGA', 'fig', 'Rack beam', 200, 438, 'der'],
-  ['PERSONA', 'fig', '1.75 m\nperson', -62, 28, 'izq'],
+  ['PERSONA', 'fig', 'Person,\n1.75 m', -62, 28, 'izq'],
   ['D_T20', 'd', 'Air, 20 °C', 228, 610, 'izq'],
   ['D_CHAQUETA', 'd', 'Jacket, 41 °C', 228, 656, 'izq'],
   ['D_LANA', 'd', 'Wool', 228, 702, 'izq'],

@@ -53,7 +53,7 @@ export const ROTULOS_EN = [
   ['VARILLAF3', 'fig', 'Rises 2.1 cm/m (0.49 m),\nfixed at each height', 1010, 330, 'der'],
   ['CURVA', 'fig', 'Four straight lengths (6 m\nat most), three 180° bends', 1040, 590, 'der'],
   ['PIE_F', 'fig', 'Stainless support', 880, 770, 'der'],
-  ['PERSONA_RODILLA', 'fig', '1.75 m\nperson', 420, 470, 'der'],
+  ['PERSONA_RODILLA', 'fig', 'Person,\n1.75 m', 420, 470, 'der'],
   ['E201', 'fig', 'E-201 (simplified)', 55, 50, 'izq'],
   ['BOQ_A', 'fig', 'From the heater', 55, 150, 'izq'],
   ['CABEZA', 'fig', 'Dual-stem flow\ndiversion valve', 55, 206, 'izq'],
