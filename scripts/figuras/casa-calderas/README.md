@@ -34,6 +34,7 @@ node build.mjs --audit        # menos de un minuto (el orden, unos 25 s); debe t
 node build.mjs --fast         # sin orden ni audit: para mirar la geometría (no deja el SVG en orden)
 node libro.mjs                # --salida ../../../../libro-operaciones-unitarias/libro (por defecto)
 node libro.mjs --anclas       # imprime dónde cae cada ancla, para acomodar los rótulos
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés, en/figuras/28/boiler-house.svg (con ../lamina-libro.mjs)
 CC_ITEM="pieza" node build.mjs     # lista todo lo que se cruza con una pieza en pantalla (lento)
 CC_PAIRS="pieza" node build.mjs    # los pares del orden de una pieza, con el área en que va delante cada una
 CC_PER="x,y,rumbo" node build.mjs  # prueba otro lugar para la persona de referencia

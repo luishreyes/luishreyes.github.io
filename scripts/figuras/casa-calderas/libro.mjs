@@ -8,12 +8,14 @@
 // estilo/anatomia.css del libro y el ancho mínimo de 640 px del teléfono). Cada rótulo va en su lugar (x, y del texto en
 // unidades del dibujo), a la izquierda o a la derecha del dibujo, o en una fila arriba o abajo; un texto con «\n» va
 // en dos renglones. La persona de referencia (la que pone build.mjs) lleva su rótulo, «Persona de 1,75 m». Con --anclas imprime
-// dónde cae cada ancla, para acomodar los rótulos.
+// dónde cae cada ancla, para acomodar los rótulos. Con --lamina [ruta] escribe solo la lámina de la edición impresa en inglés,
+// con menos rótulos (ROTULOS_EN) y 428 pt de ancho; por defecto, en/figuras/28/boiler-house.svg del libro.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // los colores de las piezas salen de la paleta del libro (estilo/paleta.json), como en todas sus figuras
 import { aplicarPaleta } from '../paleta-libro.mjs';
+import { lamina } from '../lamina-libro.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -49,6 +51,67 @@ const minY = Math.min(...absol.map((p) => p[1])), maxY = Math.max(...absol.map((
 if (process.argv.includes('--anclas')) {
   console.log('dibujo', r1(minX), r1(minY), r1(maxX), r1(maxY));
   for (const [a, p] of Object.entries(ANCLAS)) { const [x, y] = k.iso(p, P); console.log(a.padEnd(16), r1(x), r1(y)); }
+}
+
+// ── la lámina de la edición en inglés (--lamina), con menos rótulos: [ancla o punto del dibujo, texto, x, y, lado]; van en lo
+// que el dibujo deja libre arriba, a la derecha y debajo de la losa; un punto en vez de un ancla la lleva a la parte de la pieza que mejor se ve ──
+const ROTULOS_EN = [
+  ['VENTEO', 'Vent', 262, 16, 'der'],
+  ['HIDROLATO', 'Hydrosol', 112, 32, 'izq'],
+  ['DA', 'Deaerating head, V-301', 288, 42, 'der'],
+  ['REPOSICION', 'Softened makeup', 95, 80, 'izq'],
+  ['TK', 'Feed tank,\nTK-301', 90, 165, 'izq'],
+  ['ABLANDADOR', 'Softener', 68, 258, 'izq'],
+  ['SALMUERA', 'Brine tank', 20, 478, 'der'],
+  [[331, 121], 'Steam to the\nfeed tank', 346, 72, 'der'],
+  ['CHIMENEA', 'Stack', 398, 190, 'der'],
+  ['VAPOR_ESP', 'Steam\nspace', 440, 230, 'izq'],
+  ['PURGA_CONT', 'Continuous blowdown', 555, 20, 'der'],
+  ['VALV_PRINCIPAL', 'Main stop valve', 580, 48, 'der'],
+  ['SEGURIDAD', 'Safety valves', 606, 76, 'der'],
+  ['CABEZAL', 'Steam header', 640, 104, 'der'],
+  ['VALV_LINEA', 'Line valve', 690, 134, 'der'],
+  ['LINEA', '4 in line to\nthe battery', 806, 180, 'izq'],
+  ['BOTA', 'Drip leg', 742, 300, 'izq'],
+  ['TRAMPA', 'Steam trap', 850, 345, 'der'],
+  ['MANOMETRO', 'Pressure\ngauge', 680, 328, 'der'],
+  ['PASO3', 'Third-pass\ntubes', 684, 385, 'der'],
+  [[637, 464], 'Burner', 690, 435, 'der'],
+  ['REGULADOR', 'Gas train', 705, 466, 'der'],
+  ['PERSONA', 'Person,\n1.75 m', 778, 604, 'der'],
+  ['DOSIFICACION', 'Dosing tank', 125, 512, 'izq'],
+  [[192, 400], 'Feed pumps, P-301 A/B', 190, 536, 'izq'],
+  ['PURGA_TANQUE', 'Blowoff tank', 248, 560, 'izq'],
+  [[300, 510], 'Feedwater line', 282, 584, 'izq'],
+  [[318, 408], 'Smokebox', 303, 608, 'izq'],
+  ['PURGA_FONDO', 'Bottom blowoff valve', 332, 632, 'izq'],
+  ['CAMARA', 'Wet-back chamber', 392, 656, 'izq'],
+  [[437, 457], 'Water', 440, 680, 'izq'],
+  ['COLUMNA', 'Level column', 585, 634, 'der'],
+  [[492, 407], 'Second-pass tubes', 562, 658, 'der'],
+  [[459, 441], 'Furnace tube', 538, 682, 'der'],
+];
+const DESCRIPCION_EN = 'A boiler house in isometric, with a packaged fire-tube boiler of three passes and wet back in the center, on its base and a concrete slab. ' +
+  'The half of its shell that faces the reader is removed between the rear plate and the front ring to show the inside: the furnace tube with the flame of the burner, the wet-back chamber where the gases turn around, ' +
+  'the tubes of the second and third passes, the water around them with its level, and the steam space above. ' +
+  'At the front are the door, the gas burner, and its gas train; at the back, the smokebox and an insulated stack, cut off at the top. ' +
+  'On top of the shell are the main stop valve, two safety valves, the pressure gauge, and the sensor of the continuous blowdown; on the front ring, the level column. ' +
+  'The steam rises to a header on two posts and leaves through the line valve toward the battery; the line falls to a drip leg, whose steam trap discharges into a funnel. ' +
+  'At the left, on a high steel support, stands the feed tank with its deaerating head and vent, which receive the hydrosol, the softened makeup, and the steam that heats the tank; ' +
+  'below it are two vertical feed pumps, and the feedwater line runs along the floor to the boiler. ' +
+  'Farther left are the softener with its brine tank and the dosing tank with its pump, and between the pumps and the boiler, the blowoff tank that receives the bottom blowoff and the continuous blowdown. ' +
+  'White arrows show the gases through the three passes and the stack, the steam to the battery, and the hydrosol. ' +
+  'At the right, a 1.75 m person standing on the floor gives the scale: the boiler on its base is slightly taller.';
+if (process.argv.includes('--lamina')) {
+  await lamina({
+    k, vista: VISTA, descripcion: DESCRIPCION_EN, caja: [minX, minY, maxX, maxY],
+    cuerpo: svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[^<]*<\/style>/, ''),
+    estilo: (svg.match(/<style>([^<]*)<\/style>/) || [, ''])[1],
+    rotulos: ROTULOS_EN.map(([a, ...r]) => [Array.isArray(a) ? a : k.iso(ANCLAS[a], P), ...r]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/28/boiler-house.svg'))),
+    fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
+  process.exit(0);
 }
 
 const letra = 13, renglon = letra * 1.2, ancho = (t) => t.length * letra * 0.58;
