@@ -1,7 +1,7 @@
 // El separador de alta presión de la planta de benceno con los nombres de sus piezas, para la edición impresa en
 // inglés del libro (capítulo 2):
 //
-//   node build.mjs --audit && node libro.mjs --en ../../../../libro-operaciones-unitarias/en/figuras/02/v102.svg
+//   node build.mjs --libro --audit && node libro.mjs --en ../../../../libro-operaciones-unitarias/en/figuras/02/v102.svg
 //
 // Escribe un solo SVG autónomo: ancho de 318 pt (la caja del texto), alto el que pida el dibujo, medidas en puntos,
 // los colores de la paleta del libro resueltos (sin variables CSS ni la hoja del kit) en un <style> propio y la letra Archivo en cada texto.
@@ -9,7 +9,8 @@
 // estilos del kit y mide los textos con la Archivo del libro. Después: node ../en/herramientas/svg-a-pdf.mjs v102.svg.
 //
 // Con --salida LIBRO escribe en cambio la vista del libro web en español (figuras/los-diagramas-de-ingenieria/_v102.qmd),
-// con los nombres de las piezas en español: ver más abajo, «La vista del libro web en español».
+// con los nombres de las piezas en español: ver más abajo, «La vista del libro web en español». Las dos salen del mismo
+// dibujo, con la persona de referencia (out/fig-libro.svg, de build.mjs --libro), y llevan los mismos rótulos.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -28,9 +29,8 @@ const k = await import(KIT + '/kit/iso-kit.mjs');
    node build.mjs --libro --audit && node libro.mjs --salida ../../../../libro-operaciones-unitarias/libro
    escribe figuras/los-diagramas-de-ingenieria/_v102.qmd, como las otras vistas isométricas del libro web: el SVG del
    kit con sus clases (las pinta estilo/anatomia.css), los colores de la paleta (paleta-libro.mjs, vista
-   «los-diagramas-de-ingenieria/_v102») y los nombres de las piezas en español, con su línea y su punto. Lee el dibujo
-   con la persona de referencia (out/fig-libro.svg, de build.mjs --libro). No abre Chromium y no toca la vista inglesa,
-   que sigue saliendo sin --salida, del dibujo sin la persona. */
+   «los-diagramas-de-ingenieria/_v102») y los nombres de las piezas en español, con su línea y su punto. No abre Chromium y
+   no toca la vista inglesa, que sale sin --salida. */
 if (process.argv.includes('--salida')) {
   const LIBRO = resolve(arg('--salida'));
   const DEST = join(LIBRO, 'figuras/los-diagramas-de-ingenieria');
@@ -124,13 +124,13 @@ if (process.argv.includes('--salida')) {
   process.exit(0);
 }
 
-/* ── La lámina de la edición impresa en inglés: el dibujo sin la persona (out/fig.svg, de build.mjs sin --libro) ── */
-if (!existsSync(join(AQUI, 'out/fig.svg'))) throw new Error('Falta out/: corra antes node build.mjs');
-const { P, ANCLAS } = JSON.parse(readFileSync(join(AQUI, 'out/separador_data.json'), 'utf8'));
-const svgFuente = aplicarPaleta(readFileSync(join(AQUI, 'out/fig.svg'), 'utf8'));
+/* ── La lámina de la edición impresa en inglés: el mismo dibujo, con la persona ── */
+if (!existsSync(join(AQUI, 'out/fig-libro.svg'))) throw new Error('Falta out/fig-libro.svg: corra antes node build.mjs --libro');
+const { P, ANCLAS } = JSON.parse(readFileSync(join(AQUI, 'out/separador_data-libro.json'), 'utf8'));
+const svgFuente = aplicarPaleta(readFileSync(join(AQUI, 'out/fig-libro.svg'), 'utf8'));
 
 /* ── medidas de la página ────────────────────────────────────────────── */
-const ANCHO = 318, ALTO_MAX = 415;      // pt
+const ANCHO = 318, ALTO_MAX = 450;      // pt
 const LETRA = 7.5, RENGLON = 8.7;       // pt
 const HUECO = 5;                        // del texto al dibujo
 const SEP = 3.2;                        // entre dos rótulos
@@ -157,6 +157,7 @@ const ROTULOS = [
   ['SHELL', 'der', ['Shell']],
   ['LG', 'der', ['LG-114 level gauge']],
   ['DRAIN', 'der', ['Drain']],
+  ['PERSONA', 'der', ['1.75 m person']],
 ];
 for (const [a] of ROTULOS) if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);
 
@@ -285,7 +286,7 @@ const rotulos = [...L.lados.izq, ...L.lados.der].map((r) => {
   const tx = r1(r.x), lineas = r.lineas.map((t, i) => `<text x="${tx}" y="${r1(r.y + RENGLON * (i + 0.78))}" text-anchor="${izq ? 'end' : 'start'}" font-family="Archivo" font-size="${LETRA}" font-weight="500" fill="${TINTA}">${t}</text>`).join('');
   return `<path d="M${r1(xe)} ${r1(ye)}L${r1(r.ax)} ${r1(r.ay)}" fill="none" stroke="${TINTA}" stroke-width="0.4"/><circle cx="${r1(r.ax)}" cy="${r1(r.ay)}" r="1.35" fill="${PUNTO}" stroke="${TINTA}" stroke-width="0.4"/>` + lineas;
 }).join('');
-const etiqueta = 'Cutaway isometric of V-102, the high-pressure separator of the benzene plant: a vertical vessel on a skirt with its front half removed, showing the inlet diverter, the demister pad, the liquid at its normal level, the vortex breaker over the liquid outlet, and the nozzles and instruments outside.';
+const etiqueta = 'Cutaway isometric of V-102, the high-pressure separator of the benzene plant: a vertical vessel on a skirt with its front half removed, showing the inlet diverter, the demister pad, the liquid at its normal level, the vortex breaker over the liquid outlet, and the nozzles and instruments outside. A 1.75 m person stands on the floor in front of it, to the right, for scale.';
 /* los trazos M, L y Z se reescriben con coordenadas relativas en décimas de unidad (el SVG pesa la mitad) */
 function compacto(texto) {
   const num = (v) => { let t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ''); if (t === '-0') t = '0'; return t.replace(/^(-?)0\./, '$1.'); };

@@ -49,11 +49,8 @@ if (process.argv.includes('--anclas')) {
 }
 
 const letra = 13, renglon = letra * 1.2, ancho = (t) => t.length * letra * 0.55;
-// [ancla, texto, x, y del texto (primer renglón), lado: 'der' (la línea llega por la izquierda del texto) o 'izq', clase]
-// La persona de referencia y lo que se movió por ella llevan la clase solo-es; los dos rótulos en su lugar de antes,
-// solo-en. La edición impresa en inglés (en/herramientas/figuras-16.mjs) copia esta figura del libro web dentro de
-// #impresion: allí se ven los solo-en y no los solo-es, así la lámina inglesa sale como antes; en la web, al revés.
-// Por eso todo cabe en el recorte de siempre.
+// [ancla, texto, x, y del texto (primer renglón), lado: 'der' (la línea llega por la izquierda del texto) o 'izq']
+// La edición impresa en inglés (en/herramientas/figuras-16.mjs) copia esta figura del libro web, con los rótulos traducidos.
 const RS = [
   ['MANOMETRO_IN', 'Manómetro de la entrada', 300, 22, 'der'],
   ['ENTRADA_TUBO', 'Entrada del agua cruda\ny salida del lavado', 118, 130, 'izq'],
@@ -68,25 +65,22 @@ const RS = [
   ['PATAS', 'Patas', 205, 792, 'izq'],
   ['MANHOL', 'Boca de visita', 512, 118, 'der'],
   ['BOQUILLAS', 'Boquillas', 512, 356, 'der'],
-  // la persona de referencia va a la derecha, junto a la válvula del lavado: en la web, la entrada del aire va sobre su
+  // la persona de referencia va a la derecha, junto a la válvula del lavado: la entrada del aire va sobre su
   // cabeza y la del agua de lavado, bajo la tubería, a la izquierda de sus pies
-  ['AIRE', 'Entrada del aire', 512, 540, 'der', 'solo-en'],
-  ['AIRE', 'Entrada del aire', 512, 404, 'der', 'solo-es'],
-  ['PERSONA', 'Persona\nde 1,75 m', 562, 500, 'der', 'solo-es'],
+  ['AIRE', 'Entrada del aire', 512, 404, 'der'],
+  ['PERSONA', 'Persona\nde 1,75 m', 562, 500, 'der'],
   ['DRENAJE', 'Drenaje', 300, 732, 'der'],
-  ['LAVADO', 'Entrada del agua\nde lavado', 512, 692, 'der', 'solo-en'],
-  ['LAVADO', 'Entrada del agua\nde lavado', 470, 776, 'izq', 'solo-es'],
+  ['LAVADO', 'Entrada del agua\nde lavado', 470, 776, 'izq'],
 ];
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
-for (const [a, t, tx, ty, lado, clase] of RS) {
+for (const [a, t, tx, ty, lado] of RS) {
   if (!ANCLAS[a]) throw new Error(`Falta el ancla ${a}`);
   const [ax, ay] = k.iso(ANCLAS[a], P);
   const lineas = t.split('\n'), w = Math.max(...lineas.map(ancho)), der = lado === 'der';
   const ex = der ? tx - 5 : tx + 5, ey = ty - letra * 0.35;
   const tspans = lineas.map((l, i) => `<tspan x="${tx}" dy="${i ? renglon : 0}">${l}</tspan>`).join('');
-  const rot = `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="3"/>` +
+  trazos += `<path class="rot-linea" d="M${r1(ax)} ${r1(ay)}L${r1(ex)} ${r1(ey)}"/><circle class="rot-punto" cx="${r1(ax)}" cy="${r1(ay)}" r="3"/>` +
     `<text class="rot-texto" x="${tx}" y="${ty}" text-anchor="${der ? 'start' : 'end'}" font-size="${letra}">${tspans}</text>`;
-  trazos += clase ? `<g class="${clase}">${rot}</g>` : rot;
   bx0 = Math.min(bx0, der ? tx : tx - w); bx1 = Math.max(bx1, der ? tx + w : tx);
   by0 = Math.min(by0, ty - letra); by1 = Math.max(by1, ty + (lineas.length - 1) * renglon + 4);
 }
@@ -94,7 +88,7 @@ const vx = Math.floor(bx0 - 10), vw = Math.ceil(bx1 + 10 - vx), vy = Math.floor(
 const etiqueta = 'Filtro a presión de doble medio para el agua de servicios, en isométrico y en corte. ' +
   'Un recipiente vertical de acero de 1,5 m de diámetro, con fondo y tapa elípticos, sobre cuatro patas; se le quitó la mitad que mira al lector por encima del fondo, que queda entero como una taza. ' +
   'Adentro, de abajo hacia arriba: el pleno, que es el espacio bajo una placa plana soldada a la pared; la placa, con una rejilla de boquillas de cabeza ranurada encima y una cola delgada debajo, con un agujerito cerca de arriba; 0,30 m de arena clara directamente sobre la placa, sin grava; 0,50 m de antracita, casi negra y de grano más grueso; y unos 0,60 m de agua libre hasta el distribuidor. ' +
-  'El medio queda en el cuarto de atrás a la izquierda, como una tajada: en sus dos caras se ven la arena abajo y la antracita encima, con una interfaz nítida y un poco ondulada; en el cuarto de atrás a la derecha se quitó hasta la placa para que se vean las cabezas de las boquillas. ' +
+  'El medio queda en el cuarto de atrás a la izquierda, como una tajada: en sus dos caras se ven la arena abajo y la antracita encima, con una interfase nítida y un poco ondulada; en el cuarto de atrás a la derecha se quitó hasta la placa para que se vean las cabezas de las boquillas. ' +
   'Arriba, el agua cruda entra por la boquilla de la corona y choca con una placa deflectora colgada debajo, que la reparte hacia los lados; por esa misma boquilla sale el agua del lavado. ' +
   'Unas flechas muestran el agua que baja en servicio: entra por la corona, se abre en el distribuidor, baja hacia el medio y, en el pleno, va hacia la salida. ' +
   'En la tapa están el venteo, con su válvula de alivio de aire, y la boca de visita con su tapa empernada. En la tubería de entrada y en la de salida hay un manómetro; los dos juntos leen la caída de presión del lecho. ' +
@@ -103,8 +97,7 @@ const etiqueta = 'Filtro a presión de doble medio para el agua de servicios, en
   'A la derecha, de pie en el piso junto a la válvula del agua de lavado, una persona de 1,75 m da la escala: la cabeza le queda a la altura de la capa de arena.';
 const cuerpo = aplicarPaleta(svg
   .replace(/<svg([^>]*)>/, (_, at) => `<svg${at.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${etiqueta}">`)
-  .replace('<g class="it" data-name="persona"', '<g class="it solo-es" data-name="persona"')
-  .replace(/<\/svg>\s*$/, `<style>.rotulos .solo-en{display:none}#impresion .rotulos .solo-en{display:inline}#impresion .solo-es{display:none}</style><g class="rotulos">${trazos}</g></svg>`), 'particulas-en-un-fluido/_filtro-arena');
+  .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos}</g></svg>`), 'particulas-en-un-fluido/_filtro-arena');
 mkdirSync(DEST, { recursive: true });
 writeFileSync(join(DEST, '_filtro-arena.qmd'), '```{=html}\n<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>\n```\n');
 console.log('_filtro-arena.qmd', Math.round(cuerpo.length / 1024), 'KB', 'viewBox', vx, vy, vw, vh);

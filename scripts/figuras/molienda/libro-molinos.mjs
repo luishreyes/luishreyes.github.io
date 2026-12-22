@@ -174,7 +174,7 @@ for (const [eq, E] of Object.entries(EQUIPOS)) {
   const x1 = Math.max(...todo.map(c => c[0] + c[2])), y1 = Math.max(...todo.map(c => c[1] + c[3]));
   const XI = x0 - 12, XD = x1 + 12, paso = E.letra * 1.45;
   const cj = p => { const c = cajas[p]; if (!c || !c[2]) throw new Error(`${eq}: la pieza ${p} no está en el dibujo`); return c; };
-  const rot = E.rotulos.map(([p, fx, fy, texto, lado, dy]) => { const c = p === '@' ? [fx, fy, 0, 0] : cj(p), ax = c[0] + c[2] * fx, ay = c[1] + c[3] * fy; return { ax, ay, y: ay + (dy || 0), texto, der: lado === 'der', persona: p === 'persona' }; });
+  const rot = E.rotulos.map(([p, fx, fy, texto, lado, dy]) => { const c = p === '@' ? [fx, fy, 0, 0] : cj(p), ax = c[0] + c[2] * fx, ay = c[1] + c[3] * fy; return { ax, ay, y: ay + (dy || 0), texto, der: lado === 'der' }; });
   // en cada columna, de arriba hacia abajo, cada texto al menos un paso por debajo del anterior
   for (const der of [false, true]) {
     const col = rot.filter(t => t.der === der).sort((a, b) => a.y - b.y);
@@ -183,36 +183,18 @@ for (const [eq, E] of Object.entries(EQUIPOS)) {
   const ys = rot.map(t => t.y);
   const vx = XI - E.izq, vy = Math.min(y0, ...ys.map(y => y - paso)) - 6;
   const vw = XD + E.der - vx, vh = Math.max(y1, ...ys.map(y => y + paso)) + 6 - vy;
-  /* La lámina inglesa: en/herramientas/figuras-07.mjs copia esta figura del libro web dentro de #impresion, y debe salir
-     como antes, sin la persona. La persona y su rótulo llevan la clase solo-es, que allí no se ve, y el SVG conserva el
-     recorte de antes (viewBox, sin la persona): la persona, que solo puede alargarlo hacia abajo, se pinta en un relleno
-     debajo del SVG (padding-bottom, con overflow visible), que dentro de #impresion vale 0. Como el relleno en % se mide
-     sobre el ancho de la columna y no sobre el del SVG, en el teléfono, donde el SVG no baja de 640 px
-     (estilo/libro.scss), el relleno no baja de esa parte de 640 (lo mismo que el florentino, con el relleno a la
-     derecha). */
-  const sin = Object.entries(cajas).filter(([n, c]) => n !== 'persona' && c[2] > 0 && c[3] > 0).map(([, c]) => c);
-  const sx0 = Math.min(...sin.map(c => c[0])), sy0 = Math.min(...sin.map(c => c[1]));
-  const sx1 = Math.max(...sin.map(c => c[0] + c[2])), sy1 = Math.max(...sin.map(c => c[1] + c[3]));
-  const ysSin = rot.filter(t => !t.persona).map(t => t.y), vySin = Math.min(sy0, ...ysSin.map(y => y - paso)) - 6;
-  const vhSin = Math.max(sy1, ...ysSin.map(y => y + paso)) + 6 - vySin;
-  if (sx0 !== x0 || sx1 !== x1 || r1(vySin) !== r1(vy)) throw new Error(`${eq}: la persona cambió el recorte por la izquierda, la derecha o arriba: la lámina inglesa ya no saldría igual`);
-  const MIN = 640, parte = (r1(vh) - r1(vhSin)) / r1(vw);
-  const relleno = parte > 0 ? `padding-bottom:max(${(100 * parte).toFixed(4)}%,${(MIN * parte).toFixed(2)}px)` : '';
-  // el relleno va con el estilo que el SVG ya trae de la página (touch-action, de IsoZoom)
-  const conRelleno = (a) => !relleno ? a : /\sstyle="/.test(a) ? a.replace(/\sstyle="([^"]*)"/, (m, st) => ` style="${st.replace(/;?\s*$/, ';')}${relleno}"`) : `${a} style="${relleno}"`;
-  const impresion = '<style>#impresion .solo-es{display:none}#impresion svg.recorte-ingles{padding-bottom:0 !important}</style>';
+  // la edición impresa en inglés (en/herramientas/figuras-07.mjs) copia esta misma vista del libro web, con la persona de
+  // referencia y los rótulos traducidos
   const trazos = rot.map(t => {
     const x = t.der ? XD : XI;
-    const trazo = `<path class="rot-linea" d="M${r1(t.ax)} ${r1(t.ay)}L${t.der ? x - 4 : x + 4} ${r1(t.y)}"/>` +
+    return `<path class="rot-linea" d="M${r1(t.ax)} ${r1(t.ay)}L${t.der ? x - 4 : x + 4} ${r1(t.y)}"/>` +
       `<circle class="rot-punto" cx="${r1(t.ax)}" cy="${r1(t.ay)}" r="${r1(E.letra * 0.2)}"/>` +
       `<text class="rot-texto" x="${x}" y="${r1(t.y + E.letra * 0.35)}" text-anchor="${t.der ? 'start' : 'end'}" font-size="${E.letra}">${t.texto}</text>`;
-    return t.persona ? `<g class="solo-es">${trazo}</g>` : trazo;
   }).join('');
   const imagen = `<image class="ml-capa" data-paleta="1" href="${capa.url}" x="${r1(capa.x)}" y="${r1(capa.y)}" width="${r1(capa.w)}" height="${r1(capa.h)}" preserveAspectRatio="none"/>`;
   const cuerpo = aplicarPaleta(svg.replace(/(\d+\.\d)\d+/g, '$1')
-    .replace(/<svg([^>]*)>/, (_, a) => `<svg${conRelleno(a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '').replace(/\sclass="([^"]*)"/, ' class="$1 recorte-ingles"'))} viewBox="${r1(vx)} ${r1(vy)} ${r1(vw)} ${r1(vhSin)}" role="img" aria-label="${E.titulo}">`)
-    .replace('<g class="it" data-name="persona"', '<g class="it solo-es" data-name="persona"')
-    .replace(/<\/svg>\s*$/, `${imagen}${impresion}<g class="rotulos">${trazos}</g></svg>`), `reduccion-de-tamano/_molino-${eq}`);
+    .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="${r1(vx)} ${r1(vy)} ${r1(vw)} ${r1(vh)}" role="img" aria-label="${E.titulo}">`)
+    .replace(/<\/svg>\s*$/, `${imagen}<g class="rotulos">${trazos}</g></svg>`), `reduccion-de-tamano/_molino-${eq}`);
   const nombre = `_molino-${eq}.qmd`;
   writeFileSync(join(DEST, nombre), '```{=html}\n<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>\n```\n');
   console.log(join(DEST, nombre), Math.round(cuerpo.length / 1024), 'KB, de ellos la capa', Math.round(capa.url.length / 1024), 'KB');

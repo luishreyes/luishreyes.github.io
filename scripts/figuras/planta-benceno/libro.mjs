@@ -27,7 +27,7 @@ const D = JSON.parse(readFileSync(join(AQUI, 'planta_data.json'), 'utf8'));
 const { PB, ROUTES, ANCLAS } = D;
 const r1 = v => Math.round(v * 10) / 10;
 // Miles con espacio solo desde cinco cifras, como en el libro (2930, 12 200).
-const mm = dm => { const v = Math.round(dm * 100); return v >= 10000 ? v.toLocaleString('es-CO').replace(/\./g, ' ') : String(v); };
+const mm = dm => { const v = Math.round(dm * 100); return Math.abs(v) >= 10000 ? v.toLocaleString('es-CO').replace(/\./g, ' ') : String(v); };
 const escribir = (n, html) => { writeFileSync(join(DEST, n), '```{=html}\n' + html.trim() + '\n```\n'); console.log(n, Math.round(html.length / 1024), 'KB'); };
 const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${r1(y)}" class="${cls}" text-anchor="${anc}">${t}</text>`;
 
@@ -35,12 +35,12 @@ const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${
 {
   const letra = 14;
   const R = [
-    ['H101', 30, 640, 'H-101 · Horno', -12, 60],
+    ['H101', 5, 600, 'H-101 · Horno', -12, 60],
     ['R101', 430, 200, 'R-101 · Reactor', 25, 0],
     ['PLAT', 430, 140, 'Plataforma y escalera', 0, 0],
-    ['E101', 30, 700, 'E-101 · Precalentador', 0, 0],
+    ['E101', 115, 690, 'E-101 · Precalentador', 0, 0],
     ['RACK', 440, 690, 'Rack de tuberías', 0, 0],
-    ['FLARE', 190, 740, 'Cabezal de tea', 0, 0],
+    ['FLARE', 300, 740, 'Cabezal de tea', 0, 0],
     ['E102', 560, 640, 'E-102 · Enfriador', 0, 0],
     ['CW', 700, 690, 'Agua de enfriamiento', 0, 0],
     ['V102', 830, 250, 'V-102 · Separador de alta', 0, 0],
@@ -49,23 +49,20 @@ const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${
     ['C101B', 860, 640, 'C-101 A/B · Compresores', 0, 0],
     ['PERSONA', 950, 470, 'Persona de 1,75 m', 0, 0],
   ];
-  /* La persona de referencia va solo en la edición en español. La impresa en inglés toma esta figura de la página del
-     libro web (en/herramientas/figuras-02.mjs, con impresion-figuras.mjs, que copia la figura dentro de #impresion):
-     la persona y su rótulo llevan la clase solo-es y allí no se ven, así la lámina inglesa sale como antes. */
+  /* La persona de referencia va en las dos ediciones: la impresa en inglés toma esta figura de la página del libro web
+     (en/herramientas/figuras-02.mjs, con impresion-figuras.mjs) y traduce sus rótulos. */
   const trazos = R.map(([a, x, y, t, dx, dy]) => {
     const [ax, ay] = k.iso(ANCLAS[a], D.P).map(v => r1(v));
     const bx = ax + dx, by = ay + dy;
-    const rot = `<path class="rot-linea" d="M${bx} ${by}L${x} ${y}"/><circle class="rot-punto" cx="${bx}" cy="${by}" r="2.6"/>` +
+    return `<path class="rot-linea" d="M${bx} ${by}L${x} ${y}"/><circle class="rot-punto" cx="${bx}" cy="${by}" r="2.6"/>` +
       `<text class="rot-texto" x="${x + 5}" y="${r1(y + letra * 0.35)}" text-anchor="start" font-size="${letra}">${t}</text>`;
-    return a === 'PERSONA' ? `<g class="solo-es">${rot}</g>` : rot;
   }).join('');
   const svg = readFileSync(join(AQUI, 'out/fig.svg'), 'utf8');
   if (!svg.includes('<g class="it" data-name="persona"')) throw new Error('Falta la persona en out/fig.svg: corra antes node build.mjs');
   const etiqueta = 'Isométrico de la sección de reacción de la planta de benceno: el rack de tuberías en el centro; al norte, el horno H-101, el precalentador E-101 y el reactor R-101 con su plataforma y su escalera; al sur, el enfriador E-102, el separador V-102 con su válvula de seguridad y los compresores C-101 A/B. Las líneas de proceso van de un equipo al otro por el rack. Junto a los compresores, una persona de 1,75 m de pie en el piso da la escala.';
   const cuerpo = aplicarPaleta(svg
     .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="0 80 1090 680" role="img" aria-label="${etiqueta}">`)
-    .replace('<g class="it" data-name="persona"', '<g class="it solo-es" data-name="persona"')
-    .replace(/<\/svg>\s*$/, `<style>#impresion .solo-es{display:none}</style><g class="rotulos">${trazos}</g></svg>`), 'los-diagramas-de-ingenieria/_planta-iso');
+    .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos}</g></svg>`), 'los-diagramas-de-ingenieria/_planta-iso');
   escribir('_planta-iso.qmd', '<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>');
 }
 
