@@ -56,10 +56,10 @@ const VISTAS = {
       { pieza: 'cas.back', fx: 0.92, fy: 0.3, x: 386, y: 320, texto: 'Voluta' },
       { pieza: 'imp', fx: 0.62, fy: 0.42, x: 386, y: 332, texto: 'Impulsor' },
       { pieza: 'suc.noz', fx: 0.7, fy: 0.8, x: 386, y: 356, texto: 'Boquilla de succión' },
-      { pieza: 'cas.foot', fx: 0.5, fy: 0.9, x: 386, y: 378, texto: 'Pata de la carcasa' },
+      { pieza: 'cas.foot', fx: 0.1, fy: 0.62, x: 307, y: 364, texto: 'Pata de la carcasa', fin: true },
       { pieza: 'brg.frame', fx: 0.3, fy: 0.5, x: 268, y: 312, texto: 'Caja de rodamientos', fin: true },
       { pieza: 'brg.sight', fx: 0.5, fy: 0.6, x: 268, y: 346, texto: 'Mirilla del aceite', fin: true },
-      { pieza: 'mano', fx: 0.55, fy: 0.25, x: 262, y: 292, texto: 'Mano', fin: true },
+      { pieza: 'mano', fx: 0.3, fy: 0.5, x: 254, y: 303, texto: 'Mano', fin: true },
     ],
   },
 };

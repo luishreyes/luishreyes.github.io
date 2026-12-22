@@ -102,7 +102,8 @@ function rotulado(lista, pies, { letra, texto, anchoMin = 0 }) {
   const { cuerpo, punto, caja: [mx0, my0, mx1, my1] } = composicion();
   let trazos = '', bx0 = mx0, bx1 = mx1, by0 = my0, by1 = my1;
   const ancho = (t) => t.length * letra * 0.53;
-  const tspans = (renglones, tx) => (renglones.length === 1 ? renglones[0] : renglones.map((r, i) => `<tspan x="${tx}"${i ? ` dy="${r1(letra * 1.2)}"` : ''}>${r}</tspan>`).join(''));
+  const cur = (r) => r.replace(/(^|[ (])D(?=$|[ ;,)])/g, '$1<tspan font-style="italic">D</tspan>');   // el diámetro es un símbolo
+  const tspans = (renglones, tx) => (renglones.length === 1 ? cur(renglones[0]) : renglones.map((r, i) => `<tspan x="${tx}"${i ? ` dy="${r1(letra * 1.2)}"` : ''}>${cur(r)}</tspan>`).join(''));
   for (const [a, vista, t, tx, ty, lado] of lista) {
     const [ax, ay] = punto(a, vista);
     // un rótulo puede ir en dos renglones (con «\n»): la línea llega al primero
