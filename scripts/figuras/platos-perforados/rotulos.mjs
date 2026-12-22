@@ -14,11 +14,11 @@ export const ROTULOS = [
   ['arriba.ESPUMA', 'fig', 'Espuma', 130, 525, 'izq'],
   ['VAPOR', 'fig', 'Vapor', 130, 665, 'izq'],
   ['abajo.VERTEDERO', 'fig', 'Vertedero\nde salida', 130, 790, 'izq'],
+  ['abajo.CALMA_SALIDA', 'fig', 'Zona de calma\nde salida', 130, 860, 'izq'],
   ['BAJANTE', 'fig', 'Bajante', 130, 990, 'izq'],
   // a la derecha, de arriba abajo
   ['arriba.TIRA', 'fig', 'Tira ciega', 860, 335, 'der'],
   ['arriba.PERFORADA', 'fig', 'Área perforada', 860, 400, 'der'],
-  ['arriba.CALMA_SALIDA', 'fig', 'Zona de calma\nde salida', 860, 470, 'der'],
   ['BOCA', 'fig', 'Boca de inspección', 860, 600, 'der'],
   ['arriba.FALDON', 'fig', 'Delantal del bajante', 860, 705, 'der'],
   ['arriba.HOLGURA', 'fig', 'Luz bajo\nel delantal', 860, 880, 'der'],
