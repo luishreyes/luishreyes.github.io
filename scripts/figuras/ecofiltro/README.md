@@ -65,9 +65,12 @@ El verde de cada capa del lecho es el consumo de H₂S de esa capa que da el mod
 de `figuras/absorcion-desorcion-y-biofiltracion-de-gases/caso.json` del libro (`consumo_capas`, modo libro) y lo
 divide por el de la capa de abajo, la que más consume. Si el modelo cambia, basta con volver a correr `libro.mjs`.
 
+Con `--lamina` escribe la lámina en inglés, `en/figuras/39/biotrickling-filter.svg` (con `../lamina-libro.mjs`; `--lamina RUTA` la escribe en otra parte), y no toca la vista del libro.
+
 ```sh
 node build.mjs --libro --audit     # la vista del libro; debe terminar en «audit passed»
 node build.mjs --detalle --audit   # el círculo; debe terminar en «audit passed»
 CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --salida ../../../../libro-operaciones-unitarias/libro
+CHROME_PATH=/opt/pw-browsers/chromium node libro.mjs --lamina   # la lámina en inglés
 ```
 

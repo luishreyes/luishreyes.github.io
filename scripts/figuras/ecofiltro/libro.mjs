@@ -14,16 +14,18 @@
 // por una línea al círculo chico que marca de dónde sale, los nombres en español (rotulos.mjs) y los colores de
 // ../paleta-libro.mjs (las clases ec-* pasan a ef-*), y escribe en el libro
 // figuras/absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro.qmd, y out/libro-preview*.html para revisarla.
-// Con --anclas, una página que marca dónde cae cada ancla.
+// Con --anclas, una página que marca dónde cae cada ancla. Con --lamina, la lámina en inglés de la edición impresa,
+// en/figuras/39/biotrickling-filter.svg (../lamina-libro.mjs), sin tocar la vista del libro web.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CSS_PERSONA } from '../persona.mjs';
 import { capturar, cuerpoDe, rotulado, conLetra, k, r1, arg, REPO_LIBRO } from '../intercambiador/libro-comun.mjs';
 import { aplicarPaleta, cssAnatomia, revisar } from '../paleta-libro.mjs';
-import { ROTULOS, ROTULOS_DETALLE, PIE_DETALLE, DESCRIPCION } from './rotulos.mjs';
+import { lamina } from '../lamina-libro.mjs';
+import { ROTULOS, ROTULOS_DETALLE, PIE_DETALLE, DESCRIPCION, ROTULOS_EN, DESCRIPCION_EN } from './rotulos.mjs';
 
-const AQUI = dirname(fileURLToPath(import.meta.url));
+const AQUI = dirname(fileURLToPath(import.meta.url)), EN = process.argv.includes('--lamina');
 const LIBRO = resolve(arg('--salida', join(REPO_LIBRO, 'libro')));
 const o = (n) => join(AQUI, 'out', n);
 for (const f of ['fig.js', 'eco-libro.svg', 'eco-libro.json', 'detalle.svg', 'detalle.json']) if (!existsSync(o(f))) throw new Error(`Falta out/${f}: corra antes node build.mjs, node build.mjs --libro y node build.mjs --detalle`);
@@ -47,7 +49,9 @@ const ecCss = readFileSync(join(AQUI, 'ec.css'), 'utf8').split('\n')
   .join('\n');
 const ef = (t) => t.replace(/(?<![\w-])ec-/g, 'ef-');
 const DATA = JSON.parse(readFileSync(o('eco-libro.json'), 'utf8'));
-const crudo = await capturar({ svg: readFileSync(o('eco-libro.svg'), 'utf8'), data: DATA, figJs: readFileSync(o('fig.js'), 'utf8'), clase: 'FEco', estado: ESTADO,
+// en la lámina, las gotas y los conos caen siempre en el mismo sitio, para que volver a hacerla no la cambie
+const FIJO = EN ? 'var fijo = 7; Math.random = function () { fijo = (fijo * 16807) % 2147483647; return (fijo - 1) / 2147483646; };\n' : '';
+const crudo = await capturar({ svg: readFileSync(o('eco-libro.svg'), 'utf8'), data: DATA, figJs: FIJO + readFileSync(o('fig.js'), 'utf8'), clase: 'FEco', estado: ESTADO,
   quitar: ['.ec-mol', '.ec-molx', '.ec-drop', '.ec-scrtxt', '.ec-scrlbl'] });
 // el color del pH que la página pone en la raíz (--ec-liq) se va: el agua lleva el de la paleta
 const svg = ef(crudo).replace(/^(<svg[^>]*?)\sstyle="[^"]*"/, '$1');
@@ -56,7 +60,7 @@ const P = DATA.P, ANCLAS = DATA.anclas;
 /* el círculo: a la derecha de la torre, entre la salida y el lazo de riego, unido al círculo chico de la cara del lecho */
 const DET = JSON.parse(readFileSync(o('detalle.json'), 'utf8'));
 const detSvg = readFileSync(o('detalle.svg'), 'utf8');
-const POS = [Number(process.env.EF_DX || 760), Number(process.env.EF_DY || 370)];
+const POS = [Number(process.env.EF_DX || (EN ? 738 : 760)), Number(process.env.EF_DY || 370)];   // en la lámina, un poco más cerca de la torre
 const TD = [POS[0] - DET.W / 2, POS[1] - DET.H / 2];
 const cm = k.iso(DATA.CDET, P), rm = 9;
 const MARCAS = (() => {
@@ -74,6 +78,18 @@ if (process.argv.includes('--anclas')) {
     + Object.keys(DET.ANCLAS).map((a) => { const [x, y] = enDet(a); return `<circle cx="${r1(x)}" cy="${r1(y)}" r="2.5" fill="red"/><text x="${r1(x) + 3}" y="${r1(y) - 3}" font-size="9" fill="red">${a}</text>`; }).join('');
   writeFileSync(o('anclas.html'), `<!doctype html><meta charset=utf-8><style>${cssAnatomia(k.ISO_CSS, '')}${CSS}body{margin:0}svg{width:1400px}</style><div class="iso" data-theme="light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -50 1100 920">${CUERPO}${pts}</svg></div>`);
   console.log('out/anclas.html');
+  process.exit(0);
+}
+
+const vista = 'absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro';
+if (EN) {
+  // la caja del dibujo: lo que se ve (los recortes del vapor y del agua pasan de él)
+  const caja = [3, 43, POS[0] + DET.RDET, 797];
+  await lamina({
+    k, vista, descripcion: DESCRIPCION_EN, cuerpo: CUERPO, estilo: CSS, caja,
+    rotulos: ROTULOS_EN.map(([a, t, x, y, lado]) => [Array.isArray(a) ? a : a.startsWith('D_') ? enDet(a) : k.iso(ANCLAS[a], P), t, x, y, lado]),
+    salida: resolve(arg('--lamina', join(REPO_LIBRO, 'en/figuras/39/biotrickling-filter.svg'))), fuentes: join(REPO_LIBRO, 'en/estilo/fuentes'),
+  });
   process.exit(0);
 }
 
@@ -113,7 +129,6 @@ const R = conLetra((letra) => {
   return { ...M, trazos: M.trazos + D.trazos };
 });
 const [vx, vy, x1, y1] = R.caja, vw = x1 - vx, vh = y1 - vy;
-const vista = 'absorcion-desorcion-y-biofiltracion-de-gases/_ecofiltro';
 const salida = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${DESCRIPCION}"><style>${CSS}</style>${CUERPO}<g class="rotulos">${R.trazos}</g></svg>`;
 const html = aplicarPaleta(salida, vista);
 const fuera = revisar(html);
