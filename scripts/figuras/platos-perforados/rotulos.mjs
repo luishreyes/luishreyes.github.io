@@ -55,7 +55,7 @@ export const ROTULOS_EN = [
   // a la derecha, de arriba abajo
   ['arriba.TIRA', 'fig', 'Blanking strip', 860, 335, 'der'],
   ['arriba.PERFORADA', 'fig', 'Perforated area', 860, 400, 'der'],
-  ['BOCA', 'fig', 'Column\nmanway', 860, 600, 'der'],
+  ['BOCA', 'fig', 'Column\nmanhole', 860, 600, 'der'],
   ['arriba.FALDON', 'fig', 'Downcomer apron', 860, 705, 'der'],
   ['arriba.HOLGURA', 'fig', 'Clearance under\nthe downcomer', 860, 840, 'der'],
   ['CARCASA', 'fig', 'Column shell', 860, 945, 'der'],
