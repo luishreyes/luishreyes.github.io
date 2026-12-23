@@ -503,7 +503,7 @@ function partesMano(ctx, { muneca, dedos, dorso, lado = "der", dobla = 1, antebr
   {
     const kf = (plano ? ajusta(pulgar) : dobla) ?? kMedio;
     const [pts, radios] = pulgar(kf);
-    partes.push(tubo(`${nombre}.pulgar`, pts, radios, ctx, { ref: n, achata: 1.05, ground }));
+    partes.push(tubo(`${nombre}.pulgar`, pts, radios, ctx, { ref: cross3(n, unit3(sub3(pts[1], pts[0]))), achata: 1.05, ground }));
   }
   // el antebrazo, cortado limpio
   if (antebrazo > 0) {

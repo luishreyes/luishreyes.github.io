@@ -175,7 +175,7 @@ mkdirSync(join(HERE, "out"), { recursive: true });
 writeFileSync(join(HERE, "out", "fig.svg"), svg);
 writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS);
 writeFileSync(join(HERE, "preview.html"), k.pageHtml({ title: "Divisor de rifles", theme: "light", width: 1000, body: `<div class="iso-stage">${svg}</div>`, script: "" }));
-const ANCLAS = { TOLVA: [L * 0.25, -Y, hop.z1], CANALETA: [w * 2.5, Y + lip * 0.5, zLow - lip * 0.5], TABIQUE: [w * 5, Y, skirt - 10], BANDEJA: [L * 0.8, pan.y1, pan.h * 0.5], MONTON: [L / 2, heap.y, heap.h * 0.6], PLACA: [L * 0.62 + 35, YT + 1, zTop + 27], PATA: [-endT - leg / 2, Y - 4, zLow * 0.5], ASA: [-endT - leg - 18, 0, zTop - 10], ...ANCLA_MANO };
+const ANCLAS = { TOLVA: [L * 0.25, -Y, hop.z1], CANALETA: [w * 2.5, Y + lip * 0.5, zLow - lip * 0.5], TABIQUE: [w * 5, Y, skirt - 10], BANDEJA: [L * 0.8, pan.y1, pan.h * 0.5], MONTON: [L / 2, heap.y, heap.h * 0.6], PLACA: [L * 0.62 + 35, YT + 1, zTop + 27], PATA: [-endT - leg / 2, Y - 4, zLow * 0.5], ASA: [-endT - 18, 0, zTop - 12], ...ANCLA_MANO };
 writeFileSync(join(HERE, "divisor_data.json"), JSON.stringify({ P, W, H, ANCLAS, DR }));
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));
 if (!FAST) A.auditOrExit(R_, P, {});
