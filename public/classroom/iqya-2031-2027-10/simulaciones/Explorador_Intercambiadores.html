@@ -343,7 +343,7 @@ var MATS = [
   { id: 'cuni', name: 'Cu-Ni 90/10', k: 45, fm: 1.75, acid: false },
   { id: 'ti', name: 'Titanio', k: 21, fm: 3.6, acid: true }
 ];
-/* arreglo de coraza y tubos ('1-n', '2-n', '3-n') y número de corazas en serie */
+/* arreglo de tubos y coraza ('1-n', '2-n', '3-n') y número de corazas en serie */
 function isST(a) { return /^\d-n$/.test(a); }
 function shellsOf(a) { return isST(a) ? +a.charAt(0) : 1; }
 var NCOR = ['', 'una coraza', 'dos corazas', 'tres corazas'];
@@ -591,7 +591,7 @@ function compute(s) {
   R.warn = diagnose(R);
   return R;
 }
-/* costo (estimación clase 5, ±40 %): correlación de Towler y Sinnott para coraza y tubos con haz en U,
+/* costo (estimación clase 5, ±40 %): correlación de Towler y Sinnott para tubos y coraza con haz en U,
    C = 28 000 + 54·S^1,2 US$ (base 2010, S en m² por coraza, válida de 10 a 1000 m²), llevada a 2026 con ×1,6
    y multiplicada por el factor del material de los tubos. Bombeo: P = V̇·ΔP/η con η = 0,70; capital anualizado
    con el factor de recuperación de capital al 12 %. Nada de esto está en el libro. */
@@ -608,7 +608,7 @@ function econ(R, s) {
     note = 'Compra: estimación propia del explorador sobre el área de tubo desnudo (C ≈ 30 000 + 1 500·S_desnuda⁰·⁹ US$ de 2026), porque ni el curso ni Towler y Sinnott traen una correlación para aeroenfriadores. Tómela como orden de magnitud. El ventilador consume V̇·ΔP/η con η = 0,60.';
   } else {
     buy = Ns * (28000 + 54 * Math.pow(Math.max(Au, 5), 1.2)) * 1.6 * fm; range = '10 a 1000 m²'; outRange = Au < 10 || Au > 1000;
-    note = 'Compra: correlación de Towler y Sinnott para coraza y tubos (C = 28 000 + 54·S¹·² US$ por coraza, base 2010) llevada a 2026 con ×1,6 y multiplicada por el factor del material.';
+    note = 'Compra: correlación de Towler y Sinnott para tubos y coraza (C = 28 000 + 54·S¹·² US$ por coraza, base 2010) llevada a 2026 con ×1,6 y multiplicada por el factor del material.';
   }
   var i = 0.12, n = s.life, crf = i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1), capY = buy * crf;
   var mt = R.hotShell ? R.s.mc : R.bal.mh, ms = R.hotShell ? R.bal.mh : R.s.mc;
@@ -4241,7 +4241,7 @@ function escenasGen(q) {
           num: '\\Delta T_{lm} = \\frac{' + kn(sc.d1, 2) + ' - ' + kn(sc.d2, 2) + '}{\\ln(' + kn(sc.d1, 2) + '/' + kn(sc.d2, 2) + ')} = ' + kn(sc.LMTD, 2) + '\\ \\mathrm{K} \\qquad \\text{aritmética: } ' + kn((sc.d1 + sc.d2) / 2, 2),
           libro: [LIB + '#eq-hx-mldt', 'Libro, ecuación 22.1'] }];
       if (ST && !R.steam) pasos.push(
-        { titulo: 'P, R y el factor F', texto: 'F corrige la diferencia media por el arreglo real de pasos. Con N corazas en serie, la fórmula de una coraza se evalúa con el P de cada coraza. Las dos convenciones de P y R, la de coraza y tubos y la de caliente y frío, dan el mismo F.',
+        { titulo: 'P, R y el factor F', texto: 'F corrige la diferencia media por el arreglo real de pasos. Con N corazas en serie, la fórmula de una coraza se evalúa con el P de cada coraza. Las dos convenciones de P y R, la de tubos y coraza y la de caliente y frío, dan el mismo F.',
           ec: 'P = \\frac{t_2 - t_1}{T_1 - t_1} \\qquad R = \\frac{T_1 - T_2}{t_2 - t_1} \\qquad F = \\frac{\\frac{\\sqrt{R^2+1}}{R-1}\\ln\\frac{1-P}{1-PR}}{\\ln\\frac{2 - P(R + 1 - \\sqrt{R^2+1})}{2 - P(R + 1 + \\sqrt{R^2+1})}}',
           num: 'P = ' + kn(sc.P, 3) + ' \\qquad R = ' + kn(sc.R, 3) + (sc.Fr.Ps ? ' \\qquad P_1 = ' + kn(sc.Fr.Ps, 4) : '') + ' \\qquad F = ' + (sc.Fr.ok ? kn(sc.F, 4) : '\\text{imposible}') + ' \\\\ P_{cal,fr} = ' + kn(Pr, 3) + ' \\qquad R_{cal,fr} = ' + kn(Rr, 3),
           res: 'El capítulo 22 mantiene F en 0,80 o más y nunca acepta menos de 0,75.' + (R.Ns < 3 && sc.Fr.ok && sc.F < 0.9 && M.Fshells(sc.P, sc.R, R.Ns + 1).ok ? ' Con ' + M.NCOR[R.Ns + 1] + ' F subiría a ' + num(M.Fshells(sc.P, sc.R, R.Ns + 1).F, 3) + '.' : ''),
