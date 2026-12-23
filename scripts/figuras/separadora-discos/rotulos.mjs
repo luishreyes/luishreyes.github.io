@@ -63,20 +63,20 @@ export const PIES = [
 // que dan además su (x, y). La letra de 7,5 pt queda más grande que la de la vista del libro, en unidades del dibujo.
 const EN = {
   PERSONA: '1.75 m\nperson', ALIMENTACION: 'Feed in (oil with water,\nor whole milk), by gravity',
-  FLUJO_LIVIANO: 'Light phase out\n(oil or cream)', GRAVEDAD: 'Gravity disc',
-  BOMBA_LIVIANO: 'Paring disc,\nlight phase', DISCO_ARRIBA: 'Top disc', ZONA_NEUTRA: 'Neutral zone',
-  LIVIANO: 'Light: oil (or cream)', DISCOS: ['Disc stack', 60, 448], PESADO: ['Heavy: water (or skim milk)', 245, 362],
+  FLUJO_LIVIANO: 'Light phase out\n(oil or cream)', GRAVEDAD: 'Gravity disk',
+  BOMBA_LIVIANO: 'Paring disk,\nlight phase', DISCO_ARRIBA: 'Top disk', ZONA_NEUTRA: 'Neutral zone',
+  LIVIANO: 'Light: oil (or cream)', DISCOS: ['Disk stack', 60, 448], PESADO: ['Heavy: water (or skim milk)', 245, 362],
   SOLIDO: ['Solid in the\nsludge space', 60, 486], SELLO: ['Seal ring', 60, 588],
   LUMBRERA: ['Discharge ports', 60, 550], MOTOR: ['Motor', 60, 626], FONDO_MOVIL: ['Sliding bowl bottom', 60, 728],
   SOLENOIDE: ['Operating water\nvalve', 60, 664], MANIOBRA: ['Operating water', 60, 766],
   TUBO: 'Stationary\nfeed pipe', CAJA: 'Outlet housing', FLUJO_PESADO: 'Heavy phase out\n(water or skim milk)',
-  BOMBA_PESADO: 'Paring disc,\nheavy phase', CAPOTA: 'Frame hood', TAPA_TAZON: 'Bowl hood',
+  BOMBA_PESADO: 'Paring disk,\nheavy phase', CAPOTA: 'Frame hood', TAPA_TAZON: 'Bowl hood',
   DISTRIBUIDOR: 'Distributor', AGUJEROS: 'Distribution\nholes', ANILLO: 'Lock ring',
   DUCTO: 'Solids collector\nand duct', CUERPO: ['Bowl body', 905, 608], CICLON: ['Solids cyclone', 905, 570], BASTIDOR: 'Frame',
   SALIDA_SOLIDO: 'Solid out', COJIN: 'Rubber cushions', SINFIN: ['Worm', 600, 1054], RODAMIENTO_CUELLO: 'Neck bearing',
   RUEDA: 'Bronze wheel', EJE: ['Bowl spindle', 600, 1016], D_GOTA_AGUA: 'Water drop',
-  D_ACEITE: 'The oil moves toward\nthe axis along the top\nof the lower disc',
-  D_AGUA: ['Water and solid move\noutward along the underside\nof the upper disc', 15, 852], D_NEUTRA: ['Neutral zone', 15, 812],
+  D_ACEITE: 'The oil moves toward\nthe axis along the top\nof the lower disk',
+  D_AGUA: ['Water and solid move\noutward along the underside\nof the upper disk', 15, 852], D_NEUTRA: ['Neutral zone', 15, 812],
   D_GOTA_ACEITE: 'Oil drop',
 };
 export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
@@ -84,7 +84,7 @@ export const ROTULOS_EN = ROTULOS.map(([ancla, vista, , x, y, lado]) => {
   return [ancla, vista, texto, x2, y2, lado2];
 });
 export const PIES_EN = [
-  ['d', 'The channel between two discs, nine times\nlarger (the drops, much larger)', 0, 0],
+  ['d', 'The channel between two disks, nine times\nlarger (the drops, much larger)', 0, 0],
 ];
 
 export const DESCRIPCION = 'Separadora centrífuga de discos autodeslodante en isométrico, cortada por un plano que pasa por el eje, sin la mitad que mira al lector, puesta como purificadora de aceite. ' +
@@ -93,8 +93,8 @@ export const DESCRIPCION = 'Separadora centrífuga de discos autodeslodante en i
   'El sólido se junta contra la pared, en la cámara del diámetro mayor. El fondo móvil, apretado arriba por el agua de maniobra, baja una fracción de segundo cuando se vacía esa agua, y el sólido sale por las lumbreras al bastidor, que lo lleva por un ducto a un ciclón. Detrás del bastidor, a la derecha, una persona de 1,75 m de pie en el piso da la escala. ' +
   'Un círculo amplía el canal entre dos discos: las gotas de agua y el sólido van hacia afuera por la cara de abajo del disco de arriba, y las de aceite hacia el eje por la cara de arriba del disco de abajo.';
 
-export const DESCRIPCION_EN = 'A self-cleaning disc-stack separator in isometric, cut by a plane through the axis with the half facing the reader removed, set up as an oil purifier. ' +
+export const DESCRIPCION_EN = 'A self-cleaning disk-stack separator in isometric, cut by a plane through the axis with the half facing the reader removed, set up as an oil purifier. ' +
   'Below, the cast frame on rubber cushions; the horizontal motor drives a shaft with a brake and a bronze wheel that meshes with the worm on the vertical bowl spindle, which runs in a lower bearing and a neck bearing. ' +
-  'The feed enters by gravity through a stationary pipe, drops to the distributor, leaves under the disc stack and rises through the aligned holes of the discs. Between each pair of discs the oil, the light phase, moves toward the axis, rises along the distributor and leaves through a paring disc to the pipe on the left; the water, the heavy phase, moves outward, rises between the top disc and the bowl hood, passes over the gravity disc and leaves through a second paring disc to the pipe on the right. The neutral zone between them sits at the holes. ' +
+  'The feed enters by gravity through a stationary pipe, drops to the distributor, leaves under the disk stack and rises through the aligned holes of the disks. Between each pair of disks the oil, the light phase, moves toward the axis, rises along the distributor and leaves through a paring disk to the pipe on the left; the water, the heavy phase, moves outward, rises between the top disk and the bowl hood, passes over the gravity disk and leaves through a second paring disk to the pipe on the right. The neutral zone between them sits at the holes. ' +
   'Solids collect against the wall in the space at the largest diameter. The sliding bowl bottom, held up by operating water, drops for a fraction of a second when that water drains, and the solids leave through the ports into the frame and through a duct to a cyclone. Behind the frame, on the right, a 1.75 m figure stands on the floor for scale. ' +
-  'A circle enlarges the channel between two discs: water droplets and solids move outward along the underside of the upper disc, and oil droplets move inward along the top of the lower disc.';
+  'A circle enlarges the channel between two disks: water droplets and solids move outward along the underside of the upper disk, and oil droplets move inward along the top of the lower disk.';
