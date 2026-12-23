@@ -564,7 +564,7 @@
   /* Reto: las tres medias de un polvo de tres clases, el área específica a partir de la suma y las maneras de tratar
      el fondo. */
 
-  /* ================= 5.5 Densidades, porosidad y fluidez ================= */
+  /* ================= 5.5 Densidades y porosidad ================= */
 
   /* Del trozo de calcita al lecho: la densidad verdadera, la de partícula con sus poros y la a granel con el aire
      entre los granos, suelta y asentada, y la primera estimación de la porosidad. */
@@ -950,7 +950,7 @@
       return S;
     },
     pasos: [
-      { texto: 'Cuatro celdas de la tela de 1 mm. Cada abertura mide $a$ = 1 mm, y el alambre, $d$ = 0,56 mm; la celda de una abertura con su alambre mide $a + d$ = 1,56 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-foa" target="_blank" rel="noopener">ecuación del área abierta</a>, la fracción abierta es $F_{oa} = (1/1,56)^2$ = 0,41.', dur: 1.8, ir: function (S, t) { D.ver(S.celda, T(t, 0, 0.5)); D.ver(S.lFoa, T(t, 0.5, 1)); } },
+      { texto: 'Cuatro celdas de la tela de 1 mm. Cada abertura mide $a$ = 1 mm, y el alambre, $d$ = 0,56 mm; la celda de una abertura con su alambre mide $a + d$ = 1,56 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-foa" target="_blank" rel="noopener">ecuación del área abierta</a>, la fracción abierta es $F_{\\text{oa}} = (1/1,56)^2$ = 0,41.', dur: 1.8, ir: function (S, t) { D.ver(S.celda, T(t, 0, 0.5)); D.ver(S.lFoa, T(t, 0.5, 1)); } },
       { texto: 'En una pulgada, 25,4 mm, caben $25,4/1,56$ = 16 celdas: la tela tiene 16 mallas. La ASTM E11 llama n.º 18 a ese tamiz, y el número no es la malla; por eso el tamiz se nombra por su abertura.', dur: 1.8, ir: function (S, t) { D.ver(S.pulg, t); } },
       { texto: 'La serie principal de la ISO 565, la R 20/3, avanza con razón $10^{3/20}$ = 1,4125: de 0,71 a 1,00 y a 1,41 mm. El área de la abertura crece con el cuadrado, $1,4125^2$ = 1,995: se duplica de un tamiz al siguiente, como en la serie Tyler con $\\sqrt 2$.', dur: 2, ir: function (S, t) { D.ver(S.tres, t); } },
       { texto: 'Los nueve tamices del caso, de 4,00 a 0,250 mm, dibujados a la misma escala: cada uno es el de arriba entre 1,4125, redondeado a su abertura nominal.', dur: 1.8, ir: function (S, t) { D.ver(S.tres, 1 - T(t, 0, 0.3)); D.ver(S.nueve, T(t, 0.3, 1)); } },
@@ -1063,7 +1063,7 @@
       return S;
     },
     pasos: [
-      { texto: 'Una celda de la tela de 1 mm, con alambre de 0,56 mm: la celda mide $a + d$ = 1,56 mm de lado, y la abertura es $F_{oa} = (1/1,56)^2$ = 0,411 de su área. Una partícula muy pequeña pasa en casi cualquier intento que caiga sobre la abertura.', dur: 1.6, ir: function (S, t) { D.ver(S.lF, t); } },
+      { texto: 'Una celda de la tela de 1 mm, con alambre de 0,56 mm: la celda mide $a + d$ = 1,56 mm de lado, y la abertura es $F_{\\text{oa}} = (1/1,56)^2$ = 0,411 de su área. Una partícula muy pequeña pasa en casi cualquier intento que caiga sobre la abertura.', dur: 1.6, ir: function (S, t) { D.ver(S.lF, t); } },
       { texto: 'Una partícula de 0,6 mm pasa sin tocar el alambre si su centro cae a más de 0,3 mm de cada borde: en el cuadrado de lado $a - x$ = 0,4 mm. Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-p" target="_blank" rel="noopener">ecuación de la probabilidad de paso</a>, $p = 0,411 \\times (1 - 0,6)^2$ = 0,066.', dur: 2, ir: function (S, t) {
         S.ponerX(0.6); [S.cuad, S.part, S.cen].forEach(function (e) { D.ver(e, T(t, 0, 0.5)); });
         D.ver(S.fil[0].g, T(t, 0.5, 1)); D.ver(S.lP, T(t, 0.6, 1));
@@ -1107,7 +1107,7 @@
       return S;
     },
     pasos: [
-      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-intentos" target="_blank" rel="noopener">ecuación de los intentos</a>, lo que sigue sobre el tamiz de 500 µm cae como $\\exp[-\\nu\\,\\varphi\\,F_{oa}(1 - x/a)^2\\,t]$. En el ensayo, $\\nu$ = 2,5 por segundo, casi el 70 % de las partículas toca la malla y $F_{oa}$ = 0,376: sin el último factor, 39,5 por minuto.', dur: 1.8, ir: function (S, t) {} },
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-intentos" target="_blank" rel="noopener">ecuación de los intentos</a>, lo que sigue sobre el tamiz de 500 µm cae como $\\exp[-\\nu\\,\\varphi\\,F_{\\text{oa}}(1 - x/a)^2\\,t]$. En el ensayo, $\\nu$ = 2,5 por segundo, casi el 70 % de las partículas toca la malla y $F_{\\text{oa}}$ = 0,376: sin el último factor, 39,5 por minuto.', dur: 1.8, ir: function (S, t) {} },
       { texto: 'Con $x/a$ = 0,5, el exponente es $39,5 \\times 0,25$ = 9,9 por minuto: en un minuto queda $e^{-9,9}$, nada. Las partículas mucho menores que la abertura salen en el primer minuto.', dur: 1.6, ir: function (S, t) { S.c[0].dibujar(T(t, 0, 0.8)); D.ver(S.ley[0], T(t, 0.5, 1)); } },
       { texto: 'Con 0,8, el exponente es $39,5 \\times 0,04$ = 1,58 por minuto: queda el 21 % al minuto y casi nada a los 4.', dur: 1.6, ir: function (S, t) { S.c[1].dibujar(T(t, 0, 0.8)); D.ver(S.ley[1], T(t, 0.5, 1)); } },
       { texto: 'Con 0,9, 0,40 por minuto: queda el 67 % al minuto y todavía el 2 % a los 10. Estas son las que salen poco a poco.', dur: 1.8, ir: function (S, t) { S.c[2].dibujar(T(t, 0, 0.8)); D.ver(S.ley[2], T(t, 0.5, 1)); } },
@@ -1167,8 +1167,8 @@
       { texto: 'La criba de dos pisos de la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#fig-tam-circuito" target="_blank" rel="noopener">figura del circuito</a>: una alimentación, 1000 kg/h del secador, y tres salidas. El rechazo del piso de 2,00 mm va al triturador; el del piso de 0,500 mm es el producto, y su cernido son los finos que vuelven al aglomerador.', dur: 1.6, ir: function (S, t) { D.ver(S.fF, t); } },
       { texto: 'El piso de 2,00 mm manda 168,4 kg/h al triturador y deja pasar 831,6. Con 11,9 % de gruesos en la alimentación, recupera el 100 % de los gruesos y el 94 % de los finos, pero su rechazo tiene solo 71 % de gruesos: casi un tercio de lo que va al triturador es producto bueno.', dur: 2.2, ir: function (S, t) { S.fr(1, T(t, 0, 0.4)); D.ver(S.u1, T(t, 0.2, 0.6)); D.ver(S.fO1, T(t, 0.4, 0.8)); } },
       { texto: 'El piso de 0,500 mm, con los análisis del <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#exm-tam-balance" target="_blank" rel="noopener">ejemplo del piso fino</a>: con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-of" target="_blank" rel="noopener">ecuación de la palanca</a>, la alimentación queda entre los dos productos, como en una palanca. Sale el 93,37 % como producto, 776,5 kg/h, y 55,1 kg/h de finos.', dur: 2.2, ir: function (S, t) { S.fr(2, T(t, 0, 0.4)); D.ver(S.fP, T(t, 0.4, 0.8)); D.ver(S.fU, T(t, 0.6, 1)); } },
-      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-rec" target="_blank" rel="noopener">ecuación de las recuperaciones</a>, todo lo mayor que 500 µm sale en el producto, $E_O$ = 1,000, y el piso deja pasar solo el 46,5 % de los finos que recibe. Como el cernido no lleva gruesos, la combinada es igual a la de Taggart.', dur: 2, ir: function (S, t) { S.fr(3, T(t, 0, 0.4)); } },
-      { texto: 'Los tres flujos suman lo que entra: 168,4 + 776,5 + 55,1 = 1000 kg/h. El producto lleva 8,2 % de finos y cumple, aunque la criba tiene poco mérito: la especificación admite 10 %.', dur: 1.8, ir: function (S, t) { S.fr(4, T(t, 0, 0.4)); } }
+      { texto: 'Con la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#eq-tam-rec" target="_blank" rel="noopener">ecuación de las recuperaciones</a>, todo lo mayor que 500 µm sale en el producto, $E_O$ = 1,000, y el piso deja pasar solo el 46,5 % de los finos que recibe. Como $E_O$ vale 1, la eficiencia combinada es igual a la recuperación de finos.', dur: 2, ir: function (S, t) { S.fr(3, T(t, 0, 0.4)); } },
+      { texto: 'Los tres flujos suman lo que entra: 168,4 + 776,5 + 55,1 = 1000 kg/h. El producto lleva 8,2 % de finos y cumple el 10 % de la especificación, aunque el piso deja pasar menos de la mitad de los finos que recibe, porque le llegan pocos: 14,3 % de su alimentación.', dur: 1.8, ir: function (S, t) { S.fr(4, T(t, 0, 0.4)); } }
     ]
   });
 

@@ -100,8 +100,8 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
   'lectura-03-reduccion-tamano': {
     title: 'Guía de lectura · Semana 3: sólidos particulados',
     summary:
-      'Qué leer de los capítulos 5, 6 y 7 del libro: la distribución de tamaños y sus modelos, el análisis por tamizado paso a paso, las máquinas de reducción de tamaño y cómo se trata la cáscara húmeda. Con las preguntas de la semana. De ahí salen el Quiz 2 y lo que pide el Taller 2.',
-    date: '2026-11-22', readingMinutes: 55,
+      'Qué leer de los capítulos 5, 6 y 7 del libro (cinco secciones y un apartado de «Para consultar»): la distribución de tamaños y sus modelos, el análisis por tamizado paso a paso, las máquinas de reducción de tamaño y cómo se trata la cáscara húmeda. Con las preguntas de la semana. De ahí salen el Quiz 2 y lo que pide el Taller 2.',
+    date: '2026-11-22', readingMinutes: 50,
     tags: ['guía de lectura', 'libro', 'distribución de tamaños', 'tamizado', 'molienda', 'cáscara'],
     href: GUIA + 'Guia_Semana_03.html',
   },

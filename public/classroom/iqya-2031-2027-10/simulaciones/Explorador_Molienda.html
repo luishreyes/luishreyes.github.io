@@ -235,9 +235,9 @@ canvas.ml-live{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
      en el molino de bolas, las correcciones de la tabla 7.1 (en seco, diámetro, alimentación gruesa, finura por
      debajo de 70 µm y razón de reducción menor que 3). Las demás máquinas van con Bond sin corregir, como el
      ejemplo 7.1 lleva la trituradora y el molino de martillos.
-   · Molino de bolas: la velocidad crítica de diseño, 42,3/√D (ecuación 7.6), la potencia por tonelada corta de bolas
-     (7.8), las toneladas de bolas y el largo (7.9) y la bola de reposición (7.11), como el ejemplo 7.2.
-   · Trituradora de mandíbulas: la abertura del lado abierto que deja el producto (ecuación 7.5).
+   · Molino de bolas: la velocidad crítica de diseño, 42,3/√D (ecuación 7.4), la potencia por tonelada corta de bolas
+     (7.6), las toneladas de bolas y el largo (7.7) y la bola de reposición (7.8), como el ejemplo 7.2.
+   · Trituradora de mandíbulas: la abertura del lado abierto que deja el producto (ecuación 7.16).
    · Calor: toda la energía en el eje se vuelve calor y se queda en el producto, como en la sección 7.7; la calcita
      con la capacidad calorífica de la tabla de datos 7.3, a 55 °C.
    · Producto: Rosin-Rammler (capítulo 5, ecuación 5.3) anclada en el P80; los tamices, las series ASTM E11 e ISO 3310
@@ -249,7 +249,7 @@ canvas.ml-live{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 window.Modelo = (function () {
   'use strict';
 var CORTA = 0.90718474; // t por tonelada corta
-/* la capacidad calorífica de la calcita, kJ/(kg·K), con T en K (Perry, tabla 2-151, en la tabla 7.3 del libro) */
+/* la capacidad calorífica de la calcita, kJ/(kg·K), con T en K (Perry, tabla 2-151; la tabla 7.3 del libro trae sus valores a 25 y a 55 °C) */
 function cpCalcita(T) { return (19.68 + 0.01189 * T - 307600 / (T * T)) * 4.184 / 100.09; }
 /* Wi en kWh por tonelada métrica, del índice de la tabla de Bond por tonelada corta (WiC; tabla 7.4 del libro):
    caliza 11,61, carbón 11,37 y arcilla 7,10. El maíz y el azúcar no tienen índice de Bond: el libro da 40 000 a
@@ -267,7 +267,7 @@ var MATERIALS = [
 /* Los intervalos de cada máquina (tabla 7.2 del libro): la boca fmax y el producto pmin a pmax, en mm, y la razón de
    reducción máxima rrMax. Donde la tabla no da un valor, el del explorador: la trituradora de mandíbulas baja a 12 mm
    con una razón de hasta 6, la de cada etapa de trituración en el texto del libro (la tabla da productos entre 10
-   y 20 cm para la primaria, y el caso del libro la lleva a 40 mm); la boca del molino de martillos, el producto más
+   y 25 cm para la primaria, y el caso del libro la lleva a 40 mm); la boca del molino de martillos, el producto más
    fino del molino de discos y la boca y la razón del molino de cuchillas y del de discos. Las capacidades capMin a
    capMax (t/h; la trituradora baja a 1 t/h porque la planta del libro la usa con 5 t/h), la
    humedad máxima en seco humMax (%) y el n de Rosin-Rammler son del explorador. eMed es la energía que el libro da
@@ -344,7 +344,7 @@ function compute(s) {
   var cpmix = mat.cp + w * 4.18;                  // kJ/(kg sólido·K)
   var dT = Eeq > 0 ? Eeq * 3.6 / cpmix : 0;
   var Tout = Tamb + dT, mcp = cap / 3.6 * cpmix, agua = cap * w;
-  /* Trituradora de mandíbulas: la abertura del lado abierto que deja ese producto (ecuación 7.5, Oss en pulgadas) */
+  /* Trituradora de mandíbulas: la abertura del lado abierto que deja ese producto (ecuación 7.16, Oss en pulgadas) */
   var oss = (!noBond && mill.id === 'mand') ? P80 / (25400 * (0.04 * mat.WiC + 0.40)) : null;
 
   /* Leyes de Kick y Rittinger calibradas en el punto de operación. */
@@ -352,10 +352,10 @@ function compute(s) {
   var CR = Ebond > 0 ? Ebond / (1 / P80 - 1 / F80) : 0;
 
   /* Molino de bolas (sección 7.5 y ejemplo 7.2): la velocidad crítica de diseño Nc = 42,3/√D r/min con D en metros
-     (ecuación 7.6); la potencia por tonelada corta de bolas Kwb (ecuación 7.8, D en pies), × 1,08 en seco con descarga
+     (ecuación 7.4); la potencia por tonelada corta de bolas Kwb (ecuación 7.6, D en pies), × 1,08 en seco con descarga
      por parrilla (el explorador supone parrilla en seco y rebose en húmedo); las toneladas cortas de bolas que pide la
-     potencia en el eje y el largo del molino con mb = J·D²·L/8,4 (ecuación 7.9), y la bola de reposición
-     (ecuación 7.11), con KB = 335 en seco y 350 en húmedo. Los nombres de los regímenes son del explorador. */
+     potencia en el eje y el largo del molino con mb = J·D²·L/8,4 (ecuación 7.7), y la bola de reposición
+     (ecuación 7.8), con KB = 335 en seco y 350 en húmedo. Los nombres de los regímenes son del explorador. */
   var ball = null;
   if (mill.id === 'bolas') {
     var D = s.D, Dft = D / 0.3048, Jf = s.J / 100, cs = s.phi / 100, Nc = 42.3 / Math.sqrt(D), N = cs * Nc;
@@ -410,8 +410,8 @@ function compute(s) {
   else if (cap < mill.capMin) W('Capacidad de ' + fmtN(cap, 1) + ' t/h por debajo del intervalo típico (' + fmtN(mill.capMin, mill.capMin < 1 ? 1 : 0) + ' a ' + fmtN(mill.capMax, 0) + ' t/h): el equipo queda sobredimensionado.');
   if (mill.id === 'bolas' && s.rowland && !noBond && rr <= 1.35) W('Razón de reducción de ' + fmtN(rr, 2) + ':1 en un molino de bolas: la corrección de Bond para razones bajas solo vale por encima de 1,35, y un molino de bolas no se usa para tan poca reducción.', true);
   if (ball && ball.phi >= 100) W('Molino de bolas a ' + fmtN(ball.phi, 0) + ' % de la velocidad crítica: la carga centrifuga pegada a la pared y no hay molienda.', true);
-  else if (ball && ball.phi > 85) W('A ' + fmtN(ball.phi, 0) + ' % de la velocidad crítica las bolas golpean el revestimiento: desgaste alto. Los molinos de bolas giran a 70 a 80 %.');
-  else if (ball && ball.phi < 55) W('A ' + fmtN(ball.phi, 0) + ' % de la velocidad crítica la carga apenas se levanta: molienda lenta por atrición. Los molinos de bolas giran a 70 a 80 %.');
+  else if (ball && ball.phi > 85) W('A ' + fmtN(ball.phi, 0) + ' % de la velocidad crítica las bolas golpean el revestimiento: desgaste alto. Los molinos de bolas giran entre 65 y 80 %.');
+  else if (ball && ball.phi < 55) W('A ' + fmtN(ball.phi, 0) + ' % de la velocidad crítica la carga apenas se levanta: molienda lenta por atrición. Los molinos de bolas giran entre 65 y 80 %.');
   if (mat.custom) W('Cáscara cítrica: no hay índice de Bond publicado. El Wi de ' + fmtN(mat.Wi, 1) + ' kWh/t es el que usted fijó; reemplácelo por el de su ensayo o una fuente citada.');
 
   var status = crit ? 'inviable' : warns.length ? 'advertencias' : 'viable';
@@ -1469,11 +1469,15 @@ FMill.prototype.drawMand = function (anim, res) {
   }
   list.sort(function (a2, b2) { return a2.dim - b2.dim; });
   c.save();
-  // lo que tapa las rocas: las dos mandíbulas, la pared de adelante y la biela
-  c.beginPath(); c.rect(-1e4, -1e4, 3e4, 3e4);
+  // lo que tapa las rocas: las dos mandíbulas, la pared de adelante y la biela. Un recorte por pieza: en uno solo con
+  // «evenodd», donde dos piezas se montan (la mandíbula móvil y la biela) las rocas volverían a verse
   var occ = [[D.dieF, W2], [D.wall, W2], [D.lip, W2], [dieM, W2], [pit, W2]];
-  occ.forEach(function (o) { var pts = o[0].map(function (q) { return C.pr(q[0], o[1], q[1]); }); c.moveTo(pts[0][0], pts[0][1]); for (var m = 1; m < pts.length; m++) c.lineTo(pts[m][0], pts[m][1]); c.closePath(); });
-  c.clip('evenodd');
+  occ.forEach(function (o) {
+    c.beginPath(); c.rect(-1e4, -1e4, 3e4, 3e4);
+    var pts = o[0].map(function (q) { return C.pr(q[0], o[1], q[1]); });
+    c.moveTo(pts[0][0], pts[0][1]); for (var m = 1; m < pts.length; m++) c.lineTo(pts[m][0], pts[m][1]); c.closePath();
+    c.clip('evenodd');
+  });
   for (i = 0; i < list.length; i++) this.rock(list[i], mat, blue);
   this.flashes(anim, function (f2) { return C.pr((f2.x - cx0) * s, PL, zb + (H86 - f2.y) * s); });
   c.restore();
@@ -2056,7 +2060,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
             texto: 'Lo que sale de una trituradora de mandíbulas lo gobierna su abertura del lado abierto, la luz abajo de la cámara cuando la mandíbula móvil está más lejos de la fija. Bond da la abertura que deja un producto, con el índice por tonelada corta.',
             ec: 'P_{80} = 25\\,400\\,O_{ss}\\,(0{,}04\\,W_i + 0{,}40)',
             num: 'O_{ss} = \\frac{' + kn(r.P80, 0) + '}{25\\,400 \\times (0{,}04 \\times ' + kn(r.mat.WiC, 2) + ' + 0{,}40)} = ' + kn(r.oss, 2) + '\\ \\mathrm{pulgadas} = ' + kn(r.oss * 25.4, 0) + '\\ \\mathrm{mm}',
-            fuente: 'Oₛₛ en pulgadas; el 25 400 las pasa a micrómetros.', libro: ['reduccion-de-tamano.html#eq-red-oss', 'Libro, ecuación 7.5'] } : null,
+            fuente: 'Oₛₛ en pulgadas; el 25 400 las pasa a micrómetros.', libro: ['reduccion-de-tamano.html#eq-red-oss', 'Libro, ecuación 7.16'] } : null,
           { titulo: 'La máquina', texto: FIGCAP[m.id] },
           { titulo: 'La simulación', texto: SIMCAP[m.id](r) + ' Los tamaños se dibujan en escala logarítmica entre F₈₀ y P₈₀: la simulación es un esquema del mecanismo, no una medida.' }
         ].filter(Boolean),
@@ -2188,7 +2192,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
             texto: 'Arriba del tambor, el peso de una bola pegada al revestimiento tiene que poner la fuerza centrípeta. A la velocidad crítica ya no alcanza, y la bola no se despega nunca. Los molinos se diseñan con la forma que deja por fuera la bola, porque Bond ajustó a ella sus ecuaciones de la potencia y de la bola.',
             ec: 'N_c = \\frac{42{,}3}{\\sqrt{D}}\\ \\ \\mathrm{r/min}',
             num: 'N_c = \\frac{42{,}3}{\\sqrt{' + kn(b.D, 1) + '}} = ' + kn(b.Nc, 1) + '\\ \\mathrm{r/min}',
-            fuente: 'D en metros, dentro del revestimiento. La forma con el radio de la bola da una velocidad un poco más alta.', libro: ['reduccion-de-tamano.html#eq-red-critica', 'Libro, ecuación 7.6'] },
+            fuente: 'D en metros, dentro del revestimiento. La forma con el radio de la bola da una velocidad un poco más alta.', libro: ['reduccion-de-tamano.html#eq-red-critica', 'Libro, ecuación 7.4'] },
           { titulo: 'La velocidad del tambor',
             texto: 'El molino gira a una fracción φ de la velocidad crítica.',
             ec: 'N = \\varphi\\,N_c',
@@ -2198,23 +2202,23 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
             texto: 'Bond dio la potencia que mueve cada tonelada corta de bolas en un molino húmedo de rebose. Crece con el diámetro y con la velocidad, y cae cuando la carga pasa de cierto llenado, porque una carga muy llena tiene su centro de gravedad cerca del eje.',
             ec: 'K_{wb} = 2{,}8\\,D^{0{,}4}\\,(3{,}2 - 3J)\\,\\varphi\\left(1 - \\frac{0{,}1}{2^{\\,9 - 10\\varphi}}\\right)',
             num: 'K_{wb} = 2{,}8 \\times ' + kn(b.Dft, 2) + '^{0{,}4} \\times (3{,}2 - 3 \\times ' + kn(Jf, 2) + ') \\times ' + kn(cs, 2) + '\\left(1 - \\frac{0{,}1}{2^{' + kn(9 - 10 * cs, 1) + '}}\\right) = ' + kn(b.kwb0, 2) + '\\ \\mathrm{kW/t\\ corta}' + (seco ? ' \\\\ K_{wb} = ' + kn(b.kwb0, 2) + ' \\times 1{,}08 = ' + kn(b.kwb, 2) + '\\ \\mathrm{kW/t\\ corta}' : ''),
-            fuente: 'D en pies, dentro del revestimiento. En seco y con descarga por parrilla se multiplica por 1,08; el explorador supone parrilla en seco y rebose en húmedo.', libro: ['reduccion-de-tamano.html#eq-red-kwb', 'Libro, ecuación 7.8'] },
+            fuente: 'D en pies, dentro del revestimiento. En seco y con descarga por parrilla se multiplica por 1,08; el explorador supone parrilla en seco y rebose en húmedo.', libro: ['reduccion-de-tamano.html#eq-red-kwb', 'Libro, ecuación 7.6'] },
           { titulo: 'Las bolas y el largo del tambor',
             texto: 'Las toneladas de bolas son la potencia que pide la molienda dividida por lo que mueve cada una, y el largo sale del volumen que ocupan con el llenado J.',
             ec: 'm_b = \\frac{P_{\\text{eje}}}{K_{wb}} \\qquad m_b = \\frac{J\\,D^2 L}{8{,}4}',
             num: 'm_b = \\frac{' + kn(B.Peje, 1) + '}{' + kn(b.kwb, 2) + '} = ' + kn(b.mbC, 2) + '\\ \\mathrm{t\\ cortas} = ' + kn(b.mb, 2) + '\\ \\mathrm{t} \\\\ L = \\frac{8{,}4 \\times ' + kn(b.mbC, 2) + '}{' + kn(Jf, 2) + ' \\times ' + kn(b.Dft, 2) + '^2} = ' + kn(Lft, 2) + '\\ \\mathrm{pies} = ' + kn(b.L, 2) + '\\ \\mathrm{m}',
             res: 'El tambor mide ' + un(b.D, 1, 'm') + ' × ' + un(b.L, 2, 'm') + ', con L/D = ' + num(b.LD, 2) + '. El molino del ejemplo 7.2 tiene L/D = 1,18; el explorador avisa por debajo de 0,8 y por encima de 2.',
-            fuente: 'La potencia en el eje es la de la escena La potencia y el motor; D y L en pies.', libro: ['reduccion-de-tamano.html#eq-red-tb', 'Libro, ecuación 7.9'] },
+            fuente: 'La potencia en el eje es la de la escena La potencia y el motor; D y L en pies.', libro: ['reduccion-de-tamano.html#eq-red-tb', 'Libro, ecuación 7.7'] },
           { titulo: 'La bola de reposición',
             texto: 'La bola de reposición es la que apenas rompe las partículas más grandes de la alimentación: va como la raíz del tamaño que tiene que romper.',
             ec: 'B = \\left(\\frac{F_{80}}{K_B}\\right)^{1/2}\\left(\\frac{S_g\\,W_i}{100\\,\\varphi\\,\\sqrt{D}}\\right)^{1/3}',
             num: b.bola ? 'B = \\left(\\frac{' + kn(B.F80, 0) + '}{' + b.KB + '}\\right)^{1/2}\\left(\\frac{' + kn(B.mat.Sg, 2) + ' \\times ' + kn(B.mat.WiC, 2) + '}{100 \\times ' + kn(cs, 2) + ' \\times \\sqrt{' + kn(b.Dft, 2) + '}}\\right)^{1/3} = ' + kn(b.bola / 25.4, 2) + '\\ \\mathrm{pulgadas} = ' + kn(b.bola, 0) + '\\ \\mathrm{mm}' : '',
             res: b.bola ? '' : 'Sin índice de trabajo no hay bola de reposición: la cáscara húmeda no se muele en un molino de bolas.',
-            fuente: 'F₈₀ en µm, el índice de trabajo por tonelada corta y D en pies; la constante del denominador vale 335 en seco y 350 en húmedo. La gravedad específica es la de la tabla 7.4 para la caliza, el carbón y la arcilla, y del explorador para los demás materiales.', libro: ['reduccion-de-tamano.html#eq-red-bola', 'Libro, ecuación 7.11'] },
+            fuente: 'F₈₀ en µm, el índice de trabajo por tonelada corta y D en pies; la constante del denominador vale 335 en seco y 350 en húmedo. La gravedad específica es la de la tabla 7.4 para la caliza, el carbón y la arcilla, y del explorador para los demás materiales.', libro: ['reduccion-de-tamano.html#eq-red-bola', 'Libro, ecuación 7.8'] },
           { titulo: 'El régimen de la carga',
-            texto: 'El explorador nombra el régimen por la fracción de la crítica: deslizamiento por debajo de 45 %, cascada hasta 65 %, catarata hasta 85 %, catarata intensa hasta 100 % y centrifugado desde ahí. Los molinos de bolas giran a 70 a 80 % de la crítica, y el libro explica con su ecuación dónde se suelta la bola de afuera.',
+            texto: 'El explorador nombra el régimen por la fracción de la crítica: deslizamiento por debajo de 45 %, cascada hasta 65 %, catarata hasta 85 %, catarata intensa hasta 100 % y centrifugado desde ahí. Los molinos de bolas giran entre 65 y 80 % de la crítica, y el libro explica con su ecuación dónde se suelta la bola de afuera.',
             res: 'A ' + un(b.phi, 0, '%') + ': ' + b.reg.toLowerCase() + ', ' + REGIMEN[b.reg],
-            libro: ['reduccion-de-tamano.html#eq-red-suelta', 'Libro, ecuación 7.7'] },
+            libro: ['reduccion-de-tamano.html#eq-red-suelta', 'Libro, ecuación 7.5'] },
           { titulo: 'La carga y la simulación',
             texto: 'La carga ocupa la fracción J del volumen del tambor. ' + SIMCAP.bolas(B) }
         ],
@@ -2477,7 +2481,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
       f.push(['Motor IEC inmediatamente superior', '→', r.motor ? kwMot(r.motor) : 'ninguno de la serie', 'tot']);
       var nota = r.noBond ? 'La cáscara húmeda no tiene índice de Bond: no se fractura, se corta. La energía del equipo es la que reporta el fabricante o la literatura por tonelada de cáscara, y se pasa a sólido seco con su agua; el consumo de corte es del explorador.'
         : m.id === 'bolas' ? 'El índice de Bond corresponde a un molino de bolas de rebose de 8 pies que muele en húmedo y en circuito cerrado. Para el molino de la planta se multiplica por las correcciones de la tabla 7.1 del libro: 1,30 en seco, (8/D) elevado a 0,2 por el diámetro, con D en pies, la de la alimentación más gruesa que F₀, la de finura por debajo de 70 µm y la de razón de reducción menor que 3. El circuito es cerrado, como el del caso del libro. ' + (r.s.rowland ? 'Están aplicadas; con «Sin corregir» se quitan.' : 'Están quitadas; con «Aplicadas» vuelven.')
-        : 'Las demás máquinas van con la ley de Bond sin corregir, como el ejemplo 7.1 del libro lleva la trituradora y el molino de martillos.' + (m.eMed ? ' Para ' + DEL[m.id] + ' el libro advierte que Bond da solo una primera estimación: las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t.' : '');
+        : 'Las demás máquinas van con la ley de Bond sin corregir, como el ejemplo 7.1 del libro lleva la trituradora y el molino de martillos.' + (m.eMed ? ' Para ' + DEL[m.id] + ' Bond da solo una primera estimación: según el libro, las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t.' : '');
       X.figura.cuerpo.innerHTML = '<table class="ml-tabla ml-flujo"><tbody>' + f.map(function (x) { return '<tr class="' + (x[3] || '') + '"><td>' + esc(x[0]) + '</td><td class="op">' + x[1] + '</td><td>' + esc(x[2]) + '</td></tr>'; }).join('') + '</tbody></table><p class="ml-nota">' + nota + '</p>';
     }
   };
@@ -2567,7 +2571,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
         texto: bolas ? 'El índice es el de un molino de bolas de rebose de 8 pies, en húmedo y en circuito cerrado. Para el molino de la planta, la energía de Bond se multiplica por las correcciones que le tocan; con F₀ y con la corrección gruesa, el índice va por tonelada corta.' : (m.id === 'bolas' ? 'Las correcciones están quitadas: la energía es la de Bond sola.' : 'Las correcciones de la tabla 7.1 son para los molinos de volteo. Para ' + DEL[m.id] + ' el explorador usa Bond sin corregir, como el ejemplo 7.1 lleva la trituradora y el molino de martillos.'),
         ec: 'EF_1 = 1{,}30\\ (\\text{seco}) \\qquad EF_3 = \\left(\\frac{8}{D}\\right)^{0{,}2} \\\\ EF_4 = \\frac{R_r + (W_i - 7)(F_{80} - F_0)/F_0}{R_r},\\quad F_0 = 4000\\sqrt{\\frac{13}{W_i}} \\\\ EF_5 = \\frac{P_{80} + 10{,}3}{1{,}145\\,P_{80}}\\ (P_{80} < 70) \\qquad EF_6 = \\frac{20(R_r - 1{,}35) + 2{,}60}{20(R_r - 1{,}35)}\\ (R_r < 3)',
         num: bolas ? row : 'EF = 1 \\qquad E = ' + kn(r.Ebond, 3) + '\\ \\mathrm{kWh/t}',
-        res: (!bolas && m.eMed) ? 'Para ' + DEL[m.id] + ' el libro advierte que Bond da solo una primera estimación: las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t, y lo mejor es medirla en la máquina con el material real.' : '',
+        res: (!bolas && m.eMed) ? 'Para ' + DEL[m.id] + ' Bond da solo una primera estimación: según el libro, las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t, y lo mejor es medirla en la máquina con el material real.' : '',
         fuente: 'D en pies, dentro del revestimiento; F₈₀ y P₈₀ en µm; el índice de trabajo por tonelada corta. La corrección de circuito abierto no entra: el circuito es cerrado, como el del caso del libro.', libro: ['reduccion-de-tamano.html#tbl-red-correcciones', 'Libro, tabla 7.1'] });
       pasos.push({ titulo: 'La potencia en el eje y la del motor',
         texto: 'La energía por tonelada por el flujo de sólido seco da la potencia en el eje. El explorador le suma una pérdida de transmisión para escoger el motor.',
@@ -2707,7 +2711,7 @@ var ML_TAMIZ = {"3":{"eq":"tamiz","P":{"origin":[236.2936,563.6922],"scale":5.19
             num: '\\dot Q = ' + kn(r.Q, r.Q < 10 ? 2 : 1) + '\\ \\mathrm{kW} \\qquad \\dot Q_{\\text{superficie}} \\approx \\frac{P_{\\text{eje}}}{1000} = ' + kn(r.Qsurf, 3) + '\\ \\mathrm{kW}',
             fuente: 'La milésima es la cifra de Bond que trae el libro.', libro: ['reduccion-de-tamano.html#sec-red-fractura', 'Libro, sección 7.2'] },
           { titulo: 'El calor específico de la mezcla',
-            texto: (calcita ? 'Para la caliza, el calor específico es el de la calcita, con la correlación del Perry que trae la tabla de datos del libro, a 55 °C, como en la sección 7.7. ' : 'El calor específico de ' + esc(r.mat.name.toLowerCase()) + ' es del explorador: el libro solo da el de la calcita. ') + 'El agua que sale con el sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él; ese término es del explorador, y en el caso del libro no hay agua.',
+            texto: (calcita ? 'Para la caliza, el calor específico es el de la calcita a 55 °C, como en la sección 7.7, con la correlación del Perry; la tabla de datos del libro trae el valor que da a esa temperatura. ' : 'El calor específico de ' + esc(r.mat.name.toLowerCase()) + ' es del explorador: el libro solo da el de la calcita. ') + 'El agua que sale con el sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él; ese término es del explorador, y en el caso del libro no hay agua.',
             ec: (calcita ? 'c_{p,s} = \\frac{(19{,}68 + 0{,}01189\\,T - 307\\,600/T^2) \\times 4{,}184}{100{,}09} \\\\ ' : '') + '\\bar c_p = c_{p,s} + 4{,}18\\,w \\qquad w_{\\text{pulpa}} = \\frac{100}{C_w} - 1',
             num: (calcita ? 'c_{p,s} = \\frac{(19{,}68 + 0{,}01189 \\times 328{,}15 - 307\\,600/328{,}15^2) \\times 4{,}184}{100{,}09} = ' + kn(cp, 3) + ' \\\\ ' : '') + 'w = ' + kn(r.w, 3) + ' \\qquad \\bar c_p = ' + kn(cp, 3) + ' + 4{,}18 \\times ' + kn(r.w, 3) + ' = ' + kn(r.cpmix, 3) + '\\ \\mathrm{kJ/(kg\\cdot K)}',
             fuente: calcita ? 'T en kelvin; la correlación da cal/(mol·K), y 100,09 g/mol es la masa molar del carbonato de calcio.' : 'w en kg de agua por kg de sólido seco.', libro: ['reduccion-de-tamano.html#tbl-red-datos', 'Libro, tabla 7.3'] },

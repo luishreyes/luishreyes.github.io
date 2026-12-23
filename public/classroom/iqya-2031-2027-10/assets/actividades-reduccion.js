@@ -425,7 +425,7 @@
       { texto: 'A 50 % de la crítica, 15,0 r/min, la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#eq-red-suelta" target="_blank" rel="noopener">ecuación de la bola que se suelta</a> da $\\cos\\theta = 0,50^2 = 0,25$: la bola se suelta a 75,5° de la vertical y cae enseguida sobre la carga, del mismo lado. Las bolas ruedan sobre la carga: es la cascada.', dur: 2, ir: function (S, t) { S.ver(0, t); D.ver(S.f[0], T(t, 0.6, 1)); } },
       { texto: 'A 75 %, 22,4 r/min, la velocidad del caso: $\\cos\\theta = 0,75^2 = 0,5625$ y $\\theta$ = 56°. La bola vuela en parábola y cae cerca de la mitad de la carga: es la catarata, donde se hace la mayor parte de la molienda.', dur: 2, ir: function (S, t) { S.ver(1, t); D.ver(S.f[1], T(t, 0.6, 1)); } },
       { texto: 'A 90 %, 26,9 r/min: $\\cos\\theta = 0,81$ y $\\theta$ = 36°. La bola cae sobre el pie de la carga, al otro lado.', dur: 2, ir: function (S, t) { S.ver(2, t); D.ver(S.f[2], T(t, 0.6, 1)); } },
-      { texto: 'A 95 %, 28,4 r/min: $\\theta$ = 25°, y la bola pasa por encima del pie y golpea el revestimiento. Por encima de unos 92 % el molino gasta acero sin moler; en marcha, con el pie de la carga más alto, eso pasa antes.', dur: 2, ir: function (S, t) { S.ver(3, t); D.ver(S.f[3], T(t, 0.6, 1)); } },
+      { texto: 'A 95 %, 28,4 r/min: $\\theta$ = 25°, y la bola pasa por encima del pie y golpea el revestimiento. Por encima de unos 92 % el molino gasta acero sin moler; en marcha la carga se recuesta del lado que sube y el pie baja, y eso pasa antes.', dur: 2, ir: function (S, t) { S.ver(3, t); D.ver(S.f[3], T(t, 0.6, 1)); } },
       { texto: 'A 100 %, $\\cos\\theta = 1$ y $\\theta = 0$: la bola no se suelta nunca y da la vuelta pegada al revestimiento; el molino centrifuga. Los molinos se operan a 65 a 80 % de la crítica.', dur: 1.6, ir: function (S, t) { S.ver(4, t); D.ver(S.v100, T(t, 0, 0.6)); D.ver(S.f[4], T(t, 0.5, 1)); } }
     ]
   });
@@ -665,7 +665,7 @@
   });
 
   /* A dónde va el calor del molino: el balance de energía del molino y el clasificador con los números del texto,
-     29,6 kWh/t, 106 kJ/kg, los 120 K que subiría el carbonato, los 42 kW que se lleva el producto a 60 °C y los
+     29,6 kWh/t, 107 kJ/kg, los 120 K que subiría el carbonato, los 42 kW que se lleva el producto a 60 °C y los
      106 kW que se lleva el aire, 3,0 kg/s, unos 9000 m³/h. */
   ZB.animacion('calor', {
     vista: [0, 0, 640, 290],
@@ -680,7 +680,7 @@
       S.w = grupo(svg);
       D.flecha(S.w, 250, 30, 250, 94, { color: K.tinta, ancho: 3, punta: 9 });
       D.t(S.w, 260, 44, 'trabajo: 148 kW', { tam: 12.5, peso: 700 });
-      D.t(S.w, 260, 62, '29,6 kWh/t = 106 kJ/kg', { tam: 12 });
+      D.t(S.w, 260, 62, '29,6 kWh/t = 107 kJ/kg', { tam: 12 });
       // las entradas
       tubo(svg, [[20, 130], [150, 130]], { ancho: 2 });
       D.t(svg, 20, 120, 'caliza, 5 t/h, 25 °C', { tam: 12 });
@@ -699,7 +699,7 @@
       // el calor que se quedaría
       S.q = grupo(svg);
       s('path', { d: 'M178 198q5 -6 0 -12q-5 -6 0 -12M250 198q5 -6 0 -12q-5 -6 0 -12M322 198q5 -6 0 -12q-5 -6 0 -12', fill: 'none', stroke: NA, 'stroke-width': 1.8 }, S.q);
-      D.t(S.q, 150, 250, 'si se quedara en el carbonato: 106/0,87 ≈ 120 K más', { tam: 12, peso: 650, color: NA });
+      D.t(S.q, 150, 250, 'si se quedara en el carbonato: 107/0,87 ≈ 120 K más', { tam: 12, peso: 650, color: NA });
       // la barra del reparto
       var bx = 520, by = 70, bh = 160, k = bh / 148;
       S.b = grupo(svg);
@@ -713,8 +713,8 @@
       return S;
     },
     pasos: [
-      { texto: 'El molino de bolas gasta 29,6 kWh por tonelada, $29,6 \\times 3600/1000$ = 106 kJ/kg: con 5 t/h, 148 kW. Casi toda esa energía aparece como calor.', dur: 1.6, ir: function (S, t) { D.ver(S.w, t); D.ver(S.b, T(t, 0.5, 1)); } },
-      { texto: 'Si el calor se quedara en el carbonato, con la capacidad calorífica de la calcita a 55 °C, 0,87 kJ/(kg·K), lo calentaría $106/0,87$, unos 120 K.', dur: 1.6, ir: function (S, t) { D.ver(S.q, t); } },
+      { texto: 'El molino de bolas gasta 29,6 kWh por tonelada, $29,6 \\times 3600/1000$ = 107 kJ/kg: con 5 t/h, 148 kW. Casi toda esa energía aparece como calor.', dur: 1.6, ir: function (S, t) { D.ver(S.w, t); D.ver(S.b, T(t, 0.5, 1)); } },
+      { texto: 'Si el calor se quedara en el carbonato, con la capacidad calorífica de la calcita a 55 °C, 0,87 kJ/(kg·K), lo calentaría $107/0,87$, unos 120 K.', dur: 1.6, ir: function (S, t) { D.ver(S.q, t); } },
       { texto: 'No se queda ahí. El carbonato sale a 60 °C y se lleva $(5000/3600) \\times 0,87 \\times (60 - 25)$ = 42 kW de los 148.', dur: 1.8, ir: function (S, t) { D.ver(S.q, 1 - 0.45 * T(t, 0, 0.4)); D.ver(S.p, T(t, 0, 0.5)); S.bP.subir(S.by + S.bh - 42 * S.k, T(t, 0.3, 1)); D.ver(S.tbP, T(t, 0.7, 1)); } },
       { texto: 'Si el casco no pierde nada, el aire que barre el clasificador se lleva los otros 106 kW: unos 3,0 kg/s que entran a 25 °C y salen a 60 °C, unos 9000 m³/h.', dur: 1.8, ir: function (S, t) { D.ver(S.a, T(t, 0, 0.5)); S.bA.subir(S.by, T(t, 0.3, 1)); D.ver(S.tbA, T(t, 0.7, 1)); } },
       { texto: 'Para la caliza ese calor es solo un costo de ventilación. Para un alimento, un polímero o un fármaco puede ser el límite de la operación: se saca con camisas de agua helada o de salmuera, con aire refrigerado o con hielo seco.', dur: 1.4, ir: function (S, t) { } }
