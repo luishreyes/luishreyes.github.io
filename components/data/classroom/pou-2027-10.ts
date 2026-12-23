@@ -110,7 +110,7 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
     title: 'Guía de lectura · Semana 6: bombas',
     summary:
       'Qué leer del capítulo 11 del libro: las familias de bombas por dentro, la carta del fabricante y dónde debe trabajar una bomba, las leyes de afinidad y lo que cuesta cada manera de regular, el arreglo en serie y en paralelo, los líquidos viscosos, las de desplazamiento positivo con su válvula de alivio y la selección con su hoja de datos. Con las preguntas de la semana. De ahí sale el Quiz 4.',
-    date: '2026-11-22', readingMinutes: 60,
+    date: '2026-11-22', readingMinutes: 35,
     tags: ['guía de lectura', 'libro', 'bombas', 'curvas características', 'leyes de afinidad', 'desplazamiento positivo', 'hoja de datos'],
     href: GUIA + 'Guia_Semana_06_Bombas.html',
   },
