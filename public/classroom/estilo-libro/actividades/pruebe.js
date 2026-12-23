@@ -13,7 +13,7 @@
   P.num = function (v, d) {
     if (!isFinite(v)) return '—';
     var s = Math.abs(v).toFixed(d), p = s.split('.'), e = p[0];
-    if (e.length > 4) e = e.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    if (e.length > 4) e = e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
     return (v < 0 ? '−' : '') + e + (p[1] ? ',' + p[1] : '');
   };
   P.h = function (tag, attrs, padre, html) {
