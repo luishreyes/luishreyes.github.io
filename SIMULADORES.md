@@ -243,8 +243,8 @@ Un explorador mínimo, con una escena y una figura en SVG:
         intro: 'El punto de operación es donde la bomba da la cabeza que pide el sistema.',
         pasos: [{ titulo: 'La curva del sistema', texto: 'La cabeza que pide la línea crece con el cuadrado del caudal.',
           ec: 'H = \\Delta z + k\\,Q^2', num: 'H = 12 + ' + kn(r.k, 4) + ' \\times ' + kn(r.s.Q, 1) + '^2 = ' + kn(r.H, 1) + '\\ \\mathrm{m}',
-          fuente: 'Las pérdidas de la línea salen del ejemplo 11.2.', libro: ['bombas.html#exm-bom-linea', 'Libro, ejemplo 11.2'] }],
-        libro: [['bombas.html#sec-bom-punto', 'Sección 11.3, El punto de operación']] }; }
+          fuente: 'Las pérdidas de la línea salen del ejemplo 11.4.', libro: ['bombas.html#exm-punto', 'Libro, ejemplo 11.4'] }],
+        libro: [['bombas.html#sec-bombas-curva-sistema', 'Sección 11.6, La curva del sistema y el punto de operación']] }; }
     }] }]
   });
 })();
