@@ -126,11 +126,18 @@ for (const eq of Object.keys(EQUIPOS)) if ((!SOLO || SOLO === eq) && !existsSync
 
 // Un servidor de archivos de public/, para que la página pida sus figuras como en el sitio.
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const conMandibulas = (html) => {
+  const trozo = (t) => { const i = t.indexOf('FMill.prototype.drawMand = function'), j = t.indexOf('/* ---------- molino de rodillos', i); if (i < 0 || j < 0) throw new Error('no está drawMand'); return [i, j]; };
+  const vivo = readFileSync(join(AQUI, 'live.js'), 'utf8'), [a, b] = trozo(vivo), [i, j] = trozo(html);
+  return html.slice(0, i) + vivo.slice(a, b) + html.slice(j);
+};
 const servidor = createServer((q, r) => {
   const m = /\/fig\/molienda\/molino-(\w+)\.svg$/.exec(q.url.split('?')[0]);
   if (m && EQUIPOS[m[1]] && existsSync(LIBRO_SVG(m[1]))) { r.writeHead(200, { 'content-type': 'image/svg+xml' }); r.end(readFileSync(LIBRO_SVG(m[1]))); return; }
   const ruta = normalize(join(PUBLICO, decodeURIComponent(q.url.split('?')[0])));
   if (!ruta.startsWith(PUBLICO) || !existsSync(ruta)) { r.writeHead(404); r.end(); return; }
+  // la página de 2026-20 no se toca: aquí se le pone el dibujo de la trituradora de mandíbulas de live.js
+  if (ruta.endsWith('Explorador_Molienda.html')) { r.writeHead(200, { 'content-type': 'text/html' }); r.end(conMandibulas(readFileSync(ruta, 'utf8'))); return; }
   r.writeHead(200, { 'content-type': TIPOS[extname(ruta)] || 'application/octet-stream' });
   r.end(readFileSync(ruta));
 });

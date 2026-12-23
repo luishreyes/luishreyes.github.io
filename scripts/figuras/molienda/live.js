@@ -265,11 +265,15 @@ FMill.prototype.drawMand = function (anim, res) {
   }
   list.sort(function (a2, b2) { return a2.dim - b2.dim; });
   c.save();
-  // lo que tapa las rocas: las dos mandíbulas, la pared de adelante y la biela
-  c.beginPath(); c.rect(-1e4, -1e4, 3e4, 3e4);
+  // lo que tapa las rocas: las dos mandíbulas, la pared de adelante y la biela. Un recorte por pieza: en uno solo con
+  // «evenodd», donde dos piezas se montan (la mandíbula móvil y la biela) las rocas volverían a verse
   var occ = [[D.dieF, W2], [D.wall, W2], [D.lip, W2], [dieM, W2], [pit, W2]];
-  occ.forEach(function (o) { var pts = o[0].map(function (q) { return C.pr(q[0], o[1], q[1]); }); c.moveTo(pts[0][0], pts[0][1]); for (var m = 1; m < pts.length; m++) c.lineTo(pts[m][0], pts[m][1]); c.closePath(); });
-  c.clip('evenodd');
+  occ.forEach(function (o) {
+    c.beginPath(); c.rect(-1e4, -1e4, 3e4, 3e4);
+    var pts = o[0].map(function (q) { return C.pr(q[0], o[1], q[1]); });
+    c.moveTo(pts[0][0], pts[0][1]); for (var m = 1; m < pts.length; m++) c.lineTo(pts[m][0], pts[m][1]); c.closePath();
+    c.clip('evenodd');
+  });
   for (i = 0; i < list.length; i++) this.rock(list[i], mat, blue);
   this.flashes(anim, function (f2) { return C.pr((f2.x - cx0) * s, PL, zb + (H86 - f2.y) * s); });
   c.restore();
