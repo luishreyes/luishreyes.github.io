@@ -1,8 +1,10 @@
 /* Las animaciones por pasos de los capítulos 14, «Agitación», y 15, «Mezclado y escalado de tanques agitados», del
    libro, traídas con el mismo código y los mismos números para la presentación de agitación y mezclado de 2027-10.
    Son copias de libro/figuras/agitacion/actividades.js y de libro/figuras/mezclado/actividades.js del repositorio del
-   libro, solo con las animaciones: los retos, con sus soluciones, se quedan en el libro. No se editan aquí; cuando
-   cambian en el libro se vuelven a copiar. Corren con el motor de /classroom/estilo-libro/actividades/. */
+   libro, solo con las animaciones: los retos, con sus soluciones, se quedan en el libro. Las que el libro tiene hoy
+   («tanque», «potencia», «bombeo», «zwietering», «grado», «estrias» y «leche») no se editan aquí; cuando cambian allá
+   se vuelven a copiar. Las demás salieron de los capítulos y se quedan en la presentación: esas sí se corrigen aquí,
+   con los números del libro. Corren con el motor de /classroom/estilo-libro/actividades/. */
 /* Las animaciones y los retos del capítulo 14, «Agitación». Se escriben aquí directo (en bombas pasan por el taller
    interactivo/). Usan el motor de figuras/comun/actividades.js y las piezas de figuras/comun/dibujo.js; los colores
    salen de la paleta del libro (ZB.dib.col y PALETA), nunca a mano.
@@ -236,7 +238,7 @@
       { texto: 'La turbina de cuatro palas inclinadas a 45°: $D$ = 0,83 m, $D/D_t$ = 0,33, con palas de $D/5$, a $C$ = 0,625 m del fondo, $C/D_t$ = 1/4, bombeando hacia abajo. La superficie le queda $3,0 - 0,625$ = 2,4 m arriba: es la parte del tanque que menos se mueve.', dur: 1.8, ir: function (S, t) { S.fondo.setAttribute('opacity', 0); S.cil.setAttribute('opacity', 0); D.ver(S.turb, T(t, 0, 0.5)); D.ver(S.c3, T(t, 0.4, 1)); D.ver(S.r[2], T(t, 0.3, 1)); } },
       { texto: 'Los bafles: dos aletas vidriadas colgadas de boquillas opuestas de la tapa, cada una de unos $D_t/10$ = 0,25 m con su tubo y separada de la pared 1,5 % de $D_t$, unos 38 mm. Las potencias del capítulo se calculan como si fueran cuatro bafles de pared, el lado seguro para el motor.', dur: 1.8, ir: function (S, t) { D.ver(S.aletas, t); D.ver(S.r[3], T(t, 0.3, 1)); } },
       { texto: 'Frente al tanque normalizado de la <a href="https://libro.luishreyes.com/agitacion.html#tbl-agi-proporciones" target="_blank" rel="noopener">tabla de las proporciones</a>, el caso conserva $D/D_t$ = 1/3 y $W/D$ = 1/5, pero tiene el impulsor más abajo, $C/D_t$ = 1/4 y no 1/3, más líquido, $H/D_t$ = 1,2 y no 1, y bafles de $D_t/10$ y no de $D_t/12$.', dur: 1.6, ir: function (S, t) { D.ver(S.r[4], t); } },
-      { texto: 'Con $H/D_t$ = 1,2, el caso está justo en el límite de un impulsor para suspender sólidos. La sección de los sólidos le agrega una segunda turbina igual, 0,83 m bajo la superficie, a 2,17 m del fondo: $(2,17 - 0,625)/0,83$ = 1,9 diámetros sobre la de abajo, más que el diámetro que las separa.', dur: 2, ir: function (S, t) { D.ver(S.r[4], 1 - T(t, 0, 0.3)); D.ver(S.turb2, T(t, 0.2, 0.7)); D.ver(S.c6, T(t, 0.5, 1)); D.ver(S.r[5], T(t, 0.4, 1)); } }
+      { texto: 'Con $H/D_t$ = 1,2, el caso está justo en el límite de un impulsor para suspender sólidos. La sección de los sólidos le agrega una segunda turbina igual, 0,83 m bajo la superficie, a 2,17 m del fondo: $(2,17 - 0,625)/0,83$ = 1,9 diámetros sobre la de abajo, más que el diámetro que se pide entre dos impulsores.', dur: 2, ir: function (S, t) { D.ver(S.r[4], 1 - T(t, 0, 0.3)); D.ver(S.turb2, T(t, 0.2, 0.7)); D.ver(S.c6, T(t, 0.5, 1)); D.ver(S.r[5], T(t, 0.4, 1)); } }
     ]
   });
 
@@ -354,7 +356,7 @@
       { texto: 'La potencia, con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-p" target="_blank" rel="noopener">ecuación de la potencia</a>: $P = 1,27 \\times 968,6 \\times 1,667^3 \\times 0,83^5$ = 2,24 kW. En los 13,7 m³ son 164 W/m³: agitación moderada, suficiente para un tanque en el que el líquido solo tiene que circular.', dur: 1.6, ir: function (S, t) { D.ver(S.barras, T(t, 0, 0.4)); D.ver(S.b[0], t); D.ver(S.r[2], T(t, 0.3, 1)); } },
       { texto: 'La punta de las palas va a $\\pi N D = \\pi \\times 1,667 \\times 0,83$ = 4,35 m/s, y el par en el eje es $P/(2\\pi N) = 2240/(2\\pi \\times 1,667)$ = 214 N·m.', dur: 1.2, ir: function (S, t) { D.ver(S.r[3], t); } },
       { texto: 'El 1,27 vale con el impulsor a $D_t/3$. Con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-altura" target="_blank" rel="noopener">ecuación de la altura del impulsor</a>, a los 0,625 m del caso sube a $1,27 \\times (0,625/0,833)^{-0,25}$ = 1,36, y la potencia a 2,41 kW. El lote arranca frío, con agua a 20 °C de 998,2 kg/m³: 2,48 kW. Con esa se escoge el motor.', dur: 1.8, ir: function (S, t) { D.ver(S.b[1], T(t, 0, 0.5)); D.ver(S.b[2], T(t, 0.4, 0.9)); D.ver(S.r[4], T(t, 0.3, 1)); } },
-      { texto: 'En Bogotá el motor de 3 kW da 89 % de su potencia, 2,67 kW, y el tope de 85 a 90 % le deja al impulsor de 2,27 a 2,40 kW. Los 2,24 kW del lote caliente caben; los 2,48 del arranque en frío, no: el caso necesita por lo menos $2,48/(0,89 \\times 0,85)$ = 3,3 kW.', dur: 1.8, ir: function (S, t) { S.tope.setAttribute('opacity', 0.3 * T(t, 0, 0.5)); D.ver(S.topeT, T(t, 0.2, 0.6)); D.ver(S.r[5], T(t, 0.4, 1)); } }
+      { texto: 'En Bogotá el motor de 3 kW da 89 % de su potencia, 2,67 kW, y el tope de 85 a 90 % le deja al impulsor de 2,27 a 2,40 kW. Con el 1,36 no caben ni los 2,41 kW del lote caliente ni los 2,48 del arranque en frío: el caso necesita por lo menos $2,48/(0,89 \\times 0,85)$ = 3,3 kW.', dur: 1.8, ir: function (S, t) { S.tope.setAttribute('opacity', 0.3 * T(t, 0, 0.5)); D.ver(S.topeT, T(t, 0.2, 0.6)); D.ver(S.r[5], T(t, 0.4, 1)); } }
     ]
   });
 
@@ -462,12 +464,12 @@
       return S;
     },
     pasos: [
-      { texto: 'La cáscara empapada, si llega a 1050 kg/m³, se hunde, y la pregunta es la de Zwietering, la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-zw" target="_blank" rel="noopener">correlación de Zwietering</a>, con el $S$ = 4,4 de la turbina del caso (<a href="https://libro.luishreyes.com/agitacion.html#tbl-agi-s" target="_blank" rel="noopener">tabla de S</a>). La viscosidad cinemática del agua a 85 °C es $3,33 \\times 10^{-4}/968,6 = 3,44 \\times 10^{-7}$ m²/s, y entra con la potencia 0,1.', dur: 1.8, ir: function (S, t) { D.ver(S.cajas[0], T(t, 0, 0.5)); D.ver(S.cajas[1], T(t, 0.4, 1)); } },
-      { texto: 'Lo que pesa la partícula en el líquido: $g\\,\\Delta\\rho/\\rho = 9,81 \\times (1050 - 968,6)/968,6$ = 0,824 m/s², a la 0,45: 0,917. Es el exponente mayor de la correlación.', dur: 1.4, ir: function (S, t) { D.ver(S.cajas[2], t); } },
+      { texto: 'La cáscara empapada, si llega a 1050 kg/m³, se hunde, y la velocidad que la levanta del fondo sale de la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-zw" target="_blank" rel="noopener">correlación de Zwietering</a>, con el $S$ = 4,4 de la turbina del caso (<a href="https://libro.luishreyes.com/agitacion.html#tbl-agi-s" target="_blank" rel="noopener">tabla de S</a>). La viscosidad cinemática del agua a 85 °C es $3,33 \\times 10^{-4}/968,6 = 3,44 \\times 10^{-7}$ m²/s, y entra con la potencia 0,1.', dur: 1.8, ir: function (S, t) { D.ver(S.cajas[0], T(t, 0, 0.5)); D.ver(S.cajas[1], T(t, 0.4, 1)); } },
+      { texto: 'Lo que pesa la partícula en el líquido: $g\\,\\Delta\\rho/\\rho = 9,81 \\times (1050 - 968,6)/968,6$ = 0,824 m/s², a la 0,45: 0,917. De los exponentes del sólido, es el mayor.', dur: 1.4, ir: function (S, t) { D.ver(S.cajas[2], t); } },
       { texto: 'La carga y el tamaño: con 10 % en peso, $X = 100 \\times 10/90$ = 11,1 por cada 100 de líquido, a la 0,13: 1,37; la cáscara de 2 mm, $0,002^{0,2}$ = 0,289; y la turbina de 0,83 m, $0,83^{-0,85}$ = 1,17.', dur: 1.8, ir: function (S, t) { D.ver(S.cajas[3], T(t, 0, 0.4)); D.ver(S.cajas[4], T(t, 0.3, 0.7)); D.ver(S.cajas[5], T(t, 0.6, 1)); } },
-      { texto: 'El producto: $N_{js} = 4,4 \\times 0,226 \\times 0,917 \\times 1,37 \\times 0,289 \\times 1,17$ = 0,421 r/s, 25 r/min. La turbina del caso va a 100: cuatro veces más.', dur: 1.4, ir: function (S, t) { D.ver(S.res, t); } },
+      { texto: 'El producto: $N_{\\text{js}} = 4,4 \\times 0,226 \\times 0,917 \\times 1,37 \\times 0,289 \\times 1,17$ = 0,421 r/s, 25 r/min. La turbina del caso va a 100: cuatro veces más.', dur: 1.4, ir: function (S, t) { D.ver(S.res, t); } },
       { texto: 'La misma cuenta con cada densidad: 16,5 r/min con 1000 kg/m³, 25 con 1050 y 40 con 1200. A 100 r/min, el reactor gira a entre 2,5 y 6 veces la velocidad de la suspensión completa: para la cáscara empapada, esos 100 r/min sobran.', dur: 2.2, ir: function (S, t) { S.curva.dibujar(T(t, 0, 0.7)); D.ver(S.caso, T(t, 0, 0.3)); S.ptos.forEach(function (g, i) { D.ver(g, T(t, 0.3 + i * 0.2, 0.6 + i * 0.2)); }); D.ver(S.r[0], T(t, 0.6, 1)); } },
-      { texto: 'El efecto de cada factor: doblar la diferencia de densidad multiplica la velocidad por $2^{0,45}$ = 1,37; doblar el tamaño, por $2^{0,2}$ = 1,15, y doblar la carga, por $2^{0,13}$ = 1,09. La que más influye es la densidad.', dur: 1.4, ir: function (S, t) { D.ver(S.r[1], t); } }
+      { texto: 'El efecto de cada factor: doblar la diferencia de densidad multiplica la velocidad por $2^{0,45}$ = 1,37; doblar el tamaño, por $2^{0,2}$ = 1,15, y doblar la carga, por $2^{0,13}$ = 1,09. De las tres, la que más influye es la densidad.', dur: 1.4, ir: function (S, t) { D.ver(S.r[1], t); } }
     ]
   });
 
@@ -784,7 +786,7 @@
     },
     pasos: [
       { texto: 'La marmita del ejemplo: 1,2 m de diámetro con 1,2 m de puré de manzana a 90 °C, 1,36 m³, y un ancla de 1,14 m, 95 % del tanque, con 30 mm entre sus brazos y la pared, a 30 r/min, $N$ = 0,5 r/s. El puré, de 1200 kg/m³, sigue la ley de potencia con $m$ = 2,4 Pa·sⁿ y $n$ = 0,5: no tiene una sola viscosidad.', dur: 1.6, ir: function (S, t) { S.curva.dibujar(0); } },
-      { texto: 'Metzner y Otto, con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-metzner" target="_blank" rel="noopener">ecuación de Metzner y Otto</a> y el 25 del ancla: la velocidad de corte media es $\\dot\\gamma = 25 \\times 0,5$ = 12,5 s⁻¹, y la viscosidad aparente, $\\mu_{ap} = 2,4 \\times 12,5^{-0,5}$ = 0,68 Pa·s.', dur: 1.4, ir: function (S, t) { D.ver(S.r[0], t); } },
+      { texto: 'Metzner y Otto, con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-metzner" target="_blank" rel="noopener">ecuación de Metzner y Otto</a> y el 25 del ancla: la velocidad de corte media es $\\dot\\gamma = 25 \\times 0,5$ = 12,5 s⁻¹, y la viscosidad aparente, $\\mu_{\\text{ap}} = 2,4 \\times 12,5^{-0,5}$ = 0,68 Pa·s.', dur: 1.4, ir: function (S, t) { D.ver(S.r[0], t); } },
       { texto: 'El Reynolds con esa viscosidad, con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-re" target="_blank" rel="noopener">ecuación del Reynolds del impulsor</a>: $1200 \\times 0,5 \\times 1,14^2/0,68$ = 1150, en la transición, donde Metzner y Otto todavía valen para un ancla.', dur: 1.4, ir: function (S, t) { D.ver(S.r[1], t); S.reLinea.setAttribute('opacity', T(t, 0.3, 1)); } },
       { texto: 'El número de potencia del ancla de brazos planos con una holgura de 2,75 % del tanque: unos 5,0 a Re = 100, 1,2 a 1000 y 0,50 a 10⁴, leído entre esos puntos en ejes logarítmicos. A Re = 1150 da 1,14.', dur: 1.8, ir: function (S, t) { S.curva.dibujar(T(t, 0, 0.6)); D.ver(S.puntosA, T(t, 0, 0.4)); S.reLinea.setAttribute('opacity', 1 - T(t, 0.5, 0.8)); D.ver(S.p25, T(t, 0.6, 1)); } },
       { texto: 'La potencia, con la <a href="https://libro.luishreyes.com/agitacion.html#eq-agi-np" target="_blank" rel="noopener">ecuación del número de potencia</a>: $P = 1,14 \\times 1200 \\times 0,5^3 \\times 1,14^5$ = 329 W, 242 W/m³.', dur: 1.2, ir: function (S, t) { S.curva.dibujar(1); D.ver(S.r[2], t); } },
@@ -1081,7 +1083,7 @@
   })();
   ZB.animacion('acido', {
     vista: [0, 0, 640, 400],
-    alt: 'A la izquierda, el reactor del caso en corte: 2,5 m de diámetro, 3,0 m de líquido, dos aletas colgadas de la tapa, la turbina de 0,83 m a 0,625 m del fondo y, al final, la segunda turbina cerca de la superficie, con el ácido que entra por arriba. A la derecha, el régimen, turbulento con N_P^(1/3) Re = 3,6 millones, y una escala de tiempo de 0 a 80 s con barras: 28,6 s con Grenville, 34,4 s con la constante al 95 % de confianza, 37 a 40 s con la turbina baja, 44 a 48 s con las aletas, y el diseño, 48 s al 95 % y 75 s al 99 %. Al final, tres sondas: una en la corriente de cada turbina y una detrás de una aleta cerca de la superficie.',
+    alt: 'A la izquierda, el reactor del caso en corte: 2,5 m de diámetro, 3,0 m de líquido, dos aletas colgadas de la tapa, la turbina de 0,83 m a 0,625 m del fondo y, al final, la segunda turbina cerca de la superficie, con el ácido que entra por arriba. A la derecha, el régimen, turbulento con N_P^(1/3) Re = 3,6 millones, y una escala de tiempo de 0 a 80 s con barras: 28,6 s con Grenville, 34,4 s con la constante al 95 % de confianza, 37 a 40 s con la turbina baja, 44 a 48 s con las aletas, y el diseño, 48 s al 95 % y 74 s al 99 %. Al final, tres sondas: una en la corriente de cada turbina y una detrás de una aleta cerca de la superficie.',
     montar: function (svg) {
       var S = {}, AL0 = 3.2;
       var tk = tanque(svg, { cx: 150, yb: 388, esc: 82, Dt: DT, alto: AL0, nivel: HL, tapa: true });
@@ -1120,10 +1122,10 @@
       S.f3 = fila(222, 'turbina baja, 30 a 40 % más: ' + n(AC.b1, 0) + ' a ' + n(AC.b2, 0) + ' s', AC.b1, AC.b2, OL);
       S.f4 = fila(266, 'aletas, × 0,6^{−1/3} = × ' + n(AC.al, 2) + ': ' + n(AC.a1, 0) + ' a ' + n(AC.a2, 0) + ' s', AC.a1, AC.a2, S3);
       S.f5 = grupo(svg);
-      D.t(S.f5, x0, 304, 'diseño: 48 s al 95 %; 75 s al 99 %', { tam: 12, peso: 700, color: K.tinta, halo: K.papel });
+      D.t(S.f5, x0, 304, 'diseño: 48 s al 95 %; 74 s al 99 %', { tam: 12, peso: 700, color: K.tinta, halo: K.papel });
       s('rect', { x: x0, y: 310, width: XB(48) - x0, height: 11, fill: K.amarillo, stroke: K.tinta, 'stroke-width': 1 }, S.f5);
       s('rect', { x: XB(AC.n1), y: 330, width: XB(AC.n2) - XB(AC.n1), height: 11, fill: S3, opacity: 0.45 }, S.f5);
-      s('rect', { x: XB(75) - 2, y: 326, width: 4, height: 19, fill: K.tinta }, S.f5);
+      s('rect', { x: XB(74) - 2, y: 326, width: 4, height: 19, fill: K.tinta }, S.f5);
       D.t(S.f5, XB(AC.n1) - 6, 340, 'al 99 %: ' + n(AC.n1, 0) + ' a ' + n(AC.n2, 0) + ' s', { tam: 12, ancla: 'end', color: K.tinta2 });
       return S;
     },
@@ -1132,7 +1134,7 @@
       { texto: 'El régimen: $\\mathrm{Re} = \\rho N D^2/\\mu = 968,6 \\times 1,667 \\times 0,83^2/(3,33 \\times 10^{-4})$ = 3,34 × 10⁶, y $N_P^{1/3}\\mathrm{Re} = 1,27^{1/3} \\times 3,34 \\times 10^6$ = 3,6 × 10⁶, muy por encima de 6370: vale la <a href="https://libro.luishreyes.com/mezclado-y-escalado-de-tanques-agitados.html#eq-mez-grenville" target="_blank" rel="noopener">correlación turbulenta de Grenville</a>.', dur: 1.8, ir: function (S, t) { D.ver(S.reg, t); } },
       { texto: '$t_{95} = 5,20 \\times 2,5^{1,5} \\times 3,0^{0,5}/(1,27^{1/3} \\times 1,667 \\times 0,83^2)$ = 28,6 s, con $N t_{95}$ = 47,7 vueltas del eje. Con la constante al 95 % de confianza, 6,24 en lugar de 5,20, el tiempo sube a 34,4 s.', dur: 2, ir: function (S, t) { D.ver(S.ejeT, T(t, 0, 0.3)); D.ver(S.f1, T(t, 0.2, 0.6)); D.ver(S.f2, T(t, 0.6, 1)); } },
       { texto: 'La geometría no es la de Grenville. La turbina está a 0,21 de la altura del líquido, no a un tercio: con 30 a 40 % más, de 37 a 40 s. Las dos aletas dan el 60 % de la potencia de cuatro bafles de pared, y $t_{95}$ es proporcional a $N_P^{-1/3}$: $0,6^{-1/3}$ = 1,19, de 44 a 48 s.', dur: 2.2, ir: function (S, t) { D.ver(S.baja, T(t, 0, 0.4)); D.ver(S.f3, T(t, 0.2, 0.6)); D.ver(S.f4, T(t, 0.6, 1)); } },
-      { texto: 'Al 99 %, 1,54 veces: de 68 a 73 s. Redondeados hacia arriba, los valores de diseño del caso son 48 s y 75 s. La segunda turbina forma su propio lazo y puede alargar el tiempo tanto como acortarlo, así que los 48 s se confirman en el arranque, con agua y sal: una sonda en la corriente de cada turbina y una detrás de una aleta cerca de la superficie.', dur: 2.4, ir: function (S, t) { D.ver(S.f5, T(t, 0, 0.5)); D.ver(S.t2, T(t, 0.3, 0.7)); D.ver(S.sondas, T(t, 0.6, 1)); D.ver(S.acido, 1 - T(t, 0, 0.4)); } }
+      { texto: 'Para diseñar se toma el extremo largo, 48 s. Al 99 % son 1,54 veces, 74 s. La segunda turbina forma su propio lazo y puede alargar el tiempo tanto como acortarlo, así que los 48 s se confirman en el arranque, con agua y sal: una sonda en la corriente de cada turbina y una detrás de una aleta cerca de la superficie.', dur: 2.4, ir: function (S, t) { D.ver(S.f5, T(t, 0, 0.5)); D.ver(S.t2, T(t, 0.3, 0.7)); D.ver(S.sondas, T(t, 0.6, 1)); D.ver(S.acido, 1 - T(t, 0, 0.4)); } }
     ]
   });
 
@@ -1155,7 +1157,7 @@
   var REGLAS = [unaPlanta(2 / 3), unaPlanta(0.5), unaPlanta(0), unaPlanta(1)];
   ZB.animacion('escalado', {
     vista: [0, 0, 640, 410],
-    alt: 'A la izquierda, el piloto de 0,5 m y la planta de 2,5 m a la misma escala, cada uno con la cáscara: en el piloto se hunde. A la derecha, cuatro barras para la planta con la regla de cada paso: la velocidad, la potencia en escala logarítmica, el tiempo de mezcla y la velocidad dividida por la que hunde la cáscara, con la línea de 1. Con la potencia por volumen igual, 100 r/min, 2,24 kW, 28,6 s y 0,78: la cáscara flota. Con el Froude igual, 131 r/min, 5,0 kW, 22 s y 1,02: se hunde. Con la velocidad igual, 292 r/min y 56 kW. Con la punta igual, 58,5 r/min, 0,45 kW, 49 s y 0,46. Al final, las cuatro reglas juntas.',
+    alt: 'A la izquierda, el piloto de 0,5 m y la planta de 2,5 m a la misma escala, cada uno con la cáscara: en el piloto se hunde. A la derecha, cuatro barras para la planta con la regla de cada paso: la velocidad, la potencia en escala logarítmica, el tiempo de mezcla y la velocidad dividida por la que hunde la cáscara, con la línea de 1. Con la potencia por volumen igual, 100 r/min, 2,24 kW, 28,6 s y 0,78: la cáscara flota. Con el Froude igual, 131 r/min, 5,0 kW, 22 s y 1,02: se hunde. Con la velocidad igual, 292 r/min y 56 kW. Con la punta igual, 58 r/min, 0,45 kW, 49 s y 0,46. Al final, las cuatro reglas juntas.',
     montar: function (svg) {
       var S = {};
       var pl = tanque(svg, { cx: 165, yb: 370, esc: 80, Dt: DT, alto: HL + 0.15, nivel: HL });
@@ -1229,7 +1231,7 @@
       { texto: 'Potencia por volumen igual, $x$ = 2/3: $292 \\times 5^{-2/3}$ = 100 r/min y 2,24 kW, los mismos 164 W/m³. El tiempo de mezcla sube $5^{2/3}$ = 2,9 veces, a 28,6 s. La planta gira a 0,78 de la velocidad que hunde la cáscara, y la cáscara flota.', dur: 2, ir: function (S, t) { S.poner(PIL, REGLAS[0], t, 'potencia por volumen igual, x = 2/3'); } },
       { texto: 'Froude igual, $x$ = 1/2: $292 \\times 5^{-1/2}$ = 131 r/min, y $N^2D/g = 2,18^2 \\times 0,83/9,81$ = 0,402, el mismo del piloto. La potencia sube a 5,0 kW, el ácido se reparte en 22 s y la planta gira a 1,02 veces la velocidad que hunde la cáscara, como el piloto.', dur: 2, ir: function (S, t) { S.poner(REGLAS[0], REGLAS[1], t, 'Froude igual, x = 1/2'); } },
       { texto: 'Tiempo de mezcla igual, $x$ = 0: la planta gira a 292 r/min, como el piloto, y toma 56 kW, 25 veces la potencia del diseño, con la punta a $\\pi N D = \\pi \\times 4,87 \\times 0,83$ = 12,7 m/s.', dur: 2, ir: function (S, t) { S.poner(REGLAS[1], REGLAS[2], t, 'tiempo de mezcla igual, x = 0'); } },
-      { texto: 'Punta igual, $x$ = 1: $292/5$ = 58,5 r/min y 0,45 kW; el tiempo sube a 49 s y la velocidad es 0,46 de la que hunde la cáscara.', dur: 2, ir: function (S, t) { S.poner(REGLAS[2], REGLAS[3], t, 'punta igual, x = 1'); } },
+      { texto: 'Punta igual, $x$ = 1: $292/5$ = 58 r/min y 0,45 kW; el tiempo sube a 49 s y la velocidad es 0,46 de la que hunde la cáscara.', dur: 2, ir: function (S, t) { S.poner(REGLAS[2], REGLAS[3], t, 'punta igual, x = 1'); } },
       { texto: 'Las cuatro reglas juntas, como en la <a href="https://libro.luishreyes.com/mezclado-y-escalado-de-tanques-agitados.html#fig-mez-escalado" target="_blank" rel="noopener">figura de las reglas</a>, con el punto amarillo en la potencia por volumen: solo con $x$ de 1/2 o menos la cáscara llega a 1. La cáscara decide el escalado del reactor; el ácido, que se reparte en menos de un minuto con cualquiera de ellas, no decide nada.', dur: 1.8, ir: function (S, t) { S.poner(REGLAS[0], REGLAS[0], 1, 'en amarillo, la potencia por volumen'); D.ver(S.fin, t); S.BAR.forEach(function (b) { b.barra.setAttribute('opacity', 1 - T(t, 0, 0.6)); b.lect.setAttribute('opacity', 1 - T(t, 0, 0.6)); }); } }
     ]
   });

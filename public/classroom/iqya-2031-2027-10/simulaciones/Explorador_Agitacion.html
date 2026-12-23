@@ -338,7 +338,7 @@ var PAREDES = {
    El lote se integra paso a paso, m·cₚ·dT/dt = U·A·(T_s − T), con U y cₚ a la temperatura de cada paso, en pasos de 10 s, los
    del libro, o más cortos si el lote se calienta en pocos minutos (ejemplo 15.3). Si las propiedades del lote no cambian con la
    temperatura (el puré, el líquido personalizado), U se toma constante, el de media carrera, y el tiempo sale de la forma
-   cerrada, ln((T_s − T₀)/(T_s − T)) = U·A·t/(m·cₚ), como en el ejemplo 15.4. U, las películas y las resistencias que se
+   cerrada, ln((T_s − T₀)/(T_s − T)) = U·A·t/(m·cₚ), como en el ejemplo 15.6. U, las películas y las resistencias que se
    muestran son las de media carrera, como en el libro, y la cara de la pared también se da con el lote ya en el objetivo. La integración (el tiempo, el vapor, el área para el tiempo deseado y la curva) se hace
    la primera vez que se pide, para que las cuentas que barren la velocidad no la paguen. */
 function hVapor(Ts, Tw, L, hfg) {
@@ -527,7 +527,7 @@ function diagnose(R) {
   else if (R.mo && R.Re > 10 && !imp.close) add('w', 'Metzner y Otto valen en laminar para todos los impulsores y en la transición solo para el ancla y la cinta (capítulo 14): con Re = ' + fmtRe(R.Re) + ' y este impulsor, la viscosidad aparente es una estimación.');
   if (R.vx.on && R.vx.depth > 0.03 * R.geo.T) add(R.airEntr ? 'c' : 'w', R.airEntr ? 'El vórtice llega al impulsor: arrastra aire al seno del líquido, el número de potencia cae y la mezcla se degrada. Ponga bafles o baje la velocidad.' : 'Sin bafles el líquido gira en bloque y se forma un vórtice, que el explorador dibuja de unos ' + fmtN(100 * R.vx.depth, 0) + ' cm bajo el nivel en reposo. La circulación de arriba abajo es débil y el mezclado es más lento.');
   var tm = tipMax(imp);
-  if (tm && R.tip > tm) add('w', 'Punta a ' + fmtN(R.tip, 1) + ' m/s, más de los ' + tm + ' m/s que da un fabricante para ' + (imp.id === 'rushton' ? 'la Rushton' : 'hélices y turbinas de palas inclinadas') + ' (capítulo 14). Las turbinas trabajan a menudo entre 2,5 y 4,6 m/s; más punta es más cizalla, que rompe gotas, flóculos, cristales o células.');
+  if (tm && R.tip > tm) add('w', 'Punta a ' + fmtN(R.tip, 1) + ' m/s, más de los ' + tm + ' m/s que da un fabricante para ' + (imp.id === 'rushton' ? 'la Rushton' : 'hélices y turbinas de palas inclinadas') + '. Las turbinas trabajan a menudo entre 2,5 y 4,6 m/s (capítulo 14); más punta es más cizalla, que rompe gotas, flóculos, cristales o células.');
   // el tiempo de mezcla (capítulo 15)
   if (!imp.close && R.baff && R.th95) {
     if (g.dt < 0.32 || g.dt > 0.51) add('w', 'Grenville midió con D/T entre 1/3 y 1/2 (capítulo 15); con D/T = ' + fmtN(g.dt, 2) + ' su t₉₅ es una extrapolación.');
@@ -539,7 +539,7 @@ function diagnose(R) {
   if (R.sol) {
     var so = R.sol;
     if (so.Njs && so.ratio < 1) add('c', 'Por debajo de la velocidad de suspensión completa: N = ' + fmtN(R.s.rpm, 0) + ' r/min < Nⱼₛ = ' + fmtN(so.Njs * 60, 0) + ' r/min. Parte de los sólidos queda quieta en el fondo y no se extrae.');
-    else if (so.Njs && so.ratio < 1.2) add('w', 'Apenas sobre la suspensión completa (N/Nⱼₛ = ' + fmtN(so.ratio, 2) + '): con un margen de 1,2 a 1,5 Nⱼₛ la nube de sólidos sube; con H = T, a 1,5 Nⱼₛ pasa del 95 % de la altura (capítulo 14).');
+    else if (so.Njs && so.ratio < 1.2) add('w', 'Apenas sobre la suspensión completa (N/Nⱼₛ = ' + fmtN(so.ratio, 2) + '): con un margen de 1,2 a 1,5 Nⱼₛ la nube de sólidos sube. El capítulo 14 da la altura de la nube con H = T: pasa del 95 % a 1,5 Nⱼₛ.');
     if (so.Njs && so.fuera) add('w', 'Este tanque cae fuera de la tabla de S del capítulo 14 (T/D = ' + fmtN(g.T / g.D, 2) + ', C/T = ' + fmtN(g.CT, 2) + '): el explorador toma el S del borde de la tabla, ' + fmtN(so.S, 2) + ', sin corrección.');
     if (so.Njs && !g.eli && (imp.id === 'pbt' || imp.id === 'hidro')) add('w', 'El S de este impulsor se midió con fondo abombado, y el tanque tiene fondo plano: con fondo plano la velocidad sube entre 10 y 20 % (capítulo 14).');
     if (so.float && so.NJ && so.ratio < 1) add('c', 'Los sólidos flotan (Δρ = ' + fmtN(so.drho, 0) + ' kg/m³) y la turbina no los hunde: N = ' + fmtN(R.s.rpm, 0) + ' r/min, por debajo de los ' + fmtN(so.NJ * 60, 0) + ' r/min que pide Joosten para arrastrarlos desde la superficie (capítulo 14). Zwietering no sirve aquí: es para lo que se levanta del fondo.');
@@ -1010,7 +1010,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           ', así que el motor debe dar por lo menos ' + fW(r.Pmot / (r.s.alt * r.s.tope)) + ': el de ' + fKW(r.motor) + '. El lote llega a 85 °C en ' + fTm(r.heat.t) + ' con U = ' + un(r.heat.U, 0, 'W/(m²·K)') + '. El piloto, con la misma potencia por volumen, gira a ' + rpm(v.rpm2) + '.' + resumen(r);
       } },
     { id: 'marmita', ceja: 'Libro · capítulos 14 y 15', titulo: 'Marmita de puré con ancla', alerta: problema,
-      fija: 'La marmita de los ejemplos 14.8 y 15.4: 1,2 m de diámetro con 1,2 m de puré de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar el puré, que arranca a 20 °C, hasta 90 °C. El puré adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del explorador.',
+      fija: 'La marmita de los ejemplos 14.8 y 15.6: 1,2 m de diámetro con 1,2 m de puré de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar el puré, que arranca a 20 °C, hasta 90 °C. El puré adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del explorador.',
       resultado: function (r) {
         return 'Con ' + un(r.mo.gam, 1, 's⁻¹') + ' la viscosidad aparente es de ' + fMu(r.P.mu) + ', el Reynolds ' + fRe(r.Re) + ' y el ancla toma ' + fW(r.Pw) + ' con Nₚ = ' + npTxt(r.Np) + '. U = ' + un(r.heat.U, 0, 'W/(m²·K)') +
           ', porque la película del puré, de ' + un(r.heat.hp, 0, 'W/(m²·K)') + ', pone casi toda la resistencia, y el puré tarda unos ' + fTm(r.heat.t) + '. A media carrera la cara de la pared llega a ' + un(r.heat.Tface, 0, '°C') + ': por eso las marmitas llevan raspadores.' + resumen(r);
@@ -1821,17 +1821,17 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'El caudal que sale del impulsor crece con la velocidad y con el cubo del diámetro; el número de flujo depende del impulsor. Con ese caudal, el tanque entero pasa por el impulsor cada V/Q, el tiempo de una vuelta.',
             ec: 'Q = N_Q\\,N D^3 \\qquad t_c = \\frac{V}{Q}',
             num: 'Q = ' + kn(imp.NQ, 2) + ' \\times ' + kn(r.N, 3) + ' \\times ' + kn(g.D, 3) + '^3 = ' + kn(r.Q * 1000, r.Q < 0.01 ? 2 : 1) + '\\ \\mathrm{L/s} \\\\ t_c = ' + kn(g.V, 3) + '/' + kc(r.Q, 3) + ' = ' + kn(r.tc, 1) + '\\ \\mathrm{s}',
-            fuente: 'El número de flujo de cada impulsor es el de la tabla del libro.', libro: [C14 + '#eq-agi-q', 'Libro, ecuación 14.7'] },
+            fuente: 'El número de flujo de cada impulsor es el de la tabla del libro.', libro: [C14 + '#eq-agi-q', 'Libro, ecuación 14.5'] },
           { titulo: 'La cabeza del impulsor',
             texto: 'La potencia que entra es la cabeza que le da el impulsor al caudal que bombea. En las turbinas de palas planas el chorro arrastra líquido del tanque, y el caudal total que circula se puede contar.',
             ec: 'H_i = \\frac{N_P\\,N^2 D^2}{N_Q\\,g}' + (r.qT ? ' \\qquad Q_T = 0{,}92\\,N D^3\\,\\frac{D_t}{D}' : ''),
             num: 'H_i = \\frac{' + kn(r.Np, 2) + ' \\times ' + kn(r.N, 3) + '^2 \\times ' + kn(g.D, 3) + '^2}{' + kn(imp.NQ, 2) + ' \\times 9{,}81} = ' + kn(r.Hi, r.Hi < 1 ? 3 : 2) + '\\ \\mathrm{m}' + (r.qT ? ' \\\\ Q_T = 0{,}92 \\times ' + kn(r.N, 3) + ' \\times ' + kn(g.D, 3) + '^3 \\times ' + kn(g.T / g.D, 2) + ' = ' + kn(r.qT * 1000, r.qT < 0.01 ? 2 : 1) + '\\ \\mathrm{L/s}' : ''),
-            fuente: 'La cabeza usa el número de potencia de la tabla, sin la corrección por la altura del impulsor.', libro: [C14 + '#eq-agi-carga', 'Libro, ecuación 14.8'] },
+            fuente: 'La cabeza usa el número de potencia de la tabla, sin la corrección por la altura del impulsor.', libro: [C14 + '#eq-agi-carga', 'Libro, ecuación 14.6'] },
           { titulo: 'La punta de las palas',
             texto: 'La velocidad de la punta fija la cizalla más alta del tanque, la que rompe gotas, flóculos, cristales o células. Las turbinas trabajan a menudo entre 2,5 y 4,6 m/s; un fabricante da hasta 15 m/s para hélices y turbinas de palas inclinadas y hasta 7 m/s para la Rushton.',
             ec: 'u_p = \\pi N D',
             num: 'u_p = \\pi \\times ' + kn(r.N, 3) + ' \\times ' + kn(g.D, 3) + ' = ' + kn(r.tip, 2) + '\\ \\mathrm{m/s} \\qquad \\omega = 2\\pi N = ' + kn(r.omega, 1) + '\\ \\mathrm{rad/s}',
-            libro: [C14 + '#sec-agi-bombeo', 'Libro, sección 14.4'] },
+            fuente: 'El intervalo usual es el del libro; los límites de 15 y 7 m/s son de un fabricante.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
           { titulo: 'El vórtice',
             texto: 'Sin bafles el líquido gira en bloque y la superficie se hunde en el centro. El explorador dibuja un vórtice de Rankine, con un núcleo de radio cercano a 0,55 D que gira a κω (κ ≈ 0,42 en turbulento, Nagata). Es solo para el dibujo: no viene del libro y no entra en la potencia.',
             ec: 'z(r) = \\frac{\\Omega_f^2 r^2}{2g}\\ \\ (r < r_c) \\qquad z(r) = \\frac{\\Omega_f^2 r_c^2}{g}\\left(1 - \\frac{r_c^2}{2 r^2}\\right)\\ \\ (r > r_c)',
@@ -2023,7 +2023,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           num: (r.mo ? '\\dot\\gamma = ' + kn(r.mo.ks, 0) + ' \\times ' + kn(r.N, 3) + ' = ' + kn(r.mo.gam, 1) + '\\ \\mathrm{s^{-1}} \\\\ \\mu_{ap} = ' + kn(fl.pl.m, 1) + ' \\times ' + kn(r.mo.gam, 1) + '^{' + kn(fl.pl.n - 1, 1) + '} = ' + kn(P.mu, 3) + '\\ \\mathrm{Pa\\cdot s} \\\\ ' : '') +
             '\\rho = ' + kn(P.rho, 1) + '\\ \\mathrm{kg/m^3} \\qquad \\mu = ' + kc(P.mu, 3) + '\\ \\mathrm{Pa\\cdot s} \\\\ \\nu = ' + kc(P.nu, 3) + '\\ \\mathrm{m^2/s} \\qquad \\mathrm{Pr} = ' + kn(r.Pr, r.Pr < 10 ? 2 : 0),
           res: 'A ' + un(r.Tf, 0, '°C') + (fl.T ? ', dentro del rango de sus datos, entre ' + fl.T[0] + ' y ' + fl.T[1] + ' °C' : '') + '.',
-          fuente: 'Propiedades: ' + fl.src + '.', libro: r.mo ? [C14 + '#eq-agi-metzner', 'Libro, ecuación 14.5'] : [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
+          fuente: 'Propiedades: ' + fl.src + '.', libro: r.mo ? [C14 + '#eq-agi-metzner', 'Libro, ecuación 14.12'] : [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
         { titulo: 'El número de potencia',
           texto: 'El número de potencia es la potencia hecha adimensional, y depende del Reynolds y de la geometría. En laminar Nₚ·Re es constante (Kₚ) y la potencia crece con la viscosidad; en turbulento Nₚ es constante y la potencia ya no depende de ella. ' + (imp.id === 'ancla' ? 'El ancla sigue la correlación de Geankoplis bajo Re = 100 y, entre 100 y 10⁴, la curva de Hemrajani y Tatterson para una holgura de 2,75 % del tanque: son dos fuentes con holguras distintas, y por eso la curva salta en Re = 100.' : (imp.id === 'cinta' ? 'El libro da la cinta solo en laminar, con Kₚ = 52; la transición de la curva es del explorador.' : 'Entre Re = 10 y 10⁴ la curva es la medida con cuatro bafles, leída por sus coordenadas (McCabe y colaboradores; la hélice, del Perry).')),
           ec: 'N_P = \\frac{P}{\\rho N^3 D^5}',
@@ -2050,16 +2050,16 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\text{máx}}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
           num: 'P_{\\text{máx}} = ' + kW(r.Pmot) + (r.Tfrio !== null ? '\\ (\\text{lote a } ' + kn(r.Tfrio, 0) + '\\ ^\\circ\\mathrm{C})' : '') + ' \\\\ P_{\\text{motor}} \\ge \\frac{' + kW(r.Pmot) + '}{' + kn(r.s.alt, 2) + ' \\times ' + kn(r.s.tope, 2) + '} = ' + kW(need),
           res: 'El motor normalizado es el de ' + fKW(r.motor) + '.',
-          fuente: 'Los tamaños son los de la serie IEC.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3, El motor'] },
+          fuente: 'Los tamaños son los de la serie IEC.', libro: [C14 + '#el-motor', 'Libro, sección 14.3.2, El motor'] },
         { titulo: 'La potencia por volumen',
           texto: 'Para líquidos poco viscosos hay una escala de agitación: moderada entre 0,1 y 0,2 kW/m³, vigorosa entre 0,4 y 0,6 e intensa entre 0,8 y 2. Es solo una guía: más potencia da más turbulencia, pero la potencia por volumen no dice cómo se reparte en el tanque.',
           ec: '\\frac{P}{V}',
           num: '\\frac{P}{V} = \\frac{' + kW(r.Pw) + '}{' + kn(g.V, 3) + '\\ \\mathrm{m^3}} = ' + kn(r.PV / 1000, 3) + '\\ \\mathrm{kW/m^3}',
           res: cap1(pvClass(r.PV / 1000)) + '.',
-          libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3, La potencia por volumen'] }
+          libro: [C14 + '#la-potencia-por-volumen', 'Libro, sección 14.3.1, La potencia por volumen'] }
       ];
       return { intro: 'El número de potencia sale de la curva del impulsor con el Reynolds; con él, la potencia, y con la potencia y las condiciones de Bogotá, el motor.', pasos: pasos,
-        libro: [[C14 + '#sec-agi-potencia', 'Sección 14.3, La potencia'], [C14 + '#exm-agi-potencia', 'Ejemplo 14.1, la potencia del reactor'], [C14 + '#tbl-agi-np', 'Tabla 14.4, las constantes de la potencia'], [C14 + '#exm-agi-pure', 'Ejemplo 14.8, el puré de manzana en una marmita con ancla']] };
+        libro: [[C14 + '#sec-agi-potencia', 'Sección 14.3, La potencia'], [C14 + '#exm-agi-potencia', 'Ejemplo 14.1, la potencia del reactor'], [C14 + '#tbl-agi-np', 'Tabla 14.3, las constantes de la potencia'], [C14 + '#exm-agi-pure', 'Ejemplo 14.8, el puré de manzana en una marmita con ancla']] };
     }
   };
 
@@ -2212,7 +2212,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'En la transición Grenville correlaciona el número de Fourier de la mezcla, que lleva la viscosidad; despejado, da el tiempo.',
             ec: 'N_P^{1/3}\\,\\mathrm{Re} = \\frac{183}{\\sqrt{\\mathrm{Fo}_m}} \\qquad \\frac{1}{\\mathrm{Fo}_m} = \\frac{\\rho\\,D_t^{1{,}5}H^{0{,}5}}{\\mu\\,t_{95}}',
             num: r.th95 && x <= 6370 ? 't_{95} = \\frac{183^2\\,D_t^{1{,}5}H^{0{,}5}}{N\\,N_P^{2/3}\\,\\mathrm{Re}\\,D^2} = ' + kn(r.th95, 1) + '\\ \\mathrm{s}' : '\\text{fuera de la transición de Grenville}',
-            libro: [C15 + '#eq-mez-transicion', 'Libro, ecuación 15.4'] },
+            libro: [C15 + '#eq-mez-transicion', 'Libro, ecuación 15.5'] },
           { titulo: 'El grado de homogeneidad',
             texto: 'La mezcla es de primer orden: las fluctuaciones decaen como una exponencial, y otro grado de homogeneidad sale del mismo t₉₅.',
             ec: 't_z = t_{95}\\,\\frac{\\ln\\left[(100 - z)/100\\right]}{\\ln 0{,}05} \\;\\Rightarrow\\; t_{99} = 1{,}537\\,t_{95}',
@@ -2222,7 +2222,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'Con la misma potencia por masa, dos impulsores del mismo diámetro mezclan en el mismo tiempo, aunque uno bombee más; uno más grande, con la misma potencia, sí lo acorta. Cuando mezclar pide más de 200 vueltas, conviene un impulsor para el laminar.',
             ec: 't_{95} \\propto \\varepsilon^{-1/3}\\left(\\frac{D_t}{D}\\right)^{1/3} D_t^{2/3}',
             num: r.th95 ? 'N\\,t_{95} = ' + kn(r.N, 3) + ' \\times ' + kn(r.th95, 1) + ' = ' + kn(r.N * r.th95, 0) + '\\ \\text{vueltas}' : '\\text{sin } t_{95}',
-            libro: [C15 + '#eq-mez-costo', 'Libro, ecuación 15.5'] },
+            libro: [C15 + '#eq-mez-costo', 'Libro, ecuación 15.4'] },
           { titulo: 'El trazador simulado',
             texto: 'El trazador se resuelve con volúmenes finitos conservativos en el corte que pasa por el eje, con el flujo del dibujo. Las tres sondas están cerca de la superficie junto a la pared, en el fondo al centro y a media altura; t₉₅ es el instante desde el cual las tres quedan a ±5 %, como en el ensayo de conductividad. La dispersión turbulenta se calibró para que el caso estándar coincida con Grenville: en turbulento el simulado queda a unos 25 % de Grenville y en la transición a unos 35 %. En laminar el ancla y la cinta pliegan el líquido junto a la pared, con unas 250 y 40 vueltas para mezclar, valores del explorador.',
             res: (function () { var m = lastMeas(r.s); return m ? 'Con este sistema las sondas midieron ' + fT(m.th) + (r.th95 ? ', frente a ' + fT(r.th95) + ' de Grenville.' : '.') : 'Todavía no hay una medición con este sistema: inyecte el trazador.'; })(),
@@ -2357,26 +2357,26 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'Una partícula sube o baja en el líquido quieto con su velocidad terminal, que sale del coeficiente de arrastre de Turton y Levenspiel resuelto para el Reynolds de la partícula. ' + (flota ? 'Este sólido es más liviano que el líquido: sube.' : 'Este sólido es más denso que el líquido: baja.'),
             ec: '\\begin{gathered} C_D = \\frac{24}{\\mathrm{Re}_p}\\left(1 + 0{,}173\\,\\mathrm{Re}_p^{0{,}657}\\right) \\\\ + \\frac{0{,}413}{1 + 16\\,300\\,\\mathrm{Re}_p^{-1{,}09}} \\\\ v_t = \\sqrt{\\frac{4\\,x\\,|\\rho_p - \\rho|\\,g}{3\\,\\rho\\,C_D}} \\end{gathered}',
             num: 'x = ' + kn(s.dp, s.dp < 1 ? 2 : 1) + '\\ \\mathrm{mm} \\qquad \\Delta\\rho = ' + kn(s.rhoS - P.rho, 1) + '\\ \\mathrm{kg/m^3} \\\\ v_t = ' + kn(vt * 1000, vt < 0.01 ? 2 : 1) + '\\ \\mathrm{mm/s} \\qquad \\mathrm{Re}_p = ' + kn(Rep, Rep < 10 ? 2 : 0),
-            fuente: 'La correlación es la del capítulo 16; el capítulo 14 la usa para la cáscara.', libro: [C14 + '#eq-agi-arrastre', 'Libro, ecuación 14.10'] },
+            fuente: 'La correlación es la del capítulo 16; el capítulo 14 la usa para la cáscara.', libro: [C14 + '#eq-agi-arrastre', 'Libro, ecuación 14.14'] },
           { titulo: 'Lo que se hunde: Zwietering',
             texto: 'Nⱼₛ es la velocidad a la que ninguna partícula queda quieta en el fondo más de uno o dos segundos. Mandan la diferencia de densidad y el diámetro del impulsor, con exponente −0,85; la carga pesa poco. S sale de la tabla del capítulo 14 según el impulsor, Dₜ/D y C/Dₜ. Más allá de Nⱼₛ, agitar más rinde poco: la nube de sólidos sube, pero la transferencia casi no mejora.',
             ec: 'N_{js} = S\\,\\nu^{0{,}1}\\left(\\frac{g\\,\\Delta\\rho}{\\rho}\\right)^{0{,}45} X^{0{,}13}\\,x^{0{,}2}\\,D^{-0{,}85}',
             num: so && so.Njs ? 'N_{js} = ' + kn(so.S, 2) + ' \\times (' + kc(P.nu, 3) + ')^{0{,}1} \\\\ \\times \\left(\\frac{9{,}81 \\times ' + kn(so.drho, 1) + '}{' + kn(P.rho, 1) + '}\\right)^{0{,}45} \\\\ \\times ' + kn(s.X, 1) + '^{0{,}13} \\times ' + kn(s.dp / 1000, 4) + '^{0{,}2} \\times ' + kn(r.geo.D, 3) + '^{-0{,}85} \\\\ = ' + kn(so.Njs, 3) + '\\ \\mathrm{r/s} = ' + kn(so.Njs * 60, 0) + '\\ \\mathrm{r/min}' : (flota ? '\\text{el sólido flota: Zwietering no aplica}' : '\\text{sin } S \\text{ para este impulsor}') + (Sx ? '\\qquad S = ' + kn(Sx, 2) : ''),
-            fuente: 'X es 100 veces la masa de sólido sobre la de líquido. La tabla de S es la de la segunda vista de la figura.', libro: [C14 + '#eq-agi-zw', 'Libro, ecuación 14.11'] },
+            fuente: 'X es 100 veces la masa de sólido sobre la de líquido. La tabla de S es la de la segunda vista de la figura.', libro: [C14 + '#eq-agi-zw', 'Libro, ecuación 14.8'] },
           { titulo: 'Lo que flota: Joosten',
             texto: 'Lo que flota no se levanta del fondo: se arrastra desde la superficie, y para eso manda el número de Froude. La correlación de Joosten da el que hace falta, sin término para el tamaño ni para la carga. Joosten midió con una turbina de palas inclinadas que bombea hacia abajo y un solo bafle parcial que deja un vórtice; con cuatro bafles de pared el vórtice es menor y lo que flota puede pedir más velocidad.',
             ec: '\\mathrm{Fr} = \\frac{N^2 D}{g} = 0{,}036\\left(\\frac{D}{D_t}\\right)^{-3{,}65}\\left(\\frac{\\rho - \\rho_p}{\\rho}\\right)^{0{,}42}',
             num: so && so.NJ ? '\\mathrm{Fr} = 0{,}036 \\times ' + kn(r.geo.dt, 3) + '^{-3{,}65} \\times \\left(\\frac{' + kn(-so.drho, 1) + '}{' + kn(P.rho, 1) + '}\\right)^{0{,}42} = ' + kn(so.FrJ, 3) + ' \\\\ N = \\sqrt{\\frac{' + kn(so.FrJ, 3) + ' \\times 9{,}81}{' + kn(r.geo.D, 3) + '}} = ' + kn(so.NJ, 3) + '\\ \\mathrm{r/s} = ' + kn(so.NJ * 60, 0) + '\\ \\mathrm{r/min}' : '\\text{el sólido no flota, o el impulsor es de pared}',
             res: 'El Froude de su agitador es ' + num(r.Fr, 3) + '.',
-            libro: [C14 + '#eq-agi-joosten', 'Libro, ecuación 14.12'] },
+            libro: [C14 + '#eq-agi-joosten', 'Libro, ecuación 14.9'] },
           { titulo: 'El margen y la potencia',
             texto: 'Con lo que se hunde se trabaja con un margen entre 1,2 y 1,5 Nⱼₛ: con H = Dₜ, a 1,5 Nⱼₛ la nube de sólidos pasa del 95 % de la altura. La potencia a la velocidad que pide el sólido sale del número de potencia de la curva a ese Reynolds.',
             ec: 'P = N_P\\,\\rho N^3 D^5',
             num: so && (so.Njs || so.NJ) ? '\\frac{N}{N_{\\text{pide}}} = \\frac{' + kn(r.N, 3) + '}{' + kn(so.Njs || so.NJ, 3) + '} = ' + kn(so.ratio, 2) + ' \\qquad P_{\\text{pide}} = ' + kW(so.Pjs) : '\\text{sin velocidad que pida el sólido}',
             res: so && so.Njs ? 'El margen va entre ' + rpm(so.Njs * 72) + ' y ' + rpm(so.Njs * 90) + '.' : '',
-            libro: [C14 + '#exm-agi-cascara', 'Libro, ejemplo 14.3'] }
+            fuente: 'El margen es del explorador: el libro deja la velocidad de operación a los ensayos y da la altura de la nube.', libro: [C14 + '#sec-agi-constante-s', 'Libro, sección 14.12.7'] }
         ],
-        libro: [[C14 + '#sec-agi-solidos', 'Sección 14.6, Sólidos en suspensión'], [C14 + '#tbl-agi-s', 'Tabla 14.6, la constante S'], [C14 + '#exm-agi-cascara', 'Ejemplo 14.3, la incorporación de la cáscara del caso'], [C14 + '#fig-agi-cascara', 'Figura 14.4, lo que pide la cáscara según su densidad']]
+        libro: [[C14 + '#sec-agi-solidos', 'Sección 14.6, Sólidos en suspensión'], [C14 + '#tbl-agi-s', 'Tabla 14.7, la constante S'], [C14 + '#exm-agi-cascara', 'Ejemplo 14.3, la incorporación de la cáscara del caso'], [C14 + '#fig-agi-cascara', 'Figura 14.4, lo que pide la cáscara según su densidad']]
       };
     }
   };
@@ -2473,12 +2473,12 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'El tamaño de los remolinos más pequeños depende de la viscosidad cinemática y de la potencia por unidad de masa. La disipación no es pareja: la mejor estimación del máximo es la del volumen que barre el impulsor, Nₚ·N³·D². En los tanques agitados la escala suele quedar entre 10 y 30 µm.',
             ec: '\\lambda_K = \\left(\\frac{\\nu^3}{\\varepsilon}\\right)^{1/4} \\qquad \\varepsilon = \\frac{P}{\\rho V}',
             num: '\\varepsilon = ' + kn(r.eps, r.eps < 0.1 ? 4 : 3) + '\\ \\mathrm{W/kg} \\qquad \\lambda_K = \\left(\\frac{(' + kc(P.nu, 3) + ')^3}{' + kn(r.eps, 4) + '}\\right)^{1/4} = ' + kn(r.etaK * 1e6, 0) + '\\ \\mathrm{\\mu m} \\\\ \\varepsilon_{\\text{máx}} = N_P N^3 D^2 = ' + kn(r.epsMax, 2) + '\\ \\mathrm{W/kg} \\;\\Rightarrow\\; \\lambda_K = ' + kn(r.etaKmin * 1e6, 0) + '\\ \\mathrm{\\mu m}',
-            libro: [C14 + '#eq-agi-kolmogorov', 'Libro, ecuación 14.9'] },
+            libro: [C14 + '#eq-agi-kolmogorov', 'Libro, ecuación 14.7'] },
           { titulo: 'El Weber',
             texto: 'El Weber compara la inercia del líquido que golpea la gota con la tensión interfacial que la mantiene entera. Con la fase continua como líquido del tanque:',
             ec: '\\mathrm{We} = \\frac{\\rho_c N^2 D^3}{\\sigma}',
             num: dq ? '\\mathrm{We} = \\frac{' + kn(P.rho, 1) + ' \\times ' + kn(r.N, 3) + '^2 \\times ' + kn(g.D, 4) + '^3}{' + kn(dq.sig, 4) + '} = ' + kn(dq.We, dq.We < 100 ? 1 : 0) : '\\text{sin gotas}',
-            libro: [C14 + '#eq-agi-gota', 'Libro, ecuación 14.16'] },
+            libro: [C14 + '#eq-agi-gota', 'Libro, ecuación 14.11'] },
           { titulo: 'Las gotas de Chen y Middleman',
             texto: 'El libro usa las constantes de Chen y Middleman con la corrección de Doulah, porque es la única de las tres correlaciones que dice su intervalo. Son de la Rushton; con otro impulsor se multiplican por (5,75/Nₚ)^(2/5).',
             ec: '\\frac{d_{32}}{D} = c_1\\,(1 + c_2\\,\\alpha_d)\\,\\mathrm{We}^{-0{,}6} \\qquad c_1 = 0{,}053,\\ c_2 = 3',
@@ -2494,7 +2494,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             res: dq ? (dq.d32 > r.etaK && r.Re > 1e4 && dq.d32 < g.D && dq.phi <= 0.3 ? 'El sistema en pantalla cumple las cuatro condiciones.' : 'El sistema en pantalla no cumple todas las condiciones: el número es una extrapolación, y en el laboratorio manda el Mastersizer.') : 'Sin gotas.',
             libro: [C14 + '#sec-agi-gotas', 'Libro, sección 14.8'] }
         ],
-        libro: [[C14 + '#sec-agi-gotas', 'Sección 14.8, Gotas'], [C14 + '#exm-agi-gotas', 'Ejemplo 14.5, gotas de ciclohexano en agua'], [C14 + '#eq-agi-kolmogorov', 'Ecuación 14.9, la escala de Kolmogorov']]
+        libro: [[C14 + '#sec-agi-gotas', 'Sección 14.8, Gotas'], [C14 + '#exm-agi-gotas', 'Ejemplo 14.5, gotas de ciclohexano en agua'], [C14 + '#eq-agi-kolmogorov', 'Ecuación 14.7, la escala de Kolmogorov']]
       };
     }
   };
@@ -2591,30 +2591,30 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'El caudal en vvm es el volumen de gas por volumen de líquido y por minuto. Con él salen la velocidad superficial, el número de flujo de gas y el Froude del impulsor.',
             ec: 'Q_g = \\frac{\\text{vvm}\\,V}{60} \\qquad v_{sg} = \\frac{Q_g}{\\pi D_t^2/4} \\qquad \\mathrm{Fl}_G = \\frac{Q_g}{N D^3} \\qquad \\mathrm{Fr} = \\frac{N^2 D}{g}',
             num: gq ? 'Q_g = ' + kc(gq.Qg, 3) + '\\ \\mathrm{m^3/s} \\qquad v_{sg} = ' + kn(gq.vs * 1000, 2) + '\\ \\mathrm{mm/s} \\\\ \\mathrm{Fl}_G = ' + kn(gq.Fl, 4) + ' \\qquad \\mathrm{Fr} = ' + kn(r.Fr, 3) : '\\text{sin gas}',
-            libro: [C14 + '#eq-agi-gas', 'Libro, ecuación 14.13'] },
+            libro: [C14 + '#eq-agi-gas', 'Libro, ecuación 14.10'] },
           { titulo: 'Las dos fronteras',
             texto: 'La inundación es de Smith y colaboradores y la dispersión completa de Nienow y colaboradores, las dos para la Rushton. Despejadas para la velocidad, con el mismo caudal de gas, dan la velocidad por debajo de la cual el impulsor se inunda y la que dispersa del todo. Por debajo de Fr ≈ 0,04 el impulsor casi no actúa sobre el gas.',
             ec: '\\text{inundación: } \\mathrm{Fl}_G = 30\\,\\mathrm{Fr}\\,(D/D_t)^{3{,}5} \\qquad \\text{dispersión: } \\mathrm{Fl}_G = 0{,}2\\,(D/D_t)^{0{,}5}\\,\\mathrm{Fr}^{0{,}5}',
             num: gq && gq.rush ? 'N_F = ' + kn(gq.NF * 60, 0) + '\\ \\mathrm{r/min} \\qquad N_{CD} = ' + kn(gq.NCD * 60, 0) + '\\ \\mathrm{r/min} \\qquad D/D_t = ' + kn(dT, 3) : '\\text{solo para la Rushton}',
             res: gq && gq.reg ? 'A ' + rpm(r.s.rpm) + ' el impulsor está ' + gq.reg + '.' : '',
-            libro: [C14 + '#fig-agi-gas', 'Libro, figura 14.6'] },
+            libro: [C14 + '#fig-agi-gas', 'Libro, figura 14.5'] },
           { titulo: 'La potencia con gas',
             texto: 'Con gas la Rushton toma menos potencia, según Calderbank, pero no baja de 0,4 de la potencia sin gas. El motor se escoge con la potencia sin gas, porque si el gas se corta la carga vuelve a subir.',
             ec: '\\frac{P_g}{P} = \\begin{cases} 1 - 12{,}6\\,\\mathrm{Fl}_G & \\mathrm{Fl}_G < 0{,}035 \\\\ 0{,}62 - 1{,}85\\,\\mathrm{Fl}_G & \\mathrm{Fl}_G \\ge 0{,}035 \\end{cases}',
             num: gq && gq.ratio ? '\\frac{P_g}{P} = ' + kn(gq.ratio, 3) + ' \\qquad P_g = ' + kW(r.Pw) + '\\ \\text{de } ' + kW(r.PwU) : '\\text{sin correlación para este impulsor}',
-            libro: [C14 + '#eq-agi-calderbank', 'Libro, ecuación 14.14'] },
+            libro: [C14 + '#eq-agi-calderbank', 'Libro, ecuación 14.15'] },
           { titulo: 'El kLa',
             texto: 'El kLa de van\'t Riet usa los extremos de los exponentes publicados: C = 0,026, α = 0,4 y β = 0,5 en agua, y C = 0,002, α = 0,7 y β = 0,2 con electrolitos. Vale hasta unos 2,6 m³ y entre 500 y 10 000 W/m³.',
             ec: '\\text{agua: } k_La = 0{,}026\\,(P_g/V)^{0{,}4}\\,v_{sg}^{0{,}5} \\qquad \\text{con electrolitos: } k_La = 0{,}002\\,(P_g/V)^{0{,}7}\\,v_{sg}^{0{,}2}',
             num: gq ? 'k_La = ' + (r.s.coal ? '0{,}026 \\times ' + kn(gq.PgV, 0) + '^{0{,}4} \\times ' + kn(gq.vs, 4) + '^{0{,}5}' : '0{,}002 \\times ' + kn(gq.PgV, 0) + '^{0{,}7} \\times ' + kn(gq.vs, 4) + '^{0{,}2}') + ' \\\\ = ' + kn(gq.kLa, 4) + '\\ \\mathrm{s^{-1}} = ' + kn(gq.kLa * 3600, 0) + '\\ \\mathrm{h^{-1}}' : '\\text{sin gas}',
             res: gq && gq.PgV < 500 ? 'Con ' + un(gq.PgV, 0, 'W/m³') + ' el tanque queda por debajo de los 500 W/m³ desde los que vale la correlación: es un orden de magnitud.' : '',
-            libro: [C14 + '#eq-agi-kla', 'Libro, ecuación 14.15'] },
+            libro: [C14 + '#eq-agi-kla', 'Libro, ecuación 14.16'] },
           { titulo: 'El impulsor con gas',
             texto: 'Un impulsor axial que bombea hacia abajo se vuelve inestable con gas: salta entre un régimen en que manda su descarga y otro en que manda el gas que sube, y las fluctuaciones de potencia gastan sellos y rodamientos y pueden romper el eje. Con gas trabajan las turbinas de palas huecas o cóncavas, los hidrofoiles anchos que bombean hacia arriba y la Rushton. Un solo impulsor alcanza hasta H/Dₜ = 1,0 con gas.',
             res: 'El impulsor en pantalla es ' + (r.imp.kind === 'radial' ? 'radial.' : (r.imp.close ? 'de pared.' : 'axial.')),
             libro: [C14 + '#sec-agi-gas', 'Libro, sección 14.7'] }
         ],
-        libro: [[C14 + '#sec-agi-gas', 'Sección 14.7, Gas en el líquido'], [C14 + '#exm-agi-gas', 'Ejemplo 14.4, un tanque de aireación'], [C14 + '#fig-agi-gas', 'Figura 14.6, el mapa de regímenes']]
+        libro: [[C14 + '#sec-agi-gas', 'Sección 14.7, Gas en el líquido'], [C14 + '#exm-agi-gas', 'Ejemplo 14.4, un tanque de aireación'], [C14 + '#fig-agi-gas', 'Figura 14.5, el mapa de regímenes']]
       };
     }
   };
@@ -2808,14 +2808,14 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
           { titulo: 'Lo que conserva y lo que cuesta',
             texto: 'La regla escogida conserva ' + t.keep + '. ' + t.der + ' Lo que cuesta: ' + costo(r, c) + '. ' + veredictoSc(r, c),
             res: 'Se usa para ' + c.use + '.',
-            fuente: 'Las reglas son las de la tabla del capítulo 15.', libro: [C15 + '#tbl-mez-criterios', 'Libro, tabla 15.6'] },
+            fuente: 'Las reglas son las de la tabla del capítulo 15.', libro: [C15 + '#tbl-mez-criterios', 'Libro, tabla 15.4'] },
           { titulo: 'La mezcla y los sólidos en la otra escala',
             texto: 'El tiempo de mezcla de la otra escala sale de Grenville con su velocidad y su número de potencia. Si hay sólidos que se hunden, Nⱼₛ cambia con D^−0,85; si flotan, la velocidad de Joosten cambia con D^−1/2, con el mismo D/Dₜ.',
             ec: 't_{95,2} = \\frac{5{,}20\\,D_{t,2}^{1{,}5}H_2^{0{,}5}}{N_{P,2}^{1/3}\\,N_2 D_2^2}',
             num: (c.th2 ? 't_{95,2} = ' + kn(c.th2, 1) + '\\ \\mathrm{s}' : '\\text{sin correlación en este régimen}') + (c.js2 !== undefined ? ' \\qquad N_2/N_{js,2} = ' + kn(c.js2, 2) : '') + (c.jd2 !== undefined ? ' \\qquad N_2/N_{J,2} = ' + kn(c.jd2, 2) : ''),
             libro: [C15 + '#exm-mez-escalado', 'Libro, ejemplo 15.2'] }
         ],
-        libro: [[C15 + '#sec-mez-escalar', 'Sección 15.6, Escalado'], [C15 + '#tbl-mez-criterios', 'Tabla 15.6, las reglas N·Dˣ'], [C15 + '#exm-mez-escalado', 'Ejemplo 15.2, del piloto a la planta'], [C15 + '#fig-mez-escalado', 'Figura 15.2, lo que da cada regla']]
+        libro: [[C15 + '#sec-mez-escalar', 'Sección 15.6, Escalado'], [C15 + '#tbl-mez-criterios', 'Tabla 15.4, las reglas N·Dˣ'], [C15 + '#exm-mez-escalado', 'Ejemplo 15.2, del piloto a la planta'], [C15 + '#fig-mez-escalado', 'Figura 15.2, lo que da cada regla']]
       };
     }
   };
@@ -2866,7 +2866,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
     montar: function (svg) { this.g = el('g', {}, svg); },
     poner: function (r) {
       var g = this.g; limpiar(g); var hq = r.heat;
-      if (!hq.U) { tx(g, 200, 170, 'Sin la película del lote', 'f-t', 'middle'); tx(g, 200, 194, 'no hay coeficiente global', 'f-t', 'middle'); parrafo(g, 20, 240, partirTexto('El capítulo 15 da la constante de la película del lote para la turbina de palas inclinadas (0,45), la turbina de disco (0,76) y el ancla (0,32). La pared, ' + hq.pared.name.toLowerCase() + ', y la camisa, de ' + un(hq.A, hq.A < 1 ? 3 : (hq.A < 10 ? 2 : 1), 'm²') + ', no cambian.', 52), 'f-ts', 18); return; }
+      if (!hq.U) { tx(g, 200, 170, 'Sin la película del lote', 'f-t', 'middle'); tx(g, 200, 194, 'no hay coeficiente global', 'f-t', 'middle'); parrafo(g, 20, 240, partirTexto('El capítulo 15 da la constante de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del explorador. La pared, ' + hq.pared.name.toLowerCase() + ', y la camisa, de ' + un(hq.A, hq.A < 1 ? 3 : (hq.A < 10 ? 2 : 1), 'm²') + ', no cambian.', 52), 'f-ts', 18); return; }
       var Rt = 1 / hq.U, X0 = 20, X1 = 380, x = X0, cols = [C.aguaO, C.aguaM, C.metal, C.metalM, C.aceiteM, C.aceite, C.metalC];
       tx(g, X0, 24, 'resistencia al calor, 10⁻⁴ m²·K/W', 'f-t');
       hq.res.forEach(function (q, i) {
@@ -2925,7 +2925,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
     calculo: function (r) {
       var hq = r.heat, s = r.s, g = r.geo;
       if (!hq.U) return { intro: 'El calentamiento con vapor en la camisa pasa por cinco resistencias en serie; la agitación solo cambia la última, la película del lote.', pasos: [
-        { titulo: 'La película del lote', texto: 'El capítulo 15 da la constante Kₕ de la película del lote para la turbina de palas inclinadas (0,45), la turbina de disco (0,76) y el ancla (0,32). Para la hélice, el hidrofoil y la cinta no la da, y el explorador no calcula el calentamiento.',
+        { titulo: 'La película del lote', texto: 'El capítulo 15 da la constante Kₕ de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del explorador. Para la hélice, el hidrofoil y la cinta no hay constante, y el explorador no calcula el calentamiento.',
           ec: '\\frac{h_p D_t}{k} = K_h\\,\\mathrm{Re}^{2/3}\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} G_c', num: '\\text{sin } K_h \\text{ para este impulsor}', libro: [C15 + '#eq-mez-nu', 'Libro, ecuación 15.8'] }],
         libro: [[C15 + '#sec-mez-calor', 'Sección 15.7, El calor por la camisa']] };
       var Rt = 1 / hq.U;
@@ -2938,7 +2938,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             num: (function () { var t = hq.res.map(function (q) { return kn(q[1] * 1e4, 2); }), m = Math.ceil(t.length / 2); return '\\frac{1}{U} = (' + t.slice(0, m).join(' + ') + ' \\\\ + ' + t.slice(m).join(' + ') + ') \\times 10^{-4} \\\\ = ' + kn(Rt * 1e4, 2) + ' \\times 10^{-4}'; })() + ' \\\\ U = ' + kn(hq.U, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-U', 'Libro, ecuación 15.7'] },
           { titulo: 'La película del lote',
-            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y 0,76 para la turbina de disco. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con el puré la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
+            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y, en el explorador, 0,76 para la turbina de disco, que el libro no da. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con el puré la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
             ec: '\\frac{h_p D_t}{k} = K_h\\,\\mathrm{Re}^{2/3}\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} G_c',
             num: 'T_m = ' + kn(hq.Tm, 1) + '\\ ^\\circ\\mathrm{C} \\qquad \\mathrm{Re} = ' + kRe(hq.Re) + ' \\qquad \\mathrm{Pr} = ' + kn(hq.Pr, hq.Pr < 10 ? 3 : 0) + ' \\qquad T_{\\text{cara}} = ' + kn(hq.Tface, 1) + '\\ ^\\circ\\mathrm{C} \\\\ h_p = \\frac{' + kn(hq.k, 4) + '}{' + kn(g.T, 3) + '} \\times ' + kn(hq.Kh, 2) + ' \\times (' + kRe(hq.Re) + ')^{2/3} \\\\ \\times ' + kn(hq.Pr, 3) + '^{1/3} \\times \\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} \\times ' + kn(hq.Gc, 3) + ' \\\\ = ' + kn(hq.hp, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-nu', 'Libro, ecuación 15.8'] },
@@ -2946,7 +2946,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'El condensado baja en flujo laminar por la pared recta mojada, y su coeficiente sale de Nusselt, con las propiedades del condensado a Tₛ − 3ΔTₒ/4. La caída en el condensado sale del mismo tanteo.',
             ec: 'h_s = 0{,}943\\left(\\frac{k_f^3\\,\\rho_f^2\\,g\\,\\hat H_{fg}}{\\Delta T_o\\,L_w\\,\\mu_f}\\right)^{1/4}',
             num: 'T_s = ' + kn(s.Tw, 1) + '\\ ^\\circ\\mathrm{C} \\qquad \\hat H_{fg} = ' + kn(hq.hfg / 1000, 1) + '\\ \\mathrm{kJ/kg} \\\\ \\Delta T_o = ' + kn(hq.dTo, 2) + '\\ \\mathrm{K} \\qquad L_w = ' + kn(hq.Lw, 3) + '\\ \\mathrm{m} \\\\ h_s = ' + kn(hq.hs, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
-            fuente: 'El condensado sale de IAPWS-95 a 0,5 MPa y el calor latente, de la saturación de IAPWS-95, como en el libro.', libro: [C15 + '#eq-mez-nusselt', 'Libro, ecuación 15.10'] },
+            fuente: 'El condensado sale de IAPWS-95 a 0,5 MPa y el calor latente, de la saturación de IAPWS-95, como en el libro.', libro: [C15 + '#eq-mez-nusselt', 'Libro, ecuación 15.13'] },
           { titulo: 'El tiempo del lote',
             texto: hq.fija ? 'Las propiedades de ' + (r.fl.pl ? 'el puré' : 'este líquido') + ' no cambian con la temperatura, y U se toma constante, el de media carrera, como en el ejemplo de la marmita del libro. El balance del lote, m·cₚ·dT/dt = U·A·(Tₛ − T), da entonces la forma cerrada, con el tiempo hasta el objetivo; con el tiempo deseado, el área que haría falta.'
               : 'U cambia con la temperatura del lote, y el balance m·cₚ·dT/dt = U·A·(Tₛ − T) se integra por pasos, como en el libro: en cada paso, U sale de las dos películas y las caras de la pared por tanteo, y cₚ, de la temperatura del lote. El tiempo va con 1/A, y de ahí sale el área para el tiempo deseado. Con U constante, el de media carrera, la forma cerrada da casi lo mismo.',
@@ -2962,7 +2962,7 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             res: 'A media carrera la cara de la pared del lado del lote llega a ' + un(hq.Tface, 1, '°C') + (hq.TfaceFin != null ? ', y con el lote ya en ' + un(s.Tgoal, 0, '°C') + ', a ' + un(hq.TfaceFin, 1, '°C') : '') + (hq.pared.vidrio ? '. El vapor le lleva ' + un(s.Tw - s.T0, 0, 'K') + ' al lote frío.' : '.'),
             libro: [C15 + '#exm-mez-calor', 'Libro, ejemplo 15.3'] }
         ],
-        libro: [[C15 + '#sec-mez-calor', 'Sección 15.7, El calor por la camisa'], [C15 + '#exm-mez-calor', 'Ejemplo 15.3, el calentamiento del lote'], [C15 + '#exm-mez-marmita', 'Ejemplo 15.4, la marmita de puré'], [C15 + '#tbl-mez-resistencias', 'Tabla 15.7, las resistencias del reactor']]
+        libro: [[C15 + '#sec-mez-calor', 'Sección 15.7, El calor por la camisa'], [C15 + '#exm-mez-calor', 'Ejemplo 15.3, el calentamiento del lote'], [C15 + '#exm-mez-marmita', 'Ejemplo 15.6, la marmita de puré'], [C15 + '#tbl-mez-resistencias', 'Tabla 15.5, las resistencias del reactor']]
       };
     }
   };
@@ -3028,10 +3028,10 @@ return { buildFlow: buildFlow, uTheta: uTheta, sampleUV: sampleUV, Tracer: Trace
             texto: 'De todos los números de la hoja, el que se compra es el motor: la mayor potencia que puede pedir el impulsor, dividida por lo que el motor da en la altitud y por el tope, y redondeada al tamaño normalizado que sigue.',
             ec: 'P_{\\text{motor}} \\ge \\frac{P_{\\text{máx}}}{f_{\\text{alt}}\\,f_{\\text{tope}}}',
             num: 'P_{\\text{motor}} \\ge \\frac{' + kW(r.Pmot) + '}{' + kn(r.s.alt, 2) + ' \\times ' + kn(r.s.tope, 2) + '} = ' + kW(need) + ' \\qquad \\Rightarrow\\; ' + (r.motor ? iec(r.motor).replace(',', '{,}') + '\\ \\mathrm{kW}' : '\\text{más de 315 kW}'),
-            libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3, El motor'] },
+            libro: [C14 + '#el-motor', 'Libro, sección 14.3.2, El motor'] },
           { titulo: 'La hoja de datos',
             texto: 'Una solicitud de cotización dice los líquidos, los sólidos y los gases, sus cantidades y cuál importa más, si el proceso es por lotes o continuo, el tamaño y la densidad de las partículas y lo que se busca con la agitación. El proveedor completa el agitador. La hoja de esta escena junta los números del sistema en pantalla, que salen de las escenas anteriores.',
-            libro: [C14 + '#tbl-agi-hoja-datos', 'Libro, tabla 14.7'] },
+            libro: [C14 + '#tbl-agi-hoja-datos', 'Libro, tabla 14.8'] },
           { titulo: 'El diagnóstico',
             texto: 'Cada nota sale de una regla o del intervalo de una correlación de los capítulos 14 y 15: el régimen que le sirve a cada impulsor, la punta que da un fabricante, el intervalo de Grenville, las 200 vueltas, el margen de suspensión, el gas con impulsores axiales, el intervalo de las gotas, la altura del líquido que alcanza un impulsor y los límites de la pared caliente. Un problema impide que el agitador haga su trabajo; una advertencia pide revisar un número.',
             res: 'El sistema tiene ' + cuentaNotas(d) + '.',
