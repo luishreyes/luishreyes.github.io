@@ -7,11 +7,11 @@ export const ROTULOS = [
   // a la izquierda: el vapor, el condensador por su lado izquierdo y el subenfriador
   ['VAPOR', 'izq', 'Vapor del extractor'],
   ['E_CAMARA_T', 'izq', 'Cámara de arriba'],
-  ['E_PLACA_T', 'izq', 'Placa de tubos, con las\nbocas de los tubos'],
+  ['E_PLACA_T', 'izq', 'Espejo de arriba, con\nlas bocas de los tubos'],
   ['E_DEFLECTOR', 'izq', 'Deflector', { x: 366 }],
   ['E_CORAZA', 'izq', 'Coraza, en corte'],
   ['CW_IN', 'izq', 'Entra el agua de torre'],
-  ['E_PLACA_B', 'izq', 'Placa de tubos de abajo', { x: 366 }],
+  ['E_PLACA_B', 'izq', 'Espejo de abajo', { x: 366 }],
   ['E_NIVEL', 'izq', 'El condensado y su nivel', { x: 366 }],
   ['SW_OUT', 'izq', 'Sale el agua de servicios', { dy: -40 }],
   ['D_NOMBRE', 'izq', 'Subenfriador de\ndoble tubo'],
@@ -82,7 +82,7 @@ export const PIES_EN = (m) => [`One tube, opened, ×${m}`];
 
 export const DESCRIPCION = 'El tren de condensación de un arrastre de vapor, en isométrico. ' +
   'Arriba, el condensador: un intercambiador de tubos y coraza vertical, de un paso, cortado por el plano de su eje para ver adentro. ' +
-  'El vapor del extractor llega por una línea gruesa desde la izquierda, baja a la cámara de arriba y una placa de choque lo reparte hacia las bocas de los tubos, que se ven en la placa de tubos. ' +
+  'El vapor del extractor llega por una línea gruesa desde la izquierda, baja a la cámara de arriba y una placa de choque lo reparte hacia las bocas de los tubos, que se ven en el espejo de arriba. ' +
   'El vapor condensa al bajar por dentro de los tubos; el agua de torre entra a la coraza abajo a la izquierda, sube en zigzag por las ventanas de seis deflectores, a la izquierda y a la derecha, y sale arriba a la derecha. ' +
   'Abajo, la cámara recoge el condensado, con su nivel y unas gotas que caen de los tubos; sobre el nivel sale el venteo de los incondensables, con su válvula. ' +
   'El condensador se apoya en dos orejas sobre una estructura de dos columnas con ménsulas. ' +
