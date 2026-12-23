@@ -99,7 +99,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
 
   ZB.animacion('torta', {
     vista: [0, 0, 720, 400],
-    alt: 'A la izquierda, una celda de ensayo en corte con el lodo de carbonato arriba, la torta que crece sobre la tela y la probeta que se llena de filtrado; al lado, la presión del líquido, que cae a través de la torta y de la tela, y la de los sólidos, que crece hacia la tela. A la derecha, los puntos de t/V frente a V que salen cada medio litro, la recta de mínimos cuadrados sin el primero, su ordenada, que es la tela, y su pendiente, que es la torta. El último paso es la figura de la torta que crece.',
+    alt: 'A la izquierda, una celda de ensayo en corte con la suspensión de carbonato arriba, la torta que crece sobre la tela y la probeta que se llena de filtrado; al lado, la presión del líquido, que cae a través de la torta y de la tela, y la de los sólidos, que crece hacia la tela. A la derecha, los puntos de t/V frente a V que salen cada medio litro, la recta de mínimos cuadrados sin el primero, su ordenada, que es la tela, y su pendiente, que es la torta. El último paso es la figura de la torta que crece.',
     montar: function (svg) {
       var S = {};
       var CX0 = 78, CX1 = 188, YT = 30, YK = 196, YK2 = 208, HMAX = 56, CX = (CX0 + CX1) / 2;
@@ -122,7 +122,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
       S.filt = s('rect', { x: PX0, y: PY1, width: PX1 - PX0, height: 0, fill: AGUA }, svg);
       s('path', { d: 'M' + PX0 + ' ' + PY0 + 'V' + PY1 + 'H' + PX1 + 'V' + PY0, fill: 'none', stroke: TXT, 'stroke-width': 2 }, svg);
       S.gota = s('circle', { cx: CX, cy: YK2 + 50, r: 2.4, fill: AGUA_O, opacity: 0 }, svg);
-      D.t(svg, CX0 - 8, (YT + 140) / 2 + 5, 'lodo', { tam: 13, ancla: 'end', color: K.tinta2 });
+      D.t(svg, CX0 - 8, (YT + 140) / 2 + 5, 'suspensión', { tam: 13, ancla: 'end', color: K.tinta2 });
       D.t(svg, CX0 - 8, YK2 + 2, 'tela', { tam: 13, ancla: 'end', color: K.tinta2 });
       D.t(svg, PX0 - 8, (PY1 - NIVMAX + PY1) / 2 + 5, 'filtrado', { tam: 13, ancla: 'end', color: K.tinta2 });
       S.rTorta = D.t(svg, CX0 - 8, 173, 'torta', { tam: 13, ancla: 'end', color: K.tinta2 });
@@ -265,7 +265,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     pasos: [
       { texto: 'Cada ensayo de Ruth da su $\\alpha$ con su recta: ' + F.ruth.map(function (c) { return cientH(c.alfa) + ' m/kg a ' + n(c.dp / 1000, 0) + ' kPa'; }).join('; ') + '. En escalas logarítmicas, la resistencia de la torta sube con la caída de presión.', dur: 2,
         ir: function (S, t) { S.pts.forEach(function (c, i) { ver(c, T(t, i * 0.15, i * 0.15 + 0.3)); }); S.ruth.dibujar(0); S.sin.dibujar(0); S.con.dibujar(0); [S.lRuth, S.pRef, S.guias, S.lLodo, S.pBuch, S.p6, S.ayu].forEach(function (g) { ver(g, 0); }); } },
-      { texto: 'Los cinco puntos caen en una recta de pendiente $s$ = ' + n(CP.s, 2) + ': es la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-alfa" target="_blank" rel="noopener">ley de compresibilidad</a>, $\\alpha = \\alpha_{ref}(\\Delta p/\\Delta p_{ref})^s$, con $\\alpha_{ref}$ = ' + cientH(CP.aref) + ' m/kg a 1 bar. Escrita como $\\alpha_0\\,\\Delta p^{\\,s}$ con la presión en pascales, la misma ley lleva $\\alpha_0$ = ' + cientH(CP.a0, 2) + ', una constante con la unidad de presión escondida.', dur: 1.8,
+      { texto: 'Los cinco puntos caen en una recta de pendiente $s$ = ' + n(CP.s, 2) + ': es la <a href="https://libro.luishreyes.com/filtracion.html#eq-fil-alfa" target="_blank" rel="noopener">ley de compresibilidad</a>, $\\alpha = \\alpha_{\\text{ref}}(\\Delta p/\\Delta p_{\\text{ref}})^s$, con $\\alpha_{\\text{ref}}$ = ' + cientH(CP.aref) + ' m/kg a 1 bar. Escrita como $\\alpha_0\\,\\Delta p^{\\,s}$ con la presión en pascales, la misma ley lleva $\\alpha_0$ = ' + cientH(CP.a0, 2) + ', una constante con la unidad de presión escondida.', dur: 1.8,
         ir: function (S, t) { S.ruth.dibujar(T(t, 0, 0.7)); ver(S.lRuth, T(t, 0.4, 0.8)); ver(S.pRef, T(t, 0.6, 1)); } },
       { texto: 'El tiempo para filtrar un volumen dado es proporcional a $\\alpha/\\Delta p$, es decir, a $\\Delta p^{\\,s-1}$. Una torta rígida, con $s$ = 0, sigue la horizontal: doblar la presión ahorra la mitad del tiempo. Con $s$ = 1 la resistencia sube tanto como la presión, y el tiempo no cambia. El carbonato de Ruth, con $s$ = ' + n(CP.s, 2) + ', ahorra $1 - 2^{' + m(CP.s - 1, 2) + '}$ = ' + n(100 * CP.ahorro, 0) + ' % al doblar la presión.', dur: 1.6,
         ir: function (S, t) { ver(S.guias, T(t, 0, 0.6)); } },
@@ -486,7 +486,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     ]
   });
 
-  /* ================= 18.6 La torta de ayuda filtrante ================= */
+  /* ================= 18.6 Del montón al poro ================= */
 
   /* Del montón al poro: un paso por cuadro de la escena de three.js (scripts/animaciones/diatomita/ del público), con
      el cuadro grande, su barra de escala y la marca del ancho del campo que baja por la regla logarítmica; el último

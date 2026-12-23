@@ -1398,7 +1398,7 @@ return FDrum;
               ec: '\\ln w = \\ln w_i + \\frac{1/T - 1/T_i}{1/T_{i+1} - 1/T_i}\\,\\ln\\frac{w_{i+1}}{w_i}',
               num: 'f = \\frac{1/' + kn(r.s.T + 273.15, 2) + ' - 1/' + kn(tr.T1 + 273.15, 2) + '}{1/' + kn(tr.T2 + 273.15, 2) + ' - 1/' + kn(tr.T1 + 273.15, 2) + '} = ' + kn(tr.f, 3) + ' \\\\ w = ' + tr.w1 + '\\left(\\frac{' + tr.w2 + '}{' + tr.w1 + '}\\right)^{' + kn(tr.f, 3) + '} = ' + kn(r.wT, 0) + '\\ \\mathrm{mg/kg}',
               res: 'Con la misma cuenta, el aceite que llega a ' + un(r.s.Tllega, 1, '°C') + ' puede tener disueltos ' + un(r.wLl, 0, 'mg/kg') + '.',
-              fuente: 'Son estimaciones: el modelo se ajustó a 25 °C y aquí se extrapola. En el benceno la solubilidad del agua cambia con la temperatura más que en este modelo, así que el agua que sale puede ser algo más.', libro: ['filtracion.html#sec-fil-profundidad', 'Libro, sección 18.7'] },
+              fuente: 'Son estimaciones: el modelo se ajustó a 25 °C y aquí se extrapola. Las medidas en que se apoya, a esa temperatura, tienen una incertidumbre de una quinta parte del agua disuelta.', libro: ['filtracion.html#sec-fil-ceras', 'Libro, sección 18.12.11'] },
             { titulo: 'El agua que sale de solución',
               texto: 'El lote junta las horas de aceite que salen del florentino. Al enfriarlo, ya no puede tener disuelta toda el agua que traía, y la diferencia aparece en gotas muy finas que casi no caen en el reposo y terminan en el filtro.',
               ec: 'm_{\\text{lote}} = \\dot m\\,t_{\\text{lote}} \\qquad w_{\\text{sale}} = w(T_{\\text{llega}}) - w(T) \\qquad m_{\\text{sale}} = w_{\\text{sale}}\\,m_{\\text{lote}}',
@@ -1844,6 +1844,7 @@ return FDrum;
               ec: 'A = n\\,A_{\\text{placa}} \\qquad \\text{carga} = \\frac{m_{\\text{agua}}}{c_{\\text{ret}}\\,A} \\qquad \\Delta p_{\\text{limpia}} = \\frac{\\mu\\,R_m\\,Q}{A}',
               num: 'A = ' + r.s.placas + ' \\times 0{,}16 = ' + kn(r.A, 2) + '\\ \\mathrm{m^2} \\\\ \\text{carga} = \\frac{' + kn(r.g, 1) + '}{' + kn(r.s.cap, 0) + ' \\times ' + kn(r.A, 2) + '} = ' + kn(r.carga, 2) + ' \\\\ \\Delta p_{\\text{limpia}} = \\frac{' + kc(r.o.mu, 3) + ' \\times ' + kc(r.Rm, 2) + ' \\times ' + kc(r.Q, 2) + '}{' + kn(r.A, 2) + '} \\\\ = ' + kn(r.dp * 1e5, 0) + '\\ \\mathrm{Pa} = ' + kn(r.dp * 1000, 1) + '\\ \\mathrm{mbar}',
               res: 'El agua puede no ser toda la carga de las placas: si una parte del residuo no volátil del aceite destilado precipita en frío, se suma. Con un residuo entre 0,08 y 1,4 %, el lote trae entre ' + un(r.residuo[0], 2, 'kg') + ' y ' + un(r.residuo[1], 1, 'kg') + ', y qué parte precipita se averigua enfriando una muestra y filtrándola.',
+              fuente: 'El residuo de los aceites destilados está en la sección 18.12.11 del libro.',
               libro: ['filtracion.html#fig-fil-aceite', 'Libro, figura 18.7'] }
           ],
           libro: [['filtracion.html#sec-fil-profundidad', 'Sección 18.7, El aceite frío'], ['filtracion.html#exm-fil-winter', 'Ejemplo 18.5, la winterización del aceite'], ['filtracion.html#fig-fil-aceite', 'Figura 18.7, el área de placa según el criterio'], ['filtracion.html#eq-fil-torta', 'Ecuación 18.1, la torta y la tela']]
@@ -2236,16 +2237,16 @@ return FDrum;
           pasos: [
             { titulo: 'La ley de compresibilidad',
               texto: 'Las cinco α de La recta de Ruth, contra la presión en papel log-log, caen sobre una recta de pendiente s. El libro escribe la ley con una presión de referencia, para que su constante tenga las unidades de α y no dependa de la unidad de presión.',
-              ec: '\\alpha = \\alpha_{ref}\\left(\\frac{\\Delta p}{\\Delta p_{ref}}\\right)^{s}',
-              num: 's = ' + kn(L.s, 3) + ' \\qquad \\alpha_{ref} = ' + kc(L.alfaRef, 3) + '\\ \\mathrm{m/kg}\\ \\text{a 1 bar} \\\\ \\alpha = ' + kc(L.alfaRef, 3) + ' \\times \\left(\\frac{' + kn(dp / 1e5, 3) + '}{1}\\right)^{' + kn(L.s, 3) + '} = ' + kc(h.alfa, 3) + '\\ \\mathrm{m/kg}',
+              ec: '\\alpha = \\alpha_{\\text{ref}}\\left(\\frac{\\Delta p}{\\Delta p_{\\text{ref}}}\\right)^{s}',
+              num: 's = ' + kn(L.s, 3) + ' \\qquad \\alpha_{\\text{ref}} = ' + kc(L.alfaRef, 3) + '\\ \\mathrm{m/kg}\\ \\text{a 1 bar} \\\\ \\alpha = ' + kc(L.alfaRef, 3) + ' \\times \\left(\\frac{' + kn(dp / 1e5, 3) + '}{1}\\right)^{' + kn(L.s, 3) + '} = ' + kc(h.alfa, 3) + '\\ \\mathrm{m/kg}',
               fuente: 'El ajuste de los cinco ensayos, con r² = ' + num(L.r2, 2) + ' en log-log. La ley no se debe usar lejos de las presiones con que se midió, entre 46 y 339 kPa.',
               libro: ['filtracion.html#eq-fil-alfa', 'Libro, ecuación 18.4'] },
             { titulo: 'La tela',
               texto: 'La resistencia de la tela también sube con la presión, porque la presión le mete partículas. El libro la describe con una recta que pasa por las cinco ' + XL.Ki('R_m') + ' de los ensayos. Una tela usada resiste tres veces más.',
-              ec: 'R_m = (a\\,\\Delta p + b)\\times f_{tela}',
+              ec: 'R_m = (a\\,\\Delta p + b)\\times f_{\\text{tela}}',
               num: 'a\\,\\Delta p = ' + kc(L.Rm.m, 2) + ' \\times ' + kn(dp, 0) + ' = ' + kc(L.Rm.m * dp, 3) + ' \\\\ a\\,\\Delta p + b = ' + kc(L.Rm.m * dp, 3) + ' + ' + kc(L.Rm.b, 3) + ' \\\\ = ' + kc(h.rm / r.s.tela, 3) + '\\ \\mathrm{m^{-1}} \\\\ R_m = ' + kc(h.rm / r.s.tela, 3) + ' \\times ' + r.s.tela + ' = ' + kc(h.rm, 3) + '\\ \\mathrm{m^{-1}}',
-              fuente: 'La recta de ' + XL.Ki('R_m') + ' contra Δp pasa por los cinco ensayos de Ruth; la tela usada es la del recuadro de la sección 18.3.',
-              libro: ['filtracion.html#sec-fil-compresible', 'Libro, sección 18.3'] },
+              fuente: 'La recta de ' + XL.Ki('R_m') + ' contra Δp pasa por los cinco ensayos de Ruth y está en el ejemplo 18.1; la tela usada es la del recuadro de la sección 18.3.',
+              libro: ['filtracion.html#exm-fil-ruth', 'Libro, ejemplo 18.1'] },
             { titulo: 'La recta a esa presión',
               texto: 'Con α y ' + XL.Ki('R_m') + ' a la presión del ensayo, la recta de Ruth da la pendiente y la ordenada. La concentración entra solo en la pendiente; la tela, solo en la ordenada.',
               ec: 'K_p = \\frac{\\mu\\,\\alpha\\,c}{A^2\\,\\Delta p} \\qquad B = \\frac{\\mu\\,R_m}{A\\,\\Delta p}',
@@ -2418,19 +2419,19 @@ return FDrum;
           pasos: [
             { titulo: 'La torta y la concentración',
               texto: 'La torta lleva 30 % de sólidos, y su sólido seco pesa 2000 kg/m³. La torta húmeda se lleva agua, así que cada metro cúbico de filtrado deja algo más de sólido que el que trae cada metro cúbico de líquido.',
-              ec: '\\rho_{seco} = \\frac{x}{x/\\rho_t + (1-x)/\\rho} \\qquad c = \\frac{c_F}{1 - (m_F/m_c - 1)\\,c_F/\\rho}',
-              num: '\\rho_{seco} = \\frac{0{,}30}{0{,}30/2000 + 0{,}70/' + kn(T.rho, 1) + '} = ' + kn(T.seco, 1) + '\\ \\mathrm{kg/m^3} \\\\ c_F = \\frac{15}{1 - 15/2000} = ' + kn(T.cF, 2) + '\\ \\mathrm{kg/m^3} \\\\ c = \\frac{' + kn(T.cF, 2) + '}{1 - ' + kn(1 / M.LODO.x - 1, 2) + ' \\times ' + kn(T.cF, 2) + '/' + kn(T.rho, 1) + '} = ' + kn(T.c, 2) + '\\ \\mathrm{kg/m^3}',
+              ec: '\\rho_{\\text{seco}} = \\frac{x}{x/\\rho_t + (1-x)/\\rho} \\qquad c = \\frac{c_F}{1 - (m_F/m_c - 1)\\,c_F/\\rho}',
+              num: '\\rho_{\\text{seco}} = \\frac{0{,}30}{0{,}30/2000 + 0{,}70/' + kn(T.rho, 1) + '} = ' + kn(T.seco, 1) + '\\ \\mathrm{kg/m^3} \\\\ c_F = \\frac{15}{1 - 15/2000} = ' + kn(T.cF, 2) + '\\ \\mathrm{kg/m^3} \\\\ c = \\frac{' + kn(T.cF, 2) + '}{1 - ' + kn(1 / M.LODO.x - 1, 2) + ' \\times ' + kn(T.cF, 2) + '/' + kn(T.rho, 1) + '} = ' + kn(T.c, 2) + '\\ \\mathrm{kg/m^3}',
               fuente: 'La densidad del sólido seco es ilustrativa. El agua, a 15 °C, la más fría de la planta: ' + un(T.rho, 1, 'kg/m³') + ' y ' + un(T.mu * 1000, 3, 'mPa·s') + ' (IAPWS‑95).',
               libro: ['filtracion.html#eq-fil-c', 'Libro, ecuación 18.2'] },
             { titulo: 'La resistencia del lodo',
               texto: 'La resistencia del lodo sigue la ley de compresibilidad, con la presión del ensayo de Buchner como referencia. ' + (r.s.acond ? 'Con polímero resiste diez veces menos que crudo.' : 'Sin acondicionar resiste diez veces más que con polímero.'),
-              ec: '\\alpha = \\alpha_{ref}\\left(\\frac{\\Delta p}{\\Delta p_{ref}}\\right)^{s}',
+              ec: '\\alpha = \\alpha_{\\text{ref}}\\left(\\frac{\\Delta p}{\\Delta p_{\\text{ref}}}\\right)^{s}',
               num: '\\alpha = ' + kc(ref, 1) + ' \\times \\left(\\frac{' + kn(r.s.pT, 1) + '}{0{,}5}\\right)^{' + kn(sl, 2) + '} = ' + kc(p.alfa, 3) + '\\ \\mathrm{m/kg}',
               fuente: 'Sin acondicionar, 5 × 10¹³ m/kg, el extremo bajo de MWH para los lodos de alumbre; la del polímero y la presión del ensayo son ilustrativas. El índice s = 0,35 es el de los hidróxidos de Wakeman y Tarleton.',
               libro: ['filtracion.html#exm-fil-lodo-alfa', 'Libro, ejemplo 18.2'] },
             { titulo: 'Las cámaras',
               texto: 'Cada cámara de 400 × 400 mm tiene tela en sus dos caras, y la torta crece desde las dos hasta encontrarse en el medio. Las cámaras están llenas cuando cada cara tiene W kilos de sólido por metro cuadrado.',
-              ec: 'A = n \\times 2 \\times 0{,}40^2 \\qquad W = \\rho_{seco}\\,\\frac{b}{2} \\qquad V_f = \\frac{W\\,A}{c}',
+              ec: 'A = n \\times 2 \\times 0{,}40^2 \\qquad W = \\rho_{\\text{seco}}\\,\\frac{b}{2} \\qquad V_f = \\frac{W\\,A}{c}',
               num: 'A = ' + r.s.nC + ' \\times 0{,}32 = ' + kn(p.A, 2) + '\\ \\mathrm{m^2} \\qquad W = ' + kn(T.seco, 1) + ' \\times ' + kn(p.b / 2, 4) + ' = ' + kn(F.W, 2) + '\\ \\mathrm{kg/m^2} \\\\ V_f = \\frac{' + kn(F.W, 2) + ' \\times ' + kn(p.A, 2) + '}{' + kn(T.c, 2) + '} = ' + kn(F.V, 2) + '\\ \\mathrm{m^3}',
               res: 'Cada ciclo deja ' + un(p.kgCiclo, 1, 'kg') + ' de sólido seco en ' + un(p.Vcam * r.s.nC * 1000, 0, 'L') + ' de torta.',
               libro: ['filtracion.html#exm-fil-prensa', 'Libro, ejemplo 18.3'] },
@@ -2451,17 +2452,17 @@ return FDrum;
               libro: ['filtracion.html#eq-fil-desde', 'Libro, ecuación 18.6'] },
             { titulo: 'El ciclo y el lodo de cada día',
               texto: 'Después del llenado, la prensa se abre, descarga la torta, se lava la tela y se cierra. El lodo de cada día sale del alumbre, de la turbiedad de la quebrada y del polímero, como lo cuenta el capítulo 17.',
-              ec: '\\text{ciclo} = t + t\' \\qquad c_s = 0{,}26\\,D_{Al} + c_{ss} + D_{pol}',
+              ec: '\\text{ciclo} = t + t\' \\qquad c_s = 0{,}26\\,D_{\\text{Al}} + c_{\\text{ss}} + D_{\\text{pol}}',
               num: '\\text{ciclo} = ' + kn(F.t, 2) + ' + ' + kn(r.s.tM, 2) + ' = ' + kn(p.ciclo, 2) + '\\ \\mathrm{h} \\\\ \\text{caben } ' + p.porDia + '\\ \\text{al día} \\\\ c_s = 0{,}26 \\times 30 + 1{,}3 \\times ' + kn(r.s.ntu, 0) + ' + 1 = ' + kn(cs, 1) + '\\ \\mathrm{g/m^3} \\\\ ' + kn(cs, 1) + ' \\times 25 \\times 24/1000 = ' + kn(p.kgD, 1) + '\\ \\mathrm{kg/d} \\\\ \\frac{' + kn(p.kgD, 1) + '}{' + kn(p.kgCiclo, 1) + '} = ' + kn(p.pide, 2) + '\\ \\text{ciclos al día}',
               fuente: 'El lodo del clarificador del capítulo 17: 30 mg/L de alumbre, 1,3 g/m³ de sólidos por NTU, 1 mg/L de polímero y 25 m³/h de agua. La hora para descargar es ilustrativa.',
               libro: ['sedimentacion-y-decantacion.html#eq-sed-lodo', 'Libro, ecuación 17.11'] },
             { titulo: 'El ciclo óptimo',
               texto: 'Si las cámaras pudieran tener cualquier espesor, la producción sería máxima con el tiempo de filtración del ciclo óptimo, que aquí va por metro cuadrado de tela. Con una hora de tiempo muerto pide cámaras delgadas y ciclos cortos, con una torta pegajosa que se despega mal; el caso toma 25 mm, que se descarga sola y deja el ciclo dentro de un turno.',
               ec: 't_f = t\' + B\\sqrt{\\frac{t\'}{K_p/2}}',
-              num: '\\frac{K_p}{2} = \\frac{\\mu\\,\\alpha\\,c}{2\\,\\Delta p} = ' + kc(o.B1, 3) + ' \\\\ B = \\frac{\\mu\\,R_m}{\\Delta p} = ' + kn(o.B2, 1) + ' \\\\ t_f = ' + kn(o.tp, 0) + ' + ' + kn(o.B2, 1) + '\\sqrt{\\frac{' + kn(o.tp, 0) + '}{' + kc(o.B1, 3) + '}} \\\\ = ' + kn(o.ts, 0) + '\\ \\mathrm{s} = ' + kn(o.tf, 2) + '\\ \\mathrm{h} \\\\ W = ' + kn(o.W, 2) + '\\ \\mathrm{kg/m^2} \\\\ b = 2\\,W/\\rho_{seco} = ' + kn(o.camara, 1) + '\\ \\mathrm{mm}',
+              num: '\\frac{K_p}{2} = \\frac{\\mu\\,\\alpha\\,c}{2\\,\\Delta p} = ' + kc(o.B1, 3) + ' \\\\ B = \\frac{\\mu\\,R_m}{\\Delta p} = ' + kn(o.B2, 1) + ' \\\\ t_f = ' + kn(o.tp, 0) + ' + ' + kn(o.B2, 1) + '\\sqrt{\\frac{' + kn(o.tp, 0) + '}{' + kc(o.B1, 3) + '}} \\\\ = ' + kn(o.ts, 0) + '\\ \\mathrm{s} = ' + kn(o.tf, 2) + '\\ \\mathrm{h} \\\\ W = ' + kn(o.W, 2) + '\\ \\mathrm{kg/m^2} \\\\ b = 2\\,W/\\rho_{\\text{seco}} = ' + kn(o.camara, 1) + '\\ \\mathrm{mm}',
               libro: ['filtracion.html#eq-fil-optimo', 'Libro, ecuación 18.7'] }
           ],
-          libro: [['filtracion.html#sec-fil-prensa', 'Sección 18.4, La prensa y su ciclo'], ['filtracion.html#exm-fil-lodo-alfa', 'Ejemplo 18.2, la resistencia del lodo'], ['filtracion.html#exm-fil-prensa', 'Ejemplo 18.3, la prensa del lodo'], ['filtracion.html#fig-fil-prensa-tiempo', 'Figura 18.4, las horas contra la presión'], ['filtracion.html#tbl-fil-hoja-datos', 'Tabla 18.3, la hoja de datos de la prensa']]
+          libro: [['filtracion.html#sec-fil-prensa', 'Sección 18.4, La prensa y su ciclo'], ['filtracion.html#exm-fil-lodo-alfa', 'Ejemplo 18.2, la resistencia del lodo'], ['filtracion.html#exm-fil-prensa', 'Ejemplo 18.3, la prensa del lodo'], ['filtracion.html#fig-fil-prensa-tiempo', 'Figura 18.5, las horas contra la presión'], ['filtracion.html#tbl-fil-hoja-datos', 'Tabla 18.3, la hoja de datos de la prensa']]
         };
       }
     };
@@ -2595,7 +2596,7 @@ return FDrum;
               libro: ['filtracion.html#eq-fil-c', 'Libro, ecuación 18.2'] },
             { titulo: 'La resistencia a ese vacío',
               texto: lo ? 'La resistencia del lodo con la ley de compresibilidad y la presión del ensayo de Buchner como referencia.' : 'La torta de carbonato tiene la compresibilidad de los ensayos de Ruth. McCabe da su constante para la presión en libras por pie cuadrado; pasada a pascales vale 7,1 × 10⁹.',
-              ec: lo ? '\\alpha = \\alpha_{ref}\\left(\\frac{\\Delta p}{\\Delta p_{ref}}\\right)^{s}' : '\\alpha = \\alpha_0\\,\\Delta p^{\\,s}',
+              ec: lo ? '\\alpha = \\alpha_{\\text{ref}}\\left(\\frac{\\Delta p}{\\Delta p_{\\text{ref}}}\\right)^{s}' : '\\alpha = \\alpha_0\\,\\Delta p^{\\,s}',
               num: lo ? '\\alpha = ' + kc(r.s.acond ? M.LODO.alfaCon : M.LODO.alfaSin, 1) + ' \\times \\left(\\frac{' + kn(ta.dp, 0) + '}{5\\times10^4}\\right)^{' + kn(r.s.sL, 2) + '} = ' + kc(ta.alfa, 3) + '\\ \\mathrm{m/kg}' : '\\alpha = ' + kc(K.alfa0, 3) + ' \\times ' + kn(ta.dp, 0) + '^{\\,0{,}26} = ' + kc(ta.alfa, 3) + '\\ \\mathrm{m/kg}',
               fuente: lo ? 'La resistencia del lodo del ejemplo 18.2, ilustrativa.' : 'El recuadro de la sección 18.3: quien use 1,95 × 10¹⁰ con la presión en pascales sobrestima α 2,7 veces.',
               libro: lo ? ['filtracion.html#eq-fil-alfa', 'Libro, ecuación 18.4'] : ['filtracion.html#sec-fil-compresible', 'Libro, sección 18.3'] },
@@ -2614,7 +2615,7 @@ return FDrum;
               libro: ['filtracion.html#exm-fil-tambor', 'Libro, ejemplo 18.4'] },
             { titulo: 'La torta de cada vuelta',
               texto: 'Cada vuelta deja en la tela la producción entre la velocidad. Su espesor sale de la masa de sólido seco que cabe en un metro cúbico de torta.',
-              ec: 'W = \\frac{\\dot m_c/A_T}{N} \\qquad L = \\frac{W}{\\rho_{seco}}',
+              ec: 'W = \\frac{\\dot m_c/A_T}{N} \\qquad L = \\frac{W}{\\rho_{\\text{seco}}}',
               num: 'W = \\frac{' + kc(ta.flux, 3) + '}{' + kc(ta.N, 3) + '} = ' + kn(ta.W, 3) + '\\ \\mathrm{kg/m^2} \\qquad L = \\frac{' + kn(ta.W, 3) + '}{' + kn(ta.seco, 0) + '} = ' + kn(ta.L * 1000, 2) + '\\ \\mathrm{mm}',
               fuente: lo ? 'La torta del lodo, ' + un(T.seco, 0, 'kg') + ' de sólido seco por metro cúbico (ejemplo 18.3).' : 'El libro no da la densidad de la torta seca del carbonato: el explorador la saca con la cuenta del ejemplo 18.3, con 50 % de humedad y el carbonato de 2704 kg/m³.',
               libro: ['filtracion.html#sec-fil-tambor', 'Libro, sección 18.5'] },
@@ -2631,7 +2632,7 @@ return FDrum;
               res: 'Para ' + cn + ', el ejemplo de McCabe usa 20 inHg, 67,7 kPa; el libro pone el lodo a 0,5 bar.',
               libro: ['filtracion.html#sec-fil-tambor', 'Libro, sección 18.5'] }
           ],
-          libro: [['filtracion.html#sec-fil-tambor', 'Sección 18.5, El filtro de tambor'], ['filtracion.html#exm-fil-tambor', 'Ejemplo 18.4, un tambor para el carbonato, y para el alumbre'], ['filtracion.html#eq-fil-tambor', 'Ecuación 18.8, la producción del tambor'], ['filtracion.html#eq-fil-vuelta', 'Ecuación 18.10, la velocidad para una torta'], ['filtracion.html#tbl-fil-seleccion', 'Tabla 18.4, cuándo un filtro continuo']]
+          libro: [['filtracion.html#sec-fil-tambor', 'Sección 18.5, El filtro de tambor'], ['filtracion.html#exm-fil-tambor', 'Ejemplo 18.4, un tambor para el carbonato, y para el alumbre'], ['filtracion.html#eq-fil-tambor', 'Ecuación 18.8, la producción del tambor'], ['filtracion.html#eq-fil-vuelta', 'Ecuación 18.10, la velocidad para una torta'], ['filtracion.html#sec-fil-eleccion', 'Sección 18.9, La elección del filtro'], ['filtracion.html#tbl-fil-seleccion', 'Tabla 18.4, cuándo un filtro continuo']]
         };
       }
     };

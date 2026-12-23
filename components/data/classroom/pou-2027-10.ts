@@ -118,7 +118,7 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
     week: 7, order: 7,
     title: 'Guía de lectura · Semana 7: agitación y escalado',
     summary:
-      'Qué leer de los capítulos 14 y 15 del libro: el tanque y sus bafles, los impulsores y cuál escoger, el número de potencia, el caudal que bombea un impulsor y los remolinos más pequeños, los sólidos en suspensión, el tamaño de las gotas y las reglas para escalar un tanque agitado. Con las preguntas de la semana. De ahí sale el Quiz 6, y es la base del Laboratorio 2.',
+      'Qué leer de los capítulos 14 y 15 del libro: el tanque y sus bafles, los impulsores y cuál escoger, el número de potencia y el motor, el caudal que bombea un impulsor y los remolinos más pequeños, los sólidos que se hunden y los que flotan, el tamaño de las gotas y las reglas para escalar un tanque agitado. Con las preguntas de la semana. De ahí sale el Quiz 6, y es la base del Laboratorio 2.',
     date: '2026-11-22', readingMinutes: 65,
     tags: ['guía de lectura', 'libro', 'agitación', 'impulsores', 'número de potencia', 'gotas', 'escalado'],
     href: GUIA + 'Guia_Semana_07.html',
@@ -193,7 +193,7 @@ const DESCRIPCIONES: Record<string, string> = {
   'refrigeracion':
     'Cómo un refrigerante que hierve a baja presión enfría el aceite de la winterización, con el enfriador empacado de propano del capítulo 26 del libro y sus figuras: el frío en una planta de alimentos y la planta de frío de la juguera, los cuatro equipos del ciclo de compresión de vapor, el efecto refrigerante, la potencia y el COP, el ciclo en el diagrama presión-entalpía, la carga del lote y el ciclo del enfriador, el COP contra las dos temperaturas y el ciclo real; después los refrigerantes, con su clase de seguridad, su límite de concentración en Bogotá, su PCG y las reglas de cada país, el condensador en Bogotá con el evaporativo E-401 en isométrico, y los refrigerantes secundarios: el agua cerca de 0 °C, el propilenglicol y la diferencia de cada equipo. Con dos animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
   'filtracion-y-winterizacion':
-    'Cómo se le quita al aceite frío el agua que trae, con la winterización del capítulo 18 del libro y sus figuras: la filtración de torta y la de profundidad, la ecuación de la filtración con la resistencia de la torta y la de la tela, la recta de Ruth y su ensayo, los ensayos de Ruth y el escalado, la torta compresible y el efecto de la presión, la resistencia de algunas tortas, y como contexto la prensa de cámaras en isométrico, su ciclo y el tambor rotatorio a vacío, con dos videos; después la torta de ayuda filtrante, su resistencia, la precapa, la alimentación al cuerpo y el polvo, y el aceite frío: cómo retiene un filtro de profundidad, los cartuchos, las bolsas y las placas, el agua del aceite, el reposo del lote y el área de placa. Con seis animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
+    'Cómo se le quita al aceite frío el agua que trae, con la winterización del capítulo 18 del libro y sus figuras: la filtración de torta y la de profundidad, la ecuación de la filtración con la resistencia de la torta y la de la tela, la recta de Ruth y su ensayo, los ensayos de Ruth y el escalado, la torta compresible y el efecto de la presión, la resistencia de algunas tortas, y como contexto la prensa de cámaras en isométrico, su ciclo y el tambor rotatorio a vacío, con dos videos; después la torta de ayuda filtrante, su resistencia, la precapa, la alimentación al cuerpo y el polvo, y el aceite frío: cómo retiene un filtro de profundidad, los cartuchos, las bolsas y las placas, el agua del aceite, el reposo del lote, el área de placa y la seguridad del filtro. Con seis animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
   'trabajo-en-equipo':
     'La sesión del quiz de práctica: qué distingue a un equipo que funciona, cuánto pesa el equipo en la nota, cómo la coevaluación convierte la nota del equipo en una nota individual para cada integrante, con un ejemplo que se mueve en vivo, y las ocho secciones del contrato que cada equipo firma en clase y sube a Bloque Neón.',
 };
@@ -730,7 +730,7 @@ export const pou202710Course: Course = {
             summary:
               'Qué leer del capítulo 18 del libro: la filtración con torta y la ley de Darcy, la resistencia de la torta y la del medio, los ensayos a presión constante, la compresibilidad, las ayudas filtrantes y la filtración de profundidad, con la winterización del aceite: el reposo, el agua que llega al filtro y el área de las placas. Con las preguntas de la semana. De ahí sale el Quiz 9, y es la base del filtro de la winterización en la Bitácora 3 y del Taller 4.',
             date: '2026-11-28',
-            readingMinutes: 70,
+            readingMinutes: 50,
             tags: ['guía de lectura', 'libro', 'filtración', 'ley de Darcy', 'torta', 'ayudas filtrantes', 'filtración de profundidad', 'winterización'],
             href: GUIA + 'Guia_Semana_10_Filtracion.html',
           }
@@ -817,9 +817,9 @@ export const pou202710Course: Course = {
       order: 9,
       title: 'Guía de lectura · Semana 9: condensación y decantación',
       summary:
-        'Qué leer de los capítulos 23 y 17 del libro: los gases incondensables y el venteo, las disposiciones de un condensador, el condensador del arrastre con su curva de condensación, su agua de torre y su condensado que baja por gravedad, y el florentino de la planta, con la regla del área, la pierna del agua, las gotas que no se juntan y el hidrolato. Con las preguntas de la semana. De ahí sale el Quiz 7, y es la base del condensador y el florentino de la Bitácora 3.',
+        'Qué leer de los capítulos 23 y 17 del libro: los gases incondensables y el venteo, las disposiciones de un condensador, el condensador del arrastre con su curva de condensación, su agua de torre y su condensado que baja por gravedad, y el florentino de la planta, con la regla del área, la pierna del agua, el venteo, las gotas que no se juntan y el hidrolato. Con las preguntas de la semana. De ahí sale el Quiz 7, y es la base del condensador y el florentino de la Bitácora 3.',
       date: '2026-11-23',
-      readingMinutes: 70,
+      readingMinutes: 60,
       tags: ['guía de lectura', 'libro', 'condensación', 'incondensables', 'venteo', 'florentino', 'hidrolato'],
       category: 'lectura',
       href: GUIA + 'Guia_Semana_09.html',
