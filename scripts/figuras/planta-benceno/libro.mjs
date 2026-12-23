@@ -57,12 +57,20 @@ const txt = (x, y, t, cls = 'lbl-s', anc = 'start') => `<text x="${r1(x)}" y="${
     return `<path class="rot-linea" d="M${bx} ${by}L${x} ${y}"/><circle class="rot-punto" cx="${bx}" cy="${by}" r="2.6"/>` +
       `<text class="rot-texto" x="${x + 5}" y="${r1(y + letra * 0.35)}" text-anchor="start" font-size="${letra}">${t}</text>`;
   }).join('');
+  // la flecha del norte, en la esquina libre de arriba a la derecha, con la inclinación que tiene el norte (−y) en el dibujo
+  const norte = (() => {
+    const [o, q] = [k.iso([0, 0, 0], D.P), k.iso([0, -10, 0], D.P)], L = Math.hypot(q[0] - o[0], q[1] - o[1]), ux = (q[0] - o[0]) / L, uy = (q[1] - o[1]) / L;
+    const [x, y] = [1056, 148], [a, b] = [x + ux * 52, y + uy * 52];
+    const aleta = g => { const c = Math.cos(g), s = Math.sin(g); return `${r1(a - 13 * (ux * c - uy * s))} ${r1(b - 13 * (ux * s + uy * c))}`; };
+    return `<path class="rot-linea" style="stroke-width:2.2px" d="M${x} ${y}L${r1(a)} ${r1(b)}M${aleta(0.45)}L${r1(a)} ${r1(b)}L${aleta(-0.45)}"/>` +
+      `<text class="rot-texto" x="${r1(a + ux * 14)}" y="${r1(b + uy * 14 + letra * 0.35)}" text-anchor="middle" font-size="${letra}">N</text>`;
+  })();
   const svg = readFileSync(join(AQUI, 'out/fig.svg'), 'utf8');
   if (!svg.includes('<g class="it" data-name="persona"')) throw new Error('Falta la persona en out/fig.svg: corra antes node build.mjs');
-  const etiqueta = 'Isométrico de la sección de reacción de la planta de benceno: el rack de tuberías en el centro; al norte, el horno H-101, el precalentador E-101 y el reactor R-101 con su plataforma y su escalera; al sur, el enfriador E-102, el separador V-102 con su válvula de seguridad y los compresores C-101 A/B. Las líneas de proceso van de un equipo al otro por el rack. Junto a los compresores, una persona de 1,75 m de pie en el piso da la escala.';
+  const etiqueta = 'Isométrico de la sección de reacción de la planta de benceno: el rack de tuberías en el centro; al norte, el horno H-101, el precalentador E-101 y el reactor R-101 con su plataforma y su escalera; al sur, el enfriador E-102, el separador V-102 con su válvula de seguridad y los compresores C-101 A/B. Las líneas de proceso van de un equipo al otro por el rack. Junto a los compresores, una persona de 1,75 m de pie en el piso da la escala. El norte queda arriba a la izquierda.';
   const cuerpo = aplicarPaleta(svg
     .replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/\s(id|viewBox|aria-label|role|width|height)="[^"]*"/g, '')} viewBox="0 80 1096 680" role="img" aria-label="${etiqueta}">`)
-    .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos}</g></svg>`), 'los-diagramas-de-ingenieria/_planta-iso');
+    .replace(/<\/svg>\s*$/, `<g class="rotulos">${trazos}${norte}</g></svg>`), 'los-diagramas-de-ingenieria/_planta-iso');
   escribir('_planta-iso.qmd', '<div class="iso iso-libro" data-theme="light">' + cuerpo + '</div>');
 }
 
@@ -176,15 +184,16 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   const pts = ROUTES.p09.pts;
   const tramos = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2]]);
   const largo = d => Math.hypot(...d);
-  // Ejes del papel: el norte (−y del modelo) sube a la derecha a 30°, el este baja a la derecha a 30°, arriba es arriba.
+  // Ejes del papel, los mismos del isométrico de la planta: el norte (−y del modelo) sube a la izquierda a 30°, el este
+  // sube a la derecha a 30°, arriba es arriba.
   const c30 = Math.cos(Math.PI / 6), s30 = 0.5;
-  const dir = ([dx, dy, dz]) => { const e = Math.sign(dx), n = Math.sign(-dy), u = Math.sign(dz); return [e * c30 + n * c30, e * s30 - n * s30 - u]; };
+  const dir = ([dx, dy, dz]) => { const e = Math.sign(dx), n = Math.sign(-dy), u = Math.sign(dz); return [e * c30 - n * c30, -e * s30 - n * s30 - u]; };
   // longitud en el papel: no a escala, pero crece con la real
   const papel = L => 90 + 60 * Math.sqrt(L / 10);
   const V = [[0, 0]];
   tramos.forEach(d => { const [ux, uy] = dir(d), L = papel(largo(d)), q = V.at(-1); V.push([q[0] + ux * L, q[1] + uy * L]); });
   const bx = [Math.min(...V.map(p => p[0])), Math.max(...V.map(p => p[0]))], by = [Math.min(...V.map(p => p[1])), Math.max(...V.map(p => p[1]))];
-  const ox = 390 - (bx[0] + bx[1]) / 2, oy = 300 - (by[0] + by[1]) / 2;
+  const ox = 370 - (bx[0] + bx[1]) / 2, oy = 280 - (by[0] + by[1]) / 2;
   V.forEach(p => { p[0] = r1(p[0] + ox); p[1] = r1(p[1] + oy); });
   const out = [];
   out.push(`<path d="M ${V.map(p => p.join(' ')).join(' L ')}" class="proc" style="stroke-width:3.4"/>`);
@@ -192,10 +201,11 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
     return `<path d="M ${r1(p[0] - nx)} ${r1(p[1] - ny)} L ${r1(p[0] + nx)} ${r1(p[1] + ny)} M ${r1(p[0] + ax - nx)} ${r1(p[1] + ay - ny)} L ${r1(p[0] + ax + nx)} ${r1(p[1] + ay + ny)}" class="k"/>`; };
   out.push(brida(V[0], V[1]), brida(V.at(-1), V.at(-2)));
   V.slice(1, -1).forEach(p => out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" class="fi"/>`));
-  // cotas por fuera del trazado: a la izquierda de cada tramo según su sentido (abajo, derecha, arriba e izquierda)
+  // cotas por fuera del trazado: a la izquierda de cada tramo según su sentido; la del primero va debajo, para no
+  // cruzar la del tramo que sube
   tramos.forEach((d, i) => {
     const p = V[i], q = V[i + 1], ux = q[0] - p[0], uy = q[1] - p[1], L = Math.hypot(ux, uy);
-    const nx = -uy / L, ny = ux / L;
+    const lado = i ? 1 : -1, nx = lado * uy / L, ny = -lado * ux / L;
     const o = 34, a = [p[0] + nx * o, p[1] + ny * o], b = [q[0] + nx * o, q[1] + ny * o];
     out.push(`<path d="M ${r1(p[0] + nx * 8)} ${r1(p[1] + ny * 8)} L ${r1(a[0] + nx * 6)} ${r1(a[1] + ny * 6)} M ${r1(q[0] + nx * 8)} ${r1(q[1] + ny * 8)} L ${r1(b[0] + nx * 6)} ${r1(b[1] + ny * 6)} M ${r1(a[0])} ${r1(a[1])} L ${r1(b[0])} ${r1(b[1])}" class="dim"/>`);
     // en un tramo vertical la cifra se alinea por el borde que mira a su cota, a 8 px de la línea
@@ -206,21 +216,21 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   });
   // rótulos de los extremos, número de línea, elevaciones y flecha de flujo
   const elev = z => `EL. +${(z / 10).toFixed(3).replace('.', ',')}`;
-  out.push(txt(V[0][0] + 14, V[0][1] - 30, 'Salida de R-101', 'lbl-s', 'start') + txt(V[0][0] + 14, V[0][1] - 13, elev(pts[0][2]), 'lbl-ms', 'start'));
-  out.push(txt(V.at(-1)[0] + 16, V.at(-1)[1] + 6, 'Entrada a la coraza de E-102', 'lbl-s', 'start') + txt(V.at(-1)[0] + 16, V.at(-1)[1] + 24, elev(pts.at(-1)[2]), 'lbl-ms', 'start'));
-  out.push(txt(V[2][0] + 12, V[2][1] - 10, elev(pts[2][2]), 'lbl-ms', 'start'));
+  out.push(txt(V[0][0] - 16, V[0][1] + 2, 'Salida de R-101', 'lbl-s', 'end') + txt(V[0][0] - 16, V[0][1] + 20, elev(pts[0][2]), 'lbl-ms', 'end'));
+  out.push(txt(V.at(-1)[0], V.at(-1)[1] + 26, 'Entrada a la coraza de E-102', 'lbl-s', 'middle') + txt(V.at(-1)[0], V.at(-1)[1] + 44, elev(pts.at(-1)[2]), 'lbl-ms', 'middle'));
+  out.push(txt(V[2][0] - 12, V[2][1] - 10, elev(pts[2][2]), 'lbl-ms', 'end'));
   // el número de línea va a lo largo del tramo largo, por dentro
-  const a2 = Math.atan2(V[2][1] - V[3][1], V[2][0] - V[3][0]) * 180 / Math.PI, t2 = 0.7;
-  const m2 = [V[2][0] + (V[3][0] - V[2][0]) * t2 + s30 * 16, V[2][1] + (V[3][1] - V[2][1]) * t2 + c30 * 16];
-  out.push(`<text x="${r1(m2[0])}" y="${r1(m2[1])}" class="lbl" text-anchor="middle" dominant-baseline="hanging" transform="rotate(${r1(a2)} ${r1(m2[0])} ${r1(m2[1])})">8″-P-109-A1</text>`);
+  const a2 = Math.atan2(V[3][1] - V[2][1], V[3][0] - V[2][0]) * 180 / Math.PI, t2 = 0.6;
+  const m2 = [V[2][0] + (V[3][0] - V[2][0]) * t2 - s30 * 16, V[2][1] + (V[3][1] - V[2][1]) * t2 + c30 * 16];
+  out.push(`<text x="${r1(m2[0])}" y="${r1(m2[1])}" class="lbl" text-anchor="middle" dominant-baseline="hanging" transform="rotate(${r1(a2)} ${r1(m2[0])} ${r1(m2[1])})">8″-P-109-B1</text>`);
   const fd = dir(tramos[2]), fa = [V[2][0] + (V[3][0] - V[2][0]) * 0.22, V[2][1] + (V[3][1] - V[2][1]) * 0.22];
   out.push(`<path d="M ${r1(fa[0])} ${r1(fa[1])} l ${r1(fd[0] * 22)} ${r1(fd[1] * 22)}" class="proc" style="stroke-width:3.4" marker-end="url(#dg-fl)"/>`);
   // norte y ejes
-  const nx0 = 70, ny0 = 500;
-  out.push(`<path d="M ${nx0} ${ny0} l ${r1(c30 * 46)} ${r1(-s30 * 46)}" class="k" marker-end="url(#dg-fl)"/>` + txt(nx0 + c30 * 46 + 6, ny0 - s30 * 46 - 4, 'N', 'lbl-b', 'start'));
-  out.push(`<path d="M ${nx0} ${ny0} l ${r1(c30 * 34)} ${r1(s30 * 34)}" class="kt" marker-end="url(#dg-fl)"/>` + txt(nx0 + c30 * 34 + 6, ny0 + s30 * 34 + 10, 'E', 'lbl-s', 'start'));
+  const nx0 = 676, ny0 = 116;
+  out.push(`<path d="M ${nx0} ${ny0} l ${r1(-c30 * 46)} ${r1(-s30 * 46)}" class="k" marker-end="url(#dg-fl)"/>` + txt(nx0 - c30 * 46 - 6, ny0 - s30 * 46 - 2, 'N', 'lbl-b', 'end'));
+  out.push(`<path d="M ${nx0} ${ny0} l ${r1(c30 * 34)} ${r1(-s30 * 34)}" class="kt" marker-end="url(#dg-fl)"/>` + txt(nx0 + c30 * 34 + 6, ny0 - s30 * 34 + 2, 'E', 'lbl-s', 'start'));
   out.push(`<path d="M ${nx0} ${ny0} v -40" class="kt" marker-end="url(#dg-fl)"/>` + txt(nx0, ny0 - 46, 'Arriba', 'lbl-s', 'middle'));
   out.push(txt(30, 30, 'Isométrico de tubería · línea 9', 'lbl', 'start') + txt(30, 48, 'Cotas en mm · no a escala', 'lbl-ms muted', 'start'));
   const defs = '<defs><marker id="dg-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fi"/></marker></defs>';
-  escribir('_iso-tuberia.qmd', `<div class="dg-marco dg-iso-marco"><svg class="dg dg-iso" viewBox="0 0 760 560" role="img" aria-label="Isométrico de tubería de la línea 9, de la salida del reactor R-101 a la entrada de la coraza de E-102: sale hacia el este, sube, corre hacia el sur por encima del rack y baja, con sus cotas en milímetros, sus elevaciones y la flecha del norte.">${defs}${out.join('')}</svg></div>`);
+  escribir('_iso-tuberia.qmd', `<div class="dg-marco dg-iso-marco"><svg class="dg dg-iso" viewBox="0 0 760 540" role="img" aria-label="Isométrico de tubería de la línea 9, de la salida del reactor R-101 a la entrada de la coraza de E-102: sale hacia el este, sube, corre hacia el sur por encima del rack y baja, con sus cotas en milímetros, sus elevaciones y la flecha del norte, que apunta arriba a la izquierda.">${defs}${out.join('')}</svg></div>`);
 }

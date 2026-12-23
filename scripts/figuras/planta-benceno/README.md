@@ -11,10 +11,10 @@ Del mismo modelo salen cuatro vistas, para que el lector compare cómo se dibuja
 
 | Parcial del libro | Vista |
 |---|---|
-| `_planta-iso.qmd` | El isométrico del skill, con el nombre de cada equipo. |
+| `_planta-iso.qmd` | El isométrico del skill, con el nombre de cada equipo y la flecha del norte. |
 | `_planta-planta.qmd` | La vista en planta (*plot plan*): pórticos, rack, coordenadas de cada equipo, cotas y norte. |
 | `_planta-elevacion.qmd` | La elevación mirando al norte, con las elevaciones principales. |
-| `_iso-tuberia.qmd` | El isométrico de tubería de una línea de proceso, no a escala, con cotas en mm. |
+| `_iso-tuberia.qmd` | El isométrico de tubería de una línea de proceso, no a escala, con cotas en mm y el norte arriba a la izquierda, como el de la planta. |
 
 La disposición, las distancias y las medidas de cada equipo, con su fuente, están en el repositorio del libro, en
 `notas/figuras-isometricas.md`.

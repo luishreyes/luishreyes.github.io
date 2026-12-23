@@ -13,10 +13,28 @@
     o = o || {};
     return s('rect', { x: x, y: y, width: w, height: h, rx: o.rx == null ? 3 : o.rx, fill: o.fill || K.blanco, stroke: o.borde || K.tinta, 'stroke-width': o.ancho || 1.4, 'stroke-dasharray': o.guion || 'none' }, padre);
   }
+  // El recorrido de una línea, con un hueco en cada punto de «cortes»: donde dos líneas se cruzan sin conectarse se
+  // corta la más delgada y, si son iguales, la vertical.
+  var HUECO = 7;
+  function recorrido(pts, cortes) {
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      (cortes || []).map(function (c) { return tEn(a, b, c); }).filter(function (t) { return t != null; }).sort(function (x, y) { return x - y; }).forEach(function (t) {
+        [['L', t - HUECO], ['M', t + HUECO]].forEach(function (q) { d += q[0] + L(a[0], b[0], q[1] / len) + ' ' + L(a[1], b[1], q[1] / len); });
+      });
+      d += 'L' + b[0] + ' ' + b[1];
+    }
+    return d;
+  }
+  // La distancia desde a hasta el punto c, si c cae dentro del tramo de a a b.
+  function tEn(a, b, c) {
+    var len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, x = c[0] - a[0], y = c[1] - a[1], t = x * ux + y * uy;
+    return t > 0 && t < len && Math.abs(x * uy - y * ux) < 0.8 ? t : null;
+  }
   function camino(padre, pts, o) {
     o = o || {};
-    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join('');
-    return s('path', { d: d, fill: 'none', stroke: o.color || K.tinta, 'stroke-width': o.ancho || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': o.guion || 'none' }, padre);
+    return s('path', { d: recorrido(pts, o.cortes), fill: 'none', stroke: o.color || K.tinta, 'stroke-width': o.ancho || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': o.guion || 'none' }, padre);
   }
   // Una línea de proceso con su flecha al final.
   function tubo(padre, pts, o) {
@@ -56,14 +74,15 @@
     return g;
   }
   // Una señal: eléctrica (discontinua), neumática (con pares de rayas) o sin definir (con rayas sencillas, la del PFD).
-  function senal(padre, pts, tipo) {
+  function senal(padre, pts, tipo, cortes) {
     var g = s('g', {}, padre);
-    camino(g, pts, { color: K.tinta, ancho: 1.3, guion: tipo === 'electrica' ? '6 4' : 'none' });
+    camino(g, pts, { color: K.tinta, ancho: 1.3, guion: tipo === 'electrica' ? '6 4' : 'none', cortes: cortes });
     if (tipo !== 'electrica') {
       for (var i = 0; i < pts.length - 1; i++) {
         var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         var ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
         for (var d = 16; d < len - 8; d += 26) {
+          if ((cortes || []).some(function (c) { var t = tEn(a, b, c); return t != null && Math.abs(t - d) < HUECO + 5; })) continue;
           (tipo === 'neumatica' ? [0, 5.6] : [0]).forEach(function (k) {
             var cx = a[0] + ux * (d + k), cy = a[1] + uy * (d + k);
             s('line', { x1: cx - 4.5, y1: cy + 4.5, x2: cx + 4.5, y2: cy - 4.5, stroke: K.tinta, 'stroke-width': 1.2 }, g);
@@ -200,16 +219,16 @@
       S.v2 = recipiente(p, 256, 170, 36, 120, { nivel: 0.35 });
       D.t(p, 250, 308, 'V-102', { tam: 11.5, peso: 650, ancla: 'end' });
       r('rec', tubo(p, [[274, 170], [274, 130], [378, 130]]));
-      rombo(p, 274, 150, '11');
-      D.t(p, 378, 150, 'a C-101', { tam: 11.5, ancla: 'end', color: K.tinta2 });
+      rombo(p, 350, 130, '11');
+      D.t(p, 378, 160, 'a C-101', { tam: 11.5, ancla: 'end', color: K.tinta2 });
       s('circle', { cx: 316, cy: 130, r: 3.5, fill: K.tinta }, p);
       r('pur', tubo(p, [[316, 130], [316, 84], [378, 84]]));
       rombo(p, 316, 108, '12');
       S.pv2 = valvula(p, 358, 84);
       D.t(p, 378, 106, 'purga', { tam: 11.5, ancla: 'end', color: K.tinta2 });
-      S.pc = globo(p, 330, 54, 'PC', '105', 'campo');
-      senal(p, [[347, 58], [349, 60]], 'indefinida');
-      senal(p, [[338, 69], [338, 130]], 'indefinida');
+      S.pc = globo(p, 308, 50, 'PC', '105', 'campo');
+      senal(p, [[325, 50], [358, 50], [358, 57]], 'indefinida');
+      camino(p, [[295, 61], [295, 130]], { ancho: 1.2 });
       r('liq', tubo(p, [[274, 290], [274, 360], [378, 360]]));
       rombo(p, 274, 326, '13');
       S.lv2 = valvula(p, 340, 360);
@@ -231,20 +250,20 @@
       D.t(q, 406, 150, 'PSV-116', { tam: 11, peso: 650 });
       // el gas, a los compresores, y la purga, a gas combustible
       r('rec', tubo(q, [[492, 172], [492, 130], [632, 130]]));
-      D.t(q, 630, 124, 'a C-101', { tam: 11.5, ancla: 'end', color: K.tinta2 });
+      D.t(q, 584, 124, 'a C-101', { tam: 11.5, ancla: 'end', color: K.tinta2 });
       s('circle', { cx: 522, cy: 130, r: 3.5, fill: K.tinta }, q);
       r('pur', tubo(q, [[522, 130], [522, 84], [632, 84]]));
-      S.pv3 = valvula(q, 570, 84);
-      D.t(q, 630, 76, 'gas comb.', { tam: 11.5, ancla: 'end', color: K.tinta2 });
-      D.t(q, 580, 104, 'PV-105', { tam: 11, peso: 650 });
+      S.pv3 = valvula(q, 552, 84);
+      D.t(q, 632, 76, 'a FG', { tam: 11.5, ancla: 'end', color: K.tinta2 });
+      D.t(q, 530, 104, 'PV-105', { tam: 11, peso: 650 });
       // el lazo de presión
       S.pt = globo(q, 538, 182, 'PT', '105', 'campo');
       camino(q, [[504, 186], [521, 184]], { ancho: 1.2 });
       S.pic = globo(q, 594, 182, 'PIC', '105', 'compartido');
       senal(q, [[555, 182], [577, 182]], 'electrica');
-      S.py = globo(q, 556, 106, 'PY', '105', 'campo');
-      senal(q, [[584, 166], [566, 122]], 'electrica');
-      senal(q, [[556, 89], [556, 61], [561, 61]], 'neumatica');
+      S.py = globo(q, 594, 50, 'PY', '105', 'campo');
+      senal(q, [[594, 165], [594, 67]], 'electrica', [[594, 130], [594, 84]]);
+      senal(q, [[577, 50], [552, 50], [552, 57]], 'neumatica');
       // el lazo de nivel
       S.lt = globo(q, 538, 262, 'LT', '106', 'campo');
       camino(q, [[504, 262], [521, 262]], { ancho: 1.2 });
@@ -259,7 +278,7 @@
       D.t(q, 630, 364, 'a V-103', { tam: 11.5, ancla: 'end', color: K.tinta2 });
       // el interruptor de nivel muy alto
       S.ls = globo(q, 432, 200, 'LSHH', '115', 'campo');
-      senal(q, [[449, 200], [466, 200]], 'electrica');
+      camino(q, [[449, 200], [466, 200]], { ancho: 1.2 });
       D.t(q, 402, 414, '+ LAH, LAL, LG-114, TI-113, I-115,', { tam: 11, color: K.tinta2 });
       D.t(q, 402, 428, 'bloqueos, bypass y drenaje', { tam: 11, color: K.tinta2 });
       // las flechas entre paneles
@@ -296,8 +315,8 @@
 
   /* Los tres bloques se abren en los quince equipos del PFD. */
   ZB.animacion('bfd-pfd', {
-    vista: [0, 0, 640, 316],
-    alt: 'Los tres bloques del diagrama de bloques, Reacción, Separación y Destilación, y debajo de cada uno los equipos en que se abre en el PFD: cinco, cuatro y seis, quince en total.',
+    vista: [0, 0, 640, 332],
+    alt: 'Los tres bloques del diagrama de bloques, Reacción, Separación y Destilación, con el reciclo del gas por arriba y el del tolueno por debajo, y debajo de cada uno los equipos en que se abre en el PFD: cinco, cuatro y seis, quince en total.',
     montar: function (svg) {
       var S = {};
       var cols = [
@@ -313,24 +332,24 @@
       });
       D.flecha(S.bloques, 4, 50, 28, 50, { punta: 8 });
       D.flecha(S.bloques, 612, 50, 636, 50, { punta: 8 });
-      // los reciclos, por arriba
+      // los reciclos, el del gas por arriba y el del tolueno por debajo, como en el diagrama de bloques
       camino(S.bloques, [[320, 24], [320, 12], [108, 12], [108, 18]], { ancho: 1.6 });
       D.flecha(S.bloques, 108, 14, 108, 24, { punta: 7, ancho: 1.6 });
-      camino(S.bloques, [[540, 24], [540, 6], [80, 6], [80, 18]], { ancho: 1.6 });
-      D.flecha(S.bloques, 80, 14, 80, 24, { punta: 7, ancho: 1.6 });
+      camino(S.bloques, [[556, 76], [556, 92], [84, 92], [84, 82]], { ancho: 1.6 });
+      D.flecha(S.bloques, 84, 88, 84, 77, { punta: 7, ancho: 1.6 });
       S.cols = cols.map(function (c) {
         var g = grupo(svg);
-        s('path', { d: 'M' + (c.x + 94) + ' 76V92M' + (c.x + 4) + ' 92H' + (c.x + 196), fill: 'none', stroke: K.oliva, 'stroke-width': 1.6 }, g);
+        s('path', { d: 'M' + (c.x + 94) + ' 76V85M' + (c.x + 94) + ' 99V108M' + (c.x + 4) + ' 108H' + (c.x + 196), fill: 'none', stroke: K.oliva, 'stroke-width': 1.6 }, g);
         g.filas = c.eq.map(function (e, k) {
-          var f = grupo(g), y = 102 + k * 30;
+          var f = grupo(g), y = 118 + k * 30;
           ficha(f, c.x + 4, y, e[0], { tam: 12.5, w: 62, h: 24, fill: K.blanco });
           D.t(f, c.x + 74, y + 17, e[1], { tam: 12, color: K.tinta2 });
           return f;
         });
-        D.t(g, c.x + 94, 293, c.eq.length + ' equipos', { tam: 12.5, peso: 700, ancla: 'middle', color: K.olivaOsc });
+        D.t(g, c.x + 94, 309, c.eq.length + ' equipos', { tam: 12.5, peso: 700, ancla: 'middle', color: K.olivaOsc });
         return g;
       });
-      S.total = D.t(svg, 320, 312, '5 + 4 + 6 = 15 equipos con su código', { tam: 13, peso: 750, ancla: 'middle', color: K.tinta });
+      S.total = D.t(svg, 320, 328, '5 + 4 + 6 = 15 equipos con su código', { tam: 13, peso: 750, ancla: 'middle', color: K.tinta });
       S.total.setAttribute('opacity', 0);
       return S;
     },
@@ -474,7 +493,7 @@
   });
 
   /* Los lotes que se traslapan: el diagrama de Gantt del principio activo farmacéutico. */
-  var PASOS_LOTE = [['R-301', 'reactor', 3.5], ['Sc-301', 'tamiz', 0.5], ['T-301', 'destilador', 3.5], ['CR-301', 'cristalizador', 2], ['TD-301', 'secador', 4], ['PK-301', 'empaque', 1]];
+  var PASOS_LOTE = [['R-301', 'reactor', 3.5], ['SC-301', 'tamiz', 0.5], ['T-301', 'destilador', 3.5], ['CR-301', 'cristalizador', 2], ['TD-301', 'secador', 4], ['PK-301', 'empaque', 1]];
   var T_LOTE = PASOS_LOTE.reduce(function (a, p) { return a + p[2]; }, 0), T_MAX = Math.max.apply(null, PASOS_LOTE.map(function (p) { return p[2]; }));
   ZB.animacion('gantt', {
     vista: [0, 0, 640, 316],
@@ -605,30 +624,30 @@
       D.t(svg, 484, 126, 'PV-105', { tam: 11.5, peso: 650, ancla: 'end' });
       // el PFD
       S.pfd = grupo(svg);
-      senal(S.pfd, [[140, 104], [300, 104], [300, 183]], 'indefinida');
+      camino(S.pfd, [[140, 104], [300, 104], [300, 183]], { ancho: 1.2, cortes: [[250, 104], [300, 140]] });
       globo(S.pfd, 300, 200, 'PC', '105', 'campo');
-      senal(S.pfd, [[317, 200], [500, 200], [500, 129]], 'indefinida');
+      senal(S.pfd, [[317, 200], [560, 200], [560, 114], [510, 114]], 'indefinida', [[560, 140]]);
       D.t(S.pfd, 330, 236, 'en el PFD: un solo globo', { tam: 12.5, peso: 650, color: K.olivaOsc });
       // el P&ID
       S.pt = grupo(svg);
       camino(S.pt, [[140, 100], [158, 100]], { ancho: 1.2 });
       globo(S.pt, 175, 100, 'PT', '105', 'campo');
-      senal(S.pt, [[175, 117], [175, 200], [283, 200]], 'electrica');
+      senal(S.pt, [[192, 100], [225, 100], [225, 200], [283, 200]], 'electrica');
       S.pic = grupo(svg);
       globo(S.pic, 300, 200, 'PIC', '105', 'compartido');
       S.py = grupo(svg);
       senal(S.py, [[317, 200], [413, 200]], 'electrica');
       globo(S.py, 430, 200, 'PY', '105', 'campo');
-      senal(S.py, [[447, 200], [560, 200], [560, 114], [510, 114]], 'neumatica');
+      senal(S.py, [[447, 200], [560, 200], [560, 114], [510, 114]], 'neumatica', [[560, 140]]);
       // el control actúa
       S.accion = grupo(svg);
       D.flecha(S.accion, 476, 174, 476, 152, { color: K.oliva, ancho: 2.4, punta: 8 });
       D.t(S.accion, 468, 172, 'abre', { tam: 12.5, peso: 700, ancla: 'end', color: K.olivaOsc, halo: true });
       // lo que no es control
       S.ls = grupo(svg);
-      camino(S.ls, [[140, 232], [158, 232]], { ancho: 1.2 });
-      globo(S.ls, 175, 232, 'LSHH', '115', 'campo');
-      senal(S.ls, [[192, 236], [248, 248]], 'electrica');
+      camino(S.ls, [[140, 150], [158, 150]], { ancho: 1.2 });
+      globo(S.ls, 175, 150, 'LSHH', '115', 'campo');
+      senal(S.ls, [[175, 167], [175, 252], [248, 252]], 'electrica');
       enclavamiento(S.ls, 266, 252, '115');
       D.t(S.ls, 292, 257, 'detiene C-101 A/B', { tam: 12.5, peso: 700, color: K.alerta, halo: true });
       return S;

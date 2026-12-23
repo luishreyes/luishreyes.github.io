@@ -141,16 +141,20 @@
     var detNum = 'línea ' + num + ' del área ' + area + '00', notas = [];
     var frase = 'Una línea ' + (nombre ? 'de ' + nombre : 'de servicio ' + svc) + ' de ' + d + (d === '1' ? ' pulgada' : ' pulgadas') + ', la ' + num + ', de clase ' + cl + '.';
     if (svc === 'P') {
-      detNum += '; lleva la corriente ' + corr;
+      // en el área 100, una línea que no lleva ninguna corriente del PFD toma un número que ninguna use
       var dePfd = area === '1' && D.pfd.corrientes[corr];
-      frase += ' Lleva la corriente ' + corr + (dePfd ? ' del PFD, ' + dePfd.charAt(0).toLowerCase() + dePfd.slice(1) : ' de su área') + '.';
+      if (area === '1' && !dePfd) notas.push('El PFD no tiene una corriente ' + corr + ': la línea no lleva ninguna, y su número es solo el suyo.');
+      else {
+        detNum += '; lleva la corriente ' + corr;
+        frase += ' Lleva la corriente ' + corr + (dePfd ? ' del PFD, ' + dePfd.charAt(0).toLowerCase() + dePfd.slice(1) : ' de su área') + '.';
+      }
     } else if (svc === 'FL') {
       notas.push('Una descarga a la tea no es una corriente del PFD, que no dibuja las válvulas de alivio: su número es solo el de la línea.');
     } else {
       notas.push('El capítulo usa P, proceso, y FL, tea. Las demás letras de servicio las define la leyenda de los planos de cada empresa.');
     }
     piezas.push({ rot: 'Número', val: num, det: detNum });
-    piezas.push({ rot: 'Clase', val: cl, det: cl === 'A1' ? 'en este libro, acero al carbono para la presión de la sección de reacción' : 'la define la especificación de tubería de la empresa' });
+    piezas.push({ rot: 'Clase', val: cl, det: cl === 'A1' ? 'en este libro, acero al carbono para la presión de la sección de reacción' : cl === 'B1' ? 'en este libro, acero aleado para alta temperatura' : 'la define la especificación de tubería de la empresa' });
     return { tipo: 'Línea de tubería', piezas: piezas, frase: frase, notas: notas };
   }
 
