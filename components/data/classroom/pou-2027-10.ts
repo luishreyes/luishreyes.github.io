@@ -817,9 +817,9 @@ export const pou202710Course: Course = {
       order: 9,
       title: 'Guía de lectura · Semana 9: condensación y decantación',
       summary:
-        'Qué leer de los capítulos 23 y 17 del libro: los gases incondensables y el venteo, las disposiciones de un condensador, el condensador del arrastre con su curva de condensación, su agua de torre y su condensado que baja por gravedad, y el florentino de la planta, con la regla del área, la pierna del agua, el venteo, las gotas que no se juntan y el hidrolato. Con las preguntas de la semana. De ahí sale el Quiz 7, y es la base del condensador y el florentino de la Bitácora 3.',
+        'Qué leer de los capítulos 23 y 17 del libro: los gases incondensables y el venteo, por dónde va el vapor en un condensador, el condensador del arrastre con su curva de condensación, sus zonas, su agua de enfriamiento y su condensado que baja por gravedad, y el florentino de la planta, con la regla del área, la pierna del agua, el venteo, las gotas que no se juntan y el hidrolato. Con las preguntas de la semana. De ahí sale el Quiz 7, y es la base del condensador y el florentino de la Bitácora 3.',
       date: '2026-11-23',
-      readingMinutes: 60,
+      readingMinutes: 55,
       tags: ['guía de lectura', 'libro', 'condensación', 'incondensables', 'venteo', 'florentino', 'hidrolato'],
       category: 'lectura',
       href: GUIA + 'Guia_Semana_09.html',

@@ -909,8 +909,8 @@ function diagnoseEq(R, add, geomOn, closes) {
       if (g.H > 4) add('c', 'La placa mide unos ' + fmtN(g.H, 1) + ' m con sus puertos: McCabe pone el máximo de una placa estándar en unos 4 m. Use placas más cortas con secciones en serie (como en el ejemplo 15.5).');
     }
     var Tmax = Math.max(R.Thi, b.Tco);
-    if (Tmax > 260) add('c', 'A ' + fmtN(Tmax, 0) + ' °C no aguantan ni las juntas especiales, que llegan a unos 260 °C (capítulo 22). Use tubos y coraza.');
-    else if (Tmax > 150) add('w', 'A ' + fmtN(Tmax, 0) + ' °C las juntas de caucho no aguantan: llegan a unos 150 °C, y por encima hacen falta juntas especiales (capítulo 22).');
+    if (Tmax > 260) add('c', 'A ' + fmtN(Tmax, 0) + ' °C no aguantan ni las juntas especiales, que llegan a unos 260 °C. Use tubos y coraza.');
+    else if (Tmax > 150) add('w', 'A ' + fmtN(Tmax, 0) + ' °C las juntas de caucho no aguantan: llegan a unos 150 °C (capítulo 22), y por encima hacen falta juntas especiales.');
     if (R.steam && s.pSteam - 1.013 > 15) add('w', 'Vapor a ' + fmtN(s.pSteam, 1) + ' bar en placas: sobre los 15 barg de un intercambiador de placas, que llega a 25 barg solo en casos especiales (capítulo 22).');
     var muMax = Math.max(t.P ? t.P.mu : 0, sh.P ? sh.P.mu : 0);
     if (muMax > 5) add('w', 'Un fluido de ' + fmtN(muMax, 1) + ' Pa·s: el capítulo 22 deja las placas para líquidos por debajo de unos 5 Pa·s; para lo muy viscoso, una superficie raspada.');
@@ -1552,12 +1552,12 @@ var CDM = (function () {
     { id: 'e201-6', eq: 'cd', name: 'E-201 de 6 ft, el largo justo', src: 'Capítulo 23 · el largo estándar más cercano', s: { eq: 'cd', cdLft: 6 },
       desc: 'Los mismos tubos con el largo estándar más corto que cabe sobre los 1,81 m que pide el diseño: 6 ft, 1,83 m. El condensado sale de E-201 casi a los 32 °C del libro y el agua vuelve a 32 °C, y E-202 lo lleva al florentino cerca de 20 °C.',
       note: 'El libro instala 8 ft. Compare las dos tarjetas en la pestaña 3: el área de más no cambia la zona de condensación, solo alarga la de subenfriamiento.' },
-    { id: 'e201-20', eq: 'cd', name: 'El vapor a 20 m/s', src: 'Capítulo 23 · 261 tubos de 1,19 m', s: { eq: 'cd', cdNt: 261, cdLft: 4 },
+    { id: 'e201-20', eq: 'cd', name: 'El vapor a 20 m/s', src: 'El tren del capítulo 23 · 261 tubos', s: { eq: 'cd', cdNt: 261, cdLft: 4 },
       desc: 'A 20 m/s E-201 llevaría 261 tubos de 1,19 m, frente a 174 tubos de 1,81 m a 30 m/s, con casi la misma área. Aquí van 261 tubos de 4 ft, 1,22 m.',
-      note: 'El libro da el número de tubos y el largo; el largo de 4 ft es del explorador. La caída de presión del vapor baja a menos de la mitad (pestaña 5): la velocidad entra al cuadrado.' },
+      note: 'El capítulo 23 dice que con menos velocidad salen más tubos, y más cortos, con casi la misma área; los 261 tubos y su largo los calcula el explorador. La caída de presión del vapor baja a menos de la mitad (pestaña 5): la velocidad entra al cuadrado.' },
     { id: 'charco', eq: 'cd', name: 'El charco como cota baja', src: 'Capítulo 23 · subenfriamiento', s: { eq: 'cd', cdSub: 'charco' },
-      desc: 'El mismo equipo de 8 ft con el subenfriamiento del charco: 200 W/(m²·K), el coeficiente de un condensado quieto que llenara la parte de abajo de los tubos. El libro lo deja como cota baja: pediría 23,8 m² solo para el subenfriamiento, más que todo el condensador.',
-      note: 'E-201 deja sus tubos abiertos, sin nivel, porque un nivel atraparía el aire y el limoneno del extremo frío; por eso el caso usa la película que sigue bajando (Bays y McAdams).' },
+      desc: 'El mismo equipo de 8 ft con el subenfriamiento del charco: 200 W/(m²·K), el coeficiente de un condensado quieto que llenara la parte de abajo de los tubos. Es la cota baja: con ese coeficiente, el subenfriamiento solo pediría 23,8 m² en el diseño, más que todo el condensador.',
+      note: 'E-201 deja sus tubos abiertos, sin nivel, porque un nivel atraparía el aire en el extremo frío; por eso el caso usa la película que sigue bajando (Bays y McAdams).' },
     { id: 'sin202', eq: 'cd', name: 'Sin subenfriador', src: 'Capítulo 23 · salida (c)', s: { eq: 'cd', cdLft: 6, cdE202: false },
       desc: 'La salida (c) del libro: sin E-202, el condensado llega al florentino a la temperatura con que sale de E-201, cerca de 32 °C, y el limoneno en el espacio de cabeza del florentino sube a 0,55 %, cerca de su límite inferior de inflamabilidad de 0,7 %.',
       note: 'Con 6 ft para que E-201 deje el condensado cerca de los 32 °C del libro. El venteo y la winterización cuentan desde 20 °C (capítulos 17 y 18).' },
@@ -1632,8 +1632,8 @@ var CDM = (function () {
     if (R.T_flor > p.e202.Tflor + 0.05) add('w', 'El condensado llega al florentino a ' + T1(R.T_flor) + ' y el caso lo pide a ' + T1(p.e202.Tflor) + ' o menos: el venteo y la winterización cuentan desde esa temperatura (capítulos 17 y 18).');
     if (R.cabeza >= 0.007) add('c', 'El limoneno en el espacio de cabeza del florentino llega a ' + pct(R.cabeza, 2) + ', por encima de su límite inferior de inflamabilidad, 0,7 %.');
     else if (R.cabeza >= 0.005) add('w', 'El limoneno en el espacio de cabeza del florentino llega a ' + pct(R.cabeza, 2) + ', cerca de su límite inferior de inflamabilidad, 0,7 %.');
-    if (R.e202 && R.e202.dp_tubo > 6894.76) add('c', 'El condensado pierde ' + kPa(R.e202.dp_tubo) + ' en E-202, más de 1 psi: baja por gravedad al florentino y con esa caída no pasa. El capítulo 23 escoge el par de tubos con la menor cantidad de horquillas que no pase de 1 psi.');
-    if (R.e202 && R.e202.Re_anulo < 4000) add('w', 'El agua de servicios corre por el ánulo de E-202 con Re = ' + fmtN(R.e202.Re_anulo, 0) + ', en la transición: el capítulo 23 no diseña bajo 4000.');
+    if (R.e202 && R.e202.dp_tubo > 6894.76) add('c', 'El condensado pierde ' + kPa(R.e202.dp_tubo) + ' en E-202, más de 1 psi: baja por gravedad al florentino y con esa caída no pasa. Escoja el par de tubos con menos horquillas que no pase de 1 psi.');
+    if (R.e202 && R.e202.Re_anulo < 4000) add('w', 'El agua de servicios corre por el ánulo de E-202 con Re = ' + fmtN(R.e202.Re_anulo, 0) + ', en la transición, donde las correlaciones son inciertas: para diseñar se pide 4000 o más.');
     if (R.p.e202.on && !R.e202) add('w', 'El agua de servicios llega más caliente que el condensado: E-202 no lo enfría.');
     if (R.p.P < 90 && p.Tcw < BH_BOG + 2.8) add('w', 'Una torre no lleva su agua a menos de unos 2,8 K del bulbo húmedo de diseño, 15,6 °C en Bogotá (capítulo 22): ' + T1(p.Tcw) + ' no es agua de torre.');
     if (p.sub === 'charco') add('ok', 'El subenfriamiento va con el charco, 200 W/(m²·K): es la cota baja. Los tubos de E-201 van abiertos, sin nivel, y el condensado sigue bajando por la pared como película.');
@@ -3042,7 +3042,7 @@ var CD_TREN = (function () {
     etiqueta: 'Isométrico', tipo: 'html',
     alt: 'El tren de condensación de la planta de aceite esencial en isométrico: E-201 vertical con la coraza en corte, el subenfriador E-202 en horquillas y el florentino, con una persona de 1,75 m de referencia.',
     montar: function (div) {
-      div.innerHTML = '<figure class="cd-img"><a href="fig/condensador/tren-condensacion.webp" target="_blank" rel="noopener" title="Abrir la figura completa en otra pestaña"><img src="fig/condensador/tren-condensacion.webp" width="1400" height="1468" alt="El tren de condensación de la planta de aceite esencial en isométrico: el condensador vertical E-201 con la coraza en corte, el subenfriador de doble tubo E-202 con sus horquillas, el florentino y una persona de 1,75 m de referencia"></a><figcaption>El tren de la planta de aceite esencial como lo dibuja el capítulo 23: E‑201 de pie, con la coraza cortada para ver los tubos y los deflectores; E‑202 en horquillas con sus ramas de 6 m partidas, y el florentino. Toque la figura para abrirla completa y leer sus rótulos.</figcaption></figure>';
+      div.innerHTML = '<figure class="cd-img"><a href="fig/condensador/tren-condensacion.webp" target="_blank" rel="noopener" title="Abrir la figura completa en otra pestaña"><img src="fig/condensador/tren-condensacion.webp" width="1400" height="1470" alt="El tren de condensación de la planta de aceite esencial en isométrico: el condensador vertical E-201 con la coraza en corte, el subenfriador de doble tubo E-202 con sus horquillas, el florentino y una persona de 1,75 m de referencia"></a><figcaption>El tren de la planta de aceite esencial como lo dibuja el capítulo 23: E‑201 de pie, con la coraza cortada para ver los tubos y los deflectores; E‑202 en horquillas con sus ramas de 6 m partidas, y el florentino. Toque la figura para abrirla completa y leer sus rótulos.</figcaption></figure>';
     }
   };
   var S2 = {};
@@ -3241,7 +3241,7 @@ var CD_VAPOR = (function () {
             res: 'Condensan solos ' + un(c.agua_sola_kg_h, 0, 'kg/h') + ' de agua; en la meseta, ' + un(c.agua_meseta_kg_h, 1, 'kg/h') + ' de agua y ' + un(p.mL, 1, 'kg/h') + ' de aceite. El latente del limoneno vale ' + un(c.dhv3 / 1000, 0, 'kJ/kg') + '.',
             fuente: 'La curva es la del equilibrio, como condensación integral: el líquido se queda con el vapor del que salió.', libro: [LIBRO_CD + '#exm-co-camino', 'Libro, ejemplo 23.2'] },
           { titulo: 'El sobrecalentamiento',
-            texto: 'El vapor de 5 bara estrangulado llega con algo de sobrecalentamiento. Es poco frente al latente y va con la zona de condensación, la regla de Sinnott que sigue el capítulo 23.',
+            texto: 'El vapor de 5 bara estrangulado llega con algo de sobrecalentamiento. Es poco frente al latente y va con la zona de condensación, la regla que sigue el capítulo 23.',
             num: '\\dot Q_{desob} = ' + kn(c.desob, 1) + '\\ \\mathrm{kW} = ' + kn(100 * c.desob_frac, 1) + '\\ \\%\\ \\text{del latente}',
             libro: [LIBRO_CD + '#exm-co-camino', 'Libro, ejemplo 23.2'] }
         ],
@@ -3355,7 +3355,7 @@ var CD_ZONAS = (function () {
           texto: 'El limoneno que se queda en el vapor mientras condensa el agua pone su propia resistencia frente a la película. Silver, Bell y Ghaly la suman con el calor sensible del vapor y su pendiente en la curva de condensación.',
           ec: '\\frac{1}{h_{ef}} = \\frac{1}{h} + \\frac{x\\,c_{p,v}}{h_v}\\,\\frac{dT}{d\\hat H_t}',
           num: '\\frac{A_{SBG}}{A} - 1 = ' + kn(100 * sb.aumento, 1) + '\\ \\% \\qquad h_{ef,\\,\\text{mín}} = ' + kn(sb.hcg_min, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
-          libro: [LIBRO_CD + '#eq-co-sbg', 'Libro, ecuación 23.8'] }
+          libro: [LIBRO_CD + '#eq-co-sbg', 'Libro, ecuación 23.13'] }
       ];
       if (R.dis) pasos.push({ titulo: 'El diseño del libro con estos tubos',
         texto: 'El ejemplo 23.3 va al revés: con la salida que pide el proceso y el agua que sube ' + trimN(p.Tret - p.Tcw, 1) + ' K, busca el caudal de agua, el área de cada zona y el largo. Las salidas de las demás escenas no salen de aquí: son las del equipo instalado.',
@@ -3363,7 +3363,7 @@ var CD_ZONAS = (function () {
         num: '\\dot m_{cw} = \\frac{' + kn(R.c0.Q * 1000, 0) + '}{' + kn(R.dis_agua.cp, 0) + ' \\times ' + kn(p.Tret - p.Tcw, 1) + '} = ' + kn(R.dis_agua.kg_s, 2) + '\\ \\mathrm{kg/s} = ' + kn(R.dis_agua.m3_h, 1) + '\\ \\mathrm{m^3/h} \\\\ A = ' + kn(R.dis.A, 2) + '\\ \\mathrm{m^2} \\qquad L = ' + kn(R.dis.L, 2) + '\\ \\mathrm{m}',
         libro: [LIBRO_CD + '#exm-co-e201', 'Libro, ejemplo 23.3'] });
       return { intro: 'E-201 se parte en dos zonas en serie: arriba condensa el vapor y abajo se enfría el condensado. Cada una tiene su diferencia media y su U, y el área de los tubos alcanza para las dos.', pasos: pasos,
-        libro: [[LIBRO_CD + '#exm-co-e201', 'Ejemplo 23.3, E-201 y E-202'], [LIBRO_HX + '#eq-hx-mldt', 'Ecuación 22.1, la diferencia media logarítmica'], [LIBRO_CD + '#eq-co-sbg', 'Ecuación 23.8, Silver, Bell y Ghaly']] };
+        libro: [[LIBRO_CD + '#exm-co-e201', 'Ejemplo 23.3, E-201 y E-202'], [LIBRO_HX + '#eq-hx-mldt', 'Ecuación 22.1, la diferencia media logarítmica'], [LIBRO_CD + '#eq-co-sbg', 'Ecuación 23.13, Silver, Bell y Ghaly']] };
     }
   };
 })();
@@ -3392,7 +3392,7 @@ var CD_E202 = (function () {
   };
   var tabla = {
     titulo: 'Los pares de tubos', tipo: 'html',
-    alt: 'Ficha de E-202 instalado y tabla con los tres pares de tubos del capítulo 23: U, área, horquillas, caída del condensado, Reynolds del ánulo y si cumplen.',
+    alt: 'Ficha de E-202 instalado y tabla con tres pares de tubos: U, área, horquillas, caída del condensado, Reynolds del ánulo y si cumplen.',
     montar: function (div) { S.d = div; },
     poner: function (r) {
       var R = r.cd, p = R.p, e = R.e202, h = '';
@@ -3408,10 +3408,10 @@ var CD_E202 = (function () {
       var ds = R.e202_dis;
       if (ds) {
         var best = null; ds.forEach(function (d, i) { if (d.cumple && (best == null || d.nh < ds[best].nh)) best = i; });
-        h += '<p class="tb-t">Los tres pares del capítulo 23, de ' + T1(p.Tsal) + ' a ' + T1(p.e202.Tflor) + '</p><table class="tb"><thead><tr><th>Par, in</th><th>U</th><th>Horq.</th><th>Caída</th><th>Re ánulo</th></tr></thead><tbody>' +
+        h += '<p class="tb-t">El diseño con cada par, de ' + T1(p.Tsal) + ' a ' + T1(p.e202.Tflor) + '</p><table class="tb"><thead><tr><th>Par, in</th><th>U</th><th>Horq.</th><th>Caída</th><th>Re ánulo</th></tr></thead><tbody>' +
           ds.map(function (d, i) { return '<tr' + (i === best ? ' class="esc"' : '') + '><th scope="row">' + M.PAR_TXT[i].replace(' in', '') + '</th><td>' + num(d.U, 0) + '</td><td>' + d.nh + '</td><td' + (d.dp_tubo > 6894.76 ? ' class="al"' : '') + '>' + kPa(d.dp_tubo) + '</td><td>' + num(d.Re_anulo, 0) + '</td></tr>'; }).join('') + '</tbody></table>' +
-          '<p class="tb-nota">' + (best != null ? 'Cumple y escoge el libro el de ' + M.PAR_TXT[best] + ', el de menos horquillas que no pierde más de 1 psi y lleva el ánulo turbulento. ' : 'Ningún par cumple las dos reglas. ') + 'El agua de servicios que pide el diseño: ' + un(ds[0].m3_h, 2, 'm³/h') + '.</p>';
-      } else if (!p.e202.on) h += '<p class="tb-nota">E-202 está fuera de servicio. Los tres pares del capítulo 23 y el agua de servicios que pide su diseño aparecen al ponerlo en servicio.</p>';
+          '<p class="tb-nota">' + (best != null ? 'De los que no pierden más de 1 psi y llevan el ánulo turbulento, el de menos horquillas es el de ' + M.PAR_TXT[best] + '. ' : 'Ningún par cumple las dos reglas. ') + 'El agua de servicios que pide el diseño: ' + un(ds[0].m3_h, 2, 'm³/h') + '.</p>';
+      } else if (!p.e202.on) h += '<p class="tb-nota">E-202 está fuera de servicio. Los tres pares y el agua de servicios que pide su diseño aparecen al ponerlo en servicio.</p>';
       else h += '<p class="tb-nota">Con lo que pide el proceso el diseño de E-202 no es posible: la salida de E-201 menos el acercamiento tiene que quedar sobre el agua de servicios, y el florentino entre las dos.</p>';
       pintar(S.d, h);
     }
@@ -3420,7 +3420,7 @@ var CD_E202 = (function () {
     id: 'e202', titulo: 'El subenfriador E‑202', corto: 'E‑202', _eq: 'cd',
     pregunta: '¿A qué temperatura llega el condensado al florentino?',
     controles: ['cdE202', 'cdPar', 'cdNh', 'cdQsw'], mas: ['cdTsw', 'cdTflor', 'cdAprox'], datos: ['cdPar', 'cdNh', 'cdQsw', 'cdTsw'],
-    info: function (r) { var R = r.cd, ds = R.e202_dis; return R.p.e202.on ? (R.e202 ? 'Área de E-202: ' + m2(R.e202.A) + '.' : '') + (ds ? ' El diseño del libro pide ' + ds[R.p.e202.par].nh + ' horquillas con este par.' : '') : 'E-202 está fuera de servicio.'; },
+    info: function (r) { var R = r.cd, ds = R.e202_dis; return R.p.e202.on ? (R.e202 ? 'Área de E-202: ' + m2(R.e202.A) + '.' : '') + (ds ? ' Su diseño pide ' + ds[R.p.e202.par].nh + ' horquillas con este par.' : '') : 'E-202 está fuera de servicio.'; },
     kpis: function (r) {
       var R = r.cd, e = R.e202, p = R.p, ok = okCd(R);
       return [
@@ -3464,8 +3464,8 @@ var CD_E202 = (function () {
           ec: '\\mathrm{Nu} = \\frac{(f/8)(\\mathrm{Re} - 1000)\\,\\mathrm{Pr}}{1 + 12{,}7\\sqrt{f/8}\\,(\\mathrm{Pr}^{2/3} - 1)}',
           num: 'h_{tubo} = ' + kn(e.h_tubo, 0) + ' \\qquad h_{ánulo} = ' + kn(e.h_anulo, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\qquad U = ' + kn(e.U, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
           libro: [LIBRO_HT + '#eq-ht-gnielinski', 'Libro, ecuación 21.7'] });
-      pasos.push({ titulo: 'Las dos reglas del capítulo 23',
-        texto: 'El condensado baja por gravedad al florentino, sin bomba, así que no puede perder más de 1 psi, 6,9 kPa, en los tubos; y el ánulo se diseña turbulento, con Re de 4000 o más. Entre los pares que cumplen, el libro escoge el de menos horquillas.',
+      pasos.push({ titulo: 'Las dos reglas de E-202',
+        texto: 'El condensado baja por gravedad al florentino, sin bomba, así que no puede perder más de 1 psi, 6,9 kPa, en los tubos; y el ánulo se diseña turbulento, con Re de 4000 o más. Entre los pares que cumplen, se escoge el de menos horquillas. El límite de 1 psi es el más bajo que da la sección 23.5 para un condensado que baja por gravedad; el de Reynolds y los tres pares son del explorador, y el ejemplo 23.3 lleva el de 1½ × 2½ in.',
         num: e ? '\\Delta p_{condensado} = ' + kn(e.dp_tubo, 0) + '\\ \\mathrm{Pa} \\qquad \\mathrm{Re}_{ánulo} = ' + kn(e.Re_anulo, 0) : '',
         libro: [LIBRO_CD + '#exm-co-e201', 'Libro, ejemplo 23.3'] });
       if (R.e202_dis) pasos.push({ titulo: 'El agua de servicios del diseño',
@@ -3510,8 +3510,8 @@ var CD_COEF = (function () {
     }
   };
   var lim = {
-    titulo: 'Las reglas del libro', tipo: 'svg', vista: [380, 366],
-    alt: 'Las velocidades y las caídas de presión de E-201 y E-202 contra lo que admite el libro: el vapor a la entrada, el agua en la coraza, la caída del vapor, la caída del condensado en E-202 y el Reynolds del ánulo.',
+    titulo: 'Los límites del diseño', tipo: 'svg', vista: [380, 366],
+    alt: 'Las velocidades y las caídas de presión de E-201 y E-202 contra los límites del diseño: el vapor a la entrada, el agua en la coraza, la caída del vapor, la caída del condensado en E-202 y el Reynolds del ánulo.',
     montar: function (g) { S.g2 = g; },
     poner: function (r) {
       var g = S.g2, R = r.cd; vaciar(g);
@@ -3565,14 +3565,14 @@ var CD_COEF = (function () {
         pasos: [
           { titulo: 'La película de gravedad', texto: 'Con el largo de la zona de condensación, la película que baja por la pared del tubo va en régimen ' + gr.regimen + '.',
             ec: ecGr, num: (gr.P ? 'P = ' + kn(gr.P, 0) + ' \\qquad ' : '') + 'h = ' + kn(gr.h, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\qquad \\mathrm{Re} = ' + kn(gr.Re, 0),
-            fuente: 'La de Incropera que usa el capítulo 23.', libro: [LIBRO_CD + (gr.regimen === 'laminar ondulado' ? '#eq-co-ondulada' : '#eq-co-nusselt'), gr.regimen === 'laminar ondulado' ? 'Libro, ecuación 23.2' : 'Libro, ecuación 23.1'] },
+            fuente: 'La que usa el capítulo 23, tomada de Incropera.', libro: [LIBRO_CD + (gr.regimen === 'laminar ondulado' ? '#eq-co-ondulada' : '#eq-co-nusselt'), gr.regimen === 'laminar ondulado' ? 'Libro, ecuación 23.2' : 'Libro, ecuación 23.1'] },
           { titulo: 'Boyko y Kruzhilin', texto: 'Dentro de los tubos el vapor arrastra la película y el coeficiente sube. La película se toma como el mayor de los dos.',
             ec: 'h = h_i\'\\,\\frac{J_1^{1/2} + J_2^{1/2}}{2} \\qquad J = 1 + x\\,\\frac{\\rho_l - \\rho_v}{\\rho_v} \\qquad h_i\' = 0{,}021\\,\\frac{k_l}{d_i}\\,\\mathrm{Re}^{0{,}8}\\,\\mathrm{Pr}^{0{,}43}',
             num: 'h = ' + kn(z.boyko.h, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\qquad h_c = \\max(' + kn(gr.h, 0) + ', ' + kn(z.boyko.h, 0) + ') = ' + kn(z.hc, 0),
             libro: [LIBRO_CD + '#eq-co-boyko', 'Libro, ecuación 23.5'] },
           { titulo: 'El condensado que baja', texto: p.sub === 'charco' ? 'El caso usa el charco, 200 W/(m²·K), la cota baja de un condensado quieto que llenara la parte de abajo de los tubos.' : 'Abajo el condensado sigue bajando por la pared como película y se enfría; la correlación de Bays y McAdams da su coeficiente.',
             ec: 'h = 0{,}50\\left(\\frac{k_l^2\\,\\rho_l^{4/3}\\,c_{p,l}\\,g^{2/3}}{L\\,\\mu_l^{1/3}}\\right)^{1/3}\\left(\\frac{\\mu_l}{\\mu_w}\\right)^{1/4}\\left(\\frac{4\\Gamma}{\\mu_l}\\right)^{1/9}',
-            num: 'h_s = ' + kn(z.hs, 0) + '\\ \\mathrm{W/(m^2\\,K)}', libro: [LIBRO_CD + '#eq-co-descendente', 'Libro, ecuación 23.9'] },
+            num: 'h_s = ' + kn(z.hs, 0) + '\\ \\mathrm{W/(m^2\\,K)}', libro: [LIBRO_CD + '#eq-co-descendente', 'Libro, ecuación 23.7'] },
           { titulo: 'La coraza', texto: 'El agua de torre corre por la coraza entre los deflectores. Bell-Delaware corrige el flujo ideal por las fugas, el desvío y la ventana; Kern se calcula para comparar.',
             ec: 'h_o = h_{id}\\,J_c J_l J_b J_s J_r',
             num: 'h_{Bell} = ' + kn(b.h, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\qquad J = ' + kn(b.J, 3) + ' \\qquad h_{Kern} = ' + kn(k.h, 0) + ' \\\\ v = ' + kn(b.v, 2) + '\\ \\mathrm{m/s} \\qquad \\Delta p = ' + kn(b.dp / 1000, 1) + '\\ \\mathrm{kPa}',
@@ -3986,7 +3986,7 @@ function escenasGen(q) {
           { titulo: 'Las propiedades', texto: R.s.constProps ? 'Este caso usa cₚ constantes, como suele dar un enunciado: ' + (R.steam ? '' : num(R.s.cpHot, 3) + ' y ') + un(R.s.cpCold, 3, 'kJ/(kg·K)') + '.' : 'Las propiedades de cada corriente se toman a su temperatura media: el agua con las ecuaciones de Thiesen, Vogel y un ajuste a IAPWS, la glicerina con los datos de Segur y Oberstar, el aceite con la ecuación de Walther, el etanol con la de Andrade y el aire como gas ideal.',
             num: 'c_{p,c} = ' + (R.steam ? '\\infty' : kn(b.cph, 0)) + ' \\qquad c_{p,f} = ' + kn(b.cpc, 0) + '\\ \\mathrm{J/(kg\\,K)}', libro: [LIB + '#sec-hx-idea', 'Libro, sección 22.1'] }
         ],
-        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el número de unidades de transferencia'], [LIB + '#sec-hx-instalado', 'Sección 22.11, La prueba en planta']]
+        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el número de unidades de transferencia'], [LIB + '#sec-hx-instalado', 'Sección 22.11.13, La prueba en planta']]
       };
     }
   };
@@ -4088,9 +4088,9 @@ function escenasGen(q) {
         num: '\\dot Q_{máx} = ' + kn(sc.Cc, 0) + ' \\times (' + kn(sc.limit, 1) + ' - ' + kn(R.Tci, 1) + ') = ' + kn(sc.Qcmax / 1000, 1) + '\\ \\mathrm{kW} \\\\ \\dot m_{f,mín} = \\frac{' + kn(sc.Q, 0) + '}{' + kn(sc.cpc, 0) + ' \\times ' + kn(sc.limit - R.Tci, 1) + '} = ' + kn(sc.mcNeed, 2) + '\\ \\mathrm{kg/s}',
         res: sc.limitOk ? 'El objetivo es posible: hay ' + un(s.mc, 2, 'kg/s') + '.' : 'El objetivo no es posible: el frío tendría que volver a ' + T1(sc.Tco) + '.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'] });
       pasos.push({ titulo: 'La operación no cambia', texto: 'El objetivo no entra en el cálculo de las salidas: con él se calcula aparte el diseño, que dice qué área haría falta para llegar a él y si es posible con estos caudales. Si el equipo instalado tiene esa área, las dos cosas coinciden.',
-        num: 'A_{obj} = ' + (isFinite(R.Areq) ? kn(R.Areq, 2) + '\\ \\mathrm{m^2}' : '\\text{no existe}') + ' \\qquad A = ' + kn(R.Aav, 2) + '\\ \\mathrm{m^2}', libro: [LIB + '#sec-hx-instalado', 'Libro, sección 22.11'] });
+        num: 'A_{obj} = ' + (isFinite(R.Areq) ? kn(R.Areq, 2) + '\\ \\mathrm{m^2}' : '\\text{no existe}') + ' \\qquad A = ' + kn(R.Aav, 2) + '\\ \\mathrm{m^2}', libro: [LIB + '#sec-hx-instalado', 'Libro, sección 22.11.13'] });
       return { intro: 'Antes de cualquier área, el balance dice si lo que pide el proceso es posible: el calor que pide el objetivo tiene que caber en el frío dentro de su límite de retorno.', pasos: pasos,
-        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-instalado', 'Sección 22.11, La prueba en planta']] };
+        libro: [[LIB + '#sec-hx-idea', 'Sección 22.1, El calor que pasa de una corriente a otra'], [LIB + '#sec-hx-instalado', 'Sección 22.11.13, La prueba en planta']] };
     }
   };
 
@@ -4396,7 +4396,7 @@ function escenasGen(q) {
       num: 'A_s = ' + kn(sh.As * 1e4, 1) + '\\ \\mathrm{cm^2} \\qquad D_e = ' + kn(sh.de * 1000, 2) + '\\ \\mathrm{mm} \\qquad \\mathrm{Re}_s = ' + kn(sh.Re, 0) + ' \\\\ h_{Kern} = ' + kn(sh.hK, 0) + ' \\qquad h_{Donohue} = ' + kn(sh.hD, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
       res: 'Se usa ' + (R.s.shellCorr === 'kern' ? 'Kern' : 'Donohue') + '. La pared queda a ' + T1(R.Tw) + '.', libro: [LIB + '#eq-hx-kern', 'Libro, ecuación 22.11'] });
     else if (PL) pasos.push({ titulo: 'Los canales del caliente', texto: 'La misma correlación de McCabe del otro lado.', num: 'v = ' + kn(sh.u, 2) + '\\ \\mathrm{m/s} \\qquad \\mathrm{Re} = ' + kn(sh.Re, 0) + ' \\qquad h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}', fuente: 'McCabe, ec. 15.15.', libro: [LIB + '#sec-hx-placas', 'Libro, sección 22.8'] });
-    else if (DP) pasos.push({ titulo: 'El ánulo', texto: 'El ánulo se trata como un tubo con su diámetro equivalente, Dₑ = D₂ − D₁, con las mismas correlaciones.', ec: 'D_e = D_2 - D_1', num: 'D_e = ' + kn(g.De * 1000, 1) + '\\ \\mathrm{mm} \\qquad \\mathrm{Re} = ' + kn(sh.Re, 0) + ' \\qquad h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}', fuente: 'El diámetro equivalente del ánulo es el de McCabe.', libro: [LIB + '#sec-hx-otros', 'Libro, sección 22.11'] });
+    else if (DP) pasos.push({ titulo: 'El ánulo', texto: 'El ánulo se trata como un tubo con su diámetro equivalente, Dₑ = D₂ − D₁, con las mismas correlaciones.', ec: 'D_e = D_2 - D_1', num: 'D_e = ' + kn(g.De * 1000, 1) + '\\ \\mathrm{mm} \\qquad \\mathrm{Re} = ' + kn(sh.Re, 0) + ' \\qquad h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}', fuente: 'El diámetro equivalente del ánulo es el de McCabe.', libro: [LIB + '#sec-hx-otros', 'Libro, sección 22.11.10'] });
     else pasos.push({ titulo: 'El aire sobre las aletas', texto: 'El coeficiente del aire sale de la correlación de Briggs y Young con la velocidad máxima entre tubos; el libro trae otras dos para el aire. La eficiencia de aleta es la de una aleta recta con el largo corregido por la punta.',
       ec: '\\mathrm{Nu} = 0{,}134\\,\\mathrm{Re}^{0{,}681}\\,\\mathrm{Pr}^{1/3}\\left(\\frac{s}{l}\\right)^{0{,}2}\\left(\\frac{s}{t}\\right)^{0{,}1134} \\qquad \\eta_F = \\frac{\\tanh(a_F x_F)}{a_F x_F}',
       num: 'v_{frente} = ' + kn(sh.u, 2) + '\\ \\mathrm{m/s} \\qquad \\mathrm{Re} = ' + kn(sh.Re, 0) + ' \\qquad h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\\\ \\eta_F = ' + kn(100 * sh.etaF, 1) + '\\ \\% \\qquad \\eta_o = ' + kn(100 * sh.etaO, 1) + '\\ \\%',
@@ -4601,8 +4601,8 @@ function alertaCd(r) { var s = M.cdStatus(r)[0]; return s === 'inv'; }
 var TEXTOS_CFG = {
   e201: ['Capítulo 23, ejemplo 23.3', 'E-201 y E-202 del capítulo 23', '1600 kg/h de vapor con 20,8 kg/h de aceite llegan del extractor en Bogotá. E-201 tiene 174 tubos de ¾ in de 8 ft con agua de torre a 22 °C, y E-202, cinco horquillas de 1½ × 2½ in con agua de servicios a 15 °C. El libro pide 18,90 m² y 1,81 m de tubo para dejar el condensado a 32 °C.'],
   'e201-6': ['Capítulo 23, el largo de catálogo', 'E-201 de 6 ft', 'Los mismos tubos con el largo de catálogo más corto que cabe sobre los 1,81 m que pide el diseño: 6 ft, 1,83 m.'],
-  'e201-20': ['Capítulo 23, 261 tubos', 'El vapor a 20 m/s', 'A 20 m/s el libro pondría 261 tubos de 1,19 m. Aquí van 261 tubos de 4 ft, un largo que escoge el explorador.'],
-  charco: ['Capítulo 23, el subenfriamiento', 'El charco', 'El mismo equipo de 8 ft con el subenfriamiento del charco, 200 W/(m²·K), la cota baja que deja el libro.'],
+  'e201-20': ['El tren del capítulo 23, con más tubos', 'El vapor a 20 m/s', 'A 20 m/s el diseño pediría 261 tubos de 1,19 m, más y más cortos, con casi la misma área. Aquí van 261 tubos de 4 ft, un largo que escoge el explorador.'],
+  charco: ['Capítulo 23, el subenfriamiento', 'El charco', 'El mismo equipo de 8 ft con el subenfriamiento del charco, 200 W/(m²·K), que es la cota baja.'],
   sin202: ['Capítulo 23, la salida (c)', 'Sin subenfriador', 'E-201 de 6 ft y E-202 fuera de servicio: el condensado llega al florentino con la temperatura que trae de E-201.'],
   helada: ['Capítulo 23, agua helada', 'E-202 con agua helada', 'E-201 de 6 ft y E-202 con agua helada a 2 °C y 1,92 m³/h, el caudal que calcula el libro para el agua helada.'],
   mar: ['Capítulo 23, la altitud', 'La planta a nivel del mar', 'El mismo tren a 101,3 kPa. El agua de torre sigue en 22 °C para comparar solo la presión, aunque a nivel del mar el bulbo húmedo suele ser más alto.'],
