@@ -2246,7 +2246,7 @@ return FEco;
       num: kn(FAN.c, 0) + '\\left(\\frac{' + kn(f, 1) + '}{60}\\right)^2 - ' + kn(FAN.b, 0) + '\\times' + kn(h.Q, 3) + '^2 = ' + kn(-h.dP, 0) + ' + (' + kn(K, 0) + ' + ' + kn(bc.beta, 0) + ')\\times' + kn(h.Q, 3) + '^2 + ' + kn(bc.alpha, 0) + '\\times' + kn(h.Q, 3) + ' \\\\ \\Delta p_V = ' + kn(h.dPfan, 0) + '\\ \\mathrm{Pa}',
       res: 'A ' + hz(f) + ' el V-101 da ' + un(h.dPfan, 0, 'Pa') + ' con ' + un(h.Q, 2, 'm³/s') + ', ' + (dq >= 0 ? un(dq, 2, 'm³/s') + ' más que el gas que suelta el agua (' + un(qg, 2, 'm³/s') + '): esa diferencia entra como aire por las rendijas.' : un(-dq, 2, 'm³/s') + ' menos que el gas que suelta el agua (' + un(qg, 2, 'm³/s') + '): lo que falta se escapa por las rendijas.') + ' La curva del sistema se empina a la derecha de esa línea porque, para sacar más gas del que se desprende, el ventilador tiene que chupar aire de afuera.',
       fuente: 'La curva del ventilador con las leyes de afinidad, sobre los datos del fabricante (c = 3125 Pa y b = 61 Pa·s²/m⁶, R² = 0,908); el lecho con la forma de Ergun ajustada a los 378 Pa medidos (α = 101 Pa·s/m³ y β = 153 Pa·s²/m⁶); K, de ductos y separadores. Los mismos números del problema 5 del capítulo 12.',
-      libro: [LIBRO12 + '#eq-gas-afinidad', 'Libro, ecuación 12.10'] };
+      libro: [LIBRO12 + '#eq-gas-afinidad', 'Libro, ecuación 12.8'] };
   }
   var PLANTA_ESC = {
     id: 'planta', titulo: 'La planta', corto: 'Planta',
@@ -2389,14 +2389,14 @@ return FEco;
             ec: '\\Delta p_V = c\\left(\\frac{f}{60}\\right)^2 - b\\,Q^2,\\qquad W = \\frac{Q\\,\\Delta p_V}{\\eta}',
             num: '\\Delta p_V = 3125\\left(\\frac{' + kn(hh.f, 1) + '}{60}\\right)^2 - 61\\times' + kn(h.Q, 3) + '^2 = ' + kn(h.dPfan, 0) + '\\ \\mathrm{Pa} \\\\ W = \\frac{' + kn(h.Q, 3) + '\\times' + kn(h.dPfan, 0) + '}{0{,}65} = ' + kn(h.kW, 2) + '\\ \\mathrm{kW}',
             fuente: 'c y b, del ajuste a los datos del fabricante; la eficiencia de 65 % es un supuesto del explorador.',
-            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.8'] },
+            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           pasoCruce(r, A),
           { titulo: 'El reparto de K',
             texto: 'Para dibujar la presión punto por punto hace falta repartir K entre los tramos: el 40 % antes del ventilador (el ducto del tanque y el D-101), el 10 % entre el ventilador y el ecofiltro y el 50 % en el D-102, el tanque de adsorción y la chimenea.',
             num: '\\text{succión: } ' + kn(-s[0] * KQ, 0) + ',\\quad \\text{descarga: } ' + kn(-s[1] * KQ, 0) + ',\\quad \\text{salida: } ' + kn(-s[2] * KQ, 0) + '\\ \\mathrm{Pa}',
             fuente: 'El reparto es un supuesto del explorador.' }
         ],
-        libro: [[LIBRO12 + '#sec-gas-compresible', 'Sección 12.1, Flujo de gases con densidad variable'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.10, las leyes de afinidad'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.8, la potencia del ventilador'], ['flujo-de-fluidos-en-tuberias.html#eq-tub-energia', 'Ecuación 10.1, el balance de energía mecánica'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
+        libro: [[LIBRO12 + '#sec-gas-compresible', 'Sección 12.1, Flujo de gases con densidad variable'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.8, las leyes de afinidad'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.6, la potencia del ventilador'], ['flujo-de-fluidos-en-tuberias.html#eq-tub-energia', 'Ecuación 10.1, el balance de energía mecánica'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
       };
     }
   };
@@ -2486,7 +2486,7 @@ return FEco;
             ec: 'E = \\int W\\,dt',
             num: 'E = ' + kn(a.kWh, 0) + '\\ \\mathrm{kWh},\\quad t_{fugas} = ' + kn(a.hLeak, 1) + '\\ \\mathrm{h},\\quad t_{>20\\ ppm} = ' + kn(a.hOver, 1) + '\\ \\mathrm{h}',
             fuente: 'La potencia con la eficiencia supuesta de 65 % (escena 3).',
-            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.8'] },
+            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           { titulo: 'Las corridas terminadas',
             texto: 'Cada corrida que termina queda en la tabla con su nombre: la manera de operar que tuvo después de sus dos primeros minutos, y si en algún momento se ensuciaron los ductos. Si se cambió la manera de operar por el camino, la corrida es mixta.' }
         ],
@@ -2667,7 +2667,7 @@ return FEco;
             num: '3125\\times' + kn(r.N, 3) + '^2 - 61\\,Q^2 = ' + kn(bc.alpha, 0) + '\\,Q + (' + kn(bc.beta, 0) + ' + ' + kn(m.Kd, 0) + ')\\,Q^2 \\;\\Rightarrow\\; Q = ' + kn(r.Q, 3) + '\\ \\mathrm{m^3/s}',
             res: r.s.fanMode === 'q' ? 'Con el caudal fijado, la misma ecuación despejada da la frecuencia: ' + hz(r.f) + '.' : 'N = ' + num(r.N, 3) + ' de la velocidad nominal.',
             fuente: 'c = 3125 Pa y b = 61 Pa·s²/m⁶, ajuste a los datos del fabricante (R² = 0,908); α y β del lecho, con la forma de Ergun ajustada a los 378 Pa medidos y escalada con L/A y L/A²; K de ductos y separadores. Son los números del problema 5 del capítulo 12.',
-            libro: [LIBRO12 + '#eq-gas-afinidad', 'Libro, ecuación 12.10'] },
+            libro: [LIBRO12 + '#eq-gas-afinidad', 'Libro, ecuación 12.8'] },
           { titulo: 'La pérdida del lecho',
             texto: 'La ecuación de Ergun tiene un término viscoso, que crece con la velocidad, y uno inercial, que crece con su cuadrado. Con el empaque de la planta sus constantes se ajustaron a la caída medida; al cambiar la altura y la sección, escalan con L/A y L/A².',
             ec: '\\Delta p_{lecho} = \\alpha\\,Q + \\beta\\,Q^2,\\qquad \\alpha = 101\\,\\frac{L}{6}\\,\\frac{7{,}3}{A},\\qquad \\beta = 153\\,\\frac{L}{6}\\left(\\frac{7{,}3}{A}\\right)^2',
@@ -2680,7 +2680,7 @@ return FEco;
             ec: 'W = \\frac{Q\\,\\Delta p_V}{\\eta}',
             num: 'W = \\frac{' + kn(r.Q, 3) + '\\times' + kn(r.dPfan, 0) + '}{0{,}65} = ' + kn(r.power, 2) + '\\ \\mathrm{kW}',
             fuente: 'La eficiencia de 65 % es un supuesto del explorador.',
-            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.8'] },
+            libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           { titulo: 'El tiempo de contacto',
             texto: 'El tiempo que pasaría el gas en el lecho si estuviera vacío. Bajar el caudal lo alarga y el gas sale más limpio, pero se trata menos gas.',
             ec: '\\text{EBRT} = \\frac{A\\,L}{Q}',
@@ -2688,7 +2688,7 @@ return FEco;
             res: r.ebrt < 10 ? 'Menos de 10 s: muy poco tiempo para un biopercolador.' : '',
             fuente: 'Cálculo del explorador.' }
         ],
-        libro: [[LIBRO12 + '#sec-gas-ventiladores', 'Sección 12.2, Ventiladores y sopladores'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.10, las leyes de afinidad'], [LIBRO12 + '#eq-gas-sistema', 'Ecuación 12.11, la curva de un sistema sin cabeza estática'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.8, la potencia del ventilador'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
+        libro: [[LIBRO12 + '#sec-gas-ventiladores', 'Sección 12.2, Ventiladores y sopladores'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.8, las leyes de afinidad'], [LIBRO12 + '#eq-gas-sistema', 'Ecuación 12.9, la curva de un sistema sin cabeza estática'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.6, la potencia del ventilador'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
       };
     }
   };

@@ -82,8 +82,8 @@
   function burbuja(padre, cx, cy, letras, num, r) {
     var g = s('g', {}, padre);
     s('circle', { cx: cx, cy: cy, r: r || 16, fill: K.blanco, stroke: K.tinta, 'stroke-width': 1.4 }, g);
-    D.t(g, cx, cy - 1, letras, { tam: 11.5, peso: 700, ancla: 'middle' });
-    D.t(g, cx, cy + 11, num, { tam: 11, peso: 500, ancla: 'middle' });
+    D.t(g, cx, cy - 1.5, letras, { tam: letras.length > 3 ? 10 : 11.5, peso: 700, ancla: 'middle' });
+    D.t(g, cx, cy + 8.5, num, { tam: 10, peso: 500, ancla: 'middle' });
     return g;
   }
   function setD(p, pts) { p.setAttribute('d', dTrazo(pts)); }
@@ -148,16 +148,13 @@
   // El tubo de la brida y el texto de la bomba no se encimen: la barra de la bomba (2,16 barg) es más corta que la de
   // la presión de diseño, y los dos rótulos empiezan donde termina la de 2,5 barg.
 
-  /* Reto: la dilatación, la presión que aguanta un tubo y la presión de diseño de una descarga. */
-
   /* ================= 13.2 Las válvulas manuales ================= */
 
   /* La retención de bisagra de la descarga a los tres caudales de la planta: el disco que se levanta según la velocidad
-     y las barras de velocidad contra el criterio de Crane (35 √V̂ ft/s, 1,35 m/s con agua) y el del Hydraulic
-     Institute (4,6 m/s). */
+     y las barras de velocidad contra el criterio de Crane (35 √V̂ ft/s, 1,35 m/s con agua). */
   ZB.animacion('retencion', {
     vista: [0, 0, 640, 320],
-    alt: 'A la izquierda, una retención de bisagra en corte, con el disco que cuelga de su bisagra sobre un asiento inclinado y el agua que lo levanta. A la derecha, barras de la velocidad del agua en el tubo de 2½ in: 2,25 m/s a 25 m³/h, 1,62 m/s a 18 m³/h y 0,72 m/s a 8 m³/h, frente a la velocidad que abre el disco del todo, 1,35 m/s, y la de la regla general, 4,6 m/s. A 25 y a 18 m³/h el disco abre del todo; a 8 m³/h flota a medio abrir.',
+    alt: 'A la izquierda, una retención de bisagra en corte, con el disco que cuelga de su bisagra sobre un asiento inclinado y el agua que lo levanta. A la derecha, barras de la velocidad del agua en el tubo de 2½ in: 2,25 m/s a 25 m³/h, 1,62 m/s a 18 m³/h y 0,72 m/s a 8 m³/h, frente a la velocidad que abre el disco del todo, 1,35 m/s. A 25 y a 18 m³/h el disco abre del todo; a 8 m³/h flota a medio abrir.',
     montar: function (svg) {
       var S = {};
       // la retención: cuerpo, asiento inclinado y disco con su bisagra
@@ -176,15 +173,12 @@
       D.t(svg, 130, 44, 'retención de bisagra', { tam: 12, peso: 600, ancla: 'middle' });
       S.estado = grupo(svg, 1); S.estadoT = D.t(S.estado, 130, 270, 'disco apoyado en el asiento', { tam: 12, ancla: 'middle', color: K.tinta2 });
       // las velocidades
-      var bx = 300, w = 300, vmax = 5, X = function (v) { return bx + v / vmax * w; };
+      var bx = 300, w = 300, vmax = 3, X = function (v) { return bx + v / vmax * w; };
       D.t(svg, bx, 40, 'velocidad del agua en el tubo de 2½ in (m/s)', { tam: 12, peso: 600 });
-      [0, 1, 2, 3, 4, 5].forEach(function (v) { s('line', { x1: X(v), x2: X(v), y1: 52, y2: 236, stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, X(v), 252, n(v, 0), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); });
+      [0, 1, 2, 3].forEach(function (v) { s('line', { x1: X(v), x2: X(v), y1: 52, y2: 236, stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, X(v), 252, n(v, 0), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); });
       S.crane = grupo(svg);
       s('line', { x1: X(1.35), x2: X(1.35), y1: 52, y2: 236, stroke: OL, 'stroke-width': 2.2 }, S.crane);
       D.t(S.crane, X(1.35) + 4, 272, 'abre del todo: 1,35 m/s', { tam: 12, peso: 650, color: OL });
-      S.hi = grupo(svg);
-      s('line', { x1: X(4.6), x2: X(4.6), y1: 52, y2: 236, stroke: K.alerta, 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }, S.hi);
-      D.t(S.hi, X(4.6), 290, 'para todas: 4,6 m/s', { tam: 12, peso: 650, color: K.alerta, ancla: 'end' });
       S.b = [[25, 2.248, 70], [18, 1.619, 126], [8, 0.719, 182]].map(function (f) {
         var g = grupo(svg);
         var bar = barraH(g, bx, f[2], f[1] / vmax * w, 30, f[1] < 1.35 ? K.alerta : AZ, { op: 0.85 });
@@ -199,12 +193,9 @@
       { texto: 'El K de la tabla, 2,0 en una de bisagra, vale con el disco abierto del todo, y para abrirlo hacen falta $35\\sqrt{\\hat V}$ ft/s, con $\\hat V$ en ft³/lb; con agua, $\\hat V$ = 0,01605 ft³/lb y $35 \\times 0,1267$ = 4,43 ft/s, 1,35 m/s.', dur: 1.6, ir: function (S, t) { D.ver(S.crane, t); } },
       { texto: 'A 25 m³/h, el agua va por el tubo de 2½ in a $v = (25/3600)/(\\pi \\times 0,06271^2/4)$ = 2,25 m/s: por encima de 1,35 m/s, el disco abre del todo y pierde lo que dice su K.', dur: 1.8, ir: function (S, t) { D.ver(S.b[0].g, 1); S.b[0].bar.largo(t); S.ponerDisco(8 + 64 * t); S.estadoT.textContent = 'abierta del todo'; } },
       { texto: 'A 18 m³/h, 1,62 m/s: todavía abre del todo.', dur: 1.4, ir: function (S, t) { D.ver(S.b[1].g, 1); S.b[1].bar.largo(t); S.ponerDisco(72); } },
-      { texto: 'A 8 m³/h, 0,72 m/s, por debajo de los 1,35 m/s: el disco flota a medio abrir, golpea y pierde más que su K. El caso lleva una retención de bisagra con resorte, que cierra con ayuda y no castañetea.', dur: 1.8, ir: function (S, t) { D.ver(S.b[2].g, 1); S.b[2].bar.largo(t); S.ponerDisco(72 - 40 * t); S.estadoT.textContent = t > 0.5 ? 'flota a medio abrir' : 'abierta del todo'; } },
-      { texto: 'Otra regla da 4,6 m/s para todas las retenciones: con ella, la de la descarga no abre del todo con ningún caudal de la planta. Es un aviso de que por debajo de esa velocidad el K de la tabla se queda corto.', dur: 1.6, ir: function (S, t) { D.ver(S.hi, t); } }
+      { texto: 'A 8 m³/h, 0,72 m/s, por debajo de los 1,35 m/s: el disco flota a medio abrir, golpea y pierde más que su K. El caso lleva una retención de bisagra con resorte, que cierra con ayuda y no castañetea.', dur: 1.8, ir: function (S, t) { D.ver(S.b[2].g, 1); S.b[2].bar.largo(t); S.ponerDisco(72 - 40 * t); S.estadoT.textContent = t > 0.5 ? 'flota a medio abrir' : 'abierta del todo'; } }
     ]
   });
-
-  /* Reto: lo que se lleva una válvula, la velocidad de Crane y el caudal con que abre del todo una retención. */
 
   /* ================= 13.3 La válvula de control ================= */
 
@@ -291,7 +282,7 @@
       { texto: 'Con la caída constante en la válvula, el caudal sigue al $C_v$: es la característica inherente. La lineal sube parejo, y la de igual porcentaje, con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-igual" target="_blank" rel="noopener">ecuación de igual porcentaje</a> y $R_v$ = 30, pasa a media carrera $30^{-0,5}$ = 0,18 de su caudal, y la mitad solo al 80 % de la carrera.', dur: 1.8, ir: function (S, t) { S.verGenericas(1); S.ponerA(1); [S.lin, S.ig].forEach(function (p) { p.setAttribute('opacity', t); }); } },
       { texto: 'Ahora la caída total no cambia y la línea se lleva una parte: al abrir, sube el caudal, la línea pierde más y a la válvula le queda menos. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-instalada" target="_blank" rel="noopener">ecuación de la característica instalada</a> y $a_v$ = 0,5, a media carrera la de igual porcentaje pasa $0,183/\\sqrt{0,5 + 0,5 \\times 0,183^2}$ = 0,25, y la lineal $0,5/\\sqrt{0,5 + 0,5 \\times 0,5^2}$ = 0,63.', dur: 2.6, ir: function (S, t) { S.verGenericas(1); S.ponerA(1 - 0.5 * t); } },
       { texto: 'Con $a_v$ = 0,25, la de igual porcentaje pasa a media carrera $0,183/\\sqrt{0,25 + 0,75 \\times 0,183^2}$ = 0,35, y la lineal, 0,76: la lineal ya se dobla hacia arriba.', dur: 2.2, ir: function (S, t) { S.verGenericas(1); S.ponerA(0.5 - 0.25 * t); } },
-      { texto: 'Con $a_v$ = 0,10, la de igual porcentaje sale casi recta: a media carrera pasa $0,183/\\sqrt{0,10 + 0,90 \\times 0,183^2}$ = 0,51, y la misma carrera da el mismo cambio de caudal en todo el intervalo. La lineal pasa 0,88: se dobló hacia la de apertura rápida.', dur: 2.2, ir: function (S, t) { S.verGenericas(1); S.ponerA(0.25 - 0.15 * t); } },
+      { texto: 'Con $a_v$ = 0,10, la de igual porcentaje sale casi recta: a media carrera pasa $0,183/\\sqrt{0,10 + 0,90 \\times 0,183^2}$ = 0,51, y entre 20 y 80 % de la carrera su ganancia solo va de 0,7 a 1,4. La lineal pasa 0,88: se dobló hacia la de apertura rápida.', dur: 2.2, ir: function (S, t) { S.verGenericas(1); S.ponerA(0.25 - 0.15 * t); } },
       { texto: 'El caso, con la bomba de 190 mm y dos globos de jaula de 2 in: abierta del todo, la válvula se lleva 2,7 m de los 10,1 m de cabeza dinámica que la bomba tiene a caudal cero, $a_v$ = 0,27. La de igual porcentaje da 8, 18 y 25 m³/h a 46, 75 y 95 % de la carrera; la lineal los amontona en 13, 35 y 69 %, y a 8 m³/h trabaja casi cerrada.', dur: 2.4, ir: function (S, t) {
         S.verGenericas(1 - T(t, 0, 0.3)); S.ejeQ.setAttribute('opacity', T(t, 0.2, 0.5)); S.cIg.dibujar(T(t, 0.3, 0.8)); S.cLin.dibujar(T(t, 0.3, 0.8)); D.ver(S.caso, T(t, 0.7, 1));
         S.bVal.setAttribute('height', S.bh * 0.27); D.ponerTexto(S.tVal, 'válvula: 27 %'); D.ponerTexto(S.tLin, 'línea: 73 %');
@@ -306,8 +297,6 @@
     ]
   });
 
-  /* Reto: el coeficiente de una válvula sin reducciones, la carrera que pide y la característica instalada. */
-
   /* ================= 13.4 La válvula de control del caso ================= */
 
   /* El Cv de la válvula del caso: la bomba de 190 mm contra la línea sin la válvula, como en la figura de lo que queda
@@ -315,7 +304,7 @@
      línea con la válvula abierta del todo. */
   ZB.animacion('cv-caso', {
     vista: [0, 0, 640, 350],
-    alt: 'La bomba de 190 mm frente a la línea del caso sin la válvula de control, cabeza frente a caudal. A 25 m³/h la bomba da 17,40 m y la línea necesita 13,95: a la válvula le quedan 3,46 m, 33,8 kPa, que necesitan un Cv de 49,7 sin reducciones y de 50,4 con ellas, el 84,5 % de la válvula de igual porcentaje de 2 in: 95 % de carrera, y 69 % en la lineal. A 18 m³/h quedan 6,87 m y el Cv es 25,4: 75 y 35 %; a 8 m³/h, 9,52 m y Cv 9,6: 46 y 13 %. Con la válvula abierta del todo, la línea cruza la bomba en 26,1 m³/h.',
+    alt: 'La bomba de 190 mm frente a la línea del caso sin la válvula de control, cabeza frente a caudal. A 25 m³/h la bomba da 17,40 m y la línea necesita 13,95: a la válvula le quedan 3,46 m, 33,8 kPa, que necesitan un Cv de 49,7 sin reducciones y de 50,45 con ellas, el 84,5 % de la válvula de igual porcentaje de 2 in: 95 % de carrera, y 69 % en la lineal. A 18 m³/h quedan 6,87 m y el Cv es 25,4: 75 y 35 %; a 8 m³/h, 9,52 m y Cv 9,6: 46 y 13 %. Con la válvula abierta del todo, la línea cruza la bomba en 26,1 m³/h.',
     montar: function (svg) {
       var S = {};
       var x0 = 52, y0 = 28, w = 330, h = 260, qmax = 32, hmax = 22;
@@ -353,18 +342,18 @@
       D.t(S.pa, X(26.3) + 4, 40, '26,1 m³/h', { tam: 12, peso: 650 });
       // las cuentas, a la derecha
       S.c = [
-        ['A 25 m³/h', '17,40 − 13,95 = 3,46 m', '= 33,8 kPa'],
+        ['A 25 m³/h', '17,403 − 13,946 = 3,46 m', '= 33,8 kPa'],
         ['Sin reducciones', 'C_v = 49,7'],
-        ['Con reducciones de 2½ in', 'F_p = 0,9785 → C_v 50,75', 'F_p = 0,9843 → C_v 50,4'],
-        ['Carrera a 25 m³/h', 'igual %: 50,4/59,7 = 0,845 → 95 %', 'lineal: 50,4/72,9 → 69 %'],
+        ['Con reducciones de 2½ in', 'F_p = 0,9785 → C_v 50,75', 'F_p = 0,9843 → C_v 50,45'],
+        ['Carrera a 25 m³/h', 'igual %: 50,45/59,7 = 0,845 → 95 %', 'lineal: 50,45/72,9 → 69 %'],
         ['18 y 8 m³/h', 'C_v 25,4: 75 % y 35 %', 'C_v 9,6: 46 % y 13 %']
       ].map(function (f, i) { var g = grupo(svg); lineas(g, 400, 34 + i * 58, f, { titulo: true, tam: 12, salto: 16 }); return g; });
       return S;
     },
     pasos: [
-      { texto: 'La bomba de 190 mm da su cabeza y la línea sin la válvula de control necesita la suya: la diferencia, la zona gris, es lo que queda para la válvula. A 25 m³/h, $17,40 - 13,95$ = 3,46 m, que con agua a 25 °C son $997 \\times 9,81 \\times 3,46$ = 33,8 kPa.', dur: 2.2, ir: function (S, t) { S.bomba.dibujar(T(t, 0, 0.5)); S.linea.dibujar(T(t, 0.1, 0.6)); D.ver(S.rot, T(t, 0.4, 0.7)); S.zona.setAttribute('opacity', T(t, 0.5, 0.8)); D.ver(S.f25, T(t, 0.7, 1)); D.ver(S.c[0], T(t, 0.7, 1)); } },
+      { texto: 'La bomba de 190 mm da su cabeza y la línea sin la válvula de control necesita la suya: la diferencia, la zona gris, es lo que queda para la válvula. A 25 m³/h, $17,403 - 13,946$ = 3,46 m, que con agua a 25 °C son $997 \\times 9,81 \\times 3,46$ = 33,8 kPa.', dur: 2.2, ir: function (S, t) { S.bomba.dibujar(T(t, 0, 0.5)); S.linea.dibujar(T(t, 0.1, 0.6)); D.ver(S.rot, T(t, 0.4, 0.7)); S.zona.setAttribute('opacity', T(t, 0.5, 0.8)); D.ver(S.f25, T(t, 0.7, 1)); D.ver(S.c[0], T(t, 0.7, 1)); } },
       { texto: 'Sin reducciones, con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-cv" target="_blank" rel="noopener">ecuación de la válvula</a>: $C_v = (25/0,0865)\\sqrt{0,998/33,8}$ = 49,7. La de 1½ in de igual porcentaje, con 35,8, no alcanza; la de 2 in tiene 59,7.', dur: 1.8, ir: function (S, t) { D.ver(S.c[1], t); } },
-      { texto: 'La válvula de 2 in va entre reducciones de 2½ in, con $\\sum K$ = 0,177. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-fp" target="_blank" rel="noopener">ecuación de las reducciones</a> y el $C_v$ de la válvula como primer tanteo, $F_p$ = 0,9785 y $C_v$ = 50,75; con ese, $F_p$ = 0,9843 y $C_v$ = 50,4, que otra vuelta ya no cambia.', dur: 2, ir: function (S, t) { D.ver(S.c[2], t); } },
+      { texto: 'La válvula de 2 in va entre reducciones de 2½ in, con $\\sum K$ = 0,177. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-fp" target="_blank" rel="noopener">ecuación de las reducciones</a> y el $C_v$ de la válvula como primer tanteo, $F_p$ = 0,9785 y $C_v$ = 50,75; con ese, $F_p$ = 0,9843 y $C_v$ = 50,45, que otra vuelta ya no cambia.', dur: 2, ir: function (S, t) { D.ver(S.c[2], t); } },
       { texto: 'Son el 84,5 % del $C_v$ de la de igual porcentaje: con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-igual" target="_blank" rel="noopener">ecuación de igual porcentaje</a>, $\\ell = 1 + \\ln 0,845/\\ln 30$ = 0,95, el 95 % de la carrera. La lineal, de $C_v$ = 72,9, trabajaría al 69 %.', dur: 1.8, ir: function (S, t) { D.ver(S.c[3], t); } },
       { texto: 'Al caudal normal quedan 6,87 m, 67,2 kPa, y el $C_v$ es 25,4: 75 % de carrera en la de igual porcentaje y 35 % en la lineal. Al mínimo quedan 9,52 m, 93,1 kPa, y el $C_v$ es 9,6: 46 y 13 %.', dur: 2, ir: function (S, t) { D.ver(S.f18, T(t, 0, 0.5)); D.ver(S.f8, T(t, 0.3, 0.8)); D.ver(S.c[4], T(t, 0.4, 1)); } },
       { texto: 'Con la válvula abierta del todo, la línea sigue la curva de trazos y cruza la bomba en 26,1 m³/h: es el caudal más alto que puede pasar. Ahí la válvula abierta se lleva 2,7 m de los 10,1 m de cabeza dinámica que la bomba tiene a caudal cero: $a_v$ = 0,27.', dur: 1.8, ir: function (S, t) { S.abierta.dibujar(t); D.ver(S.pa, T(t, 0.6, 1)); } }
@@ -421,27 +410,22 @@
       S.c = [
         ['Salida', '73,7 + ρg(12,045 − 13)', '= 64,36 kPa'],
         ['Entrada', '64,36 + 93,08 = 157,4 kPa'],
-        ['Vena contracta', 'F_{LP}/F_p = 0,849', '157,4 − 93,1/0,849² = 28,4'],
+        ['Vena contracta', 'F_L = 0,849 entre reducciones', '157,4 − 93,1/0,849² = 28,4'],
         ['Bloqueo', '0,849²(157,4 − 0,957 × 3,17)', '= 111,3 kPa: usa el 84 %'],
-        ['Cavitación', 'x_F = 93,1/(157,4 − 3,17) = 0,60', 'x_{FZ} = 0,46 → 0,54 a 157 kPa']
+        ['Cavitación', 'x_F = 93,1/(157,4 − 3,17) = 0,60', 'x_{FZ} = 0,54, estimado']
       ].map(function (f, i) { var g = grupo(svg); lineas(g, 408, 34 + i * 60, f, { titulo: true, tam: 12, salto: 16, colorT: i === 4 ? K.alerta : K.tinta }); return g; });
       return S;
     },
     pasos: [
       { texto: 'Al caudal mínimo, la válvula descarga a lo que fija lo que hay aguas abajo: la cabeza piezométrica a su salida es 12,045 m, el nivel del tanque más lo que pierden la bajada y su codo, y está a 13 m. En Bogotá, $p_2 = 73,7 + 997 \\times 9,81 \\times (12,045 - 13)/1000$ = 64,36 kPa absolutos.', dur: 2, ir: function (S, t) { D.ver(S.sal, t); D.ver(S.c[0], t); } },
       { texto: 'La válvula se lleva los 93,08 kPa que le deja la bomba a 8 m³/h, así que entra a $p_1 = 64,36 + 93,08$ = 157,4 kPa.', dur: 1.4, ir: function (S, t) { D.ver(S.ent, t); D.ver(S.c[1], t); } },
-      { texto: 'Al pasar el asiento, el agua se acelera y la presión cae hasta la vena contracta; después recupera una parte. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-fl" target="_blank" rel="noopener">ecuación del factor de recuperación</a> y $F_{LP}/F_p$ = 0,849 de las reducciones, $p_{vc} = 157,4 - 93,1/0,849^2$ = 28,4 kPa.', dur: 2.2, ir: function (S, t) { S.perfil.dibujar(t); D.ver(S.vc, T(t, 0.4, 0.8)); D.ver(S.c[2], T(t, 0.5, 1)); } },
+      { texto: 'Al pasar el asiento, el agua se acelera y la presión cae hasta la vena contracta; después recupera una parte. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-fl" target="_blank" rel="noopener">ecuación del factor de recuperación</a> y $F_L$ = 0,849, el de la válvula entre sus reducciones, $p_{\\text{vc}} = 157,4 - 93,1/0,849^2$ = 28,4 kPa.', dur: 2.2, ir: function (S, t) { S.perfil.dibujar(t); D.ver(S.vc, T(t, 0.4, 0.8)); D.ver(S.c[2], T(t, 0.5, 1)); } },
       { texto: 'Si la vena contracta llegara a la presión de vapor, 3,17 kPa, el caudal se bloquearía. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-bloqueo" target="_blank" rel="noopener">ecuación del bloqueo</a>, $F_F$ = 0,957 y $\\Delta p_b = 0,849^2(157,4 - 0,957 \\times 3,17)$ = 111,3 kPa: la válvula usa el 84 %. No se bloquea, pero está cerca.', dur: 2.2, ir: function (S, t) { D.ver(S.pv, T(t, 0, 0.4)); S.bloq.dibujar(T(t, 0.2, 0.8)); D.ver(S.bloqT, T(t, 0.6, 1)); D.ver(S.c[3], T(t, 0.5, 1)); } },
-      { texto: 'La cavitación empieza antes: $x_F = 93,1/(157,4 - 3,17)$ = 0,60, y la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-xfz" target="_blank" rel="noopener">estimación de la norma</a>, con $F_d$ = 0,31 y $C_v$ = 9,6, da $x_{FZ}$ = 0,46 a 6 bara y 0,54 a 157,4 kPa. Con 0,60 frente a 0,54, aparecen burbujas en la vena contracta que colapsan cuando la presión se recupera: ruido sin daño, porque $x_F$ no llega a 0,7 y $p_2 - p_v$ es 0,61 bar.', dur: 2.4, ir: function (S, t) { D.ver(S.burb, T(t, 0.3, 0.8)); D.ver(S.c[4], T(t, 0, 0.6)); } }
+      { texto: 'La cavitación empieza antes: $x_F = 93,1/(157,4 - 3,17)$ = 0,60, y el $x_{\\text{FZ}}$ estimado de la válvula es 0,54 (<a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#sec-val-inicio" target="_blank" rel="noopener">de dónde sale</a>). Lo más probable es que aparezcan burbujas en la vena contracta y colapsen cuando la presión se recupera. Harían ruido sin dañarla, porque $x_F$ no llega a 0,7 y $p_2 - p_v$ es 0,61 bar.', dur: 2.4, ir: function (S, t) { D.ver(S.burb, T(t, 0.3, 0.8)); D.ver(S.c[4], T(t, 0, 0.6)); } }
     ]
   });
 
-  /* Reto: el Cv con las reducciones de 2½ in, la caída de bloqueo con x_F, y el x_FZ estimado de la norma. */
-
   /* ================= 13.5 Las válvulas de una planta de alimentos ================= */
-
-  /* Reto: el caudal de la limpieza en sitio en un tubo sanitario, la velocidad de un caudal en el tubo sanitario y en la
-     cédula 40 del mismo tamaño, y el área que se pierde. */
 
   /* ================= 13.6 Medir el caudal ================= */
 
@@ -500,9 +484,6 @@
     ]
   });
 
-  /* Reto: el caudal de una placa con su coeficiente, la pérdida permanente con la forma simple de la norma y su
-     potencia, y la corrección de un rotámetro por la densidad. */
-
   /* ================= 13.7 El medidor del caso ================= */
 
   /* La placa de la subida: el tubo con la placa y sus tomas de brida, el Reynolds, la β que da 24,9 kPa a 25 m³/h, la
@@ -557,27 +538,22 @@
         ['El tubo', 'v = 2,248 m/s', 'Re_D = 1,58 × 10^5'],
         ['La placa, tanteada', 'β = 0,679; d = 42,6 mm', 'C = 0,613'],
         ['Lo que pierde', '0,535 × 24,9 = 13,3 kPa', '1,36 m; 92 W a 25 m³/h'],
-        ['A la válvula', '3,46 − 1,36 = 2,09 m', 'no llega a 25: 24,6 m³/h'],
+        ['A la válvula', '3,46 − 1,36 = 2,1 m', 'no llega a 25: 24,6 m³/h'],
         ['A 8 m³/h', '(8/25)² = 10,2 %: 2,55 kPa', 'U(Q)/Q: 0,75 % → 1,4 %']
       ].map(function (f, i) { var g = grupo(svg); lineas(g, 410, 34 + i * 60, f, { titulo: true, tam: 12, salto: 16, colorT: i === 3 ? K.alerta : K.tinta }); return g; });
       return S;
     },
     pasos: [
       { texto: 'La placa va a media subida, en el tubo de 2½ in, con tomas de brida. A 25 m³/h el agua va a 2,248 m/s y, con 0,890 mPa·s, $\\mathrm{Re}_D = 997 \\times 2,248 \\times 0,06271/0,000890 = 1,58\\times10^5$.', dur: 1.6, ir: function (S, t) { D.ver(S.c[0], t); } },
-      { texto: 'Se busca que 25 m³/h den 24,9 kPa. Tanteando $\\beta$ con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-rhg" target="_blank" rel="noopener">ecuación de Reader‑Harris y Gallagher</a> y la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-dp" target="_blank" rel="noopener">ecuación del medidor</a>, sale $\\beta$ = 0,679: un orificio de 42,6 mm con $C$ = 0,613.', dur: 2, ir: function (S, t) { S.ponerPlaca(1 - (1 - 0.679) * t); D.ver(S.chorro, T(t, 0.5, 1)); D.ver(S.c[1], t); } },
+      { texto: 'Se busca que 25 m³/h den 24,9 kPa. Con ese Reynolds, el coeficiente de la norma es $C$ = 0,613 (<a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#sec-val-coeficientes" target="_blank" rel="noopener">de dónde sale</a>), y la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-dp" target="_blank" rel="noopener">ecuación del medidor</a> da $\\beta$ = 0,679: un orificio de 42,6 mm.', dur: 2, ir: function (S, t) { S.ponerPlaca(1 - (1 - 0.679) * t); D.ver(S.chorro, T(t, 0.5, 1)); D.ver(S.c[1], t); } },
       { texto: 'El chorro se contrae después de la placa y la presión cae hasta la vena contracta; las tomas de brida leen 24,9 kPa. Después el chorro se abre y la presión se recupera en unos 6 diámetros.', dur: 2.2, ir: function (S, t) { S.ponerPlaca(0.679); D.ver(S.chorro, 1); S.perfil.dibujar(t); D.ver(S.lee, T(t, 0.4, 0.8)); } },
       { texto: 'Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-perdida" target="_blank" rel="noopener">ecuación de la pérdida permanente</a>, la placa pierde el 53,5 % de lo que lee: 13,3 kPa, 1,36 m de agua, y $(25/3600) \\times 13,3$ = 0,092 kW de potencia hidráulica.', dur: 1.8, ir: function (S, t) { D.ver(S.pierde, t); D.ver(S.c[2], t); } },
-      { texto: 'Pesa más lo que le quita a la válvula: a 25 m³/h le quedaban 3,46 m, y con la placa le quedan 2,09. La válvula abierta del todo necesita 2,50 m a ese caudal, así que la línea se queda en 24,6 m³/h.', dur: 1.8, ir: function (S, t) { D.ver(S.c[3], t); } },
+      { texto: 'Pesa más lo que le quita a la válvula: a 25 m³/h le quedaban 3,46 m, y con la placa le quedan 2,1. La válvula abierta del todo necesita 2,50 m a ese caudal, así que la línea se queda en 24,6 m³/h.', dur: 1.8, ir: function (S, t) { D.ver(S.c[3], t); } },
       { texto: 'A 8 m³/h el transmisor lee $(8/25)^2$ = 10,2 % de su escala, 2,55 kPa. Con la <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#eq-val-incertidumbre" target="_blank" rel="noopener">ecuación de la incertidumbre</a>, la del caudal sube de 0,75 a 1,4 %, y todo el aumento viene del transmisor.', dur: 1.8, ir: function (S, t) { D.ver(S.c[4], t); } }
     ]
   });
 
-  /* Reto: lo que lee la placa a un caudal menor y el error que pasa al caudal, su incertidumbre con la ecuación de la
-     norma, y lo que le quita a la válvula. */
-
   /* ================= 13.8 Los tanques y su nivel ================= */
-
-  /* Reto: el tiempo de retención, el venteo de la API 2000 y lo que lee un transmisor de nivel calibrado con agua. */
 
   /* ================= 13.9 El tanque de llegada del caso ================= */
 
@@ -612,8 +588,8 @@
       // el interruptor de muy alto nivel, con su horquilla a 12,25 m
       var xs = xt + wt / 2 + 18;
       camino(svg, [[xs, Z(12.83)], [xs, Z(12.25)]], { ancho: 1.6 });
-      burbuja(svg, xs + 2, Z(12.83) - 30, 'LSHH', '103', 17);
-      camino(svg, [[xs + 2, Z(12.83) - 13], [xs, Z(12.83)]], { ancho: 1.4 });
+      burbuja(svg, xs + 2, Z(12.83) - 30, 'LSHH', '103', 18);
+      camino(svg, [[xs + 2, Z(12.83) - 12], [xs, Z(12.83)]], { ancho: 1.4 });
       // el rebose a 12,35 m, por fuera
       camino(svg, [[xt + wt, Z(12.35)], [xt + wt + 14, Z(12.35)], [xt + wt + 14, yb + 30]], { ancho: 2, color: K.metalO });
       D.t(svg, xt + wt + 28, Z(12.35) - 2, 'rebose 12,35', { tam: 11.5, color: K.tinta2 });
@@ -671,69 +647,6 @@
     ]
   });
 
-  /* El respiradero del tanque de llegada: los caudales de la API 2000 y la pérdida del cuello de ganso de 1 y de 2 in,
-     contra el vacío y la presión que aguanta el techo (el ejemplo del respiradero y tanque-llegada.py). */
-  ZB.animacion('respiradero', {
-    vista: [0, 0, 640, 320],
-    alt: 'A la izquierda, el techo de cono del tanque con el respiradero de cuello de ganso y su malla, con el aire que entra cuando el tanque se vacía y el que sale cuando se llena. A la derecha, barras de la pérdida del respiradero frente a lo que aguanta el techo: con tubo de 1 in, el aire que entra, 29,6 m³/h, pierde 386 Pa, más que los 250 Pa de vacío, y el que sale, 30,8 m³/h, pierde 416 Pa, más que los 350 Pa de presión; con tubo de 2 in, 23 y 24 Pa.',
-    montar: function (svg) {
-      var S = {};
-      // el techo con el cuello de ganso, abajo a la izquierda; las cuentas de la norma, arriba
-      var yb = 238, xt = 30, wt = 230;
-      s('rect', { x: xt, y: yb, width: wt, height: 70, fill: AGUA, opacity: 0.6 }, svg);
-      camino(svg, [[xt, yb + 70], [xt, yb], [xt + wt, yb], [xt + wt, yb + 70]], { ancho: 2.2 });
-      camino(svg, [[xt - 4, yb], [xt + wt / 2, yb - 36], [xt + wt + 4, yb]], { ancho: 2 });
-      var xr = xt + wt / 2 + 40, yr = yb - 26;
-      camino(svg, [[xr, yr], [xr, yr - 46], [xr + 44, yr - 46], [xr + 44, yr - 18]], { ancho: 4 });
-      s('line', { x1: xr + 36, x2: xr + 52, y1: yr - 16, y2: yr - 16, stroke: K.tinta, 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }, svg);
-      D.t(svg, xr + 56, yr - 12, 'malla', { tam: 11.5, color: K.tinta2 });
-      D.t(svg, xr - 8, yr - 38, 'cuello de ganso, 1 m', { tam: 11.5, color: K.tinta2, ancla: 'end' });
-      S.entra = grupo(svg);
-      D.flecha(S.entra, xr + 66, yr - 40, xr + 50, yr - 22, { color: K.alerta, ancho: 2, punta: 7 });
-      S.entraT = D.t(S.entra, xt + 6, yb + 58, '', { tam: 12, peso: 650, color: K.alerta });
-      S.nivel = s('line', { x1: xt, x2: xt + wt, y1: yb + 30, y2: yb + 30, stroke: K.tinta2, 'stroke-width': 1.4 }, svg);
-      S.cuentas = [
-        ['API 2000, aire que entra', '0,94 × 25 + 0,169 × 26,4', '= 28,0 Nm³/h → 29,6 m³/h'],
-        ['Aire que sale', '1,01 × 26,1 + 0,6 × 0,169 × 26,4', '= 29,1 Nm³/h → 30,8 m³/h']
-      ].map(function (f, i) { var g = grupo(svg); lineas(g, xt, 22 + i * 58, f, { titulo: true, tam: 11.5, salto: 15 }); return g; });
-      // las barras de la pérdida, en Pa: 0,3 px por Pa
-      var bx = 330, kb = 0.6, by = 74;
-      D.t(svg, bx, by - 34, 'pérdida del respiradero (Pa)', { tam: 12, peso: 600 });
-      [0, 100, 200, 300, 400].forEach(function (p) { s('line', { x1: bx + p * kb, x2: bx + p * kb, y1: by - 18, y2: by + 186, stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, bx + p * kb, by + 202, n(p, 0), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); });
-      S.lim = [[250, by - 18, by + 76, 'vacío: 250'], [350, by + 98, by + 186, 'presión: 350']].map(function (l) {
-        var g = grupo(svg);
-        s('line', { x1: bx + l[0] * kb, x2: bx + l[0] * kb, y1: l[1], y2: l[2], stroke: K.alerta, 'stroke-width': 2, 'stroke-dasharray': '5 3' }, g);
-        D.t(g, bx + l[0] * kb + 4, l[1] + 10, l[3], { tam: 11.5, color: K.alerta, peso: 650 });
-        return g;
-      });
-      function fila(y, etq, pa, col) {
-        var g = grupo(svg);
-        var b = barraH(g, bx, y, Math.min(pa, 420) * kb, 22, col, { op: 0.85 });
-        D.t(g, bx - 6, y + 16, etq, { tam: 12, ancla: 'end' });
-        var tx = Math.min(pa, 420) * kb + 6;
-        D.t(g, bx + tx, y + 16, n(pa, 0) + ' Pa', { tam: 12, peso: 650, halo: true });
-        return { g: g, b: b };
-      }
-      D.t(svg, bx - 6, by + 8, 'entra', { tam: 12, peso: 650, ancla: 'end' });
-      D.t(svg, bx - 6, by + 122, 'sale', { tam: 12, peso: 650, ancla: 'end' });
-      S.e1 = fila(by + 16, '1 in', 386, K.alerta);
-      S.e2 = fila(by + 46, '2 in', 23, AZ);
-      S.s1 = fila(by + 130, '1 in', 416, K.alerta);
-      S.s2 = fila(by + 160, '2 in', 24, AZ);
-      S.nota = grupo(svg); D.t(S.nota, bx, by + 236, 'como masa: 43,7 m³/h, 1 in pierde 830 Pa', { tam: 11.5, color: K.tinta2 });
-      return S;
-    },
-    pasos: [
-      { texto: 'El aire entra cuando la bomba para y la planta toma 25 m³/h. La API 2000 exige 0,94 Nm³/h por cada m³/h que sale, más la respiración térmica de un tanque de 26,4 m³: $0,94 \\times 25 + 0,169 \\times 26,4$ = 28,0 Nm³/h. Sale cuando la línea pasa 26,1 m³/h y la planta no toma: $1,01 \\times 26,1 + 0,6 \\times 0,169 \\times 26,4$ = 29,1 Nm³/h, redondeado hacia arriba.', dur: 2.4, ir: function (S, t) { D.ver(S.cuentas[0], T(t, 0, 0.5)); D.ver(S.cuentas[1], T(t, 0.4, 1)); D.ver(S.entra, T(t, 0, 0.4)); D.ponerTexto(S.entraT, 'el nivel baja: entra aire'); } },
-      { texto: 'Leídos como volumen en el tanque, × 1,057: 29,6 m³/h entran y 30,8 m³/h salen. El techo de acero de 4,76 mm admite unos 350 Pa de presión y puede no aguantar más de 250 Pa de vacío.', dur: 1.8, ir: function (S, t) { D.ver(S.cuentas[0], 1); D.ver(S.cuentas[1], 1); D.ver(S.entra, 1); D.ponerTexto(S.entraT, 'el nivel baja: entra aire'); S.lim.forEach(function (g) { D.ver(g, t); }); } },
-      { texto: 'En tubo de 1 in, de 26,64 mm, el aire que entra va a 14,7 m/s, con $\\rho_a v^2/2 = 0,861 \\times 14,7^2/2$ = 93,6 Pa. Con la entrada, los dos codos y la salida, $\\sum K$ = 3,0, y la fricción, $fL/D$ = 1,12: $\\Delta p = 4,12 \\times 93,6$ = 386 Pa, 1,54 veces el vacío que aguanta el techo.', dur: 2.2, ir: function (S, t) { D.ver(S.e1.g, 1); S.e1.b.largo(t); } },
-      { texto: 'Hacia afuera, el mismo tubo pierde 416 Pa, 1,19 veces sus 350 Pa. Sale más aire del que entra, pero manda el que entra, porque el techo aguanta menos vacío que presión.', dur: 1.6, ir: function (S, t) { D.ver(S.s1.g, 1); S.s1.b.largo(t); } },
-      { texto: 'En 2 in, de 52,50 mm, la velocidad baja a 3,80 m/s y la cabeza de velocidad a 6,2 Pa: el aire que entra pierde 23 Pa, el 9 % del límite, y el que sale, 24 Pa. Doblar el diámetro baja la pérdida dieciséis veces, y le queda a la malla un K de unos 36. Leídos como masa, 43,7 m³/h, el de 1 in perdería 830 Pa: la respuesta, 2 in, no cambia.', dur: 2.2, ir: function (S, t) { D.ver(S.e2.g, 1); D.ver(S.s2.g, 1); S.e2.b.largo(t); S.s2.b.largo(t); D.ver(S.nota, T(t, 0.5, 1)); } }
-    ]
-  });
-
-  /* Reto: la reserva del tanque de llegada con otro diámetro, la banda proporcional del controlador de nivel y la
-     pérdida de un respiradero. */
 })();
 /* Las animaciones y los retos del capítulo 12, «Ventiladores, compresores y vacío». Se escriben aquí directo (en bombas
    pasan por el taller interactivo/). Usan el motor de figuras/comun/actividades.js y las piezas de
@@ -757,13 +670,12 @@
 
   /* ---------- El caso (caso.json) ---------- */
   var KG = 1.4, RU = 8314, MA = 28.97;                 // aire: k, J/(kmol·K), kg/kmol
-  var P_BOG = 73.7, P_MAR = 101.325, RHO_BOG = 0.876, RHO_STD = 1.2;
+  var P_MAR = 101.325, RHO_BOG = 0.876, RHO_STD = 1.2;
   // El ventilador: la curva de la ecuación del capítulo, el punto del catálogo y el lado del aire de la caldera.
   var FAN = { Q: 0.45, dp: 1.60, n: 1750, eta: 0.78, c: [1.0391037801224545, 0.19781476149695373, 0.09924181263198713, -0.34269505083472107] };
   var Q_STD = 0.4301331099294456, DP_SIS = 1.20, N_BOG = 2138.2, M_AIRE = 0.5161597319153347;
   // La potencia al eje a carga parcial en Bogotá, a 2138 r/min: carga, compuerta, variador, q relativo con la compuerta
   // (caso.json, series.control).
-  var CTL = [[0.3, 0.8065, 0.0337, 0.3216], [0.32, 0.8193, 0.0409, 0.343], [0.34, 0.8323, 0.0491, 0.3644], [0.36, 0.8455, 0.0583, 0.3859], [0.38, 0.8587, 0.0685, 0.4073], [0.4, 0.8721, 0.0799, 0.4288], [0.42, 0.8857, 0.0925, 0.4502], [0.44, 0.8993, 0.1064, 0.4716], [0.46, 0.9131, 0.1215, 0.4931], [0.48, 0.9269, 0.1381, 0.5145], [0.5, 0.9408, 0.1561, 0.5359], [0.52, 0.9548, 0.1756, 0.5574], [0.54, 0.9688, 0.1966, 0.5788], [0.56, 0.9828, 0.2193, 0.6003], [0.58, 0.9969, 0.2436, 0.6217], [0.6, 1.0109, 0.2697, 0.6431], [0.62, 1.0249, 0.2976, 0.6646], [0.64, 1.0389, 0.3273, 0.686], [0.66, 1.0528, 0.359, 0.7074], [0.68, 1.0666, 0.3926, 0.7289], [0.7, 1.0803, 0.4283, 0.7503], [0.72, 1.0939, 0.4661, 0.7718], [0.74, 1.1073, 0.506, 0.7932], [0.76, 1.1205, 0.5482, 0.8146], [0.78, 1.1335, 0.5926, 0.8361], [0.8, 1.1462, 0.6393, 0.8575], [0.82, 1.1586, 0.6885, 0.8789], [0.84, 1.1706, 0.7401, 0.9004], [0.86, 1.1823, 0.7943, 0.9218], [0.88, 1.1936, 0.851, 0.9433], [0.9, 1.2043, 0.9103, 0.9647], [0.92, 1.2145, 0.9724, 0.9861], [0.94, 1.2242, 1.0372, 1.0076], [0.96, 1.2331, 1.1048, 1.029], [0.98, 1.2413, 1.1753, 1.0504], [1.0, 1.2487, 1.2487, 1.0719]];
   // El aire de instrumentos: 50 Nm³/h a 700 kPa manométricos, 80 % por etapa, interenfriado a 30 °C.
   var M_INST = 50 * 101325 * 0.028965 / (8.314462618 * 273.15) / 3600, CP = 1005, ETA_S = 0.80, T_INT = 30;
 
@@ -875,7 +787,7 @@
   LIN.fLD = LIN.f * LIN.L / LIN.D;                         // 3,62
   LIN.Kt = 5.6;                                            // 3,62 + 0,5 + 3 × 0,5, redondeado como en el ejemplo
   LIN.fLD = LIN.Kt - 2;                                    // lo que se reparte a lo largo del tubo
-  LIN.Ma1 = fannoInv(LIN.Kt);                              // 0,294
+  LIN.Ma1 = fannoInv(LIN.Kt);                              // 0,2939
   LIN.gg = gSobreG(LIN.Ma1);                               // 0,48
   LIN.p1 = p1Sobrep0(LIN.Ma1);                             // 0,942
   LIN.pstar = LIN.p1 / pSobreEstrella(LIN.Ma1);            // 0,25
@@ -886,7 +798,7 @@
   function linP(x) { return LIN.pstar * pSobreEstrella(fannoInv(LIN.Kt - linResistencia(x))); }
   ZB.animacion('estrangulado', {
     vista: [0, 0, 640, 400],
-    alt: 'Arriba, el tanque de aire a 1,101 MPa absolutos y 20 °C, y la línea de 10 m de tubo de 2 in con la entrada brusca, tres codos y la salida a la atmósfera. Abajo, la presión a lo largo del tubo como fracción de la del tanque: entra al tubo a 0,942, baja con la fricción y con un escalón en la entrada y en cada codo, y sale a 0,25 en Mach 1, muy por encima de la atmósfera, 0,092. A la derecha, los números: K total de 5,6, Mach 0,294 a la entrada, 0,48 veces el flujo de una tobera sola, 2,7 kg/s y 244 K a la salida.',
+    alt: 'Arriba, el tanque de aire a 1,101 MPa absolutos y 20 °C, y la línea de 10 m de tubo de 2 in con la entrada brusca, tres codos y la salida a la atmósfera. Abajo, la presión a lo largo del tubo como fracción de la del tanque: entra al tubo a 0,942, baja con la fricción y con un escalón en la entrada y en cada codo, y sale a 0,25 en Mach 1, muy por encima de la atmósfera, 0,092. A la derecha, los números: K total de 5,6, Mach 0,2939 a la entrada, 0,48 veces el flujo de una tobera sola, 2,7 kg/s y 244 K a la salida.',
     montar: function (svg) {
       var S = {};
       // la línea, como en el esquema del ejemplo
@@ -910,7 +822,7 @@
       D.t(S.ks, 270, 46, 'fL/D = 3,62', { tam: 11.5, ancla: 'middle', color: AZ, peso: 650 });
       // los Mach, en el paso 3
       S.mach = grupo(svg);
-      D.t(S.mach, 92, 162, 'Ma_1 = 0,294 a la entrada', { tam: 11.5, peso: 650, color: AZ });
+      D.t(S.mach, 92, 162, 'Ma_1 = 0,2939 a la entrada', { tam: 11.5, peso: 650, color: AZ });
       D.t(S.mach, 424, 126, 'Ma = 1', { tam: 11.5, peso: 650, color: AZ, ancla: 'end' });
       // la gráfica de la presión a lo largo del tubo
       var X = function (x) { return 130 + x / 10 * 300; }, Y = function (p) { return 350 - p * 150; };
@@ -947,7 +859,7 @@
       D.t(S.np, X(10) + 6, Y(LIN.pstar) - 8, n(LIN.pstar, 2) + ', Mach 1', { tam: 12, peso: 700, color: AZ, halo: true });
       // los resultados, a la derecha
       S.r = [];
-      var filas = [['K_t = ' + n(LIN.Kt, 1), 'cabezas de velocidad'], ['Ma_1 = ' + n(LIN.Ma1, 3), 'a la entrada del tubo'], ['G/G^* = ' + n(LIN.gg, 2), 'p_1/p_0 = ' + n(LIN.p1, 3)],
+      var filas = [['K_t = ' + n(LIN.Kt, 1), 'cabezas de velocidad'], ['Ma_1 = ' + n(LIN.Ma1, 4), 'a la entrada del tubo'], ['G/G^* = ' + n(LIN.gg, 2), 'p_1/p_0 = ' + n(LIN.p1, 3)],
         ['G^* = ' + n(Math.round(LIN.G / 50) * 50, 0) + ' kg/(m²·s)', n(LIN.m, 1) + ' kg/s; T^* = ' + n(2 * LIN.T0 / 2.4, 0) + ' K']];
       filas.forEach(function (f, i) { var g = grupo(svg); S.r.push(g); lineas(g, 512, 30 + i * 40, f, { titulo: true, tam: 12, salto: 16, colorT: AZ }); });
       return S;
@@ -955,14 +867,12 @@
     pasos: [
       { texto: 'La línea: aire a 10⁶ Pa manométricos y 20 °C, a nivel del mar, $p_0$ = 1,101 MPa absolutos, que sale a la atmósfera por 10 m de tubo de 2 in cédula 40 con una entrada brusca y tres codos. La descarga está a $0,1013/1,101$ = 0,092 veces la presión de la fuente, muy por debajo de la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-critica" target="_blank" rel="noopener">relación crítica</a>, 0,528: una tobera sola estaría estrangulada. Falta ver si el tubo también.', dur: 1.6, ir: function (S, t) { D.ver(S.ref, t); } },
       { texto: 'La resistencia, en cabezas de velocidad: con el factor de Darcy de la turbulencia completa, 0,0190, el tubo suma $fL/D = 0,0190 \\times 10/0,0525$ = 3,62; la entrada brusca, 0,5, y los tres codos, 1,5. En total, $K_t$ = 5,6. La salida no se suma.', dur: 1.6, ir: function (S, t) { D.ver(S.ks, t); D.ver(S.r[0], T(t, 0.4, 1)); } },
-      { texto: 'El tubo entero se estrangula en la salida cuando su resistencia es la de la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-fanno" target="_blank" rel="noopener">ecuación de Fanno</a> con el Mach de la entrada. Tanteando, $K_t$ = 5,6 corresponde a $\\mathrm{Ma}_1$ = 0,294: el aire entra al tubo a 0,294 veces la velocidad del sonido y sale en Mach 1.', dur: 1.6, ir: function (S, t) { D.ver(S.mach, t); D.ver(S.r[1], T(t, 0.4, 1)); } },
-      { texto: 'La tobera de la entrada, con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-levenspiel" target="_blank" rel="noopener">ecuación de Levenspiel</a>: $G/G^* = 0,48$ y $p_1/p_0 = (1 + 0,2 \\times 0,294^2)^{-3,5}$ = 0,942. Con la presión de Fanno, $p_1/p^*$ = 3,70: la presión cae a lo largo del tubo, con un escalón en la entrada y en cada codo, y en Mach 1 la salida queda en $0,942/3,70$ = 0,25 veces la de la fuente. La atmósfera, en 0,092, está muy por debajo: la línea se estrangula.', dur: 2.6, ir: function (S, t) { S.perfil.dibujar(T(t, 0, 0.85)); D.ver(S.np, T(t, 0.7, 1)); D.ver(S.r[2], T(t, 0.6, 1)); } },
+      { texto: 'El tubo entero se estrangula en la salida cuando su resistencia es la de la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-fanno" target="_blank" rel="noopener">ecuación de Fanno</a> con el Mach de la entrada. Tanteando, $K_t$ = 5,6 corresponde a $\\mathrm{Ma}_1$ = 0,2939: el aire entra al tubo a 0,29 veces la velocidad del sonido y sale en Mach 1.', dur: 1.6, ir: function (S, t) { D.ver(S.mach, t); D.ver(S.r[1], T(t, 0.4, 1)); } },
+      { texto: 'La tobera de la entrada, con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-levenspiel" target="_blank" rel="noopener">ecuación de Levenspiel</a>: $G/G^* = 0,48$ y $p_1/p_0 = (1 + 0,2 \\times 0,2939^2)^{-3,5}$ = 0,942. Con la presión de Fanno, $p_1/p^*$ = 3,70: la presión cae a lo largo del tubo, con un escalón en la entrada y en cada codo, y en Mach 1 la salida queda en $0,942/3,70$ = 0,25 veces la de la fuente. La atmósfera, en 0,092, está muy por debajo: la línea se estrangula.', dur: 2.6, ir: function (S, t) { S.perfil.dibujar(T(t, 0, 0.85)); D.ver(S.np, T(t, 0.7, 1)); D.ver(S.r[2], T(t, 0.6, 1)); } },
       { texto: 'Con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-estrangulado" target="_blank" rel="noopener">ecuación del flujo estrangulado</a>, una tobera sola daría $G^*$ = 2600 kg/(m²·s); el tubo deja pasar $0,48 \\times 2600$ = 1250, 2,7 kg/s por 21,6 cm². El aire sale en Mach 1, a $T^* = 2 \\times 293,15/2,4$ = 244,3 K: la expansión lo enfría casi 50 grados.', dur: 1.6, ir: function (S, t) { D.ver(S.r[3], t); } },
       { texto: 'Afuera, el chorro se expande de 0,25 a 0,092 veces la presión de la fuente. Si la presión de afuera baja más, nada cambia dentro del tubo: ni el caudal ni la presión de la salida. Es la cuenta de la válvula de alivio de un tanque de aire o de una línea rota.', dur: 1.8, ir: function (S, t) { D.ver(S.salto, t); } }
     ]
   });
-
-  /* Reto: las condiciones de un volumen, una tobera estrangulada y el tubo de Levenspiel. */
 
   /* ================= 12.2 Ventiladores y sopladores ================= */
 
@@ -1011,7 +921,7 @@
       s('circle', { cx: X(0.6573), cy: Y(fanDp(0.6573, N_BOG, RHO_BOG)), r: 3.5, fill: K.tinta2 }, S.pmax);
       // las cuentas, a la derecha
       S.c = [];
-      [['La combustión necesita', '0,516 kg/s de aire', '0,430 m³/s estándar'], ['Aire estándar, 1750 r/min', '0,482 m³/s: 0,579 kg/s', 'compuerta: 0,90 kW'], ['Bogotá, 1750 r/min', '0,482 m³/s: 0,422 kg/s', 'aire en exceso: −6 %'], ['Bogotá, 2138 r/min', '0,589 m³/s: 0,516 kg/s', '1,644 kPa y 1,25 kW'], ['El motor', 'P máx. 1,27 kW ÷ 0,95', 'por lo menos 1,34 kW']].forEach(function (f, i) {
+      [['La combustión necesita', '0,516 kg/s de aire', '0,430 m³/s estándar'], ['Aire estándar, 1750 r/min', '0,482 m³/s: 0,579 kg/s', 'compuerta: 0,90 kW'], ['Bogotá, 1750 r/min', '0,482 m³/s: 0,422 kg/s', 'aire en exceso: −6 %'], ['Bogotá, 2138 r/min', '0,589 m³/s: 0,516 kg/s', '1,64 kPa y 1,25 kW'], ['El motor', 'P máx. 1,27 kW ÷ 0,95', 'por lo menos 1,34 kW']].forEach(function (f, i) {
         var g = grupo(svg); S.c.push(g); lineas(g, 464, 30 + i * 62, f, { titulo: true, tam: 12, salto: 16, colorT: i === 2 ? K.alerta : K.tinta });
       });
       return S;
@@ -1020,187 +930,14 @@
       { texto: 'La caldera da 1600 kg/h de vapor a 5 bara: 1110 kW, que con 85 % y el poder calorífico inferior del metano son 1,627 mol/s de gas. Con el aire teórico de 9,52 moles por mol y 15 % de exceso (<a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-exceso" target="_blank" rel="noopener">aire en exceso</a>), la combustión necesita 0,516 kg/s de aire: 0,430 m³/s de aire estándar.', dur: 1.6, ir: function (S, t) { D.ver(S.c[0], t); } },
       { texto: 'En aire estándar, el ventilador sigue la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-curva-ventilador" target="_blank" rel="noopener">curva del caso</a> con 1,60 kPa y 0,45 m³/s en su punto, y la caldera la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-sistema" target="_blank" rel="noopener">parábola del lado del aire</a>, 1,20 kPa a 0,430 m³/s. Se cruzan en 0,482 m³/s y 1,51 kPa: 0,579 kg/s, 12 % de margen. La compuerta lo lleva a 0,430 m³/s, donde el ventilador da 1,63 kPa y gasta $0,430 \\times 1,63/0,778$ = 0,90 kW.', dur: 2.4, ir: function (S, t) { S.fStd.dibujar(T(t, 0, 0.5)); S.sStd.dibujar(T(t, 0.2, 0.7)); D.ver(S.ley[0], T(t, 0, 0.4)); D.ver(S.ley[3], T(t, 0.2, 0.6)); D.ver(S.p1, T(t, 0.6, 0.8)); D.ver(S.p2, T(t, 0.8, 1)); D.ver(S.c[1], T(t, 0.6, 1)); } },
       { texto: 'En Bogotá el aire tiene 0,876 kg/m³, 0,73 veces el estándar. Con las <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-afinidad" target="_blank" rel="noopener">leyes de afinidad con la densidad</a>, la curva del ventilador y la de la caldera bajan las dos a 0,73 veces, y el cruce queda en el mismo volumen, 0,482 m³/s, con $1,509 \\times 0,73$ = 1,10 kPa. Pero son $0,482 \\times 0,876$ = 0,422 kg/s: el aire en exceso pasa de +15 % a −6 %.', dur: 2.4, ir: function (S, t) { S.fBog.dibujar(T(t, 0, 0.5)); S.sBog.dibujar(T(t, 0.2, 0.7)); D.ver(S.ley[1], T(t, 0, 0.4)); D.ver(S.ley[4], T(t, 0.2, 0.6)); D.ver(S.p3, T(t, 0.6, 1)); D.ver(S.c[2], T(t, 0.6, 1)); D.ver(S.p2, 1 - T(t, 0, 0.3)); } },
-      { texto: 'Para mover 0,516 kg/s en Bogotá hacen falta $0,516/0,876$ = 0,589 m³/s. El punto se mueve sobre la parábola de la caldera, y con las leyes de afinidad, $N = 1750 \\times 0,589/0,482$ = 2138 r/min, $\\Delta p = 1,101 \\times (2138/1750)^2$ = 1,644 kPa y $P = 0,589 \\times 1,644/0,776$ = 1,25 kW: 22 % más rápido y 39 % más potencia.', dur: 2.4, ir: function (S, t) { D.ver(S.pide, T(t, 0, 0.3)); S.fN.dibujar(T(t, 0.2, 0.8)); D.ver(S.ley[2], T(t, 0.2, 0.6)); D.ver(S.p4, T(t, 0.7, 1)); D.ver(S.c[3], T(t, 0.6, 1)); } },
-      { texto: 'A la izquierda del máximo de su curva, hacia 60 % de su caudal, queda la zona inestable. El motor se escoge con la potencia máxima de la curva a 2138 r/min, 1,27 kW en 0,66 m³/s, y a 2600 m un motor normal da 95 % de su potencia nominal: por lo menos $1,27/0,95$ = 1,34 kW. El de 0,90 kW del nivel del mar hay que cambiarlo.', dur: 2, ir: function (S, t) { S.zona.setAttribute('opacity', t); D.ver(S.zonaT, t); D.ver(S.pmax, T(t, 0.3, 1)); D.ver(S.c[4], T(t, 0.5, 1)); } }
+      { texto: 'Para mover 0,516 kg/s en Bogotá hacen falta $0,516/0,876$ = 0,589 m³/s. El punto se mueve sobre la parábola de la caldera, y con las leyes de afinidad, $N = 1750 \\times 0,589/0,482$ = 2138 r/min, $\\Delta p = 1,10 \\times (2138/1750)^2$ = 1,64 kPa y $P = (0,482 \\times 1,10/0,776) \\times (2138/1750)^3$ = 1,25 kW: 22 % más rápido y 39 % más potencia.', dur: 2.4, ir: function (S, t) { D.ver(S.pide, T(t, 0, 0.3)); S.fN.dibujar(T(t, 0.2, 0.8)); D.ver(S.ley[2], T(t, 0.2, 0.6)); D.ver(S.p4, T(t, 0.7, 1)); D.ver(S.c[3], T(t, 0.6, 1)); } },
+      { texto: 'Por debajo de 60 % del caudal de máxima eficiencia, donde la curva sube o es casi plana, queda la zona inestable. El motor se escoge con la potencia máxima de la curva a 2138 r/min, 1,27 kW en 0,66 m³/s, y a 2600 m un motor normal da 95 % de su potencia nominal: por lo menos $1,27/0,95$ = 1,34 kW. A nivel del mar, a 1750 r/min, esa potencia máxima es de 0,95 kW: el motor que alcanzaba allá hay que cambiarlo.', dur: 2, ir: function (S, t) { S.zona.setAttribute('opacity', t); D.ver(S.zonaT, t); D.ver(S.pmax, T(t, 0.3, 1)); D.ver(S.c[4], T(t, 0.5, 1)); } }
     ]
   });
-
-  /* Compuerta o variador: la potencia al eje a carga parcial de la figura del control, con la zona inestable de la
-     compuerta y el piso de 25 a 30 Hz del variador. */
-  ZB.animacion('control', {
-    vista: [0, 0, 640, 360],
-    alt: 'Potencia al eje del ventilador de la caldera en Bogotá frente a la carga, de 30 a 100 % del aire. A plena carga, 2138 r/min y 1,25 kW. Con la compuerta, la potencia baja poco: 1,08 kW a 70 % y 0,94 kW a la mitad. Con el variador baja con el cubo: 0,43 kW a 70 % y 0,16 kW a la mitad. Por debajo de unos 55 % la compuerta lleva el ventilador a la zona inestable; por debajo de 42 a 50 % el variador bajaría del piso de 25 a 30 Hz.',
-    montar: function (svg) {
-      var S = {};
-      var x0 = 62, y0 = 22, w = 400, h = 270, fmin = 0.3, pmax = 1.4;
-      var X = function (f) { return x0 + (f - fmin) / (1 - fmin) * w; }, Y = function (p) { return y0 + h - p / pmax * h; };
-      var fInest = 0.5;
-      CTL.forEach(function (c) { if (c[3] < 0.6) fInest = Math.max(fInest, c[0]); });
-      S.zona = grupo(svg);
-      s('rect', { x: x0, y: y0, width: X(fInest) - x0, height: h, fill: K.zona }, S.zona);
-      D.t(S.zona, x0 + 8, y0 + 16, 'con la compuerta, el ventilador', { tam: 11.5, color: K.tinta2 });
-      D.t(S.zona, x0 + 8, y0 + 31, 'entra en su zona inestable', { tam: 11.5, color: K.tinta2 });
-      S.piso = grupo(svg);
-      s('rect', { x: X(25 / 60), y: y0 + 120, width: X(0.5) - X(25 / 60), height: h - 120, fill: K.alerta, opacity: 0.14 }, S.piso);
-      D.t(S.piso, X(0.455), y0 + 174, 'piso del variador,', { tam: 11.5, color: K.alerta, ancla: 'middle' });
-      D.t(S.piso, X(0.455), y0 + 189, '25 a 30 Hz', { tam: 11.5, color: K.alerta, ancla: 'middle' });
-      for (var f = 0.3; f <= 1.0001; f += 0.1) { s('line', { x1: X(f), x2: X(f), y1: y0, y2: y0 + h, stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, X(f), y0 + h + 17, n(f * 100, 0), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); }
-      for (var p = 0; p <= pmax + 1e-9; p += 0.2) { s('line', { x1: x0, x2: x0 + w, y1: Y(p), y2: Y(p), stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, x0 - 6, Y(p) + 4, n(p, 1), { tam: 11.5, ancla: 'end', color: K.tinta2 }); }
-      s('path', { d: 'M' + x0 + ' ' + y0 + 'V' + (y0 + h) + 'H' + (x0 + w), fill: 'none', stroke: K.tinta2, 'stroke-width': 1.2 }, svg);
-      D.t(svg, x0 + w, y0 + h + 36, 'carga de la caldera: aire, en % del de plena carga', { tam: 12, peso: 600, ancla: 'end' });
-      D.t(svg, x0 - 2, y0 - 8, 'potencia al eje (kW)', { tam: 12, peso: 600 });
-      var inv = CTL.slice().reverse();
-      S.comp = D.trazo(svg, dTrazo(inv.map(function (c) { return [X(c[0]), Y(c[1])]; })), { color: OL, ancho: 2.6 });
-      S.vel = D.trazo(svg, dTrazo(inv.map(function (c) { return [X(c[0]), Y(c[2])]; })), { color: AZ, ancho: 2.6 });
-      function pto(f, p, txt, dx, dy, anc) { var g = grupo(svg); D.punto(g, X(f), Y(p), { r: 5 }); D.t(g, X(f) + dx, Y(p) + dy, txt, { tam: 12, peso: 650, ancla: anc || 'start', halo: true }); return g; }
-      S.p100 = pto(1, 1.2487, '1,25 kW', -8, -10, 'end');
-      S.c70 = pto(0.7, 1.0803, '1,08 kW', 6, -10);
-      S.c50 = pto(0.5, 0.9408, '0,94 kW', 8, -10);
-      S.v70 = pto(0.7, 0.4283, '0,43 kW', 8, 16);
-      S.v50 = pto(0.5, 0.1561, '0,16 kW', 8, -8);
-      S.ley = grupo(svg);
-      s('line', { x1: X(0.62), x2: X(0.62) + 24, y1: y0 + h - 32, y2: y0 + h - 32, stroke: OL, 'stroke-width': 2.6 }, S.ley);
-      D.t(S.ley, X(0.62) + 30, y0 + h - 28, 'compuerta, a 2138 r/min', { tam: 12 });
-      s('line', { x1: X(0.62), x2: X(0.62) + 24, y1: y0 + h - 14, y2: y0 + h - 14, stroke: AZ, 'stroke-width': 2.6 }, S.ley);
-      D.t(S.ley, X(0.62) + 30, y0 + h - 10, 'velocidad variable', { tam: 12 });
-      S.c = [];
-      [['Plena carga', '2138 r/min, 1,25 kW'], ['Compuerta', '70 %: 1,08 kW', '50 %: 0,94 kW'], ['Variador', '70 %: 1497 r/min, 0,43 kW', '50 %: 1069 r/min, 0,16 kW'], ['Lo real, a la mitad', 'variador: unos 0,30 kW', 'compuerta: tres veces más']].forEach(function (fl, i) {
-        var g = grupo(svg); S.c.push(g); lineas(g, 482, 34 + i * 66, fl, { titulo: true, tam: 12, salto: 16, colorT: i === 1 ? OL : i === 2 ? AZ : K.tinta });
-      });
-      return S;
-    },
-    pasos: [
-      { texto: 'A plena carga, en Bogotá, el ventilador gira a 2138 r/min, mueve 0,589 m³/s y gasta 1,25 kW. La caldera baja su carga, y el aire tiene que seguir al gas: hay que quitarle aire al ventilador.', dur: 1.4, ir: function (S, t) { D.ver(S.p100, t); D.ver(S.c[0], t); D.ver(S.ley, t); } },
-      { texto: 'Con la compuerta, la curva del sistema se empina y el ventilador se corre a la izquierda sobre su propia curva, con más presión. La potencia apenas baja: 1,08 kW con 70 % del aire y 0,94 kW con la mitad.', dur: 2, ir: function (S, t) { S.comp.dibujar(T(t, 0, 0.8)); D.ver(S.c70, T(t, 0.4, 0.7)); D.ver(S.c50, T(t, 0.7, 1)); D.ver(S.c[1], T(t, 0.5, 1)); } },
-      { texto: 'Con el variador, el punto se mueve sobre la parábola de la caldera, y con las <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-afinidad" target="_blank" rel="noopener">leyes de afinidad</a> el caudal va con la velocidad y la potencia con su cubo: a 70 %, $2138 \\times 0,7$ = 1497 r/min y $1,25 \\times 0,7^3$ = 0,43 kW; a la mitad, 1069 r/min y 0,16 kW.', dur: 2, ir: function (S, t) { S.vel.dibujar(T(t, 0, 0.8)); D.ver(S.v70, T(t, 0.4, 0.7)); D.ver(S.v50, T(t, 0.7, 1)); D.ver(S.c[2], T(t, 0.5, 1)); } },
-      { texto: 'La compuerta tiene otro costo: por debajo de unos 55 % de carga lleva el ventilador a la izquierda del máximo de su curva, a la zona inestable, conectado a un hogar, que es el volumen compresible que necesita una oscilación.', dur: 1.6, ir: function (S, t) { D.ver(S.zona, t); } },
-      { texto: 'El variador tampoco baja sin límite: un fabricante pone su frecuencia más baja entre 25 y 30 Hz, de 42 a 50 % de la carga si el motor da la velocidad plena a 60 Hz. A 40 % el ventilador giraría a 855 r/min, unos 24 Hz: ahí se deja una velocidad mínima y se termina de regular con la compuerta.', dur: 1.8, ir: function (S, t) { D.ver(S.piso, t); } },
-      { texto: 'La ley del cubo es ideal. Con las curvas genéricas del control de ventiladores, a la mitad del caudal el variador conserva unos 24 % de su potencia plena, no 13 %: unos 0,30 kW. La compuerta sigue gastando tres veces más.', dur: 1.6, ir: function (S, t) { D.ver(S.c[3], t); } }
-    ]
-  });
-
-  /* Reto: las leyes de afinidad con la densidad, el aire de la combustión y la velocidad corregida. */
 
   /* ================= 12.3 El trabajo de comprimir un gas ================= */
 
-  /* El aire de instrumentos en una etapa: la temperatura de descarga contra la relación, isentrópica y real, y el
-     trabajo isotérmico, isentrópico y real, como en el ejemplo. */
-  ZB.animacion('una-etapa', {
-    vista: [0, 0, 640, 360],
-    alt: 'A la izquierda, la temperatura de descarga de una etapa frente a la relación de presiones, de 1 a 12, con el aire a 20 °C: la isentrópica y la real con 80 % de eficiencia, y la franja de 70 a 200 °C con que el aire sale de los compresores de planta. En Bogotá la relación es 10,5: 301 °C isentrópica y 371 °C real; a nivel del mar, 7,9 y 315 °C. A la derecha, la potencia: 3,55 kW isotérmica, 5,06 kW isentrópica y 6,33 kW real en Bogotá, y 5,32 kW real a nivel del mar.',
-    montar: function (svg) {
-      var S = {};
-      var x0 = 62, y0 = 24, w = 300, h = 270, rmax = 12, tmax = 400;
-      var X = function (r) { return x0 + (r - 1) / (rmax - 1) * w; }, Y = function (t) { return y0 + h - t / tmax * h; };
-      var a = (KG - 1) / KG;
-      var Ts = function (r) { return 293.15 * Math.pow(r, a) - 273.15; }, Tr = function (r) { return 20 + (Ts(r) - 20) / ETA_S; };
-      S.banda = grupo(svg);
-      s('rect', { x: x0, y: Y(200), width: w, height: Y(70) - Y(200), fill: K.zona }, S.banda);
-      D.t(S.banda, X(5.2), Y(70) - 22, 'el aire de planta:', { tam: 11.5, color: K.tinta2 });
-      D.t(S.banda, X(5.2), Y(70) - 8, '70 a 200 °C', { tam: 11.5, color: K.tinta2 });
-      [1, 3, 5, 7, 9, 11].forEach(function (r) { s('line', { x1: X(r), x2: X(r), y1: y0, y2: y0 + h, stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, X(r), y0 + h + 17, String(r), { tam: 11.5, ancla: 'middle', color: K.tinta2 }); });
-      [0, 100, 200, 300, 400].forEach(function (t) { s('line', { x1: x0, x2: x0 + w, y1: Y(t), y2: Y(t), stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, x0 - 6, Y(t) + 4, String(t), { tam: 11.5, ancla: 'end', color: K.tinta2 }); });
-      s('path', { d: 'M' + x0 + ' ' + y0 + 'V' + (y0 + h) + 'H' + (x0 + w), fill: 'none', stroke: K.tinta2, 'stroke-width': 1.2 }, svg);
-      D.t(svg, x0 + w, y0 + h + 36, 'relación de presiones, r', { tam: 12, peso: 600, ancla: 'end' });
-      D.t(svg, x0 - 2, y0 - 10, 'temperatura de descarga (°C)', { tam: 12, peso: 600 });
-      S.rB = grupo(svg);
-      s('line', { x1: X(10.5), x2: X(10.5), y1: y0, y2: y0 + h, stroke: K.tinta2, 'stroke-width': 1, 'stroke-dasharray': '4 3' }, S.rB);
-      D.t(S.rB, X(10.5) - 4, y0 + h - 8, 'Bogotá, 10,5', { tam: 11.5, ancla: 'end', color: K.tinta2 });
-      S.cS = D.trazo(svg, dTrazo(curva(Ts, 1, rmax, 60, X, Y)), { color: AZ, ancho: 2, guion: '6 4' });
-      S.cR = D.trazo(svg, dTrazo(curva(Tr, 1, rmax, 60, X, Y)), { color: AZ, ancho: 2.6 });
-      S.tS = grupo(svg); D.t(S.tS, X(5) + 6, Y(Ts(5)) + 16, 'isentrópica', { tam: 11.5, color: AZ, halo: true });
-      S.tR = grupo(svg); D.t(S.tR, X(6), Y(Tr(6)) - 10, 'real, η = 0,80', { tam: 11.5, ancla: 'end', color: AZ, halo: true });
-      S.pS = grupo(svg); D.punto(S.pS, X(10.5), Y(Ts(10.5)), { r: 5 }); D.t(S.pS, X(10.5) - 8, Y(Ts(10.5)) + 18, '301 °C', { tam: 12, peso: 650, ancla: 'end', halo: true });
-      S.pR = grupo(svg); D.punto(S.pR, X(10.5), Y(Tr(10.5)), { r: 5 }); D.t(S.pR, X(10.5) - 8, Y(Tr(10.5)) - 8, '371 °C', { tam: 12, peso: 650, ancla: 'end', halo: true });
-      S.pM = grupo(svg);
-      s('circle', { cx: X(7.9), cy: Y(Tr(7.9)), r: 5, fill: OL, stroke: K.tinta, 'stroke-width': 1.4 }, S.pM); D.t(S.pM, X(7.9) - 8, Y(Tr(7.9)) - 8, 'mar: 315 °C', { tam: 12, peso: 650, ancla: 'end', color: OL, halo: true });
-      // la potencia, en barras
-      var bx = 420, bw = 190, PM = 7;
-      D.t(svg, bx, 40, 'potencia (kW), 0,0179 kg/s', { tam: 12, peso: 600 });
-      S.bar = [];
-      [['isotérmica', 3.551, AZ, 0.35], ['isentrópica', M_INST * 3.5 * 287.05 * 293.15 * (Math.pow(773.7 / 73.7, a) - 1) / 1000, AZ, 0.6], ['real, Bogotá', 6.33, AZ, 1], ['real, nivel del mar', 5.324, OL, 1]].forEach(function (b, i) {
-        var y = 70 + i * 58, g = grupo(svg);
-        D.t(g, bx, y, b[0], { tam: 12, color: K.tinta2 });
-        var br = barra(g, bx, y + 8, bw, 18, b[2], { op: b[3] });
-        var tv = D.t(g, bx + 4, y + 22, '', { tam: 12, peso: 700 });
-        S.bar.push({ g: g, b: br, t: tv, v: b[1], w: bw * b[1] / PM, x: bx });
-      });
-      S.ponerBarra = function (i, f) { var B = S.bar[i]; D.ver(B.g, f > 0 ? 1 : 0); B.b.largo(f * B.v / PM); B.t.setAttribute('x', bx + B.w * f + 6); D.ponerTexto(B.t, n(B.v * f, 2)); };
-      S.notas = grupo(svg); lineas(S.notas, bx, 312, ['64,6 kg/h; 73,8 m³/h en la sala', 'r = 773,7/73,7 = 10,5'], { tam: 12, salto: 17 });
-      return S;
-    },
-    pasos: [
-      { texto: 'El aire: 50 Nm³/h son $50 \\times 1,293$ = 64,6 kg/h, 0,0179 kg/s; en la sala, a 73,7 kPa y 20 °C, ocupan $64,6/0,876$ = 73,8 m³/h (<a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-condiciones" target="_blank" rel="noopener">ecuación de las condiciones</a>). Ese es el caudal de aire libre que se le pide al fabricante. Se entrega a 773,7 kPa absolutos: una relación de $773,7/73,7$ = 10,5.', dur: 1.8, ir: function (S, t) { D.ver(S.notas, t); D.ver(S.rB, T(t, 0.4, 1)); } },
-      { texto: 'Sin intercambio de calor ni fricción, con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-isentropico" target="_blank" rel="noopener">ecuación isentrópica</a>: $T_{2s} = 293,15 \\times 10,5^{0,286}$ = 574 K, 301 °C. La curva a trazos es la misma cuenta para cada relación.', dur: 1.8, ir: function (S, t) { S.cS.dibujar(T(t, 0, 0.8)); D.ver(S.tS, T(t, 0.5, 1)); D.ver(S.pS, T(t, 0.6, 1)); } },
-      { texto: 'La fricción calienta el gas por encima de la isentrópica. Con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-descarga" target="_blank" rel="noopener">temperatura de descarga real</a> y 80 % de eficiencia: $T_2 = 20 + (301 - 20)/0,80$ = 371 °C, muy por encima de los 70 a 200 °C con que el aire sale de los compresores de planta.', dur: 1.8, ir: function (S, t) { S.cR.dibujar(T(t, 0, 0.8)); D.ver(S.tR, T(t, 0.5, 1)); D.ver(S.pR, T(t, 0.6, 1)); D.ver(S.banda, T(t, 0.4, 1)); } },
-      { texto: 'El trabajo real es el cambio de entalpía: $w = c_p\\,(T_2 - T_1) = 1005 \\times (371 - 20)$ = 353 kJ/kg, y por 0,0179 kg/s, 6,3 kW. El isentrópico es 80 % de eso, 5,06 kW, y el <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-isotermico" target="_blank" rel="noopener">isotérmico</a>, $287 \\times 293,15 \\times \\ln 10,5$ = 198 kJ/kg, solo 3,55 kW: el piso.', dur: 2.2, ir: function (S, t) { S.ponerBarra(0, T(t, 0, 0.4)); S.ponerBarra(1, T(t, 0.3, 0.7)); S.ponerBarra(2, T(t, 0.6, 1)); } },
-      { texto: 'A nivel del mar, para la misma presión manométrica, la relación es $801/101,3$ = 7,9: la etapa descargaría a 315 °C y gastaría 5,32 kW. En Bogotá el compresor trabaja más, porque aspira a menor presión.', dur: 1.6, ir: function (S, t) { D.ver(S.pM, t); S.ponerBarra(3, T(t, 0.3, 1)); } }
-    ]
-  });
-
-  /* Reto: la descarga isentrópica y real, el trabajo y la potencia, y la eficiencia politrópica. */
-
   /* ================= 12.4 Etapas e interenfriamiento ================= */
-
-  /* El aire de instrumentos en una a cuatro etapas, como en la figura de las etapas: la potencia y la descarga más
-     caliente, en Bogotá y a nivel del mar, con el trabajo isotérmico entre la eficiencia. */
-  ZB.animacion('etapas', {
-    vista: [0, 0, 640, 360],
-    alt: 'Dos gráficas frente al número de etapas, de 1 a 4. Potencia: 6,33, 5,37, 5,09 y 4,96 kW en Bogotá, y 5,32, 4,62, 4,42 y 4,32 kW a nivel del mar, acercándose al trabajo isotérmico entre la eficiencia. Temperatura de descarga más alta: 371, 181, 125 y 99 °C en Bogotá, y 315, 160, 112 y 90 °C a nivel del mar. Con dos etapas, la relación de cada una es 3,24 y la intermedia queda a 239 kPa.',
-    montar: function (svg) {
-      var S = {};
-      var B = [1, 2, 3, 4].map(function (k) { return compresion(k, P_BOG, P_BOG + 700); }), M = [1, 2, 3, 4].map(function (k) { return compresion(k, P_MAR, P_MAR + 700); });
-      S.B = B; S.M = M;
-      var iso = function (p1) { return M_INST * 287 * 293.15 * Math.log((p1 + 700) / p1) / 1000; };
-      function panel(x0, titulo, vmax, paso, clave, fmt) {
-        var y0 = 34, w = 236, h = 240;
-        var X = function (k) { return x0 + (k - 0.6) / 3.8 * w; }, Y = function (v) { return y0 + h - v / vmax * h; };
-        for (var v = 0; v <= vmax + 1e-9; v += paso) { s('line', { x1: x0, x2: x0 + w, y1: Y(v), y2: Y(v), stroke: K.rejilla, 'stroke-width': 1 }, svg); D.t(svg, x0 - 6, Y(v) + 4, fmt(v), { tam: 11.5, ancla: 'end', color: K.tinta2 }); }
-        for (var k = 1; k <= 4; k++) D.t(svg, X(k), y0 + h + 17, String(k), { tam: 11.5, ancla: 'middle', color: K.tinta2 });
-        s('path', { d: 'M' + x0 + ' ' + y0 + 'V' + (y0 + h) + 'H' + (x0 + w), fill: 'none', stroke: K.tinta2, 'stroke-width': 1.2 }, svg);
-        D.t(svg, x0 + w / 2, y0 + h + 36, 'etapas', { tam: 12, peso: 600, ancla: 'middle' });
-        D.t(svg, x0 - 2, y0 - 14, titulo, { tam: 12, peso: 600 });
-        return { X: X, Y: Y, w: w, x0: x0 };
-      }
-      var PW = panel(58, 'potencia al eje (kW)', 8, 2, 'W', function (v) { return n(v, 0); });
-      var PT = panel(384, 'descarga más caliente (°C)', 400, 100, 'T', function (v) { return n(v, 0); });
-      S.iso = grupo(svg);
-      [iso(P_BOG), iso(P_MAR)].forEach(function (v) { s('line', { x1: PW.x0, x2: PW.x0 + PW.w, y1: PW.Y(v / ETA_S), y2: PW.Y(v / ETA_S), stroke: K.tinta2, 'stroke-width': 1, 'stroke-dasharray': '4 3' }, S.iso); });
-      D.t(S.iso, PW.x0 + 6, PW.Y(iso(P_MAR) / ETA_S) + 18, 'isotérmico ÷ 0,8, los dos sitios', { tam: 11.5, color: K.tinta2, halo: true });
-      // un punto por etapa y sitio, y el trazo que los une
-      function serie(datos, color, campo, P) {
-        var g = { pts: [], lin: [] };
-        datos.forEach(function (d, i) {
-          var v = campo === 'W' ? d.W : d.Tmax;
-          var pt = grupo(svg); s('circle', { cx: P.X(i + 1), cy: P.Y(v), r: 5, fill: color === AZ ? K.caso : color, stroke: K.tinta, 'stroke-width': 1.4 }, pt);
-          g.pts.push(pt);
-          if (i) g.lin.push(D.trazo(svg, dTrazo([[P.X(i), P.Y(campo === 'W' ? datos[i - 1].W : datos[i - 1].Tmax)], [P.X(i + 1), P.Y(v)]]), { color: color, ancho: 2.4 }));
-        });
-        return g;
-      }
-      S.bW = serie(B, AZ, 'W', PW); S.bT = serie(B, AZ, 'T', PT); S.mW = serie(M, OL, 'W', PW); S.mT = serie(M, OL, 'T', PT);
-      S.lab = [];
-      [[0, '6,33 kW', '371 °C'], [1, '5,37 kW', '181 °C'], [2, '5,09 kW', '125 °C'], [3, '4,96 kW', '99 °C']].forEach(function (l) {
-        var g = grupo(svg), i = l[0];
-        D.t(g, PW.X(i + 1) + 8, PW.Y(B[i].W) - 9, l[1], { tam: 12, peso: 650, halo: true });
-        D.t(g, PT.X(i + 1) + 8, PT.Y(B[i].Tmax) - 9, l[2], { tam: 12, peso: 650, halo: true });
-        S.lab.push(g);
-      });
-      S.ley = grupo(svg);
-      s('line', { x1: 140, x2: 164, y1: 342, y2: 342, stroke: AZ, 'stroke-width': 2.4 }, S.ley); D.t(S.ley, 170, 346, 'Bogotá, 73,7 kPa', { tam: 12 });
-      s('line', { x1: 340, x2: 364, y1: 342, y2: 342, stroke: OL, 'stroke-width': 2.4 }, S.ley); D.t(S.ley, 370, 346, 'nivel del mar', { tam: 12 });
-      return S;
-    },
-    pasos: [
-      { texto: 'En una etapa, la relación es 10,5: el aire sale a 371 °C y el compresor gasta 6,33 kW (ejemplo del aire de instrumentos en una etapa).', dur: 1.4, ir: function (S, t) { D.ver(S.bW.pts[0], t); D.ver(S.bT.pts[0], t); D.ver(S.lab[0], T(t, 0.4, 1)); D.ver(S.ley, t); } },
-      { texto: 'En dos etapas, con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-etapas" target="_blank" rel="noopener">relación por etapa</a>, $r = 10,5^{1/2}$ = 3,24, y la presión intermedia es $73,7 \\times 3,24$ = 239 kPa. La primera descarga a 166 °C; la segunda toma el aire a 30 °C y lo entrega a 181 °C. Las dos gastan $2,64 + 2,73$ = 5,37 kW, 15 % menos.', dur: 2.2, ir: function (S, t) { S.bW.lin[0].dibujar(T(t, 0, 0.5)); S.bT.lin[0].dibujar(T(t, 0, 0.5)); D.ver(S.bW.pts[1], T(t, 0.4, 0.6)); D.ver(S.bT.pts[1], T(t, 0.4, 0.6)); D.ver(S.lab[1], T(t, 0.6, 1)); } },
-      { texto: 'En tres etapas, $r = 10,5^{1/3}$ = 2,19: las descargas bajan a 112 y 125 °C y la potencia a 5,09 kW. En cuatro, $r$ = 1,80: 99 °C y 4,96 kW. La temperatura cae mucho más que la potencia.', dur: 2.2, ir: function (S, t) { S.bW.lin[1].dibujar(T(t, 0, 0.4)); S.bT.lin[1].dibujar(T(t, 0, 0.4)); D.ver(S.bW.pts[2], T(t, 0.3, 0.5)); D.ver(S.bT.pts[2], T(t, 0.3, 0.5)); D.ver(S.lab[2], T(t, 0.4, 0.6)); S.bW.lin[2].dibujar(T(t, 0.5, 0.9)); S.bT.lin[2].dibujar(T(t, 0.5, 0.9)); D.ver(S.bW.pts[3], T(t, 0.8, 1)); D.ver(S.bT.pts[3], T(t, 0.8, 1)); D.ver(S.lab[3], T(t, 0.85, 1)); } },
-      { texto: 'Con muchas etapas, enfriando entre ellas, el trabajo se acerca al <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-isotermico" target="_blank" rel="noopener">isotérmico</a>, 3,55 kW, dividido por la eficiencia de 0,8: 4,44 kW. Cada etapa más ahorra menos, a cambio de un cilindro y un enfriador.', dur: 1.6, ir: function (S, t) { D.ver(S.iso, t); } },
-      { texto: 'A nivel del mar la relación total es 7,9, y todo baja: 5,32 kW y 315 °C en una etapa, 4,62 kW y 160 °C en dos. El compresor de Bogotá trabaja más en cualquier número de etapas.', dur: 1.8, ir: function (S, t) { [0, 1, 2, 3].forEach(function (i) { D.ver(S.mW.pts[i], T(t, 0.1 * i, 0.1 * i + 0.4)); D.ver(S.mT.pts[i], T(t, 0.1 * i, 0.1 * i + 0.4)); }); [0, 1, 2].forEach(function (i) { S.mW.lin[i].dibujar(T(t, 0.1 + 0.2 * i, 0.4 + 0.2 * i)); S.mT.lin[i].dibujar(T(t, 0.1 + 0.2 * i, 0.4 + 0.2 * i)); }); } }
-    ]
-  });
-
-  /* Reto: la relación por etapa, las descargas con el interenfriador y el agua de los enfriadores. */
 
   /* ================= 12.5 Las máquinas ================= */
 
@@ -1328,12 +1065,10 @@
       { texto: 'Compresión: con las dos válvulas cerradas, el pistón avanza y el aire sigue la politrópica, $pV^n$ constante con $n$ = 1,35. La válvula de descarga abre cuando el aire llega a la presión de la línea, 773,7 kPa, una relación de $773,7/73,7$ = 10,5: en $V = 106 \\times (73,7/773,7)^{1/1,35}$ = 18,6 % del barrido.', dur: 3, ir: function (S, t) { S.estado(1, t); D.ver(S.tramos[0], T(t, 0.6, 1)); } },
       { texto: 'Descarga: con la válvula de descarga abierta, el pistón empuja el aire a la línea a presión constante, 773,7 kPa, hasta el final de su carrera, en 6 % del barrido. El aire del espacio muerto se queda adentro, comprimido.', dur: 2.4, ir: function (S, t) { S.estado(2, t); D.ver(S.tramos[1], T(t, 0.6, 1)); } },
       { texto: 'Reexpansión: el pistón regresa, y el aire del espacio muerto se expande por la misma politrópica, de 6 % a $6 \\times 10,5^{1/1,35}$ = 34,2 % del barrido, antes de que su presión baje a la de succión. Mientras tanto no entra aire nuevo.', dur: 2.6, ir: function (S, t) { S.estado(3, t); D.ver(S.tramos[2], T(t, 0.6, 1)); } },
-      { texto: 'Succión: abre la válvula de succión y entra aire nuevo, pero solo de 34,2 a 106 %. Con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-volumetrica" target="_blank" rel="noopener">eficiencia volumétrica</a>, $\\eta_v = 1 - 0,06\\,(10,5^{1/1,35} - 1)$ = 0,72: casi un tercio del cilindro trabaja en vano. El área encerrada es el trabajo del ciclo.', dur: 2.6, ir: function (S, t) { S.estado(4, t); D.ver(S.tramos[3], T(t, 0.5, 0.8)); S.relleno.setAttribute('opacity', T(t, 0.7, 1)); D.ver(S.cota1, T(t, 0.8, 1)); S.guiaV1.setAttribute('opacity', T(t, 0.8, 1)); } },
+      { texto: 'Succión: abre la válvula de succión y entra aire nuevo, pero solo de 34,2 a 106 %. Con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-volumetrica" target="_blank" rel="noopener">eficiencia volumétrica</a>, $\\eta_v = 1 - 0,06\\,(10,5^{1/1,35} - 1)$ = 0,72: en 28 % de la carrera no entra gas nuevo. El área encerrada es el trabajo del ciclo.', dur: 2.6, ir: function (S, t) { S.estado(4, t); D.ver(S.tramos[3], T(t, 0.5, 0.8)); S.relleno.setAttribute('opacity', T(t, 0.7, 1)); D.ver(S.cota1, T(t, 0.8, 1)); S.guiaV1.setAttribute('opacity', T(t, 0.8, 1)); } },
       { texto: 'En dos etapas, la primera llega solo a $73,7 \\times 3,24$ = 239 kPa, una relación de 3,24 (<a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-etapas" target="_blank" rel="noopener">relación por etapa</a>): el espacio muerto se reexpande solo hasta 14,3 % y aspira $\\eta_v = 1 - 0,06\\,(3,24^{1/1,35} - 1)$ = 0,92 del barrido. Entre etapas, el aire se enfría.', dur: 2.6, ir: function (S, t) { S.estado(4, 1); S.dos.dibujar(T(t, 0, 0.7)); D.ver(S.cota2, T(t, 0.6, 0.9)); D.ver(S.cil, 1 - T(t, 0, 0.4)); D.ver(S.clave, T(t, 0.4, 0.9)); S.punto.setAttribute('opacity', 1 - T(t, 0, 0.3)); } }
     ]
   });
-
-  /* Reto: la eficiencia volumétrica, el vacío más alto de un pistón y el caudal de un cilindro. */
 
   /* ================= 12.6 El sistema de aire comprimido ================= */
 
@@ -1377,7 +1112,7 @@
       S.m = [marco(svg, 14, Y - 46, 104, 130), marco(svg, 115, Y - 56, 129, 140), marco(svg, 240, Y - 100, 114, 196), marco(svg, 354, Y - 42, 58, 66), marco(svg, 404, Y - 92, 74, 112), marco(svg, 474, Y - 18, 160, 34)];
       S.notas = [];
       var NOT = [
-        ['Compresor', '64,6 kg/h a 773,7 kPa abs.', 'dos etapas: sale a 181 °C', 'pistón sin lubricar: sin aceite'],
+        ['Compresor', '64,65 kg/h a 773,7 kPa abs.', 'dos etapas: sale a 181 °C', 'pistón sin lubricar: sin aceite'],
         ['Posenfriador y separador', 'deja el aire a 30 °C, unos', '10 °C sobre su agua; quita 2,73 kW', 'el separador atrapa 80 a 90 %', 'del agua; cada uno con su purga'],
         ['Tanque pulmón', 'V = 234 L (20,5 L/s, banda', 'de 0,5 bar); PSV-401 lo protege', 'y PT-403 arranca y para', 'el compresor; se purga a diario'],
         ['Secador de adsorción', 'punto de rocío a presión', 'de −40 °C: clase 2 de agua'],
@@ -1388,7 +1123,7 @@
       return S;
     },
     pasos: [
-      { texto: 'El compresor aspira por su filtro el aire de la sala, 64,6 kg/h, que ocupan 73,8 m³/h a 73,7 kPa, y lo entrega a 773,7 kPa absolutos. En dos etapas, la última descarga a 181 °C (ejemplo del aire en dos etapas). Es un pistón sin lubricar: el aire sale caliente y saturado de agua, pero sin aceite.', dur: 1.8, ir: function (S, t) { resaltar(S.m[0], t); D.ver(S.notas[0], t); } },
+      { texto: 'El compresor aspira por su filtro el aire de la sala, 64,65 kg/h, que ocupan 73,8 m³/h a 73,7 kPa, y lo entrega a 773,7 kPa absolutos. En dos etapas, la última descarga a 181 °C (ejemplo del aire en dos etapas). Es un pistón sin lubricar: el aire sale caliente y saturado de agua, pero sin aceite.', dur: 1.8, ir: function (S, t) { resaltar(S.m[0], t); D.ver(S.notas[0], t); } },
       { texto: 'El posenfriador va justo después del compresor y deja el aire a 30 °C, unos 10 °C por encima de su agua: el calor sensible de bajarlo de 181 a 30 °C, 2,73 kW. El agua que condensa la atrapa el separador, de 80 a 90 %, y cada uno la saca por su purga automática.', dur: 1.8, ir: function (S, t) { resaltar(S.m[0], 0); resaltar(S.m[1], t); D.ver(S.notas[0], 1 - T(t, 0, 0.3)); D.ver(S.notas[1], T(t, 0.3, 1)); } },
       { texto: 'El tanque pulmón guarda el aire, amortigua las pulsaciones y recoge más condensado. Con su <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-pulmon" target="_blank" rel="noopener">volumen mínimo</a>, $V = 0,25 \\times 20,5 \\times 0,737 \\times 303,15/[(1/30) \\times 0,5 \\times 293,15]$ = 234 L. La PSV-401 lo protege como recipiente a presión, el PI-402 da su presión y el PT-403 arranca y para el compresor.', dur: 2.2, ir: function (S, t) { resaltar(S.m[1], 0); resaltar(S.m[2], t); D.ver(S.notas[1], 1 - T(t, 0, 0.3)); D.ver(S.notas[2], T(t, 0.3, 1)); } },
       { texto: 'El secador de adsorción deja el aire con un punto de rocío a presión de −40 °C, la clase 2 de agua de la ISO 8573-1: ninguna línea fría del aire de instrumentos recoge agua. Uno refrigerado, de +2 a +10 °C, no bastaría.', dur: 1.6, ir: function (S, t) { resaltar(S.m[2], 0); resaltar(S.m[3], t); D.ver(S.notas[2], 1 - T(t, 0, 0.3)); D.ver(S.notas[3], T(t, 0.3, 1)); } },
@@ -1396,8 +1131,6 @@
       { texto: 'A la red, con el código IA. Con la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-red" target="_blank" rel="noopener">caída de una red</a>, 150 m de tubo de 1 in a 7,74 bara pierden $450 \\times 20,5^{1,85} \\times 150/(26,64^5 \\times 7,74)$ = 0,17 bar, más que los 0,1 bar de una red fija; con 1¼ in, 0,04. Cada bar más de presión cuesta unos 8 % más de potencia, y un agujero de 1 mm se lleva 8 % del aire.', dur: 2.2, ir: function (S, t) { resaltar(S.m[4], 0); resaltar(S.m[5], t); D.ver(S.notas[4], 1 - T(t, 0, 0.3)); D.ver(S.notas[5], T(t, 0.3, 1)); } }
     ]
   });
-
-  /* Reto: el tanque pulmón, la caída de una red y una fuga estrangulada. */
 
   /* ================= 12.7 Sistemas de vacío ================= */
 
@@ -1455,7 +1188,7 @@
       return S;
     },
     pasos: [
-      { texto: 'El aire entra por las juntas de la columna, el condensador y el rehervidor: $\\pi\\,(4 \\times 0,32 + 2 \\times 0,35 + 2 \\times 0,40 + 2 \\times 0,30 + 24 \\times 0,06)$ = 15,1 m de empaque. Con 0,2 kg/h por metro, 3,0 kg/h de aire; con la cifra de los evaporadores serían 0,06 kg/h. Adentro hay menos de la mitad de la presión de afuera, así que entra estrangulado.', dur: 2, ir: function (S, t) { D.ver(S.aire, t); S.ponerB('aire', T(t, 0.3, 1)); } },
+      { texto: 'El aire entra por las juntas de la columna, el condensador y el rehervidor: $\\pi\\,(4 \\times 0,32 + 2 \\times 0,35 + 2 \\times 0,40 + 2 \\times 0,30 + 24 \\times 0,06)$ = 15,1 m de empaque. Con 0,2 kg/h por metro, 3,0 kg/h de aire. Adentro hay menos de la mitad de la presión de afuera, así que entra estrangulado.', dur: 2, ir: function (S, t) { D.ver(S.aire, t); S.ponerB('aire', T(t, 0.3, 1)); } },
       { texto: 'El aire sale del condensador saturado de limoneno. Con agua de enfriamiento, a 25 °C, la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-antoine" target="_blank" rel="noopener">ecuación de Antoine</a> da 2,02 mmHg, 2,70 mbar, y la <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-dalton" target="_blank" rel="noopener">ley de Dalton</a>, $\\frac{2,70}{15 - 2,70} \\times \\frac{136,2}{29,0}$ = 1,03 kg por kilogramo de aire: 3,1 kg/h, casi 15 % del aceite.', dur: 2, ir: function (S, t) { D.ver(S.gas, t); D.ponerTexto(S.agua, t > 0 ? 'agua a 25 °C' : ''); S.ponerB('l25', T(t, 0.3, 1)); } },
       { texto: 'Con agua refrigerada, a 5 °C, Antoine da 0,54 mmHg, 0,72 mbar, y salen $\\frac{0,72}{15 - 0,72} \\times \\frac{136,2}{29,0}$ = 0,24 kg por kilogramo de aire: 0,71 kg/h, 3,4 % del aceite. El aire que entra es el mismo; el condensador decide cuánto aceite se va.', dur: 1.8, ir: function (S, t) { D.ponerTexto(S.agua, t > 0.3 ? 'agua refrigerada, 5 °C' : 'agua a 25 °C'); S.ponerB('l5', T(t, 0.3, 1)); } },
       { texto: 'La bomba mueve volumen. Con el condensador a 5 °C recibe 3,74 kg/h a 15 mbar y 5 °C, que como gases ideales (<a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#eq-gas-condiciones" target="_blank" rel="noopener">ecuación de las condiciones</a>) ocupan 169,3 m³/h, 170 m³/h redondeando hacia arriba: unos 56 m³/h por cada kilogramo por hora de aire.', dur: 1.8, ir: function (S, t) { D.ver(S.vol, t); } },
@@ -1464,6 +1197,4 @@
     ]
   });
 
-  /* Reto: Antoine y Dalton, el volumen de la bomba y el tiempo de evacuación. */
 })();
-

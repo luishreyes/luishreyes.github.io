@@ -66,7 +66,7 @@
    Explorador de Bernoulli · el modelo, alineado con los capítulos 10 y 11 del libro
    El balance de energía mecánica entre la superficie del tanque de succión y la llegada, con un tramo de succión y
    uno de descarga en serie: el agua de IAPWS-95 en tablas, los factores de fricción del libro (Colebrook, Haaland y
-   Churchill; Swamee y Jain queda como del explorador), los K de la tabla 10.4 y de la tabla 13.4, la ampliación de
+   Churchill; Swamee y Jain queda como del explorador), los K de la tabla 10.2 y de la tabla 13.3, la ampliación de
    la brida por Borda, el trazado del caso con su tramo alto, la bomba 2×3-8 del capítulo 11 (la del Explorador de
    bombas centrífugas), el motor y el NPSH con las reglas del capítulo 11. Lo que el libro no trae va marcado como del
    explorador. Funciones puras, en SI; no toca la página.
@@ -101,7 +101,7 @@ function glyMu(T) {
   }
   return GLY_MU[GLY_MU.length - 1] / 1000;
 }
-// ISO VG 32 con Walther (ASTM D341) por dos puntos: 32 cSt a 40 °C, la del grado, y 86 cSt a 20 °C, la del ejemplo 10.3
+// ISO VG 32 con Walther (ASTM D341) por dos puntos: 32 cSt a 40 °C, la del grado, y 86 cSt a 20 °C, la del ejemplo 10.7
 // del libro; a 100 °C da 5,4 cSt, la de un aceite de índice de viscosidad cercano a 100
 function oilNu(T) { var lg = 9.503710 - 3.735718 * Math.log10(T + 273.15); return Math.pow(10, Math.pow(10, lg)) - 0.7; } // cSt
 var FLUIDS = [
@@ -114,7 +114,7 @@ var FLUIDS = [
   { id: 'glicerina', name: 'Glicerina', color: '#D9B54E', T: [10, 100], src: 'del explorador: μ de Segur y Oberstar (1951)',
     props: function (T) { return { rho: 1261 - 0.62 * (T - 20), mu: glyMu(T), Pv: 0.0001 }; },
     note: 'Líquido newtoniano muy viscoso: a 20 °C es 1400 veces más viscoso que el agua. Útil para ver el flujo laminar y su perfil parabólico.' },
-  { id: 'aceite', name: 'Aceite ISO VG 32', color: '#BF8F2A', T: [0, 100], src: 'ν: Walther (ASTM D341) por 32 cSt a 40 °C y los 86 cSt a 20 °C del ejemplo 10.3 · ρ: 857 kg/m³ a 20 °C, lineal, del explorador',
+  { id: 'aceite', name: 'Aceite ISO VG 32', color: '#BF8F2A', T: [0, 100], src: 'ν: Walther (ASTM D341) por 32 cSt a 40 °C y los 86 cSt a 20 °C del ejemplo 10.7 · ρ: 857 kg/m³ a 20 °C, lineal, del explorador',
     props: function (T) { var rho = 857 - 0.63 * (T - 20); return { rho: rho, mu: oilNu(T) * rho / 1e6, Pv: 0.0001 }; },
     note: 'Aceite mineral ligero (grado ISO VG 32, típico de lubricación e hidráulica). Cae en flujo laminar o de transición en casi toda la escala de diseño.' },
   { id: 'acuoso', name: 'Solución acuosa caliente', color: '#D0913A', T: [20, 90], custom: 'mu', project: true, src: 'ρ y pᵥ del agua (IAPWS-95); μ a medir',
@@ -125,7 +125,7 @@ var FLUIDS = [
     note: 'Defina densidad, viscosidad y presión de vapor a la temperatura de proceso.' }
 ];
 
-/* ---------- tubería: diámetros comerciales (ASME B36.10M, tabla 10.10 del libro; PVC según ASTM D1785) ---------- */
+/* ---------- tubería: diámetros comerciales (ASME B36.10M, tabla 10.11 del libro; PVC según ASTM D1785) ---------- */
 var NPS = [
   { n: '½', od: 21.3, s40: 15.80, s80: 13.87 }, { n: '¾', od: 26.7, s40: 20.93, s80: 18.85 },
   { n: '1', od: 33.4, s40: 26.64, s80: 24.31 }, { n: '1¼', od: 42.2, s40: 35.05, s80: 32.46 },
@@ -135,7 +135,7 @@ var NPS = [
   { n: '6', od: 168.3, s40: 154.05, s80: 146.33 }, { n: '8', od: 219.1, s40: 202.72, s80: 193.68 },
   { n: '10', od: 273.1, s40: 254.51, s80: 242.87 }, { n: '12', od: 323.9, s40: 303.23, s80: 288.90 }
 ];
-// rugosidad absoluta equivalente, la de la tabla 10.2 del libro (White y Darby); el plástico, el vidrio y el inoxidable
+// rugosidad absoluta equivalente, la de la tabla 10.6 del libro (White y Darby); el plástico, el vidrio y el inoxidable
 // estirados van con el extremo bajo de 0,0015 a 0,002 mm, y el concreto con los dos extremos, alisado y rugoso
 var MATS = [
   { id: 'pvc', name: 'PVC o plástico estirado', eps: 0.0015 },
@@ -152,9 +152,9 @@ var MATS = [
 ];
 
 /* ---------- accesorios ----------
-   K: la columna de un K por accesorio de la tabla 10.4 del libro (Perry, tabla 6-4); la bola abierta, de su columna
-   del método 3-K. La compuerta y la diafragma a medio abrir, de la tabla 13.4. Klam: los K laminares que da el libro a
-   Re = 1000 (sección 10.4, Kittredge y Rowley), que el explorador usa en todo el laminar. Del explorador (expl): el codo
+   K: la columna de un K por accesorio de la tabla 10.2 del libro (Perry, tabla 6-4); la bola abierta, de
+   Darby (tabla 7.3). La compuerta y la diafragma a medio abrir, de la tabla 13.3. Klam: los K laminares que da el libro a
+   Re = 1000 (sección 10.12.6, Kittredge y Rowley), que el explorador usa en todo el laminar. Del explorador (expl): el codo
    a inglete, la bola a medio abrir (Munson), la válvula de pie con colador (Perry), la característica de la globo,
    K = K_abierta/x², y las Lₑ/D de Crane TP-410 para el método de la longitud equivalente. */
 var FIT = [
@@ -181,7 +181,7 @@ var ENTR = [
 ];
 // las bridas de la 2×3-8 del capítulo 11: succión de 3 in (77,9 mm) y descarga de 2 in (52,5 mm)
 var BRIDA = { s: 0.0779, d: 0.0525 };
-// las velocidades de partida de la tabla 10.7 del libro (la regla en negrilla para los líquidos poco viscosos; la fila
+// las velocidades de partida de la tabla 10.9 del libro (la regla de la sección 10.6 para los líquidos poco viscosos; la fila
 // de los viscosos); el umbral de viscosidad, 10 mPa·s, es del explorador
 var V_REC = { s: [1, 2], d: [1.5, 2.5], sVisc: [0.06, 0.25], dVisc: [0.15, 0.6], muVisc: 0.01 };
 var IEC_MOTORS = [0.18, 0.25, 0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000];
@@ -203,8 +203,8 @@ function Kde(o, t) { return t && t.reg === 'laminar' && o.ft.Klam != null && !(o
 /* ---------- factor de fricción (sección 10.3 del libro) ---------- */
 var RE_LAM = 2100, RE_TURB = 4000;
 function fSwamee(Re, rr) { var d = Math.log10(rr / 3.7 + 5.74 / Math.pow(Re, 0.9)); return 0.25 / (d * d); }   // del explorador
-function fHaaland(Re, rr) { var x = -1.8 * Math.log10(Math.pow(rr / 3.7, 1.11) + 6.9 / Re); return 1 / (x * x); } // ec. 10.11
-function fColebrook(Re, rr) {                                                                                       // ec. 10.10
+function fHaaland(Re, rr) { var x = -1.8 * Math.log10(Math.pow(rr / 3.7, 1.11) + 6.9 / Re); return 1 / (x * x); } // ec. 10.9
+function fColebrook(Re, rr) {                                                                                       // ec. 10.8
   var f = 0.02, it = 0;
   for (; it < 60; it++) {
     var x = -2 * Math.log10(rr / 3.7 + 2.51 / (Re * Math.sqrt(f))), fn = 1 / (x * x);
@@ -213,7 +213,7 @@ function fColebrook(Re, rr) {                                                   
   }
   return { f: f, it: it };
 }
-function fChurchill(Re, rr) {                                                                                       // ec. 10.12, con Darcy
+function fChurchill(Re, rr) {                                                                                       // ec. 10.24, con Darcy
   var A = Math.pow(2.457 * Math.log(1 / (Math.pow(7 / Re, 0.9) + 0.27 * rr)), 16), B = Math.pow(37530 / Re, 16);
   return 8 * Math.pow(Math.pow(8 / Re, 12) + 1 / Math.pow(A + B, 1.5), 1 / 12);
 }
@@ -310,7 +310,7 @@ function evalTramo(pipe, L, fits, Q, P, corr) {
   return { v: v, Re: Re, f: fr.f, reg: fr.reg, alpha: fr.alpha, vh: vh, L: L, D: pipe.D,
     hf: fr.f * L / pipe.D * vh, hmK: sf.K * vh, hmLe: fr.f * sf.LeD * vh, sumK: sf.K, sumLeD: sf.LeD };
 }
-/* las bridas de la bomba: en la descarga, del diámetro de la brida al del tubo (una ampliación: Borda, ec. 10.17, sobre
+/* las bridas de la bomba: en la descarga, del diámetro de la brida al del tubo (una ampliación: Borda, ec. 10.12, sobre
    la velocidad de la brida; una contracción: K = 0,5(1 − A₂/A₁), sobre la del tubo); en la succión, del tubo a la brida */
 function transicion(dDe, dA) {
   if (Math.abs(dDe - dA) < 5e-4) return { K: 0, D: dA, tipo: '' };   // menos de medio milímetro: el mismo tubo
@@ -603,7 +603,7 @@ function compute(s) {
   R.warn = diagnose(R);
   return R;
 }
-// la velocidad que abre del todo una retención de bisagra (sección 10.4, Crane: 35·ρ^−1/2 ft/s con ρ en lbm/ft³)
+// la velocidad que abre del todo una retención de bisagra (sección 10.12.7, Crane: 35·ρ^−1/2 ft/s con ρ en lbm/ft³)
 function vminRetencion(rho) { return 35 / Math.sqrt(rho * 0.0624280) * 0.3048; }
 /* regulación del caudal requerido Qd: estrangular la válvula o bajar la velocidad (sección 11.7) */
 function throttleVsVfd(C, pm, Qd) {
@@ -621,9 +621,9 @@ function throttleVsVfd(C, pm, Qd) {
   if (gl.length) { var K0 = byId(FIT, 'globo').K, Kg = gl[0].K + out.Kadd / gl.length; out.globeOpen = 100 * Math.sqrt(K0 / Kg); }
   return out;
 }
-/* la descarga con cada diámetro comercial al caudal del proceso, como el ejemplo 10.5: la velocidad, f, la pérdida
+/* la descarga con cada diámetro comercial al caudal del proceso, como el ejemplo 10.4: la velocidad, f, la pérdida
    de la descarga (tubo, accesorios, brida y salida), la cabeza de la línea y la energía que se va en esa fricción en
-   8000 h, con la potencia al eje de la ecuación 10.18 */
+   8000 h, con la potencia al eje de la ecuación 10.14 */
 var HORAS = 8000;
 function diameterSweep(C, Qd, eta) {
   return NPS.map(function (p, i) {
@@ -658,22 +658,22 @@ function diagnose(R) {
         else if (R.npsha < R.npshReq) add('w', 'NPSH disponible de ' + fmtN(R.npsha, 2) + ' m: no cumple la regla del margen del capítulo 11, que pide ' + fmtN(R.npshReq, 2) + ' m (el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m, con NPSH3 = ' + fmtN(R.npsh3, 2) + ' m).');
       } else if (R.npsha < 0.6) add('c', 'NPSH disponible de ' + fmtN(R.npsha, 2) + ' m: con menos de 0,6 m ninguna bomba cumple la regla del margen del capítulo 11 (NPSH3 + 0,6 m como mínimo). Suba el nivel del tanque, acorte o agrande la succión, o enfríe el líquido.');
     }
-    // las velocidades de partida de la tabla 10.7 son de líneas bombeadas: por gravedad no se revisan
+    // las velocidades de partida de la tabla 10.9 son de líneas bombeadas: por gravedad no se revisan
     var rs = visc ? V_REC.sVisc : V_REC.s, rd = visc ? V_REC.dVisc : V_REC.d, bombeada = R.mode !== 'gravedad';
     [['succión', ts, true], ['descarga', td, false]].forEach(function (a) {
       var t = a[1], nm = a[0];
       if (t.reg === 'transición') add('w', 'Tramo de ' + nm + ' en régimen de transición (Re = ' + fmtRe(t.Re) + '): f es incierto. ' + (s.corr === 'churchill' ? 'Churchill da un valor razonable ahí.' : 'Se calcula como turbulento, que es lo conservador.'));
-      if (a[2] && R.mode !== 'gravedad' && t.v > rs[1]) add('w', 'Velocidad en la succión de ' + fmtN(t.v, 2) + ' m/s, sobre la de partida de la tabla 10.7 (entre ' + fmtN(rs[0], 2) + ' y ' + fmtN(rs[1], 2) + ' m/s' + (visc ? ', líquido viscoso' : '') + '): aumente el diámetro de la succión.');
+      if (a[2] && R.mode !== 'gravedad' && t.v > rs[1]) add('w', 'Velocidad en la succión de ' + fmtN(t.v, 2) + ' m/s, sobre la de partida de la tabla 10.9 (entre ' + fmtN(rs[0], 2) + ' y ' + fmtN(rs[1], 2) + ' m/s' + (visc ? ', líquido viscoso' : '') + '): aumente el diámetro de la succión.');
       if (!a[2] && bombeada) {
-        if (t.v > rd[1]) add('w', 'Velocidad en la descarga de ' + fmtN(t.v, 2) + ' m/s, sobre la de partida de la tabla 10.7 (entre ' + fmtN(rd[0], 2) + ' y ' + fmtN(rd[1], 2) + ' m/s' + (visc ? ', líquido viscoso' : '') + '): más pérdidas, erosión y ruido. Pruebe un diámetro mayor.');
-        else if (t.v < rd[0]) add('w', 'Velocidad en la descarga de ' + fmtN(t.v, 2) + ' m/s, bajo la de partida de la tabla 10.7 (entre ' + fmtN(rd[0], 2) + ' y ' + fmtN(rd[1], 2) + ' m/s): la tubería quedó sobredimensionada' + (t.v < 0.3 && !visc ? ' y hay riesgo de sedimentación' : '') + '.');
+        if (t.v > rd[1]) add('w', 'Velocidad en la descarga de ' + fmtN(t.v, 2) + ' m/s, sobre la de partida de la tabla 10.9 (entre ' + fmtN(rd[0], 2) + ' y ' + fmtN(rd[1], 2) + ' m/s' + (visc ? ', líquido viscoso' : '') + '): más pérdidas, erosión y ruido. Pruebe un diámetro mayor.');
+        else if (t.v < rd[0]) add('w', 'Velocidad en la descarga de ' + fmtN(t.v, 2) + ' m/s, bajo la de partida de la tabla 10.9 (entre ' + fmtN(rd[0], 2) + ' y ' + fmtN(rd[1], 2) + ' m/s): la tubería quedó sobredimensionada' + (t.v < 0.3 && !visc ? ' y hay riesgo de sedimentación' : '') + '.');
       }
     });
-    if ((ts.reg === 'laminar' || td.reg === 'laminar') && (ts.sumK + td.sumK) > 0) add('w', 'Flujo laminar con accesorios: el codo estándar, la compuerta, la globo y la retención llevan los K laminares que el libro da a Re = 1000; los demás llevan los de turbulento, que se quedan cortos a bajo Re (sección 10.4).');
+    if ((ts.reg === 'laminar' || td.reg === 'laminar') && (ts.sumK + td.sumK) > 0) add('w', 'Flujo laminar con accesorios: el codo estándar, la compuerta, la globo y la retención llevan los K laminares que el libro da a Re = 1000; los demás llevan los de turbulento, que se quedan cortos a bajo Re (sección 10.12.6).');
     var chk = R.C.fitS.concat(R.C.fitD).filter(function (o) { return o.ft.id === 'check'; });
     if (chk.length) {
       var vck = Math.min.apply(null, chk.map(function (o) { return o.s < R.geo.LsE ? ts.v : td.v; }));
-      if (vck < R.vmin) add('w', 'La retención de bisagra va a ' + fmtN(vck, 2) + ' m/s, menos que los ' + fmtN(R.vmin, 2) + ' m/s que la abren del todo (sección 10.4): pierde más de lo que dice su K.');
+      if (vck < R.vmin) add('w', 'La retención de bisagra va a ' + fmtN(vck, 2) + ' m/s, menos que los ' + fmtN(R.vmin, 2) + ' m/s que la abren del todo (sección 10.12.7): pierde más de lo que dice su K.');
     }
     if (R.mode === 'operacion' && R.x != null && (R.x < 0.7 || R.x > 1.1)) add('w', 'La bomba opera al ' + fmtN(100 * R.x, 0) + ' % de su caudal de máxima eficiencia (BEP), fuera de la ventana del capítulo 11 del libro, entre el 70 y el 110 %: más vibración, recirculación o riesgo de cavitación. η = ' + fmtN(100 * R.eta, 0) + ' %.');
     if (s.corr === 'swamee' && td.Re > RE_LAM && (td.Re < 1e4 || td.Re > 1e8)) add('w', 'Swamee-Jain se usa fuera de su rango de validez (10⁴ < Re < 10⁸). Compare con Colebrook en la escena del factor de fricción.');
@@ -793,7 +793,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
   function npsTxt(i, sch) { var p = NPS[Math.max(0, Math.min(NPS.length - 1, i))]; return 'NPS' + NB + p.n + ' · ' + un(sch === 80 ? p.s80 : p.s40, 1, 'mm'); }
   function sev(r) { return r.warn.some(function (w) { return w.sev === 'c'; }) ? 'c' : (r.warn.some(function (w) { return w.sev === 'w'; }) ? 'w' : 'ok'); }
   function critico(r) { return sev(r) === 'c'; }
-  // las velocidades de partida de la tabla 10.7 del libro: la regla en negrilla y, si el líquido es viscoso, su fila
+  // las velocidades de partida de la tabla 10.9 del libro: la regla de la sección 10.6 y, si el líquido es viscoso, su fila
   function vRango(r) { var V = M.V_REC, visc = r.P.mu > V.muVisc, d = visc ? V.dVisc : V.d, sc = visc ? V.sVisc : V.s; return { lo: d[0], hi: d[1], sLo: sc[0], sMax: sc[1], visc: visc }; }
   // g, como la escriben las cuentas: la gravedad normal de las tablas del capítulo 10
   var GK = '9{,}807';
@@ -832,7 +832,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     nD: { etiqueta: 'Diámetro de la descarga', min: 0, max: 13, paso: 1, formato: function (v) { return npsTxt(v, est().sch); } },
     Ls: { etiqueta: 'Largo de la succión', min: 1, max: 60, paso: 0.5, decimales: 1, unidad: 'm' },
     Ld: { etiqueta: 'Largo de la descarga', min: 2, max: 500, paso: 1, decimales: 0, unidad: 'm' },
-    mat: { etiqueta: 'Material del tubo', tipo: 'opciones', columnas: 2, nota: 'rugosidades de la tabla 10.2', opciones: [
+    mat: { etiqueta: 'Material del tubo', tipo: 'opciones', columnas: 2, nota: 'rugosidades de la tabla 10.6', opciones: [
       { valor: 'pvc', texto: 'PVC' }, { valor: 'vidrio', texto: 'Vidrio' }, { valor: 'inox', texto: 'Inoxidable' }, { valor: 'acero', texto: 'Acero comercial' },
       { valor: 'galv', texto: 'Galvanizado' }, { valor: 'fundidoA', texto: 'Fundido asfaltado' }, { valor: 'fundido', texto: 'Hierro fundido' }, { valor: 'oxidoL', texto: 'Óxido ligero' },
       { valor: 'oxidoG', texto: 'Óxido general' }, { valor: 'concretoA', texto: 'Concreto alisado' }, { valor: 'concretoR', texto: 'Concreto rugoso' }] },
@@ -865,9 +865,9 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
   });
   [['s', 'succión'], ['d', 'descarga']].forEach(function (w) {
     var hay = function (id) { return function (e) { return (e['f' + w[0] + '_' + id] || 0) > 0; }; };
-    CONTROLES['o' + w[0] + '_compuerta'] = { etiqueta: 'Apertura de la compuerta', tipo: 'opciones', nota: w[1] + ' · tabla 13.4', ver: hay('compuerta'),
+    CONTROLES['o' + w[0] + '_compuerta'] = { etiqueta: 'Apertura de la compuerta', tipo: 'opciones', nota: w[1] + ' · tabla 13.3', ver: hay('compuerta'),
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 75, texto: '¾' }, { valor: 50, texto: '½' }, { valor: 25, texto: '¼' }] };
-    CONTROLES['o' + w[0] + '_diafragma'] = { etiqueta: 'Apertura de la diafragma', tipo: 'opciones', nota: w[1] + ' · tabla 13.4', ver: hay('diafragma'),
+    CONTROLES['o' + w[0] + '_diafragma'] = { etiqueta: 'Apertura de la diafragma', tipo: 'opciones', nota: w[1] + ' · tabla 13.3', ver: hay('diafragma'),
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 75, texto: '¾' }, { valor: 50, texto: '½' }, { valor: 25, texto: '¼' }] };
     CONTROLES['o' + w[0] + '_bola'] = { etiqueta: 'Apertura de la bola', tipo: 'opciones', nota: w[1] + ' · a medio abrir, del explorador', ver: hay('bola'),
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 67, texto: '67 %' }, { valor: 33, texto: '33 %' }] };
@@ -920,15 +920,15 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
   function npshTxt(r) { return !r.noFlow && r.minP && r.minP.pabs < r.P.Pv ? 'el agua hierve en la succión' : hm(r.npsha); }
   var CONFIGURACIONES = [
     { id: 'caso', ceja: 'Capítulo 10 · tabla 10.1', titulo: 'La línea de agua de servicios', cambios: {}, conserva: PROPIO, resultado: resCfg, alerta: critico,
-      fija: 'La línea del caso de los capítulos 10 y 11: 25 m³/h de agua a 25 °C en Bogotá, succión de 3 in y 9,5 m, descarga de 2½ in y 24 m que cruza a 13 m sobre el tanque de llegada, niveles a 2 y 12 m, Colebrook, los K de la tabla 10.4 y la ampliación de la brida de 2 in. Pide ' + hm(R_CASO.hA) + ': ' + hm(R_CASO.sc.stat) + ' de estática, ' + hm(R_CASO.sc.hfs) + ' en la succión y ' + hm(hfd(R_CASO)) + ' en la descarga. El agua y su temperatura vienen con la tarjeta.' },
+      fija: 'La línea del caso de los capítulos 10 y 11: 25 m³/h de agua a 25 °C en Bogotá, succión de 3 in y 9,5 m, descarga de 2½ in y 24 m que cruza a 13 m sobre el tanque de llegada, niveles a 2 y 12 m, Colebrook, los K de la tabla 10.2 y la ampliación de la brida de 2 in. Pide ' + hm(R_CASO.hA) + ': ' + hm(R_CASO.sc.stat) + ' de estática, ' + hm(R_CASO.sc.hfs) + ' en la succión y ' + hm(hfd(R_CASO)) + ' en la descarga. El agua y su temperatura vienen con la tarjeta.' },
     { id: 'punto', ceja: 'Capítulo 11 · ejemplo 11.4', titulo: 'El punto de operación del caso', cambios: C_PUNTO, conserva: PROPIO, resultado: resCfg, alerta: critico, escena: 'curva',
       fija: 'La misma línea con la bomba del caso, la 2×3‑8 con su impulsor de 190 mm a 1750 r/min. Las dos curvas se cruzan en ' + Qu(R_PUNTO.Q) + ' y ' + hm(R_PUNTO.hA) + ', con ' + num(100 * R_PUNTO.eta, 1) + NB + '% de eficiencia, al ' + pct(R_PUNTO.x) + ' de su caudal de máxima eficiencia, y con ' + hm(R_PUNTO.npsha) + ' de NPSH disponible.' },
-    { id: 'aceite', ceja: 'Capítulo 10 · ejemplo 10.3', titulo: 'La línea con aceite', cambios: C_ACEITE, conserva: PROPIO, resultado: resCfg, alerta: critico, escena: 'accesorios',
+    { id: 'aceite', ceja: 'Capítulo 10 · ejemplo 10.7', titulo: 'La línea con aceite', cambios: C_ACEITE, conserva: PROPIO, resultado: resCfg, alerta: critico, escena: 'accesorios',
       fija: 'La línea del caso con aceite ISO VG 32 a 20 °C, de ' + un(R_ACEITE.P.nu * 1e6, 0, 'cSt') + ': la descarga pasa a laminar, con Re = ' + fRe(R_ACEITE.sc.td.Re) + ', y pierde ' + hm(hfd(R_ACEITE)) + ' con los K laminares del libro, contra ' + hm(hfd(R_CASO) - R_CASO.sc.hbD) + ' con agua. Como el ejemplo, sin la ampliación de la brida.' },
-    { id: 'rebose', ceja: 'Capítulo 10 · ejemplo 10.4', titulo: 'Un rebose por gravedad', cambios: C_REBOSE, conserva: PROPIO, resultado: resCfg, alerta: critico,
+    { id: 'rebose', ceja: 'Capítulo 10 · ejemplo 10.3', titulo: 'Un rebose por gravedad', cambios: C_REBOSE, conserva: PROPIO, resultado: resCfg, alerta: critico,
       fija: '30 m de tubo de acero de 2 in entre dos niveles con 10 m de diferencia, con entrada viva, cuatro codos estándar, una compuerta y la salida, que suman K = 4,67, como el ejemplo. Bajan ' + Qu(R_REBOSE.Q) + '.' },
     { id: 'tanque', ceja: 'Ejemplo del explorador · Swamee y Jain', titulo: 'Bombeo a un tanque elevado', cambios: C_VIEJO, conserva: PROPIO, resultado: resCfg, alerta: critico,
-      fija: 'De un tanque abierto a otro 18 m más arriba, 36 m³/h de agua a 25 °C por 120 m de tubo de acero de 2 in con seis codos de radio largo y dos compuertas. Pide ' + hm(R_VIEJO.hA) + ' y ' + kW(R_VIEJO.Pshaft) + ' al eje con 70 % de eficiencia, con un motor de ' + kWm(R_VIEJO.motor.kW) + '; la descarga va a ' + un(R_VIEJO.sc.td.v, 1, 'm/s') + ', muy por encima de la tabla 10.7.' },
+      fija: 'De un tanque abierto a otro 18 m más arriba, 36 m³/h de agua a 25 °C por 120 m de tubo de acero de 2 in con seis codos de radio largo y dos compuertas. Pide ' + hm(R_VIEJO.hA) + ' y ' + kW(R_VIEJO.Pshaft) + ' al eje con 70 % de eficiencia, con un motor de ' + kWm(R_VIEJO.motor.kW) + '; la descarga va a ' + un(R_VIEJO.sc.td.v, 1, 'm/s') + ', muy por encima de la tabla 10.9.' },
     { id: 'filtro', ceja: 'Datos supuestos', titulo: 'Bombeo a un filtro prensa', cambios: C_FILTRO, resultado: resCfg, alerta: critico,
       fija: 'De un tanque de proceso al filtro prensa, presurizado a 150 kPa, por inoxidable con retención, globo y una te, con una bomba genérica que tiene su punto de máxima eficiencia en 6 m³/h y 21 m. Con la solución acuosa a 85 °C entrega ' + Qu(R_FILTRO.Q) + ' con ' + hm(R_FILTRO.npsha) + ' de NPSH disponible; con agua a 25 °C, ' + Qu(R_FILTRO_A.Q) + '.' },
     { id: 'gravedad', ceja: 'Ejemplo del explorador', titulo: 'Trasiego entre tanques por gravedad', cambios: C_GRAV, resultado: resCfg, alerta: critico,
@@ -1705,7 +1705,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     h += '<tr class="tot"><th>Total, h<sub>f</sub></th><td></td><td></td><td>' + num(tK, 2) + '</td><td>' + num(tL, 2) + '</td><td>100</td></tr></tbody></table>';
     var nS = r.geo.cornersS.length, nD = r.geo.cornersD.length;
     var lam = r.sc.ts.reg === 'laminar' || r.sc.td.reg === 'laminar';
-    return h + '<p class="br-nota">Pérdidas en metros de líquido. K de la tabla 10.4 del libro y, a medio abrir, de la tabla 13.4' + (lam ? '; en laminar, los K que da el libro a Re = 1000' : '') + '. La brida, con Borda sobre su propia velocidad (ecuación 10.17). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x² y las L<sub>e</sub>/D, de Crane TP‑410. El dibujo usa ' + nS + ' codos de la succión y ' + nD + ' de la descarga para los cambios de dirección; los demás van en planta.</p></div>';
+    return h + '<p class="br-nota">Pérdidas en metros de líquido. K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3' + (lam ? '; en laminar, los K que da el libro a Re = 1000' : '') + '. La brida, con Borda sobre su propia velocidad (ecuación 10.12). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x² y las L<sub>e</sub>/D, de Crane TP‑410. El dibujo usa ' + nS + ' codos de la succión y ' + nD + ' de la descarga para los cambios de dirección; los demás van en planta.</p></div>';
   }
   var DESGLOSE = figHtml({ titulo: 'El desglose', vista: [400, 400], alt: 'Cada elemento de la línea con su número, su K, su pérdida con K y con longitud equivalente y su parte de las pérdidas.' }, htmlPerdidas);
   function dibAporte(r) {
@@ -1747,7 +1747,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     h += TX(X0 - 4, 28, 'cabeza a ' + fq(r.Qd * 3600) + NB + 'm³/h, m', 'f-t');
     h += TX(X1 + 40, 28, 'v, m/s', 'f-t', 'end', { style: 'fill:' + S2 });
     h += TX(X1, Y1 + 38, 'diámetro nominal de la descarga, in', 'f-t', 'end');
-    h += leyenda(X0 - 4, 372, [[S1, 0, 'banda', 'cabeza'], [S2, 2, null, 'velocidad'], [C.zona, 0, 'banda', 'tabla 10.7']], 110);
+    h += leyenda(X0 - 4, 372, [[S1, 0, 'banda', 'cabeza'], [S2, 2, null, 'velocidad'], [C.zona, 0, 'banda', 'tabla 10.9']], 110);
     return h;
   }
   var BARRIDO = figSvg({ titulo: 'La cabeza según el diámetro', ancha: true,
@@ -1986,8 +1986,8 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     return '<div class="br-html"><ul class="br-sup">' +
       '<li>Estado estacionario, líquido incompresible y temperatura constante; tanques grandes, con la superficie casi quieta; g = 9,80665 m/s².</li>' +
       '<li>Laminar hasta Re = 2100 y turbulento desde 4000. f = 64/Re en laminar; en turbulento, Colebrook, Haaland o Churchill, del libro, o Swamee y Jain, del explorador. En la transición las tres primeras dan el valor turbulento, el lado seguro; Churchill vale en los tres regímenes. α vale 2 en laminar y 1 en turbulento.</li>' +
-      '<li>K de la tabla 10.4 del libro y, a medio abrir, de la tabla 13.4; en laminar, los K que da el libro a Re = 1000. La ampliación de la brida, con Borda (ecuación 10.17). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x², la entrada reentrante y la ligeramente redondeada, y las L<sub>e</sub>/D de Crane TP‑410.</li>' +
-      '<li>Diámetros internos de ASME B36.10M en cédulas 40 y 80; el PVC con las mismas medidas (ASTM D1785). Rugosidades de la tabla 10.2 y velocidades de partida de la tabla 10.7.</li>' +
+      '<li>K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3; en laminar, los K que da el libro a Re = 1000. La ampliación de la brida, con Borda (ecuación 10.12). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x², la entrada reentrante y la ligeramente redondeada, y las L<sub>e</sub>/D de Crane TP‑410.</li>' +
+      '<li>Diámetros internos de ASME B36.10M en cédulas 40 y 80; el PVC con las mismas medidas (ASTM D1785). Rugosidades de la tabla 10.6 y velocidades de partida de la tabla 10.9.</li>' +
       '<li>Agua: IAPWS‑95 y, la viscosidad, IAPWS 2008, en las tablas del libro. Etanol: Andrade y Antoine; glicerina: Segur y Oberstar; aceite ISO VG 32: Walther (ASTM D341). Presión atmosférica de la atmósfera estándar.</li>' +
       '<li>La bomba dada: la 2×3‑8 del capítulo 11, con el modelo del Explorador de bombas centrífugas, o una genérica del explorador, con H = H₀n² − aQ², H₀ = 1,25 H<sub>BEP</sub>, y η = η<sub>BEP</sub>(2x − x²).</li>' +
       '<li>El motor y el NPSH con las reglas del capítulo 11: el mínimo es el menor motor IEC que, reducido por la altitud, cubre la mayor potencia al eje de la curva, con el factor de servicio de reserva; el instalado es un dato del sistema (el caso lleva el de 3,0 kW, como el libro) y de él salen la eficiencia del motor y la potencia eléctrica. El NPSH disponible de la ecuación 11.16, por lo menos el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m. Sin curva, el mínimo cubre la potencia del punto, regla del explorador.</li></ul></div>';
@@ -2165,7 +2165,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         ec: 'h_f = \\left(f\\frac{L}{D} + \\sum K\\right)\\frac{v^2}{2g}',
         num: 'h_f = \\underbrace{' + kn(ts.hf, 3) + ' + ' + kn(sc.hmS + sc.hent, 3) + '}_{\\text{succión}} + \\underbrace{' + kn(td.hf, 3) + ' + ' + kn(sc.hmD + sc.hexit, 3) + '}_{\\text{descarga}} = ' + kn(sc.hL, 3) + '\\ \\mathrm{m}',
         fuente: r.s.minor === 'Le' ? 'Los accesorios van con longitud equivalente, como pide el control de las pérdidas.' : '',
-        libro: L(TUB + 'eq-tub-k', 'Libro, ecuación 10.15') });
+        libro: L(TUB + 'eq-tub-k', 'Libro, ecuación 10.11') });
       if (mn && !r.noFlow) pasos.push({ titulo: 'Las dos líneas y la presión',
         texto: 'La línea de energía suma la presión, la cota y la cabeza de velocidad; la piezométrica queda una cabeza de velocidad por debajo. La distancia de la piezométrica al tubo es la presión manométrica, y con la atmosférica del sitio da la absoluta. El punto más bajo de la presión es donde el líquido está más cerca de hervir.',
         ec: 'LE = \\frac{p}{\\rho g} + z + \\frac{v^2}{2g} \\qquad LP = LE - \\frac{v^2}{2g} \\qquad p_{abs} = (LP - z)\\,\\rho g + p_{atm}',
@@ -2235,10 +2235,10 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
       else pasos.push({ titulo: 'Las propiedades del líquido',
         texto: 'Cada líquido trae sus correlaciones con la temperatura. Las de este son: ' + esc(fl.src) + '.',
         num: '\\rho = ' + kn(P.rho, 1) + '\\ \\mathrm{kg/m^3},\\quad \\mu = ' + kc(P.mu, 3) + '\\ \\mathrm{Pa\\cdot s},\\quad \\nu = ' + kc(P.nu, 3) + '\\ \\mathrm{m^2/s}',
-        fuente: fl.id === 'aceite' ? 'El libro toma para el aceite ISO VG 32 a 20 °C 86 cSt y 857 kg/m³ (ejemplo 10.3).' : '' });
+        fuente: fl.id === 'aceite' ? 'El libro toma para el aceite ISO VG 32 a 20 °C 86 cSt y 857 kg/m³ (ejemplo 10.7).' : '' });
       return { intro: 'El régimen decide cómo se calcula todo lo demás: el factor de fricción, los K de los accesorios y la forma de la curva del sistema. Sale del número de Reynolds de cada tramo.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-regimen', 'Sección 10.2, Flujo laminar y turbulento'), L(TUB + 'fig-tub-perfiles', 'Figura 10.3, los dos perfiles'), L(TUB + 'exm-tub-aceite', 'Ejemplo 10.3, la descarga del caso con aceite')] };
+        libro: [L(TUB + 'sec-tub-regimen', 'Sección 10.2, Flujo laminar y turbulento'), L(TUB + 'fig-tub-perfiles', 'Figura 10.3, los dos perfiles'), L(TUB + 'exm-tub-aceite', 'Ejemplo 10.7, la descarga del caso con aceite')] };
     }
   };
 
@@ -2246,10 +2246,10 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
   function ecF(r, t) {
     var corr = r.s.corr, rr = t === r.sc.td ? r.pD.rr : r.pS.rr;
     if (corr === 'churchill') return { ec: '\\begin{gathered} f = 8\\left[\\left(\\frac{8}{\\mathrm{Re}}\\right)^{12} + \\frac{1}{(A + B)^{3/2}}\\right]^{1/12} \\\\ A = \\left[2{,}457\\,\\ln\\frac{1}{(7/\\mathrm{Re})^{0{,}9} + 0{,}27\\,\\varepsilon/D}\\right]^{16},\\quad B = \\left(\\frac{37\\,530}{\\mathrm{Re}}\\right)^{16} \\end{gathered}',
-      num: '\\mathrm{Re} = ' + kRe(t.Re) + ',\\quad \\varepsilon/D = ' + kc(rr, 3) + ' \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-churchill', 'Libro, ecuación 10.12') };
-    if (t.reg === 'laminar') return { ec: 'f = \\frac{64}{\\mathrm{Re}}', num: 'f = \\frac{64}{' + kn(t.Re, 0) + '} = ' + kn(t.f, 4), libro: L(TUB + 'eq-tub-laminar', 'Libro, ecuación 10.9') };
-    if (corr === 'colebrook') return { ec: '\\frac{1}{\\sqrt f} = -2{,}0\\,\\log\\left(\\frac{\\varepsilon/D}{3{,}7} + \\frac{2{,}51}{\\mathrm{Re}\\,\\sqrt f}\\right)', num: '\\frac{1}{\\sqrt f} = -2{,}0\\,\\log\\left(\\frac{' + kc(rr, 3) + '}{3{,}7} + \\frac{2{,}51}{' + kRe(t.Re) + '\\,\\sqrt f}\\right) \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-colebrook', 'Libro, ecuación 10.10') };
-    if (corr === 'haaland') return { ec: '\\frac{1}{\\sqrt f} = -1{,}8\\,\\log\\left[\\frac{6{,}9}{\\mathrm{Re}} + \\left(\\frac{\\varepsilon/D}{3{,}7}\\right)^{1{,}11}\\right]', num: '\\frac{1}{\\sqrt f} = -1{,}8\\,\\log\\left[\\frac{6{,}9}{' + kRe(t.Re) + '} + \\left(\\frac{' + kc(rr, 3) + '}{3{,}7}\\right)^{1{,}11}\\right] \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-haaland', 'Libro, ecuación 10.11') };
+      num: '\\mathrm{Re} = ' + kRe(t.Re) + ',\\quad \\varepsilon/D = ' + kc(rr, 3) + ' \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-churchill', 'Libro, ecuación 10.24') };
+    if (t.reg === 'laminar') return { ec: 'f = \\frac{64}{\\mathrm{Re}}', num: 'f = \\frac{64}{' + kn(t.Re, 0) + '} = ' + kn(t.f, 4), libro: L(TUB + 'eq-tub-laminar', 'Libro, ecuación 10.7') };
+    if (corr === 'colebrook') return { ec: '\\frac{1}{\\sqrt f} = -2{,}0\\,\\log\\left(\\frac{\\varepsilon/D}{3{,}7} + \\frac{2{,}51}{\\mathrm{Re}\\,\\sqrt f}\\right)', num: '\\frac{1}{\\sqrt f} = -2{,}0\\,\\log\\left(\\frac{' + kc(rr, 3) + '}{3{,}7} + \\frac{2{,}51}{' + kRe(t.Re) + '\\,\\sqrt f}\\right) \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-colebrook', 'Libro, ecuación 10.8') };
+    if (corr === 'haaland') return { ec: '\\frac{1}{\\sqrt f} = -1{,}8\\,\\log\\left[\\frac{6{,}9}{\\mathrm{Re}} + \\left(\\frac{\\varepsilon/D}{3{,}7}\\right)^{1{,}11}\\right]', num: '\\frac{1}{\\sqrt f} = -1{,}8\\,\\log\\left[\\frac{6{,}9}{' + kRe(t.Re) + '} + \\left(\\frac{' + kc(rr, 3) + '}{3{,}7}\\right)^{1{,}11}\\right] \\Rightarrow f = ' + kn(t.f, 5), libro: L(TUB + 'eq-tub-haaland', 'Libro, ecuación 10.9') };
     return { ec: 'f = \\frac{0{,}25}{\\left[\\log\\left(\\frac{\\varepsilon/D}{3{,}7} + \\frac{5{,}74}{\\mathrm{Re}^{0{,}9}}\\right)\\right]^2}', num: 'f = \\frac{0{,}25}{\\left[\\log\\left(\\frac{' + kc(rr, 3) + '}{3{,}7} + \\frac{5{,}74}{(' + kRe(t.Re) + ')^{0{,}9}}\\right)\\right]^2} = ' + kn(t.f, 5), libro: null };
   }
   var FRICCION = {
@@ -2288,8 +2288,8 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         texto: 'El factor de fricción turbulento depende de Reynolds y de la rugosidad del tubo dividida por su diámetro.',
         ec: '\\frac{\\varepsilon}{D}',
         num: '\\frac{\\varepsilon}{D_d} = \\frac{' + kn(m.eps, 4) + '}{' + kn(r.pD.D * 1000, 2) + '} = ' + kc(r.pD.rr, 3) + ' \\qquad \\frac{\\varepsilon}{D_s} = ' + kc(r.pS.rr, 3),
-        fuente: 'La rugosidad del material, ' + m.name.toLowerCase() + ', ' + un(m.eps, 4, 'mm') + ', es la de la tabla 10.2 del libro; para el plástico, el vidrio y el inoxidable estirados, que la tabla da entre 0,0015 y 0,002 mm, el explorador usa el extremo bajo.',
-        libro: L(TUB + 'tbl-tub-rugosidad', 'Libro, tabla 10.2') });
+        fuente: 'La rugosidad del material, ' + m.name.toLowerCase() + ', ' + un(m.eps, 4, 'mm') + ', es la de la tabla 10.6 del libro; para el plástico, el vidrio y el inoxidable estirados, que la tabla da entre 0,0015 y 0,002 mm, el explorador usa el extremo bajo.',
+        libro: L(TUB + 'tbl-tub-rugosidad', 'Libro, tabla 10.6') });
       pasos.push({ titulo: td.reg === 'laminar' ? 'El factor de fricción laminar' : 'El factor de fricción con ' + NOM_CORR[r.s.corr],
         texto: r.s.corr === 'churchill' ? 'Churchill es explícita y vale en los tres regímenes: en laminar tiende a 64/Re y en turbulento a Colebrook.' : (td.reg === 'laminar' ? 'En laminar el factor sale de la ecuación de Hagen y Poiseuille y no depende de la rugosidad.' : (r.s.corr === 'colebrook' ? 'Colebrook es implícita: el explorador la itera desde f = 0,02 hasta que dos sustituciones seguidas se apartan menos de una millonésima.' : 'Es una correlación explícita: da f sin iterar.')),
         ec: ef.ec, num: ef.num,
@@ -2299,10 +2299,10 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         texto: 'Con el factor de fricción, la ecuación de Darcy y Weisbach da la pérdida del tramo recto.',
         ec: 'h_f = f\\,\\frac{L}{D}\\,\\frac{v^2}{2g}',
         num: 'h_{f,d} = ' + kn(td.f, 4) + ' \\times \\frac{' + kn(r.geo.LdE, 1) + '}{' + kn(r.pD.D, 4) + '} \\times ' + kn(td.vh, 3) + ' = ' + kn(td.hf, 3) + '\\ \\mathrm{m} \\\\ h_{f,s} = ' + kn(ts.f, 4) + ' \\times \\frac{' + kn(r.geo.LsE, 1) + '}{' + kn(r.pS.D, 4) + '} \\times ' + kn(ts.vh, 3) + ' = ' + kn(ts.hf, 3) + '\\ \\mathrm{m}',
-        libro: L(TUB + 'eq-tub-darcy', 'Libro, ecuación 10.7') });
+        libro: L(TUB + 'eq-tub-darcy', 'Libro, ecuación 10.6') });
       return { intro: 'La pérdida de un tubo recto es proporcional a su factor de fricción. El cálculo saca la rugosidad relativa, el factor con la correlación escogida y la pérdida de cada tramo.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-friccion', 'Sección 10.3, El factor de fricción'), L(TUB + 'exm-tub-friccion', 'Ejemplo 10.1, el factor de fricción de la descarga del caso'), L(TUB + 'fig-tub-moody', 'Figura 10.5, el diagrama de Moody')] };
+        libro: [L(TUB + 'sec-tub-friccion', 'Sección 10.3, El factor de fricción'), L(TUB + 'exm-tub-friccion', 'Ejemplo 10.1, el factor de fricción de la descarga del caso'), L(TUB + 'fig-tub-moody', 'Figura 10.4, el diagrama de Moody')] };
     }
   };
 
@@ -2335,7 +2335,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         instruccion: 'Lleve la apertura de la compuerta a ¼.',
         cumple: function (st) { return st.od_compuerta === 25; },
         correcta: function (rn, rb) { var d = rn.hA - rb.hA; return d < 1 ? 0 : (d <= 5 ? 1 : 2); },
-        explica: function (rn, rb) { return 'El K de la compuerta pasa de ' + nK(kCompuerta(rb)) + ' a ' + nK(kCompuerta(rn)) + ' (tabla 13.4), y la cabeza de velocidad de la descarga es ' + un(rb.sc.td.vh, 3, 'm') + ': la compuerta sola se lleva ' + hm(rn.hA - rb.hA) + ' más, y la línea pide ' + hm(rn.hA) + '. Una válvula a medio cerrar puede pesar más que todo un tubo.'; } };
+        explica: function (rn, rb) { return 'El K de la compuerta pasa de ' + nK(kCompuerta(rb)) + ' a ' + nK(kCompuerta(rn)) + ' (tabla 13.3), y la cabeza de velocidad de la descarga es ' + un(rb.sc.td.vh, 3, 'm') + ': la compuerta sola se lleva ' + hm(rn.hA - rb.hA) + ' más, y la línea pide ' + hm(rn.hA) + '. Una válvula a medio cerrar puede pesar más que todo un tubo.'; } };
     },
     figuras: [APORTE, DESGLOSE],
     calculo: function (r) {
@@ -2344,14 +2344,14 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         texto: 'Cada accesorio quita un múltiplo de la cabeza de velocidad del tubo en que está. Se suman por tramos: en la succión la entrada y sus accesorios, en la descarga sus accesorios y la salida.',
         ec: 'h_m = \\sum K\\,\\frac{v^2}{2g}',
         num: 'h_{m,s} = (' + kn(r.C.Kent, 2) + ' + ' + kn(ts.sumK, 2) + ') \\times ' + kn(ts.vh, 3) + ' = ' + kn(sc.hent + ts.hmK, 3) + '\\ \\mathrm{m} \\\\ h_{m,d} = (' + kn(td.sumK, 2) + (r.s.dest === 'chorro' ? '' : ' + ' + kn(td.alpha, 0)) + ') \\times ' + kn(td.vh, 3) + ' = ' + kn(td.hmK + sc.hexit, 3) + '\\ \\mathrm{m}',
-        fuente: 'Los K son los de la tabla 10.4 del libro, un K por accesorio: el codo estándar 0,75, la compuerta 0,17, la globo 6,0 y la retención 2,0.' + (td.reg === 'laminar' || ts.reg === 'laminar' ? ' En laminar, el codo estándar, la compuerta, la globo y la retención llevan los K del libro a Re = 1000: 0,9, 1,2, 11 y 4.' : ''),
-        libro: L(TUB + 'tbl-tub-k', 'Libro, ecuación 10.15, y tabla 10.4') });
+        fuente: 'Los K son los de la tabla 10.2 del libro, un K por accesorio: el codo estándar 0,75, la compuerta 0,17, la globo 6,0 y la retención 2,0.' + (td.reg === 'laminar' || ts.reg === 'laminar' ? ' En laminar, el codo estándar, la compuerta, la globo y la retención llevan los K del libro a Re = 1000: 0,9, 1,2, 11 y 4.' : ''),
+        libro: L(TUB + 'tbl-tub-k', 'Libro, ecuación 10.11, y tabla 10.2') });
       if (sc.hbD > 0 || sc.hbS > 0) pasos.push({ titulo: 'Las bridas de la bomba',
         texto: 'La bomba del caso tiene la succión de 3 in y la descarga de 2 in. Entre la brida de descarga y el tubo de la descarga hay un cambio brusco de diámetro: si el tubo es mayor, el chorro de la brida se abre y pierde con Borda, sobre la velocidad de la brida; si es menor, la contracción pierde sobre la del tubo.',
         ec: 'h = \\left(1 - \\frac{A_1}{A_2}\\right)^2\\frac{v_1^2}{2g}',
         num: sc.br.d.tipo === 'ampliación' ? 'h = \\left(1 - \\frac{' + kn(sc.br.d.D * 1000, 1) + '^2}{' + kn(r.pD.D * 1000, 2) + '^2}\\right)^2 \\times \\frac{' + kn(r.Q / (Math.PI * sc.br.d.D * sc.br.d.D / 4), 3) + '^2}{2 \\times ' + GK + '} = ' + kn(sc.hbD, 4) + '\\ \\mathrm{m}' : 'h_{brida} = ' + kn(sc.hbD + sc.hbS, 4) + '\\ \\mathrm{m}',
         fuente: sc.br.d.tipo === 'ampliación' ? 'Es la ampliación de la línea del caso del libro: 0,047 m a 25 m³/h.' : 'La contracción brusca, K = 0,5(1 − A₂/A₁), es la de la sección 10.4 del libro.',
-        libro: L(TUB + 'eq-tub-borda', 'Libro, ecuación 10.17') });
+        libro: L(TUB + 'eq-tub-borda', 'Libro, ecuación 10.12') });
       pasos.push({ titulo: 'La longitud equivalente',
         texto: 'La otra manera de contar un accesorio es el largo de tubo recto que perdería lo mismo. Como lleva el factor de fricción, cambia con Reynolds; los K no.',
         ec: 'h_m = f\\,\\frac{L_e}{D}\\,\\frac{v^2}{2g}',
@@ -2363,17 +2363,17 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         texto: 'La pérdida de una válvula crece mucho más rápido de lo que se cierra. La compuerta y la diafragma tienen un K por apertura; la globo de regulación sigue una característica lineal, con K = 6,0 abierta.',
         ec: 'K_{globo} = \\frac{6{,}0}{x^2}',
         num: 'K_{compuerta} = 0{,}17,\\ 0{,}9,\\ 4{,}5\\ \\text{y}\\ 24\\ \\text{abierta, a } \\tfrac34,\\ \\tfrac12\\ \\text{y } \\tfrac14' + (r.s.fit.d.globo > 0 ? ' \\\\ K_{globo} = \\frac{6{,}0}{' + kn(r.s.op.d.globo / 100, 2) + '^2} = ' + kn(6 / Math.pow(Math.max(0.05, r.s.op.d.globo / 100), 2), 1) : ''),
-        fuente: 'Los K de la compuerta y de la diafragma por apertura son los de la tabla 13.4 del libro, de los ensayos de Lansford. La característica de la globo es del explorador.',
-        libro: L(VAL + 'tbl-val-k', 'Libro, tabla 13.4') });
+        fuente: 'Los K de la compuerta y de la diafragma por apertura son los de la tabla 13.3 del libro, de los ensayos de Lansford. La característica de la globo es del explorador.',
+        libro: L(VAL + 'tbl-val-k', 'Libro, tabla 13.3') });
       pasos.push({ titulo: 'La entrada y la salida',
         texto: 'En la salida a un tanque se pierde toda la energía cinética del chorro: α cabezas de velocidad, 1 en turbulento y 2 en laminar. La entrada pierde según su forma: 0,5 con el canto vivo y 0,05 bien redondeada.',
         ec: 'h_{salida} = \\alpha\\,\\frac{v_d^2}{2g} \\qquad h_{entrada} = K_e\\,\\frac{v_s^2}{2g}',
         num: 'h_{salida} = ' + kn(td.alpha, 0) + ' \\times ' + kn(td.vh, 3) + ' = ' + kn(sc.hexit, 3) + '\\ \\mathrm{m} \\qquad h_{entrada} = ' + kn(r.C.Kent, 2) + ' \\times ' + kn(ts.vh, 3) + ' = ' + kn(sc.hent, 3) + '\\ \\mathrm{m}',
         res: r.s.dest === 'chorro' ? 'Con chorro libre no hay pérdida de salida: la energía cinética queda en el balance.' : '',
-        libro: L(TUB + 'eq-tub-borda', 'Libro, sección 10.4 y ecuación 10.17') });
+        libro: L(TUB + 'eq-tub-borda', 'Libro, sección 10.4 y ecuación 10.12') });
       return { intro: 'Los codos, las válvulas, la entrada y la salida pierden cada uno un múltiplo de la cabeza de velocidad. En una línea corta con muchos accesorios pueden pesar más que los tubos.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-accesorios', 'Sección 10.4, Accesorios y válvulas'), L(TUB + 'tbl-tub-k', 'Tabla 10.4, los coeficientes de pérdida'), L(VAL + 'sec-val-manuales', 'Sección 13.2, Las válvulas manuales')] };
+        libro: [L(TUB + 'sec-tub-accesorios', 'Sección 10.4, Accesorios y válvulas'), L(TUB + 'tbl-tub-k', 'Tabla 10.2, los coeficientes de pérdida'), L(VAL + 'sec-val-manuales', 'Sección 13.2, Las válvulas manuales')] };
     }
   };
 
@@ -2395,7 +2395,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
     veredicto: function (r) {
       var g = vRango(r), td = r.sc.td, sw = r.sweep, ok = sw.filter(function (q) { return q.v <= g.hi; })[0];
       if (r.noFlow) return sinFlujo(r);
-      if (td.v > g.hi) return { alerta: true, html: 'A <b>' + un(td.v, 2, 'm/s') + '</b> la descarga pasa de los ' + un(g.hi, 1, 'm/s') + ' de la tabla 10.7' + (ok ? ': con NPS ' + ok.nps + ' la línea pediría ' + hm(ok.H) + ' en vez de ' + hm(sw[r.s.nD].H) + '.' : '.') };
+      if (td.v > g.hi) return { alerta: true, html: 'A <b>' + un(td.v, 2, 'm/s') + '</b> la descarga pasa de los ' + un(g.hi, 1, 'm/s') + ' de la tabla 10.9' + (ok ? ': con NPS ' + ok.nps + ' la línea pediría ' + hm(ok.H) + ' en vez de ' + hm(sw[r.s.nD].H) + '.' : '.') };
       if (td.v < g.lo) return { alerta: true, html: 'A <b>' + un(td.v, 2, 'm/s') + '</b> la descarga quedó grande: cuesta más tubo del que la cabeza ahorra' + (td.v < 0.3 ? ', y los sólidos pueden asentarse.' : '.') };
       return { alerta: false, html: 'Con NPS ' + r.pD.nps + ' la descarga va a <b>' + un(td.v, 2, 'm/s') + '</b>, dentro del intervalo; la línea pide ' + hm(sw[r.s.nD].H) + ' al caudal del proceso.' };
     },
@@ -2407,7 +2407,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         instruccion: 'Lleve el diámetro de la descarga a NPS 2½.',
         cumple: function (st) { return st.nD === 6; },
         correcta: function (rn, rb) { var q = 1 - rn.scd.H / rb.scd.H; return q < 0.1 ? 0 : (q <= 0.4 ? 1 : 2); },
-        explica: function (rn, rb) { return 'La velocidad baja de ' + un(rb.scd.td.v, 2, 'm/s') + ' a ' + un(rn.scd.td.v, 2, 'm/s') + ' y la pérdida de la descarga de ' + hm(rb.scd.td.hf + rb.scd.hmD + rb.scd.hexit) + ' a ' + hm(rn.scd.td.hf + rn.scd.hmD + rn.scd.hexit) + ': a caudal fijo cae casi con la quinta potencia del diámetro. La cabeza total baja ' + pct(1 - rn.scd.H / rb.scd.H) + ', porque la estática no cambia. Es el ejemplo 10.5 del libro.'; } };
+        explica: function (rn, rb) { return 'La velocidad baja de ' + un(rb.scd.td.v, 2, 'm/s') + ' a ' + un(rn.scd.td.v, 2, 'm/s') + ' y la pérdida de la descarga de ' + hm(rb.scd.td.hf + rb.scd.hmD + rb.scd.hexit) + ' a ' + hm(rn.scd.td.hf + rn.scd.hmD + rn.scd.hexit) + ': a caudal fijo cae casi con la quinta potencia del diámetro. La cabeza total baja ' + pct(1 - rn.scd.H / rb.scd.H) + ', porque la estática no cambia. Es el ejemplo 10.4 del libro.'; } };
     },
     figuras: [BARRIDO, TRAMOS],
     calculo: function (r) {
@@ -2416,28 +2416,28 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         texto: 'El diámetro empieza por una velocidad razonable: muy alta gasta energía y hace ruido; muy baja cuesta tubo y deja asentar los sólidos.',
         ec: 'v = \\frac{4\\,Q}{\\pi D^2}',
         num: 'v_d = \\frac{4 \\times ' + kn(r.Qd, 5) + '}{\\pi \\times ' + kn(cur.D, 4) + '^2} = ' + kn(cur.v, 2) + '\\ \\mathrm{m/s}',
-        fuente: 'Para los líquidos ' + (g.visc ? 'viscosos' : 'poco viscosos') + ', la tabla 10.7 del libro empieza entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + ' en la descarga y entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + ' en la succión. Llamar viscoso a lo que pasa de 10 mPa·s es del explorador.',
-        libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.7') });
+        fuente: 'Para los líquidos ' + (g.visc ? 'viscosos' : 'poco viscosos') + ', la tabla 10.9 del libro empieza entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + ' en la descarga y entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + ' en la succión. Llamar viscoso a lo que pasa de 10 mPa·s es del explorador.',
+        libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.9') });
       pasos.push({ titulo: 'La cabeza con cada diámetro',
         texto: 'Con el mismo caudal, cada diámetro de la descarga da otra velocidad, otro Reynolds, otro f y otra pérdida; la cabeza estática no cambia. La gráfica repite la cuenta para los catorce tamaños.',
         ec: 'H(D) = H_{est} + h_{f,s} + \\left(f\\frac{L_d}{D} + \\sum K_d\\right)\\frac{v_d^2}{2g}',
         num: 'H(' + npsK(cur.nps) + ') = ' + kn(cur.H, 2) + '\\ \\mathrm{m} \\qquad H(' + npsK(up.nps) + ') = ' + kn(up.H, 2) + '\\ \\mathrm{m}',
-        libro: L(TUB + 'exm-tub-diametro', 'Libro, ejemplo 10.5') });
+        libro: L(TUB + 'exm-tub-diametro', 'Libro, ejemplo 10.4') });
       pasos.push({ titulo: 'La energía de la fricción',
         texto: 'Lo que la descarga pierde en fricción lo paga el eje de la bomba. Con su eficiencia y las horas del año, el ahorro de un diámetro mayor se pone en kilovatios hora y se compara con lo que cuesta el tubo.',
         ec: 'P_f = \\frac{\\rho\\,g\\,Q\\,h_{f,d}}{\\eta} \\qquad E = P_f \\times 8000\\ \\mathrm{h}',
         num: 'P_f = \\frac{' + kn(r.P.rho, 1) + ' \\times ' + GK + ' \\times ' + kn(r.Qd, 5) + ' \\times ' + kn(cur.hf, 3) + '}{' + kn(r.etaE, 3) + '} = ' + kn(cur.Pf, 3) + '\\ \\mathrm{kW} \\qquad E = ' + kn(cur.E, 0) + '\\ \\mathrm{kWh}',
         res: 'Con NPS ' + up.nps + ' serían ' + un(up.E, 0, 'kWh') + ' al año.',
         fuente: 'La eficiencia es ' + (modo(r) === 'operacion' ? 'la de la bomba dada en el caudal del proceso' : 'la supuesta de la bomba') + '; el libro usa 72,3 %, la de la bomba del caso a 25 m³/h, y 8000 h al año.',
-        libro: L(TUB + 'eq-tub-potencia-friccion', 'Libro, ecuación 10.18') });
+        libro: L(TUB + 'eq-tub-potencia-friccion', 'Libro, ecuación 10.14') });
       pasos.push({ titulo: 'El tubo comercial',
         texto: 'El diámetro nominal no es una medida real: lo fijo es el diámetro exterior, y la cédula fija la pared y con ella el diámetro interno.',
         num: npsK(r.pD.nps) + '\\text{, cédula ' + r.s.sch + '}:\\ D = ' + kn(r.pD.D * 1000, 2) + '\\ \\mathrm{mm} \\qquad ' + npsK(r.pS.nps) + ':\\ D = ' + kn(r.pS.D * 1000, 2) + '\\ \\mathrm{mm}',
         fuente: 'Diámetros de ASME B36.10M; el PVC va con las mismas medidas.',
-        libro: L(TUB + 'tbl-tub-tubos', 'Libro, tabla 10.10') });
+        libro: L(TUB + 'tbl-tub-tubos', 'Libro, tabla 10.11') });
       return { intro: 'Un diámetro más grande pierde menos y cuesta más. El cálculo revisa la velocidad del diámetro escogido y la cabeza que pide la línea con cada tamaño comercial.',
         pasos: pasos,
-        libro: [L(TUB + 'sec-tub-diametro', 'Sección 10.6, El diámetro de la línea'), L(TUB + 'exm-tub-diametro', 'Ejemplo 10.5, el diámetro de la descarga del caso'), L(TUB + 'tbl-tub-velocidades', 'Tabla 10.7, las velocidades de diseño')] };
+        libro: [L(TUB + 'sec-tub-diametro', 'Sección 10.6, El diámetro de la línea'), L(TUB + 'exm-tub-diametro', 'Ejemplo 10.4, el diámetro de la descarga del caso'), L(TUB + 'tbl-tub-velocidades', 'Tabla 10.9, las velocidades de diseño')] };
     }
   };
 
@@ -2478,7 +2478,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         ec: 'H_{sis}(Q) = (z_2 - z_1) + \\frac{p_2 - p_1}{\\rho g} + h_f(Q)',
         num: 'H_{est} = ' + kp(sc.dz, 2) + ' + ' + kp(sc.dp, 2) + ' = ' + kn(sc.stat, 2) + '\\ \\mathrm{m} \\\\ H_{sis}(' + kn(r.Qd * 3600, 1) + '\\ \\mathrm{m^3/h}) = ' + kn(r.Hs(r.Qd), 2) + '\\ \\mathrm{m}',
         fuente: 'El libro escribe la parte dinámica como una parábola que pasa por un caudal de referencia, y muestra que en la línea del caso casi coincide con la curva que recalcula f.',
-        libro: L(TUB + 'eq-tub-sistema', 'Libro, ecuación 10.19, y figura 10.6') });
+        libro: L(TUB + 'eq-tub-sistema', 'Libro, ecuación 10.15, y figura 10.5') });
       if (m === 'operacion') {
         if (r.s.bomba === 'carta') {
           var q0 = [10, 20, 25].map(function (q) { return q / 3600; });
@@ -2509,7 +2509,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
           texto: 'Sin bomba, el caudal es el que hace que las pérdidas gasten todo el desnivel: el cruce de la curva de la línea con H = 0. Como f depende del caudal, se busca por tanteo.',
           ec: 'H_{sis}(Q) = 0',
           num: 'Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h}',
-          libro: L(TUB + 'exm-tub-gravedad', 'Libro, ejemplo 10.4') });
+          libro: L(TUB + 'exm-tub-gravedad', 'Libro, ejemplo 10.3') });
       }
       return { intro: 'La curva del sistema es lo que la línea pide para cada caudal. Con una bomba dada, el caudal no se escoge: lo fija el cruce con la curva de la bomba.',
         pasos: pasos,
@@ -2565,7 +2565,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
         libro: L(BOM + 'sec-bombas-curva-sistema', 'Libro, sección 11.6') });
       return { intro: 'Dos bombas iguales se pueden poner en serie, para sumar cabeza, o en paralelo, para sumar caudal. Lo que de verdad pasa por la línea lo decide el cruce con su curva.',
         pasos: pasos,
-        libro: [L(BOM + 'sec-bombas-arreglos', 'Sección 11.8, Bombas en serie y en paralelo'), L(TUB + 'exm-tub-paralelo', 'Ejemplo 10.6, una segunda descarga en paralelo')] };
+        libro: [L(BOM + 'sec-bombas-arreglos', 'Sección 11.8, Bombas en serie y en paralelo'), L(TUB + 'exm-tub-paralelo', 'Ejemplo 10.5, una segunda descarga en paralelo')] };
     }
   };
 
@@ -2621,7 +2621,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
             ec: '\\text{ahorro} = 1 - \\frac{P_{variador}}{P_{válvula}}',
             num: '1 - \\frac{' + kn(th.Pvfd, 3) + '}{' + kn(th.Pthr, 3) + '} = ' + kn(100 * th.save, 1) + '\\ \\% \\qquad (' + kn(th.Pthr, 3) + ' - ' + kn(th.Pvfd, 3) + ') \\times 8000 = ' + kn((th.Pthr - th.Pvfd) * 8000, 0) + '\\ \\mathrm{kWh}',
             fuente: 'Las 8000 horas al año son las del libro para una bomba de servicio continuo.' + (r.s.bomba === 'carta' && Math.abs(r.s.D - 190) < 0.5 && Math.abs(th.Qd * 3600 - 25) < 0.05 ? ' Para el caso a 25 m³/h, el libro da 1,64 kW con la válvula y 1,46 kW con el variador al 95,5 %.' : ''),
-            libro: L(TUB + 'exm-tub-diametro', 'Libro, ejemplo 10.5') }
+            libro: L(TUB + 'exm-tub-diametro', 'Libro, ejemplo 10.4') }
         ],
         libro: [L(BOM + 'sec-bombas-regulacion', 'Sección 11.7, La regulación del caudal'), L(BOM + 'eq-afinidad', 'Ecuación 11.12, las leyes de afinidad')] };
     }
@@ -2679,7 +2679,7 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
             ec: 'h_{f,s} = \\left(f\\frac{L_s}{D_s} + K_e + \\sum K_s\\right)\\frac{v_s^2}{2g}',
             num: 'h_{f,s} = ' + kn(ts.hf, 3) + ' + ' + kn(sc.hent, 3) + ' + ' + kn(sc.hmS, 3) + ' = ' + kn(hfs, 3) + '\\ \\mathrm{m}',
             fuente: sc.hbS > 0 ? 'Incluye la reducción a la brida de succión, ' + un(sc.hbS, 3, 'm') + '.' : '',
-            libro: L(TUB + 'eq-tub-k', 'Libro, ecuación 10.15') },
+            libro: L(TUB + 'eq-tub-k', 'Libro, ecuación 10.11') },
           { titulo: 'La presión de vapor',
             texto: 'La presión de vapor crece casi en forma exponencial con la temperatura.' + (r.fl.id === 'agua' || r.fl.id === 'acuoso' ? ' Para el agua, el explorador la lee en las tablas de IAPWS‑95 del libro, cada grado, e interpola su logaritmo.' : ''),
             num: 'p_v(' + kn(r.T, 0) + '\\ \\mathrm{°C}) = ' + kn(r.P.Pv, 3) + '\\ \\mathrm{kPa} \\Rightarrow \\frac{p_v}{\\rho g} = ' + kn(pv, 3) + '\\ \\mathrm{m}',
@@ -2724,14 +2724,14 @@ window.Modelo = { CASO: CASO, BASE: BASE, calcular: calcular, compute: compute, 
           { titulo: 'Que el líquido no hierva', texto: 'En ningún punto la presión absoluta puede bajar de la de vapor: el líquido hierve, la columna se rompe y el caudal calculado no se alcanza.',
             ec: 'p_{abs} \\ge p_v', num: 'p_{\\text{abs, mín}} = ' + kn(r.minP ? r.minP.pabs : NaN, 1) + '\\ \\mathrm{kPa} \\qquad p_v = ' + kn(r.P.Pv, 2) + '\\ \\mathrm{kPa}', libro: L(TUB + 'sec-tub-energia', 'Libro, sección 10.1') },
           { titulo: 'El NPSH disponible', texto: 'Con la 2×3‑8 dada, por lo menos el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m; si no llega al NPSH3, la bomba cavita. Sin curva de bomba, crítico por debajo de 0,6 m, donde ninguna bomba cumple la regla.', ec: '\\mathrm{NPSH_a} = \\frac{p_0 - p_v}{\\rho g} + z_0 - h_{f,s}', libro: L(BOM + 'eq-npsha', 'Libro, ecuación 11.16, y sección 11.9') },
-          { titulo: 'Las velocidades', texto: 'Las de partida de la tabla 10.7: en la descarga, entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + '; en la succión, entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + (g.visc ? ', las de los líquidos viscosos' : '') + '.', libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.7') },
+          { titulo: 'Las velocidades', texto: 'Las de partida de la tabla 10.9: en la descarga, entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + '; en la succión, entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + (g.visc ? ', las de los líquidos viscosos' : '') + '.', libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.9') },
           { titulo: 'El régimen', texto: 'Un tramo en la transición tiene un factor de fricción incierto: se avisa. Con flujo laminar y accesorios, el codo estándar, la compuerta, la globo y la retención llevan los K laminares del libro; los demás, los de turbulento, que se quedan cortos.', libro: L(TUB + 'sec-tub-regimen', 'Libro, sección 10.2') },
-          { titulo: 'La retención', texto: 'Una retención de bisagra abre del todo con más de 35 ρ<sup>−1/2</sup> pies por segundo, con ρ en libras por pie cúbico: con agua, ' + un(r.vmin, 2, 'm/s') + '. Más despacio, pierde más de lo que dice su K.', libro: L(TUB + 'sec-tub-accesorios', 'Libro, sección 10.4') },
+          { titulo: 'La retención', texto: 'Una retención de bisagra abre del todo con más de 35 ρ<sup>−1/2</sup> pies por segundo, con ρ en libras por pie cúbico: con agua, ' + un(r.vmin, 2, 'm/s') + '. Más despacio, pierde más de lo que dice su K.', libro: L(TUB + 'sec-tub-valvulas', 'Libro, sección 10.12.7') },
           { titulo: 'La ventana de la bomba', texto: 'Con una bomba dada, el punto de operación debe caer entre el 70 y el 110 % de su caudal de máxima eficiencia.', libro: L(BOM + 'tbl-ventana', 'Libro, tabla 11.8') },
           { titulo: 'El motor', texto: 'El motor instalado, reducido por la altitud, tiene que cubrir la mayor potencia al eje de la curva de la bomba: crítico si no cubre ni el punto, aviso si no cubre la curva. La regla da el mínimo de la serie IEC; el factor de servicio queda de reserva.' + (r.motor ? ' Aquí: instalado ' + kWm(r.motor.kW) + ', mínimo ' + (r.motor.min ? kWm(r.motor.min) : 'ninguno de la tabla') + '.' : ''), libro: L(BOM + 'sec-bombas-motor', 'Libro, sección 11.16.1, El motor') },
           { titulo: 'Los codos del trazado', texto: 'El dibujo necesita un codo de 90° en cada cambio de dirección; si la línea declara menos, el explorador avisa. Es una regla del explorador.' }
         ],
-        libro: [L(TUB + 'sec-tub-planta', 'Sección 10.11, Fallas en planta'), L(BOM + 'sec-bombas-seleccion', 'Sección 11.13, La selección de una bomba')] };
+        libro: [L(TUB + 'sec-tub-planta', 'Sección 10.10, Fallas en planta'), L(BOM + 'sec-bombas-seleccion', 'Sección 11.13, La selección de una bomba')] };
     }
   };
 
