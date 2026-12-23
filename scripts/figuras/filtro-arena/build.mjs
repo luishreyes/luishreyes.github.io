@@ -1,7 +1,7 @@
 /* ====================================================================
    Filtro a presión de doble medio en isométrico (skill anatomy), para el capítulo 16 del libro de operaciones
    unitarias (Partículas en un fluido).
-   Concepto: el agua cruda entra por la corona, choca con la placa deflectora del distribuidor (que la reparte para que
+   Concepto: el agua clarificada entra por la corona, choca con la placa deflectora del distribuidor (que la reparte para que
    no cave la antracita) y baja por el agua libre, la antracita y la arena; pasa por las ranuras de las boquillas de la
    placa (el falso fondo, sin grava) y sale del pleno por el fondo. Los dos manómetros, en la entrada y en la salida,
    leen la caída del lecho: cuando llega a su límite se lava, con aire y agua que entran al pleno y suben por las

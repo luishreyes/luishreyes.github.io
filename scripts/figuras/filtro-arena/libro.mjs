@@ -53,7 +53,7 @@ const letra = 13, renglon = letra * 1.2, ancho = (t) => t.length * letra * 0.55;
 // La edición impresa en inglés (en/herramientas/figuras-16.mjs) copia esta figura del libro web, con los rótulos traducidos.
 const RS = [
   ['MANOMETRO_IN', 'Manómetro de la entrada', 300, 22, 'der'],
-  ['ENTRADA_TUBO', 'Entrada del agua cruda\ny salida del lavado', 118, 130, 'izq'],
+  ['ENTRADA_TUBO', 'Entrada del agua clarificada\ny salida del lavado', 118, 130, 'izq'],
   ['VENTEO', 'Venteo', 118, 178, 'izq'],
   ['DISTRIBUIDOR', 'Distribuidor', 118, 216, 'izq'],
   ['ANTRACITA', 'Antracita', 118, 330, 'izq'],
@@ -89,7 +89,7 @@ const etiqueta = 'Filtro a presión de doble medio para el agua de servicios, en
   'Un recipiente vertical de acero de 1,5 m de diámetro, con fondo y tapa elípticos, sobre cuatro patas; se le quitó la mitad que mira al lector por encima del fondo, que queda entero como una taza. ' +
   'Adentro, de abajo hacia arriba: el pleno, que es el espacio bajo una placa plana soldada a la pared; la placa, con una rejilla de boquillas de cabeza ranurada encima y una cola delgada debajo, con un agujerito cerca de arriba; 0,30 m de arena clara directamente sobre la placa, sin grava; 0,50 m de antracita, casi negra y de grano más grueso; y unos 0,60 m de agua libre hasta el distribuidor. ' +
   'El medio queda en el cuarto de atrás a la izquierda, como una tajada: en sus dos caras se ven la arena abajo y la antracita encima, con una interfase nítida y un poco ondulada; en el cuarto de atrás a la derecha se quitó hasta la placa para que se vean las cabezas de las boquillas. ' +
-  'Arriba, el agua cruda entra por la boquilla de la corona y choca con una placa deflectora colgada debajo, que la reparte hacia los lados; por esa misma boquilla sale el agua del lavado. ' +
+  'Arriba, el agua clarificada entra por la boquilla de la corona y choca con una placa deflectora colgada debajo, que la reparte hacia los lados; por esa misma boquilla sale el agua del lavado. ' +
   'Unas flechas muestran el agua que baja en servicio: entra por la corona, se abre en el distribuidor, baja hacia el medio y, en el pleno, va hacia la salida. ' +
   'En la tapa están el venteo, con su válvula de alivio de aire, y la boca de visita con su tapa empernada. En la tubería de entrada y en la de salida hay un manómetro; los dos juntos leen la caída de presión del lecho. ' +
   'En la pared de la derecha, sobre la placa, un registro de mano y, debajo, la entrada del aire al pleno con su válvula. ' +
