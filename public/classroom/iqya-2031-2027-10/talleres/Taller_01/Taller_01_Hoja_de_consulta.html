@@ -95,20 +95,21 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
 
 <section>
   <h2><span>3</span>Los servicios</h2>
-  <p>El servicio entra al equipo que lo usa y sale de él, con su código en la entrada y en la salida. Los planos del curso escriben los códigos en mayúscula y nombran el retorno: <b>ES</b> para el condensado del vapor y <b>CWA</b> para el agua que vuelve a la torre.</p>
+  <p>El servicio entra al equipo que lo usa y sale de él, con su código en la entrada y en la salida. Los códigos van en mayúscula. El vapor sale como condensado y se rotula <b>COND</b>; el agua de enfriamiento se rotula <b>CW</b> a la entrada y al retorno.</p>
   <table>
     <thead><tr><th>Código</th><th>Servicio</th><th>Condiciones típicas</th></tr></thead>
     <tbody>
-      <tr><td>LPS</td><td>Vapor de baja presión</td><td>3 a 5 barg, saturado; condensa entre 144 y 159 °C</td></tr>
-      <tr><td>MPS</td><td>Vapor de media presión</td><td>10 a 15 barg, saturado; condensa entre 184 y 201 °C</td></tr>
-      <tr><td>HPS</td><td>Vapor de alta presión</td><td>40 a 50 barg, saturado; condensa entre 252 y 265 °C</td></tr>
-      <tr><td>CW</td><td>Agua de enfriamiento</td><td>De la torre a 30 °C; retorna a menos de 45 °C</td></tr>
-      <tr><td>RW</td><td>Agua refrigerada</td><td>Entra a 5 °C y retorna a menos de 15 °C</td></tr>
-      <tr><td>RB</td><td>Salmuera refrigerada</td><td>Entra a −45 °C y retorna a menos de 0 °C</td></tr>
+      <tr><td>LPS</td><td>Vapor de baja presión</td><td>3 a 5 barg, saturado; condensa entre 144 y 159&nbsp;°C</td></tr>
+      <tr><td>MPS</td><td>Vapor de media presión</td><td>10 a 15 barg, saturado; condensa entre 184 y 201&nbsp;°C</td></tr>
+      <tr><td>HPS</td><td>Vapor de alta presión</td><td>40 a 50 barg, saturado; condensa entre 252 y 265&nbsp;°C</td></tr>
+      <tr><td>CW</td><td>Agua de enfriamiento</td><td>De la torre a 30&nbsp;°C; retorna a menos de 45&nbsp;°C</td></tr>
+      <tr><td>RW</td><td>Agua refrigerada</td><td>Entra a 5&nbsp;°C y retorna a menos de 15&nbsp;°C</td></tr>
+      <tr><td>RB</td><td>Salmuera refrigerada</td><td>Entra a −45&nbsp;°C y retorna a menos de 0&nbsp;°C</td></tr>
     </tbody>
   </table>
   <ul>
-    <li>El servicio se elige por temperatura: el vapor debe condensar por encima de la temperatura que se quiere alcanzar. Para enfriar por encima de unos 45 °C basta agua de la torre; por debajo hace falta agua refrigerada o salmuera.</li>
+    <li>El servicio se elige por temperatura, con un acercamiento mínimo de unos&nbsp;10&nbsp;°C: el vapor debe condensar por lo menos&nbsp;10&nbsp;°C por encima de la temperatura que se quiere alcanzar. Con agua de la torre, que llega a 30&nbsp;°C, se enfría hasta unos&nbsp;40&nbsp;°C; para enfriar más hace falta agua refrigerada o salmuera.</li>
+    <li>Las temperaturas de condensación de la tabla son a nivel del mar. En Bogotá son hasta 3&nbsp;°C menores.</li>
     <li>El calentamiento va de arriba hacia abajo: el vapor entra por la cima y el condensado sale por el fondo. El enfriamiento va de abajo hacia arriba: el agua entra por el fondo y retorna por la cima.</li>
   </ul>
 </section>
@@ -118,10 +119,11 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
   <ul>
     <li>Un lazo tiene tres partes: la variable controlada (lo que se mide), el controlador (lo que decide) y la variable manipulada (lo que se mueve, casi siempre un flujo a través de una válvula de control).</li>
     <li>En un recipiente con gas, la presión se controla con la salida de gas; en uno con líquido, el nivel se controla con la salida de líquido.</li>
-    <li>Un controlador de presión (PC) trabaja todo el tiempo y depende de un transmisor, una señal, un actuador y una válvula que responda. Una válvula de alivio (PSV) es mecánica: permanece cerrada y solo se abre cuando la presión llega a su presión de ajuste. Uno no reemplaza al otro.</li>
-    <li>Toda unidad cerrada que pueda presurizarse lleva su PSV: recipientes, separadores, columnas, reactores, tanques y compresores. En el PFD aparece la válvula con su destino.</li>
+    <li>Un controlador de presión (PC) trabaja todo el tiempo y depende de un transmisor, una señal, un actuador y una válvula que responda. Una válvula de seguridad o de alivio (PSV) es mecánica: un resorte la mantiene cerrada hasta que la presión llega a su valor de ajuste, y entonces descarga a un lugar seguro. Uno no reemplaza al otro.</li>
+    <li>Toda unidad cerrada que pueda presurizarse lleva su PSV: recipientes, separadores, columnas, reactores y compresores. El PFD no suele mostrarla; el P&amp;ID sí, con su código, su presión de ajuste y su destino.</li>
+    <li>La PSV se ajusta a la presión de diseño del equipo, que deja espacio sobre la de operación. La presión máxima de operación se toma 1,7 bar por encima de la normal, y la de diseño le suma el 10 % o 1,7 bar, lo que sea mayor. Todas son manométricas (barg):</li>
   </ul>
-  <p class="formula">P<sub>ajuste</sub> = 1,2 × P<sub>operación</sub>, en presión manométrica (barg)</p>
+  <p class="formula">P<sub>máx</sub> = P<sub>operación</sub> + 1,7 &nbsp;·&nbsp; P<sub>ajuste</sub> = P<sub>diseño</sub> = el mayor entre 1,1 × P<sub>máx</sub> y P<sub>máx</sub> + 1,7</p>
   <ul>
     <li>La línea de proceso es continua y gruesa: por ahí circula la materia. Las de servicio son más delgadas y llevan su rótulo.</li>
     <li>Las líneas de señal nunca llevan materia: una señal eléctrica se dibuja como una línea discontinua, una neumática como una línea cruzada por trazos diagonales dobles.</li>
@@ -134,7 +136,7 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
   <table>
     <thead><tr><th>Primera letra (variable)</th><th>Letras sucesivas (función)</th><th>Ejemplos</th></tr></thead>
     <tbody>
-      <tr><td>F: caudal</td><td>T: transmisor</td><td>FT, FIC, FCV</td></tr>
+      <tr><td>F: caudal</td><td>T: transmisor</td><td>FT, FIC, FV</td></tr>
       <tr><td>P: presión</td><td>I: indicador</td><td>PT, PI, PIC, PSV</td></tr>
       <tr><td>L: nivel</td><td>C: controlador</td><td>LT, LC, LIC, LV</td></tr>
       <tr><td>T: temperatura</td><td>R: registrador</td><td>TT, TC, TIC, TW</td></tr>
@@ -145,7 +147,7 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
   </table>
 </section>
 
-<p class="pie">Tomado de la Lectura 02 del curso, secciones 4.2, 4.3, 4.5, 4.6 y 5.3, que siguen a Turton, R., Shaeiwitz, J. A., Bhattacharyya, D. y Whiting, W. B. (2018), <i>Analysis, Synthesis, and Design of Chemical Processes</i>, 5.ª ed., capítulo 1, y a la norma ANSI/ISA-5.1.</p>
+<p class="pie">Resume el capítulo 2 del libro del curso, «Los diagramas de ingeniería», secciones 2.4, 2.5 y 2.11, que siguen a Turton, R., Bailie, R. C., Whiting, W. B. y Shaeiwitz, J. A. (2009), <i>Analysis, Synthesis, and Design of Chemical Processes</i>, 3.ª ed., capítulos 1 y 11, y a la norma ANSI/ISA-5.1-2009.</p>
 
 </body>
 </html>
