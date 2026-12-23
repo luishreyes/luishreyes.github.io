@@ -308,6 +308,12 @@
     });
   }
 
+  // el texto de un trozo de HTML, con cada fórmula una sola vez
+  function enTexto(html) {
+    var t = document.createElement('span'); t.innerHTML = html;
+    Array.prototype.forEach.call(t.querySelectorAll('.katex-html, annotation'), function (n) { n.parentNode.removeChild(n); });
+    return t.textContent;
+  }
   function preguntaEmparejar(q, a, i) {
     var dl = q.querySelector('dl');
     var pares = [];
@@ -318,12 +324,21 @@
     // un orden fijo pero revuelto, el mismo cada vez que se abre la página
     var r = azar(pares.length * 7919 + i), orden = opciones.map(function (_, k) { return k; });
     for (var k = orden.length - 1; k > 0; k--) { var j = Math.floor(r.u() * (k + 1)); var t = orden[k]; orden[k] = orden[j]; orden[j] = t; }
+    // un menú no muestra fórmulas: si alguna respuesta la trae, van todas en una lista con letra y el menú ofrece la letra
+    var conFormula = opciones.some(function (o) { return /katex|class="math/.test(o); });
+    if (conFormula) {
+      var lista = ZB.el('ol', { class: 'emp-lista', type: 'A' }, q);
+      orden.forEach(function (o) { ZB.el('li', null, lista, opciones[o]); });
+    }
     var sels = pares.map(function (p, k) {
-      var fila = ZB.el('div', { class: 'emp-fila' }, q);
+      var fila = ZB.el('div', { class: 'emp-fila' + (conFormula ? ' con-letra' : '') }, q);
       ZB.el('span', { class: 'term' }, fila, p.t);
-      var sel = ZB.el('select', { id: a.id + '-q' + i + '-' + k, 'aria-label': 'Pareja de ' + p.t.replace(/<[^>]+>/g, '') }, fila);
+      var sel = ZB.el('select', { id: a.id + '-q' + i + '-' + k, 'aria-label': 'Pareja de ' + enTexto(p.t) }, fila);
       ZB.el('option', { value: '' }, sel, 'Escoja…');
-      orden.forEach(function (o) { var op = ZB.el('option', { value: String(o) }, sel); op.textContent = opciones[o].replace(/<[^>]+>/g, ''); });
+      orden.forEach(function (o, n) {
+        var op = ZB.el('option', { value: String(o) }, sel);
+        op.textContent = conFormula ? String.fromCharCode(65 + n) : opciones[o].replace(/<[^>]+>/g, '');
+      });
       var marca = ZB.el('span', { class: 'ok', 'aria-hidden': 'true' }, fila);
       return { sel: sel, k: k, marca: marca };
     });

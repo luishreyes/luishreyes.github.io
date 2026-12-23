@@ -93,7 +93,7 @@
       { texto: 'La del limoneno puro es mucho más baja: a 89 °C apenas pasa de 6 kPa. Puro, hierve muy por encima del agua.', dur: 1.8, ir: function (S, t) { S.lim.dibujar(T(t, 0, 0.8)); D.ver(S.tLim, T(t, 0.5, 1)); } },
       { texto: 'Como no se mezclan, cada líquido ejerce su presión de vapor como si el otro no estuviera, y las dos se suman.', dur: 2, ir: function (S, t) { S.suma.dibujar(T(t, 0, 0.8)); D.ver(S.tSuma, T(t, 0.5, 1)); } },
       { texto: 'La suma llega a 73,7 kPa a unos 89 °C: la mezcla hierve por debajo del punto de ebullición de cada líquido, sin vacío.', dur: 1.6, ir: function (S, t) { D.ver(S.guia, t); D.ver(S.pMez, T(t, 0.3, 0.7)); D.ver(S.tTm, T(t, 0.5, 1)); } },
-      { texto: 'De esos 73,7 kPa, el agua pone 67,3 y el limoneno 6,4: con el aceite se evapora mucha agua, y ese es el precio del arrastre.', dur: 1.6, ir: function (S, t) { D.ver(S.barra, t); } }
+      { texto: 'De esos 73,7 kPa, el agua pone 67,3 y el limoneno 6,4: por cada mol de limoneno se evaporan más de diez de agua, y ese es el precio del arrastre.', dur: 1.6, ir: function (S, t) { D.ver(S.barra, t); } }
     ]
   });
 
@@ -111,7 +111,7 @@
         { x: 328, y: 46, nom: '3 Arrastre\nde vapor', det: 'a unos 89 °C', f: [[MAS, 2], [CAL, 1]] },
         { x: 484, y: 46, nom: '4 Condensación', det: 'agua de enfriamiento', f: [[CAL]] },
         { x: 484, y: 186, nom: '5 Florentino', det: 'el aceite flota', f: [[MEC]] },
-        { x: 328, y: 186, nom: '6 Winterización', det: '5 a 10 °C y filtro', f: [[CAL], [MAS], [MEC]] },
+        { x: 328, y: 186, nom: '6 Winterización', det: '5 °C y filtro', f: [[CAL], [MAS], [MEC]] },
         { x: 172, y: 186, nom: '7 Rectificación\nal vacío', det: '10 a 20 mbar', f: [[MAS]] }
       ];
       S.b = B.map(function (b) { return caja(svg, b.x, b.y, w, h, { nombre: b.nom, detalle: b.det, franja: b.f }); });
