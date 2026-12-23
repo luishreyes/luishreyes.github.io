@@ -2,7 +2,7 @@
 //
 //   node libro-molinos.mjs --salida {libro}/figuras/{capítulo} [--solo bolas] [--cajas]
 //
-// Abre el Explorador de molienda de POU 2027-10 en Chromium (servido desde public/, porque la página pide sus figuras
+// Abre el Explorador de molienda de POU 2026-20 (el de 2027-10 ya usa el armazón común y no tiene estos controles) en Chromium (servido desde public/, porque la página pide sus figuras
 // con fetch; en lugar del SVG de cada máquina le entrega out/molino-{eq}-libro.svg, el de node build.mjs --eq={eq}
 // --libro, que trae la persona de 1,75 m y es igual en todo lo demás), escoge el material y el equipo, deja correr la
 // simulación de partículas (MillAnim) hasta que la carga se asienta, la pausa y saca el SVG de la máquina con lo que la
@@ -22,7 +22,7 @@ import { aplicarPaleta, cssMolienda, rampasCapa, RECOLOREAR_JS } from '../paleta
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PUBLICO = resolve(AQUI, '../../../public');
-const PAGINA = '/classroom/iqya-2031-2027-10/simulaciones/Explorador_Molienda.html';
+const PAGINA = '/classroom/iqya-2031-2026-20/simulaciones/Explorador_Molienda.html';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const DEST = resolve(arg('--salida', '.'));
 const SOLO = arg('--solo', null);
@@ -40,7 +40,7 @@ const EQUIPOS = {
     rotulos: [
       ['lip', 0.35, 0.3, 'Boca de alimentación', 'izq'],
       ['die.f', 0.25, 0.45, 'Mandíbula fija', 'izq'],
-      ['die.m', 0.45, 0.75, 'Mandíbula móvil', 'izq'],
+      ['@', 323, 304, 'Mandíbula móvil', 'izq'],
       ['wall', 0.06, 0.75, 'Bastidor', 'izq'],
       ['cv.belt', 0.2, 0.6, 'Banda de descarga', 'izq'],
       ['fw.rim.f', 0.8, 0.2, 'Volante', 'der'],
@@ -58,7 +58,7 @@ const EQUIPOS = {
     rotulos: [
       ['hop.a', 0.5, 0.3, 'Tolva', 'izq'],
       ['mot.l', 0.3, 0.4, 'Motor', 'izq'],
-      ['roll.l', 0.3, 0.6, 'Rodillo fijo', 'izq'],
+      ['@', 276, 221, 'Rodillo fijo', 'izq'],
       ['@', 248, 318, 'Bastidor', 'izq'],
       ['bin.w3', 0.3, 0.5, 'Caja del producto', 'izq'],
       ['roll.r', 0.6, 0.3, 'Rodillo flotante', 'der'],
@@ -90,10 +90,10 @@ const EQUIPOS = {
       ['hop', 0.4, 0.3, 'Tolva de alimentación', 'izq'],
       ['trun.f.f', 0.3, 0.5, 'Muñón de alimentación', 'izq'],
       ['shell', 0.12, 0.55, 'Tambor', 'izq'],
-      ['shell', 0.68, 0.52, 'Carga de bolas', 'izq'],
+      ['@', 397, 238, 'Carga de bolas', 'izq'],
       ['pier.f', 0.3, 0.6, 'Pedestal', 'izq'],
       ['gear.f', 0.5, 0.15, 'Corona', 'der'],
-      ['trommel', 0.6, 0.4, 'Trommel de descarga', 'der'],
+      ['@', 537, 139, 'Trommel de descarga', 'der'],
       ['dis.hop', 0.7, 0.5, 'Tolva del producto', 'der'],
       ['pinion', 0.5, 0.5, 'Piñón', 'der'],
       ['gb', 0.6, 0.4, 'Reductor', 'der'],
@@ -106,7 +106,7 @@ const EQUIPOS = {
     titulo: 'Molino de discos de un solo rotor con la mitad de abajo de la puerta y del disco fijo quitada: el material entra por el ojo del disco fijo y sale molido por la periferia, entre la cara ranurada del rotor y la del disco fijo. Una persona de 1,75 m, de pie en el piso frente al molino del lado del motor, da la escala.',
     rotulos: [
       ['hopper', 0.3, 0.5, 'Tolva', 'izq'],
-      ['gate', 0.2, 0.5, 'Compuerta', 'izq'],
+      ['@', 240, 131, 'Compuerta', 'izq'],
       ['feed:2', 0.3, 0.5, 'Tubo de entrada', 'izq'],
       ['door.a', 0.2, 0.5, 'Puerta con el disco fijo', 'izq'],
       ['tie225.rod', 0.5, 0.5, 'Varillas y resortes de la luz', 'izq'],
