@@ -835,7 +835,7 @@ export const pou202710Course: Course = {
       summary:
         'Qué leer del capítulo 26 del libro: el ciclo de compresión de vapor con su efecto refrigerante, su potencia y su COP, el enfriador de la winterización como primer ejemplo, la seguridad y el efecto en el ambiente de cada refrigerante, el condensador en Bogotá y los refrigerantes secundarios. Con las preguntas de la semana. De ahí sale el Quiz 8, y es la base de la refrigeración de la winterización en la Bitácora 3.',
       date: '2026-11-28',
-      readingMinutes: 65,
+      readingMinutes: 55,
       tags: ['guía de lectura', 'libro', 'refrigeración', 'ciclo de compresión de vapor', 'COP', 'refrigerantes', 'winterización'],
       category: 'lectura',
       href: GUIA + 'Guia_Semana_10_Refrigeracion.html',

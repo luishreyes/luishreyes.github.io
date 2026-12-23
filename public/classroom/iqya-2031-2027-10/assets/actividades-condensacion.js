@@ -33,7 +33,7 @@ window.CONDENSACION = {"constantes":{"P_BOGOTA":73.7,"T_CW":22.0,"T_CW_RET":32.0
 
   /* ---------- Piezas ---------- */
   function grupo(padre, op) { return s('g', { opacity: op == null ? 0 : op }, padre); }
-  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/ /g, '\\,'); }   // un número dentro de $…$
+  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/[ \u202f]/g, '\\,'); }   // un número dentro de $…$
   function ver(el, t) { D.ver(el, t); }
   function txt(padre, x, y, str, o) { o = o || {}; return D.t(padre, x, y, str, { tam: o.tam || 13, peso: o.peso, ancla: o.ancla, color: o.color || K.tinta2, halo: o.halo }); }
   function dTrazo(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }
@@ -797,7 +797,7 @@ window.DECANTADORES = {"agua":[[5,999.9530507695008,0.001518212450409505],[6,999
     return { g: g, X: X, Y: Y };
   }
   function sig(x, k) { if (!x) return 0; var p = Math.pow(10, k - 1 - Math.floor(Math.log10(Math.abs(x)))); return Math.round(x * p) / p; }
-  function m(x, d) { return n(x, d).replace(',', '{,}'); }           // un número dentro de $…$
+  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/[ \u202f]/g, '\\,'); }   // un número dentro de $…$
   function cientH(x, d) {                                            // 4,80 × 10⁻⁷, para el texto de los pasos (HTML)
     var e = Math.floor(Math.log10(Math.abs(x))), c = x / Math.pow(10, e), sup = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻' };
     if (Math.abs(c) >= 9.995) { c /= 10; e += 1; }

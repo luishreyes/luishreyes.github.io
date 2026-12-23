@@ -28,7 +28,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
 
   /* ---------- Piezas ---------- */
   function grupo(padre, op) { return s('g', { opacity: op == null ? 0 : op }, padre); }
-  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/ /g, '\\,'); }   // un número dentro de $…$
+  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/[ \u202f]/g, '\\,'); }   // un número dentro de $…$
   function ver(el, t) { D.ver(el, t); }
   function txt(padre, x, y, str, o) { o = o || {}; return D.t(padre, x, y, str, { tam: o.tam || 13, peso: o.peso, ancla: o.ancla, color: o.color || K.tinta2, halo: o.halo }); }
   function dTrazo(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }

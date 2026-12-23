@@ -67,7 +67,7 @@ window.FILTROS = {"ruth":[{"psi":6.7,"dp":46194.8719,"alfa":110672391987.73212,"
     partes.forEach(function (p) { var w = s('tspan', { 'font-weight': p[1] || 500 }, t); D.ponerTexto(w, p[0]); });
     return t;
   }
-  function m(x, d) { return n(x, d).replace(',', '{,}'); }           // un número dentro de $…$
+  function m(x, d) { return n(x, d).replace(',', '{,}').replace(/[ \u202f]/g, '\\,'); }   // un número dentro de $…$
   function cient(x, d) {                                             // 4,80 × 10^{−7}, para el texto de las animaciones
     var e = Math.floor(Math.log10(Math.abs(x))), c = x / Math.pow(10, e);
     if (Math.abs(c) >= 9.995) { c /= 10; e += 1; }

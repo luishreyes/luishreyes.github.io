@@ -846,6 +846,10 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
   .config .lado .stat-grid{margin-top:24px;}
   /* Listas numeradas en una columna */
   .leglist.una{grid-template-columns:1fr;gap:18px;}
+  .leglist.una li{break-inside:avoid;}
+  /* en el PDF, las figuras un poco más pequeñas para que la diapositiva quepa en su hoja */
+  html[data-impreso="libro"] deck-stage#impreso .config.real .fig-ph,html[data-impreso="libro"] deck-stage#impreso .config.sec .fig-sec{width:80% !important;margin-left:auto !important;margin-right:auto !important;}
+  html[data-impreso="libro"] deck-stage#impreso .confoto.maq .foto img{max-height:290pt !important;width:auto !important;margin:0 auto !important;}
   .config .leglist.una b{font-size:26px;}
   .config .leglist.una .tx{font-size:22px;}
   /* Las tres fichas de las ecuaciones */
@@ -922,7 +926,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
     .config .leglist.una b,.libro2 .leglist a{font-size:17px !important;}
     .config .leglist.una .tx,.libro2 .leglist .tx{font-size:15px !important;}
     .libro2 h3{font-size:19px !important;}
-    .libro2 .leglist .ln{min-width:52px !important;font-size:14px !important;height:32px !important;}
+    .libro2 .leglist .ln{width:auto !important;min-width:64px !important;padding:0 6px !important;font-size:14px !important;height:32px !important;}
     .notas2 b{font-size:18px !important;}
     .notas2 > div > span,.confoto.e401 ul,.pie-fichas p,.rf-concl p,.eq-pie,.config.rcl .copy .callout p,.config.glicol .callout p{font-size:15px !important;}
     .fichas3 .ficha .card-n{font-size:24px;font-weight:700;color:var(--verde-osc);}
@@ -1003,7 +1007,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
   <div class="cards">
     <div class="card"><span class="card-n">Días o semanas</span><h3>La refrigeración</h3><p>Bajar la temperatura frena el pardeamiento, la oxidación de grasas y vitaminas, la acción de las enzimas propias del alimento y el crecimiento microbiano. Los microorganismos no mueren: al recalentarse el alimento vuelven a crecer, y por eso la cadena de frío no admite cortes.</p></div>
     <div class="card card--amarillo"><span class="card-n">Meses</span><h3>La congelación</h3><p>Convertida en hielo, el agua ya no sirve a las reacciones ni a los microorganismos, y la fracción que sigue líquida queda cargada de sales y azúcares. La congelación da meses de vida útil; la refrigeración, días o semanas. Si se congela despacio, crecen cristales grandes que rompen las células.</p></div>
-    <div class="card"><span class="card-n">Separar y conservar</span><h3>El frío en el proceso</h3><p>El concentrado de jugo se almacena en frío para retrasar el pardeamiento y la acción de la enzima que lo gelifica. En la winterización se enfría el aceite esencial, y así el agua disuelta se separa antes del filtro. En un evaporador al vacío, el vapor condensa a pocos grados.</p></div>
+    <div class="card"><span class="card-n">Separar y condensar</span><h3>El frío en el proceso</h3><p>En la winterización se enfría el aceite esencial, y así el agua disuelta sale de la solución antes del filtro. En un evaporador al vacío, el vapor tiene que condensar a pocos grados, porque sin ese frío el vacío se pierde.</p></div>
   </div>
   <p class="foot-note">Los equipos del frío se diseñan con lo que dieron otros capítulos: los intercambiadores del 22, la condensación y la ebullición del 23 y los compresores del 12.</p>
 </section>
@@ -1207,14 +1211,14 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
         <li><span class="ln">1</span><span><b>El sobrecalentamiento</b><span class="tx">Los evaporadores inundados dan vapor saturado. Con válvula termostática, el vapor sale unos kelvin sobrecalentado (6&nbsp;K en el enfriador) para proteger el compresor del líquido. Ese calor suma al efecto refrigerante.</span></span></li>
         <li><span class="ln">2</span><span><b>El subenfriamiento</b><span class="tx">En una planta industrial el líquido sale del condensador prácticamente saturado, y el cálculo no le pone subenfriamiento.</span></span></li>
         <li><span class="ln">3</span><span><b>La caída de la succión</b><span class="tx">La línea de succión se dimensiona para una caída de 1&nbsp;K en la temperatura de saturación, y el compresor se escoge con ese kelvin de menos.</span></span></li>
-        <li><span class="ln">4</span><span><b>La eficiencia del compresor</b><span class="tx">Un tornillo de amoníaco va de 62 a 80&nbsp;% según su relación de presiones; una máquina pequeña de desplazamiento positivo, de 75 a 82&nbsp;%. El motor se escoge para la potencia más 10&nbsp;%.</span></span></li>
+        <li><span class="ln">4</span><span><b>La eficiencia del compresor</b><span class="tx">Un tornillo de amoníaco va de 62 a 80&nbsp;% según su relación de presiones; una máquina pequeña de desplazamiento positivo, de 75 a 82&nbsp;%.</span></span></li>
       </ol>
     </div>
   </div>
 </section>
 
 <section class="s" data-screen-label="Un compresor de tornillo">
-  <div class="kicker">Sección 26.3 del libro</div>
+  <div class="kicker">Secciones 26.3 y 26.11 del libro</div>
   <h2 class="s-head">Un compresor de tornillo</h2>
   <div class="confoto maq">
     <figure class="foto">
@@ -1223,8 +1227,8 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
     </figure>
     <ul>
       <li>El compresor va abierto, movido por un motor eléctrico aparte, el grande de arriba.</li>
-      <li>El recipiente horizontal de abajo es el separador de aceite: el tornillo trabaja con aceite entre sus rotores, que sale con el gas y hay que devolverle.</li>
-      <li>Su eficiencia depende de la relación de presiones y de la razón de volumen con que se escoge: de 62 a 80 % en un tornillo de amoníaco, y el motor se escoge con 10 % más que la potencia.</li>
+      <li>El recipiente horizontal de abajo es el separador de aceite: el tornillo trabaja con aceite entre sus rotores, que los sella, los lubrica y se lleva el calor de la compresión. El aceite sale con el gas, y hay que devolverlo.</li>
+      <li>Su eficiencia depende de la relación entre la presión de descarga y la de succión: de 62 a 80&nbsp;% en un tornillo de amoníaco. El motor se escoge con 10 % más que la potencia.</li>
       <li>Así serían <span class="nw">C-401</span> y <span class="nw">C-402</span> de la juguera, uno por nivel de temperatura, en la sala de máquinas.</li>
     </ul>
   </div>
@@ -1243,7 +1247,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
       <tr><td class="izq"><span class="nw">R-134a</span></td><td>A1</td><td>1430</td><td>243,3</td><td>838,8</td><td>30,5</td><td>0,300</td><td>4,38</td><td>52</td></tr>
     </tbody>
   </table>
-  <p class="tabla-pie">Cuentas del modelo del capítulo 26 con CoolProp 8.0.0; la clase, de la ASHRAE 34-2024, y el PCG, del Reglamento (UE) 2024/573 (sección 26.4).</p>
+  <p class="tabla-pie">Cuentas del modelo del capítulo 26 con CoolProp 8.0.0; la clase, de la ASHRAE 34-2024, y el PCG, del Reglamento (UE) 2024/573 (secciones 26.4 y 26.11).</p>
   <div class="callout amber rf-concl"><p>Los tres dan casi el mismo COP, y la potencia apenas varía en milésimas de kilovatio. En un equipo de este tamaño, lo que decide el refrigerante es su seguridad y su efecto sobre el clima (sección 26.4).</p></div>
 </section>
 
@@ -1259,7 +1263,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
 
 <!-- 16 · La clase de seguridad -->
 <section class="s" data-screen-label="La clase de seguridad">
-  <div class="kicker">Sección 26.4 del libro</div>
+  <div class="kicker">Secciones 26.4 y 26.11 del libro</div>
   <h2 class="s-head">La clase de seguridad</h2>
   <div class="config clases-c">
     <div class="copy">
@@ -1289,7 +1293,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
 
 <!-- 17 · Los candidatos -->
 <section class="s s--tint" data-screen-label="Los candidatos">
-  <div class="kicker">Sección 26.4 del libro</div>
+  <div class="kicker">Sección 26.11 del libro</div>
   <h2 class="s-head">Los candidatos de una planta de alimentos</h2>
   <table class="tabla-s cand">
     <thead><tr><th class="izq">Refrigerante</th><th>Clase</th><th>RCL (ppm)</th><th>RCL (g/m³)</th><th>PCG</th><th>Ebullición normal (°C)</th><th>Presión a 30&nbsp;°C (kPa)</th></tr></thead>
@@ -1305,36 +1309,36 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
       <tr class="marca"><td class="izq"><span class="nw">R-290</span>, propano</td><td>A3</td><td>5300</td><td>9,5</td><td>0,02</td><td>−42,1</td><td>1079</td></tr>
     </tbody>
   </table>
-  <p class="tabla-pie">La clase y el RCL, de la ASHRAE 34-2024; el PCG, del Reglamento (UE) 2024/573; la ebullición y las presiones, de CoolProp 8.0.0, que no trae las ecuaciones del <span class="nw">R-448A</span> ni del <span class="nw">R-513A</span>. Tabla de la sección 26.4 del libro, sin las presiones a −20&nbsp;°C.</p>
+  <p class="tabla-pie">La clase y el RCL, de la ASHRAE 34-2024; el PCG, del Reglamento (UE) 2024/573; la ebullición y las presiones, de CoolProp 8.0.0, que no trae las ecuaciones del <span class="nw">R-448A</span> ni del <span class="nw">R-513A</span>. Tabla de los candidatos de la sección 26.11.3 del libro, sin las presiones a −20&nbsp;°C.</p>
 </section>
 
 <!-- 18 · El amoníaco, los fluorados y el propano -->
 <section class="s" data-screen-label="Amoniaco fluorados propano">
-  <div class="kicker">Sección 26.4 del libro</div>
+  <div class="kicker">Secciones 26.4 y 26.11 del libro</div>
   <h2 class="s-head">El amoníaco, los fluorados y los naturales</h2>
   <div class="cards">
     <div class="card"><span class="card-n"><span class="nw">R-717</span></span><h3>El amoníaco</h3><p>Tiene el calor latente más alto entre los refrigerantes comunes, buen COP, presiones moderadas y PCG nulo, y se huele mucho antes de llegar a niveles peligrosos. Pero es tóxico, inflamable entre 16 y 25&nbsp;% en aire y corrosivo para el cobre, así que va en tubería de acero y, en las plantas nuevas, no sale de la sala de máquinas.</p></div>
     <div class="card card--amarillo"><span class="card-n">HFC y HFO</span><h3>Los fluorados</h3><p>Los A1, como el <span class="nw">R-404A</span> y el <span class="nw">R-507A</span>, se usaron en plantas medianas donde no se quería amoníaco cerca del personal. Hoy los sustituyen mezclas de menor PCG, como el <span class="nw">R-513A</span>, y las hidrofluoroolefinas poco inflamables, como el <span class="nw">R-1234ze(E)</span>.</p></div>
-    <div class="card"><span class="card-n"><span class="nw">R-744</span> y <span class="nw">R-290</span></span><h3>El dióxido de carbono y el propano</h3><p>El CO₂ se usa por debajo de −40&nbsp;°C, en cascada con amoníaco; a temperatura ambiente trabaja a presión muy alta, cerca de su punto crítico (31&nbsp;°C) o por encima. El propano refrigera bien y su PCG es casi cero, pero por inflamable solo va en equipos de poca carga.</p></div>
+    <div class="card"><span class="card-n"><span class="nw">R-744</span> y <span class="nw">R-290</span></span><h3>El dióxido de carbono y el propano</h3><p>El CO₂ se usa por debajo de −40&nbsp;°C, y otro ciclo, casi siempre de amoníaco, lo condensa: a temperatura ambiente trabaja a presión muy alta, cerca de su punto crítico (31&nbsp;°C) o por encima. El propano refrigera bien y su PCG es casi cero, pero por inflamable solo va en equipos de poca carga.</p></div>
   </div>
   <div class="callout verde rf-concl"><p>La juguera del capítulo usa una central de amoníaco en sala de máquinas, que manda agua helada y glicol a los usuarios. Los fluorados de bajo PCG y el propano quedan para equipos pequeños como el enfriador de la winterización.</p></div>
 </section>
 
 <!-- 19 · Las reglas de cada país -->
 <section class="s s--tint" data-screen-label="Las reglas de cada pais">
-  <div class="kicker">Sección 26.4 del libro</div>
+  <div class="kicker">Sección 26.11 del libro</div>
   <h2 class="s-head">Las reglas de cada jurisdicción</h2>
   <div class="cards">
-    <div class="card"><span class="card-n">Unión Europea</span><h3>Reglamento 2024/573</h3><p>Desde 2027, los enfriadores nuevos de más de 12&nbsp;kW no pueden llevar fluorados con PCG de 750 o más. Desde 2030, los aparatos de refrigeración nuevos que no son enfriadores solo admiten fluorados de PCG menor que 150. Desde 2032, los enfriadores de 12&nbsp;kW o menos, entre ellos el de la winterización, no admiten ningún fluorado.</p></div>
+    <div class="card"><span class="card-n">Unión Europea</span><h3>Reglamento 2024/573</h3><p>Desde 2027, los enfriadores nuevos no pueden llevar fluorados con PCG de 750 o más si pasan de 12&nbsp;kW, ni de 150 o más si son de 12&nbsp;kW o menos, como el de la winterización. Desde 2030, los aparatos de refrigeración nuevos que no son enfriadores solo admiten fluorados de PCG menor que 150. Desde 2032, los de 12&nbsp;kW o menos no admiten ningún fluorado. En todos los casos se permiten si la seguridad los exige.</p></div>
     <div class="card card--amarillo"><span class="card-n">Estados Unidos</span><h3>La regla de la EPA de 2026</h3><p>Desde 2026, los enfriadores de proceso cuyo fluido sale por encima de −30&nbsp;°C no pueden usar HFC con PCG de 700 o más. Para las bodegas frigoríficas nuevas, el tope de 700 rige desde el 27 de julio de 2026 y pasa a 150 o 300 en 2032.</p></div>
     <div class="card"><span class="card-n">Colombia</span><h3>Cupos y prohibiciones</h3><p>Está prohibido fabricar o importar equipos con sustancias controladas por el Protocolo de Montreal, como el R-22. Los HFC entran con cupos, medidos en toneladas de CO₂ equivalente, que se reducen al 90&nbsp;% de la línea base en 2029 y al 20&nbsp;% en 2045. Con HFC, lo único prohibido son los refrigeradores domésticos.</p></div>
   </div>
-  <p class="foot-note">El amoníaco y el CO₂ quedan por fuera de las tres reglas, porque no son gases fluorados.</p>
+  <p class="foot-note">El amoníaco, el CO₂ y el propano quedan por fuera de las tres reglas, porque no son gases fluorados.</p>
 </section>
 
 <!-- 20 · El RCL en Bogotá -->
 <section class="s" data-screen-label="El RCL en Bogota">
-  <div class="kicker">Sección 26.4 del libro</div>
+  <div class="kicker">Secciones 26.4 y 26.11 del libro</div>
   <h2 class="s-head">El límite de concentración en Bogotá</h2>
   <div class="config rcl">
     <div class="lado">
@@ -1374,11 +1378,11 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
   <div class="kicker">Sección 26.6 del libro</div>
   <h2 class="s-head">Tres maneras de condensar</h2>
   <div class="cards">
-    <div class="card"><span class="card-n">De agua</span><h3>Coraza y tubos con agua de torre</h3><p>La condensación queda unos 5&nbsp;K por encima del agua de salida, y el agua se calienta de 7 a 10&nbsp;K. Se suman dos diferencias: la de la torre contra el aire y la del condensador contra el agua.</p></div>
+    <div class="card"><span class="card-n">De agua</span><h3>Coraza y tubos con agua de torre</h3><p>El agua se calienta de 22 a 32&nbsp;°C, y la condensación queda unos 5&nbsp;K por encima del agua que sale, a 37&nbsp;°C. Se suman dos diferencias: la de la torre contra el aire y la del condensador contra el agua.</p></div>
     <div class="card card--amarillo"><span class="card-n">Evaporativo</span><h3>La torre y el condensador en uno</h3><p>Los tubos con el refrigerante reciben una lluvia de agua que se evapora en una corriente de aire. Esa agua llega cerca del bulbo húmedo, así que se condensa a menor temperatura que con agua de torre.</p></div>
     <div class="card"><span class="card-n">De aire</span><h3>Un haz aleteado con ventiladores</h3><p>No gasta agua, pero el aire de diseño es el bulbo seco y condensa más caliente. Es el de los equipos empacados: el enfriador de la winterización condensa a 25 + 8 = 33&nbsp;°C.</p></div>
   </div>
-  <p class="foot-note">El condensador rechaza el frío más el trabajo del compresor. La razón entre los dos es de 1,25 en la juguera, 310,3&nbsp;kW para 247,9, y de 1,23 en el enfriador, 1,62&nbsp;kW para 1,314.</p>
+  <p class="foot-note">El condensador rechaza el frío más el trabajo del compresor. La razón entre los dos es de 1,25 en la juguera, 310&nbsp;kW para 247,9, y de 1,23 en el enfriador, 1,62&nbsp;kW para 1,314.</p>
 </section>
 
 <section class="s" data-screen-label="Como trabaja un condensador evaporativo">
@@ -1402,13 +1406,13 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
   <div class="confoto e401">
     <figure class="foto iso">
       <img src="assets/img/condensador-evaporativo.webp" alt="El condensador evaporativo E-401 de la planta de frío en isométrico, de tiro inducido a contracorriente, sin el panel del costado largo que mira al lector: la bandeja con el agua, la válvula de flotador y el rebose abajo; las persianas de la entrada del aire; el haz de serpentines en zigzag entre el cabezal de entrada, arriba, y el de salida, abajo; el distribuidor de agua con sus boquillas; los eliminadores de gotas; la chimenea con el ventilador axial y su motor por fuera, con la correa en su guarda; la bomba de recirculación con la tubería al distribuidor, la purga y el agua de reposición, y las líneas del vapor de amoníaco que llega del compresor y del líquido que va al recibidor, con sus válvulas de corte. Una persona de 1,75 m junto a la caja da la escala." width="2000" height="1629">
-      <figcaption>Figura del capítulo 26 del libro: <span class="nw">E-401</span> mide 3,0&nbsp;×&nbsp;1,8&nbsp;m en planta y 3,45&nbsp;m de altura, con unos 72&nbsp;m² de tubo.</figcaption>
+      <figcaption>Figura del capítulo 26 del libro: <span class="nw">E-401</span> mide 3,0&nbsp;×&nbsp;1,8&nbsp;m en planta y 3,45&nbsp;m de altura. Las medidas son del dibujo.</figcaption>
     </figure>
     <div class="copy">
-      <div class="kicker">Sección 26.6 del libro</div>
+      <div class="kicker">Secciones 26.6 y 26.11 del libro</div>
       <h2 class="s-head">El condensador evaporativo <span class="nw">E-401</span></h2>
       <ul>
-        <li>En plantas de alimentos con amoníaco, la condensación va de 29 a 35&nbsp;°C; donde el bulbo húmedo es bajo, como los 15,6&nbsp;°C de Bogotá, ronda los 30&nbsp;°C.</li>
+        <li>Condensa a 30&nbsp;°C, lo usual en las plantas de alimentos de los lugares con un bulbo húmedo bajo, como los 15,6&nbsp;°C de Bogotá.</li>
         <li>Con agua de torre (entra a 22&nbsp;°C y regresa a 32&nbsp;°C), la condensación subiría a unos 37&nbsp;°C y los compresores pedirían 75,98&nbsp;kW y no 62,66: un 21&nbsp;% más, cerca de 2,8&nbsp;% por kelvin.</li>
         <li>Cifras por kilovatio rechazado: unos 0,25&nbsp;m² de tubo, 0,018&nbsp;L/s de agua de rociado, 0,03&nbsp;m³/s de aire y 1,5&nbsp;L/h de agua evaporada.</li>
         <li>Para los 310&nbsp;kW de <span class="nw">E-401</span>: unos 78&nbsp;m² de tubo, 5,6&nbsp;L/s de agua, 9,3&nbsp;m³/s de aire y 465&nbsp;L/h evaporados.</li>
@@ -1419,11 +1423,11 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
 
 <!-- 24 · El control y la altura -->
 <section class="s s--tint" data-screen-label="El control y la altura">
-  <div class="kicker">Sección 26.6 del libro</div>
+  <div class="kicker">Secciones 26.6 y 26.11 del libro</div>
   <h2 class="s-head">La condensación mínima y la altura</h2>
   <div class="notas2">
-    <div><b>El mínimo de condensación</b><span>En Bogotá las noches bajan a unos 2&nbsp;°C, y el condensador evaporativo podría condensar demasiado frío. Sin presión suficiente fallan el deshielo con gas caliente y el retorno del aceite; por eso la planta mantiene la condensación por encima de 15 a 21&nbsp;°C, regulando los ventiladores y la bomba del agua.</span></div>
-    <div class="am"><b>Lo que cambia a 2600&nbsp;m</b><span>El aire es 27&nbsp;% menos denso, y el mismo ventilador mueve 27&nbsp;% menos masa. A 73,7&nbsp;kPa el bulbo húmedo difiere del de una carta a nivel del mar: para el aire de la nave (21,1&nbsp;°C y 10,1&nbsp;g de agua por kg de aire seco) da 13,4&nbsp;°C en Bogotá y 16,7&nbsp;°C en esa carta. El factor de corrección no aparece en las fuentes del libro; lo da el fabricante en la hoja de datos.</span></div>
+    <div><b>El mínimo de condensación</b><span>En Bogotá las noches bajan a unos 2&nbsp;°C, y el condensador evaporativo podría condensar demasiado frío. Sin presión suficiente fallan las válvulas de expansión y el deshielo con gas caliente; por eso la planta mantiene la condensación por encima de 15 a 21&nbsp;°C, regulando los ventiladores. La bomba del agua sigue prendida, porque los tubos que se mojan y se secan se incrustan.</span></div>
+    <div class="am"><b>Lo que cambia a 2600&nbsp;m</b><span>El aire es 27&nbsp;% menos denso, y el mismo ventilador mueve 27&nbsp;% menos masa. A 73,7&nbsp;kPa el bulbo húmedo difiere del de una carta a nivel del mar: para el aire de la nave (21,1&nbsp;°C y 10,1&nbsp;g de agua por kg de aire seco) da 13,4&nbsp;°C en Bogotá y 16,7&nbsp;°C en esa carta. Las tablas con que se escoge el condensador suponen el nivel del mar, y la corrección se le pide al fabricante.</span></div>
   </div>
   <div class="callout verde rf-concl"><p>Un manómetro mide contra la atmósfera local. Condensando a 30&nbsp;°C (1166,5&nbsp;kPa absolutos), marca 10,93&nbsp;barg en Bogotá y 10,65 a nivel del mar. Cualquier umbral que una fuente publique en presión manométrica se convierte primero a absoluta.</p></div>
 </section>
@@ -1434,7 +1438,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
     <div class="part">Parte 5</div>
     <h2>Los evaporadores y los refrigerantes secundarios</h2>
     <p class="sub">Expansión directa o con un secundario, el agua cerca de 0&nbsp;°C, el propilenglicol y la diferencia de temperatura de cada equipo.</p>
-    <div class="dctx"><b>5 a 10&nbsp;K</b><span>más frío evapora el refrigerante cuando el frío llega con un secundario</span></div>
+    <div class="dctx"><b>5&nbsp;K</b><span>más frío que el secundario evapora el refrigerante que lo enfría</span></div>
   </div>
 </section>
 
@@ -1444,13 +1448,13 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
   <h2 class="s-head">Expansión directa o con un secundario</h2>
   <div class="config sec">
     <figure class="fig fig-sec">
-      <div class="dg-marco esquema" id="rf-sec-esq-secundarios"><svg class="dg" viewBox="0 0 520 500" role="img" aria-label="Arriba, el banco de hielo E-402, que entrega agua helada a 1 °C a tres usuarios: E-201, 112,5 kW, de donde vuelve a 11 °C; E-313, 38,0 kW, que condensa vapor que satura a 6,43 °C y de donde vuelve a 4 °C; y E-312, 18,0 kW, de donde vuelve a 7 °C. Se buscan el caudal de cada uno y la temperatura a la que vuelve la mezcla. Abajo, el enfriador de glicol E-403, donde el amoníaco evapora a −20 °C, que entrega propilenglicol a −15 °C a E-404, 24,7 kW, y al cuarto del jugo, 44,5 kW, y lo recibe a −10 °C. Se buscan la concentración del glicol y su caudal."><defs><marker id="rf-sec-esq-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fi"/></marker></defs><path d="M 30 90 V 180 H 140 V 90" class="kf"/><path d="M 31 100 H 139 V 179 H 31 Z" class="esq-agua"/><path d="M 44 112 L 44 170 L 60.4 170 L 60.4 112 L 76.8 112 L 76.8 170 L 93.2 170 L 93.2 112 L 109.6 112 L 109.6 170 L 126 170 L 126 112" style="fill:none;stroke:#BCD0E6;stroke-width:8;stroke-linejoin:round"/><path d="M 44 112 L 44 170 L 60.4 170 L 60.4 112 L 76.8 112 L 76.8 170 L 93.2 170 L 93.2 112 L 109.6 112 L 109.6 170 L 126 170 L 126 112" class="k" style="stroke-width:1.5"/><path d="M 30 90 V 180 H 140 V 90" class="k"/><text x="30" y="58" class="esq-e" text-anchor="start">E-402</text><text x="30" y="76" class="esq-d" text-anchor="start">banco de hielo</text><path d="M 140 110 L 262 110" class="proc2"/><path d="M 262 56 L 262 236" class="proc2"/><circle cx="262" cy="110" r="4.5" class="fi"/><text x="150" y="82" class="esq-n" text-anchor="start">CHW</text><text x="150" y="100" class="esq-d" text-anchor="start">1 °C</text><rect x="290" y="19" width="132" height="74" rx="3" class="kf"/><text x="356" y="34" class="esq-e" text-anchor="middle">E-201</text><text x="356" y="52" class="esq-d" text-anchor="middle">112,5 kW</text><text x="356" y="70" class="esq-d" text-anchor="middle">vuelve a 11 °C</text><text x="356" y="88" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 56 L 290 56" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 56 L 456 56" class="proc2"/><rect x="290" y="100" width="132" height="92" rx="3" class="kf"/><text x="356" y="115" class="esq-e" text-anchor="middle">E-313</text><text x="356" y="133" class="esq-d" text-anchor="middle">38,0 kW</text><text x="356" y="151" class="esq-d" text-anchor="middle">vuelve a 4 °C</text><text x="356" y="169" class="esq-d" text-anchor="middle">vapor a 6,43 °C</text><text x="356" y="187" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 146 L 290 146" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 146 L 456 146" class="proc2"/><circle cx="456" cy="146" r="4.5" class="fi"/><rect x="290" y="199" width="132" height="74" rx="3" class="kf"/><text x="356" y="214" class="esq-e" text-anchor="middle">E-312</text><text x="356" y="232" class="esq-d" text-anchor="middle">18,0 kW</text><text x="356" y="250" class="esq-d" text-anchor="middle">vuelve a 7 °C</text><text x="356" y="268" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 236 L 290 236" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 236 L 456 236" class="proc2"/><path d="M 456 56 L 456 278 L 85 278 L 85 180" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><text x="97" y="300" class="esq-i" text-anchor="start">retorno mezclado: <tspan font-style="italic">T</tspan> = ?</text><rect x="130" y="344" width="50" height="90" rx="3" class="kf"/><path d="M 138.3 349 V 429" class="kt"/><path d="M 146.7 349 V 429" class="kt"/><path d="M 155 349 V 429" class="kt"/><path d="M 163.3 349 V 429" class="kt"/><path d="M 171.7 349 V 429" class="kt"/><text x="120" y="350" class="esq-e" text-anchor="end">E-403</text><text x="120" y="368" class="esq-d" text-anchor="end">enfriador</text><text x="120" y="386" class="esq-d" text-anchor="end">de glicol</text><text x="120" y="404" class="esq-d" text-anchor="end">amoníaco</text><text x="120" y="422" class="esq-d" text-anchor="end">a −20 °C</text><path d="M 180 358 L 262 358" class="proc2"/><path d="M 262 358 L 262 424" class="proc2"/><circle cx="262" cy="358" r="4.5" class="fi"/><path d="M 262 358 L 290 358" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 262 424 L 290 424" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><rect x="290" y="332" width="132" height="52" rx="3" class="kf"/><text x="356" y="354" class="esq-e" text-anchor="middle">E-404</text><text x="356" y="372" class="esq-d" text-anchor="middle">24,7 kW</text><rect x="290" y="398" width="132" height="52" rx="3" class="kf"/><text x="356" y="420" class="esq-e" text-anchor="middle">cuarto del jugo</text><text x="356" y="438" class="esq-d" text-anchor="middle">44,5 kW</text><path d="M 422 358 L 456 358" class="proc2"/><path d="M 422 424 L 456 424" class="proc2"/><circle cx="456" cy="424" r="4.5" class="fi"/><path d="M 456 358 L 456 470 L 155 470 L 155 434" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><text x="190" y="330" class="esq-n" text-anchor="start">GLY</text><text x="190" y="348" class="esq-d" text-anchor="start">−15 °C</text><text x="200" y="492" class="esq-n" text-anchor="start">GLY</text><text x="240" y="492" class="esq-d" text-anchor="start">−10 °C</text><text x="192" y="400" class="esq-i" text-anchor="start"><tspan font-style="italic">x</tspan> = ?</text><text x="192" y="418" class="esq-i" text-anchor="start"><tspan font-style="italic">ṁ</tspan> = ?</text></svg></div>
-      <figcaption>Figura del capítulo 26 del libro: los dos secundarios de la juguera, del ejemplo 26.5, que queda para ampliar.</figcaption>
+      <div class="dg-marco esquema" id="rf-sec-esq-secundarios"><svg class="dg" viewBox="0 0 520 500" role="img" aria-label="Arriba, el banco de hielo E-402, que entrega agua helada a 1 °C a tres usuarios: E-201, 112,5 kW, de donde vuelve a 11 °C; E-313, 38,0 kW, que condensa vapor que satura a 6,43 °C y de donde vuelve a 4 °C; y E-312, 18,0 kW, de donde vuelve a 7 °C. Se buscan el caudal de cada uno y la temperatura a la que vuelve la mezcla. Abajo, el enfriador de glicol E-403, donde el amoníaco evapora a −20 °C, que entrega propilenglicol a −15 °C a E-404, 24,7 kW, y al cuarto del jugo, 44,5 kW, y lo recibe a −10 °C. Se buscan la concentración del glicol y su caudal."><defs><marker id="rf-sec-esq-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fi"/></marker></defs><path d="M 30 90 V 180 H 140 V 90" class="kf"/><path d="M 31 100 H 139 V 179 H 31 Z" class="esq-agua"/><path d="M 44 112 L 44 170 L 60.4 170 L 60.4 112 L 76.8 112 L 76.8 170 L 93.2 170 L 93.2 112 L 109.6 112 L 109.6 170 L 126 170 L 126 112" style="fill:none;stroke:#BCD0E6;stroke-width:8;stroke-linejoin:round"/><path d="M 44 112 L 44 170 L 60.4 170 L 60.4 112 L 76.8 112 L 76.8 170 L 93.2 170 L 93.2 112 L 109.6 112 L 109.6 170 L 126 170 L 126 112" class="k" style="stroke-width:1.5"/><path d="M 30 90 V 180 H 140 V 90" class="k"/><text x="30" y="58" class="esq-e" text-anchor="start">E-402</text><text x="30" y="76" class="esq-d" text-anchor="start">banco de hielo</text><path d="M 140 110 L 262 110" class="proc2"/><path d="M 262 56 L 262 236" class="proc2"/><circle cx="262" cy="110" r="4.5" class="fi"/><text x="150" y="82" class="esq-n" text-anchor="start">CHW</text><text x="150" y="100" class="esq-d" text-anchor="start">1 °C</text><rect x="290" y="19" width="132" height="74" rx="3" class="kf"/><text x="356" y="34" class="esq-e" text-anchor="middle">E-201</text><text x="356" y="52" class="esq-d" text-anchor="middle">112,5 kW</text><text x="356" y="70" class="esq-d" text-anchor="middle">vuelve a 11 °C</text><text x="356" y="88" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 56 L 290 56" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 56 L 456 56" class="proc2"/><rect x="290" y="100" width="132" height="92" rx="3" class="kf"/><text x="356" y="115" class="esq-e" text-anchor="middle">E-313</text><text x="356" y="133" class="esq-d" text-anchor="middle">38,0 kW</text><text x="356" y="151" class="esq-d" text-anchor="middle">vuelve a 4 °C</text><text x="356" y="169" class="esq-d" text-anchor="middle">vapor a 6,43 °C</text><text x="356" y="187" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 146 L 290 146" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 146 L 456 146" class="proc2"/><circle cx="456" cy="146" r="4.5" class="fi"/><rect x="290" y="199" width="132" height="74" rx="3" class="kf"/><text x="356" y="214" class="esq-e" text-anchor="middle">E-312</text><text x="356" y="232" class="esq-d" text-anchor="middle">18,0 kW</text><text x="356" y="250" class="esq-d" text-anchor="middle">vuelve a 7 °C</text><text x="356" y="268" class="esq-i" text-anchor="middle"><tspan font-style="italic">Q</tspan> = ?</text><path d="M 262 236 L 290 236" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 422 236 L 456 236" class="proc2"/><path d="M 456 56 L 456 278 L 85 278 L 85 180" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><text x="97" y="300" class="esq-i" text-anchor="start">retorno mezclado: <tspan font-style="italic">T</tspan> = ?</text><rect x="130" y="344" width="50" height="90" rx="3" class="kf"/><path d="M 138.3 349 V 429" class="kt"/><path d="M 146.7 349 V 429" class="kt"/><path d="M 155 349 V 429" class="kt"/><path d="M 163.3 349 V 429" class="kt"/><path d="M 171.7 349 V 429" class="kt"/><text x="120" y="350" class="esq-e" text-anchor="end">E-403</text><text x="120" y="368" class="esq-d" text-anchor="end">enfriador</text><text x="120" y="386" class="esq-d" text-anchor="end">de glicol</text><text x="120" y="404" class="esq-d" text-anchor="end">amoníaco</text><text x="120" y="422" class="esq-d" text-anchor="end">a −20 °C</text><path d="M 180 358 L 262 358" class="proc2"/><path d="M 262 358 L 262 424" class="proc2"/><circle cx="262" cy="358" r="4.5" class="fi"/><path d="M 262 358 L 290 358" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><path d="M 262 424 L 290 424" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><rect x="290" y="332" width="132" height="52" rx="3" class="kf"/><text x="356" y="354" class="esq-e" text-anchor="middle">E-404</text><text x="356" y="372" class="esq-d" text-anchor="middle">24,7 kW</text><rect x="290" y="398" width="132" height="52" rx="3" class="kf"/><text x="356" y="420" class="esq-e" text-anchor="middle">cuarto del jugo</text><text x="356" y="438" class="esq-d" text-anchor="middle">44,5 kW</text><path d="M 422 358 L 456 358" class="proc2"/><path d="M 422 424 L 456 424" class="proc2"/><circle cx="456" cy="424" r="4.5" class="fi"/><path d="M 456 358 L 456 470 L 155 470 L 155 434" class="proc2" marker-end="url(#rf-sec-esq-fl)"/><text x="190" y="330" class="esq-n" text-anchor="start">GLY</text><text x="190" y="348" class="esq-d" text-anchor="start">−15 °C</text><text x="200" y="492" class="esq-n" text-anchor="start">GLY</text><text x="240" y="492" class="esq-d" text-anchor="start">−10 °C</text><text x="192" y="400" class="esq-i" text-anchor="start"><tspan font-style="italic">w</tspan> = ?</text><text x="192" y="418" class="esq-i" text-anchor="start"><tspan font-style="italic">ṁ</tspan> = ?</text></svg></div>
+      <figcaption>Los dos secundarios de la juguera, figura del ejemplo 26.7 del libro.</figcaption>
     </figure>
     <div class="copy">
       <p>En la <b>expansión directa</b> el refrigerante hierve en el intercambiador del usuario. En la <b>indirecta</b> se queda en la sala de máquinas y enfría un <b>refrigerante secundario</b>, agua helada, glicol o una salmuera, que lleva el frío.</p>
       <ul>
-        <li>El precio es un intercambiador más: para el mismo usuario, el refrigerante tiene que evaporar de 5 a 10&nbsp;K más frío, y el secundario necesita bombas y tubería de distribución.</li>
+        <li>El precio es un intercambiador más: el refrigerante evapora unos 5&nbsp;K más frío que el secundario, y en un serpentín de aire el secundario va, a su vez, otros 5&nbsp;K por debajo del refrigerante que haría el mismo trabajo. Hacen falta, además, bombas y tubería de distribución.</li>
         <li>A cambio, el amoníaco se queda en la sala de máquinas, la planta lleva mucho menos refrigerante y, si hay una fuga en un usuario, lo que se escapa es agua o glicol.</li>
         <li>La juguera usa dos: agua helada a 1&nbsp;°C (CHW) para lo que se enfría hasta unos grados sobre 0&nbsp;°C, y propilenglicol (GLY) para lo que baja de 0&nbsp;°C.</li>
       </ul>
@@ -1463,13 +1467,13 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
 <section class="s s--tint" data-screen-label="El agua cerca de 0 C">
   <div class="kicker">Sección 26.7 del libro</div>
   <h2 class="s-head">El agua cerca de 0&nbsp;°C</h2>
-  <p class="lead-top">Con la diferencia usual de 5&nbsp;K, un evaporador de coraza y tubos que entregara agua a 1&nbsp;°C evaporaría a −4&nbsp;°C, y ante cualquier baja de carga el agua se congelaría en los tubos. Las alternativas son tres:</p>
+  <p class="lead-top">Con la diferencia usual de 5&nbsp;K, un evaporador de coraza y tubos que entregara agua a 1&nbsp;°C evaporaría a −4&nbsp;°C, y ante cualquier baja de carga el agua se congelaría en los tubos. Hay dos maneras de sacarla sin ese riesgo:</p>
   <div class="cards">
-    <div class="card"><span class="card-n">Agua de 1 a 3&nbsp;°C</span><h3>El banco de hielo</h3><p>Un tanque de agua con serpentines sumergidos que se cubren de hielo. Según la carga, el agua sale entre 1 y 3&nbsp;°C con evaporación de −10 a −3&nbsp;°C, y el hielo acumula frío para las horas pico.</p></div>
-    <div class="card card--amarillo"><span class="card-n">Agua a 0,5 o 1&nbsp;°C</span><h3>La película descendente</h3><p>El agua cae en película sobre placas con el refrigerante hirviendo adentro. Como la película no se represa, puede salir a 0,5 o 1&nbsp;°C sin congelarse.</p></div>
-    <div class="card"><span class="card-n">2500 a 4500&nbsp;W/(m²·K)</span><h3>Las placas soldadas</h3><p>Requiere poca carga de refrigerante, con coeficientes globales entre 2500 y 4500&nbsp;W/(m²·K) del agua al amoníaco.</p></div>
+    <div class="card"><span class="card-n">Agua de 1 a 3&nbsp;°C</span><h3>El banco de hielo</h3><p>Un tanque de agua con serpentines sumergidos que se cubren de hielo. El agua funde el hielo por fuera y sale entre 1 y 3&nbsp;°C mientras quede hielo, que además acumula frío para las horas pico.</p></div>
+    <div class="card card--amarillo"><span class="card-n">Agua a 0,5&nbsp;°C</span><h3>La película descendente</h3><p>El agua cae en película sobre placas con el refrigerante hirviendo adentro. Como la película no se represa, puede salir a 0,5&nbsp;°C sin congelarse.</p></div>
+    <div class="card"><span class="card-n">Evapora a −8&nbsp;°C</span><h3>El banco de la juguera</h3><p><span class="nw">E-402</span> es un banco que se funde por fuera y da el agua a 1&nbsp;°C. Con ella el jugo sale de <span class="nw">E-201</span> a 2,5&nbsp;°C y llega al cuarto frío a 5,8&nbsp;°C.</p></div>
   </div>
-  <p class="foot-note">La juguera usa <span class="nw">E-402</span>, un banco de fusión externa que evapora a −8&nbsp;°C. Con agua a 2&nbsp;°C, <span class="nw">E-201</span> dejaría el jugo a 3,44&nbsp;°C y el jugo llegaría al cuarto a 6,74&nbsp;°C, por encima de los 6&nbsp;°C que fija la Resolución 2674; de ahí que la planta vigile que el banco no se quede sin hielo.</p>
+  <p class="foot-note">Un grado del agua importa. Si el banco la entregara a 2&nbsp;°C, <span class="nw">E-201</span> dejaría el jugo a 3,44&nbsp;°C y el jugo llegaría al cuarto a 6,74&nbsp;°C, por encima de los 6&nbsp;°C que admite la Resolución 2674 de 2013. Por eso la planta vigila el espesor del hielo.</p>
 </section>
 
 <section class="s" data-screen-label="El banco de hielo">
@@ -1522,22 +1526,22 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
 
 <!-- 29 · La diferencia de cada equipo -->
 <section class="s s--tint" data-screen-label="La diferencia de cada equipo">
-  <div class="kicker">Sección 26.7 del libro</div>
+  <div class="kicker">Secciones 26.7 y 26.11 del libro</div>
   <h2 class="s-head">La diferencia de temperatura de cada equipo</h2>
   <p class="lead-top">Las reglas generales dan una cifra única: 5&nbsp;K con un refrigerante. Esa cifra sirve para un evaporador de coraza y tubos alejado del punto de congelación del secundario; para los demás equipos, el capítulo da una propia.</p>
   <table class="tabla-s aprox">
     <thead><tr><th class="izq">Equipo</th><th class="izq">Diferencia de temperatura</th></tr></thead>
     <tbody>
       <tr><td class="izq">Serpentín de aire de expansión directa, bajo 0&nbsp;°C</td><td class="izq">5,5 a 6,5&nbsp;K del aire de entrada al refrigerante</td></tr>
-      <tr><td class="izq">Serpentín de aire, sobre 0&nbsp;°C</td><td class="izq">humedad alta, 2,2 a 4,4&nbsp;K; humedad baja, 11 a 17&nbsp;K; cerca de 90&nbsp;%, 4 a 5&nbsp;K; producto empacado, 14 a 16&nbsp;K</td></tr>
+      <tr><td class="izq">Serpentín de aire, sobre 0&nbsp;°C</td><td class="izq">aire húmedo, 2,2 a 5&nbsp;K; con producto empacado, 11 a 17&nbsp;K</td></tr>
       <tr><td class="izq">Serpentín de aire, con glicol</td><td class="izq">glicol unos 5&nbsp;K bajo el refrigerante que usaría un serpentín equivalente de expansión directa</td></tr>
       <tr class="marca"><td class="izq">Enfriador de glicol</td><td class="izq">5&nbsp;K del glicol de salida al refrigerante, como en el enfriador de la winterización</td></tr>
       <tr><td class="izq">Intercambiador de cascada</td><td class="izq">5&nbsp;K de la condensación de un ciclo a la evaporación del otro</td></tr>
       <tr><td class="izq">Condensador de agua</td><td class="izq">condensación unos 5&nbsp;K sobre la salida del agua</td></tr>
-      <tr><td class="izq">Agua helada a 1 o 3&nbsp;°C</td><td class="izq">con banco de hielo o película descendente; la coraza y tubos no sirve</td></tr>
+      <tr><td class="izq">Agua helada de 1 a 3&nbsp;°C</td><td class="izq">con banco de hielo o película descendente; la coraza y tubos no sirve</td></tr>
     </tbody>
   </table>
-  <p class="tabla-pie">De Stoecker, la ASHRAE y Singh, Heldman y Erdogdu, en la tabla de las aproximaciones de la sección 26.7 del libro.</p>
+  <p class="tabla-pie">De Stoecker, la ASHRAE y Singh, Heldman y Erdogdu, en la tabla de las aproximaciones de la sección 26.11.6 del libro.</p>
 </section>
 
 <!-- 30 · Lo que pide su planta -->
@@ -1562,20 +1566,21 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
     <div>
       <h3>Lo que entra en el Quiz 8</h3>
       <ol class="leglist una">
-        <li><span class="ln">26.1</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-start" target="_blank" rel="noopener">El frío en una planta de alimentos</a><span class="tx">Para qué se enfría y dónde va el frío.</span></span></li>
-        <li><span class="ln">26.3</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-cycle" target="_blank" rel="noopener">El ciclo de compresión de vapor</a><span class="tx">Con el ejemplo 26.2, el enfriador de la winterización, sus dos animaciones y el recuadro «Pruebe».</span></span></li>
-        <li><span class="ln">26.4</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-refrigerants" target="_blank" rel="noopener">Los refrigerantes, su seguridad y el ambiente</a><span class="tx">La clase, el RCL, el PCG y las reglas.</span></span></li>
+        <li><span class="ln">26.1</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-start" target="_blank" rel="noopener">El frío en una planta de alimentos</a><span class="tx">Para qué se enfría y la planta de frío de la juguera.</span></span></li>
+        <li><span class="ln">26.3</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-cycle" target="_blank" rel="noopener">El ciclo de compresión de vapor</a><span class="tx">Con los ejemplos 26.2 y 26.3, las dos animaciones y el recuadro «Pruebe».</span></span></li>
+        <li><span class="ln">26.4</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-refrigerants" target="_blank" rel="noopener">Los refrigerantes, su seguridad y el ambiente</a><span class="tx">La clase, el RCL, el PCG y dónde va cada uno.</span></span></li>
         <li><span class="ln">26.6</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-condenser" target="_blank" rel="noopener">El condensador en Bogotá</a><span class="tx">De agua, evaporativo o de aire, y su control.</span></span></li>
-        <li><span class="ln">26.7</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-secondary" target="_blank" rel="noopener">Los evaporadores y los refrigerantes secundarios</a><span class="tx">Todo menos el ejemplo 26.5.</span></span></li>
+        <li><span class="ln">26.7</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-secondary" target="_blank" rel="noopener">Los evaporadores y los refrigerantes secundarios</a><span class="tx">El agua cerca de 0&nbsp;°C, el propilenglicol y las aproximaciones.</span></span></li>
+        <li><span class="ln">26.11.3</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-candidatos" target="_blank" rel="noopener">Los refrigerantes candidatos y las reglas ambientales</a><span class="tx">La tabla de los candidatos y las reglas de cada jurisdicción.</span></span></li>
       </ol>
     </div>
     <div>
       <h3>Para ampliar</h3>
       <ol class="leglist una am">
-        <li><span class="ln">26.3</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#exm-rf-alto" target="_blank" rel="noopener">El ciclo del nivel alto</a><span class="tx">El ejemplo 26.3, con un tornillo de amoníaco.</span></span></li>
-        <li><span class="ln">26.5</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-stages" target="_blank" rel="noopener">Las etapas de compresión</a><span class="tx">Cuándo conviene la segunda etapa, con el ejemplo 26.4.</span></span></li>
+        <li><span class="ln">26.5</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-stages" target="_blank" rel="noopener">Las etapas de compresión</a><span class="tx">Cuándo conviene la segunda etapa; las cuentas, en la 26.11.4.</span></span></li>
         <li><span class="ln">26.8</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-loads" target="_blank" rel="noopener">La carga de un cuarto frío</a><span class="tx">Las cinco partes de la carga, con su margen.</span></span></li>
-        <li><span class="ln">26.12</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-plant" target="_blank" rel="noopener">La planta de frío en operación</a><span class="tx">Las normas de una planta de amoníaco y lo que falla en ella.</span></span></li>
+        <li><span class="ln">26.11.6</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-aproximaciones" target="_blank" rel="noopener">Las aproximaciones y los caudales de los secundarios</a><span class="tx">La tabla de cada equipo y el ejemplo 26.7.</span></span></li>
+        <li><span class="ln">26.11.12</span><span><a class="platform-link" href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-plant" target="_blank" rel="noopener">La planta de frío en operación</a><span class="tx">Las normas de una planta de amoníaco y lo que falla en ella.</span></span></li>
       </ol>
     </div>
   </div>
@@ -1604,7 +1609,7 @@ deck-stage:not(#impreso) .fig-pelicula svg.dg,deck-stage:not(#impreso) .fig-aire
     <div class="cover-meta">
       <div><b>Antes de venir</b>La lectura de filtración y winterización</div>
       <div><b>Su proyecto</b>La refrigeración de la winterización, en la Bitácora 3</div>
-      <div><b>Para practicar</b>Los retos de la sección 26.3 del libro</div>
+      <div><b>Para practicar</b>El recuadro «Pruebe» y el reto de la sección 26.3 del libro</div>
     </div>
     <p class="creditos">Figuras: capítulo 26 del libro de operaciones unitarias del curso. Grabados, vía Wikimedia Commons: «Citrus, Citronier» y «Citrus aurantium», New York Public Library, dominio público; «Un boticario y un alambique primitivo» y «Rama de cítrico con dos frutos», Wellcome Collection, CC BY 4.0; «Citrus madurensis», Francisco Manuel Blanco, dominio público.</p>
   </div>
