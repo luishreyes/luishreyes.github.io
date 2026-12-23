@@ -92,8 +92,8 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
   'lectura-02-diagramas-ingenieria': {
     title: 'Guía de lectura · Semana 2: los diagramas de ingeniería',
     summary:
-      'Qué leer del capítulo 2 del libro (secciones 2.2 a 2.5): los tres diagramas de una planta, el diagrama de bloques, el PFD con sus códigos, corrientes, servicios, lazos y alivios, y el P&ID con la etiqueta de cada instrumento. Con las preguntas de la semana. De ahí salen el Quiz 1 y lo que pide el Taller 1.',
-    date: '2026-11-22', readingMinutes: 60,
+      'Qué leer del capítulo 2 del libro (secciones 2.2 a 2.5 y dos apartados de «Para consultar»): los tres diagramas de una planta, el diagrama de bloques, el PFD con sus códigos, corrientes, servicios, lazos y alivios, y el P&ID con la etiqueta de cada instrumento, el estudio de riesgos y los típicos. Con las preguntas de la semana. De ahí salen el Quiz 1 y lo que pide el Taller 1.',
+    date: '2026-11-22', readingMinutes: 65,
     tags: ['guía de lectura', 'libro', 'PBD', 'PFD', 'P&ID', 'ISA-5.1', 'Turton'],
     href: GUIA + 'Guia_Semana_02.html',
   },
