@@ -57,8 +57,8 @@ const RS = [
   ['MANO', 'Mano', 846, 236, 'izq'],
   ['BRIDA_OUT', 'Brida de 2½ in, clase 150', 826, 500, 'izq'],
   ['AGUA', 'Agua', 104, 338, 'der'],
-  ['LANZA', 'Lanza de inyección del ácido', 162, 372, 'der'],
-  ['CHORRO', 'Ácido a la salida de la lanza', 236, 406, 'der'],
+  ['LANZA', 'Lanza de inyección del ácido', 162, 394, 'der'],
+  ['CHORRO', 'Ácido a la salida de la lanza', 250, 366, 'der'],
   ['TUBO', 'Tubo de 2½ in, cédula 40', 470, 454, 'der'],
 ];
 let trazos = '', bx0 = minX, bx1 = maxX, by0 = minY, by1 = maxY;
