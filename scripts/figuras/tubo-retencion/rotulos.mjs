@@ -48,7 +48,7 @@ export const PIES = [['d', 'La válvula de desvío en corte, en desvío', 0, 0]]
 export const ROTULOS_EN = [
   ['PSL', 'fig', 'PSL-207', 250, -76, 'izq'],
   ['VUELTA', 'fig', 'Back to the regenerator', 250, -26, 'izq'],
-  ['TT204', 'fig', 'TT-204, recorder-\ncontroller sensor', 470, -70, 'der'],
+  ['TT204', 'fig', 'TT-204, recorder-controller sensor', 470, -70, 'der'],
   ['TI204', 'fig', 'TI-204, indicating\nthermometer', 530, 0, 'der'],
   ['TRAMO4', 'fig', 'Holding tube, 2½ in\nsanitary, 23.5 m', 800, 120, 'der'],
   ['VARILLAF3', 'fig', 'Rises 2.1 cm/m (0.49 m),\nfixed at each height', 1010, 330, 'der'],
