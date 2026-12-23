@@ -3,7 +3,7 @@
 Figuras del capítulo 2 del libro de operaciones unitarias: la sección de reacción de la planta de hidrodesalquilación
 de tolueno a benceno de Turton, como se construye. Se ven el horno con su chimenea, el precalentador, el reactor sobre
 su faldón con la plataforma de la cabeza y la escalera de jaula, el rack de tuberías con sus pórticos, el enfriador, el
-separador de alta presión con su válvula de seguridad y su válvula de nivel, los compresores de reciclo con sus motores
+separador de alta presión sobre su faldón, con su válvula de seguridad y su válvula de nivel, los compresores de reciclo con sus motores
 y las líneas de proceso que van de un equipo a otro por el rack. El isométrico es verdadero (acimut de 135°, elevación
 de 35,26°): los tres ejes se acortan igual.
 
@@ -32,7 +32,7 @@ node libro.mjs --salida RUTA/libro   # si el libro está en otra parte
 
 | Archivo | Qué es |
 |---|---|
-| `geo.mjs` | Medidas (`PB`): ubicación de cada equipo, el rack y sus carriles. Las comparten las cuatro vistas. |
+| `geo.mjs` | Medidas (`PB`): ubicación de cada equipo, el rack y sus carriles. Las comparten las cuatro vistas. Las de V-102 son las de `../separador-v102/geo.mjs`: si cambian allá, se cambian aquí. |
 | `build.mjs` | Geometría, tuberías (`ROUTES`), orden de pintura (`A.settle`) y audit. Escribe `out/`, `preview.html` y `planta_data.json`. |
 | `xprism.mjs` | Prismas de sección cóncava (el mismo de las otras figuras). |
 | `libro.mjs` | Las cuatro vistas, escritas en `figuras/los-diagramas-de-ingenieria/` del libro. |

@@ -544,7 +544,7 @@ const PIEZAS = {
   planta: [
     [/^stand\.(c101[ab]\.block|e10[12]\.pier\d|cwpit|r101\.base|drain\.e101)$/, 'concreto'],
     [/^r101\.(post\d|rail[FB]|mid[FB]|lrail\d|lstand\d+)$/, 'amarillo'],
-    [/^stand\.(rack\.|h101\.leg|v102\.leg)/, 'pintado'],
+    [/^stand\.(rack\.|h101\.leg)/, 'pintado'],
     [/^c101[ab]\.(motor|tbox|skid|mfeet)$/, 'pintado'], [/^c101[ab]\.(casing|feet)$/, 'fundicion'],
   ],
 };

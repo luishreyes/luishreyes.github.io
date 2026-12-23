@@ -281,24 +281,24 @@ const E2f = exchanger("e102", { ...E2, saddles: [E2.x0 + 16, E2.x1 - 16] }, { no
 } });
 
 /* ====================================================================
-   5 · el separador V-102 sobre patas, con su visor de nivel
+   5 · el separador V-102 sobre faldón, con el puente de nivel (las medidas de su figura en corte, ../separador-v102/)
    ==================================================================== */
 const VF = ZA([V2.x, V2.y, 0]);
-const vhead = (z, dir) => { const pts = []; for (let i = 0; i <= 10; i++) { const a = (Math.PI / 2) * (i / 10); pts.push([z + dir * V2.hd * Math.sin(a), Math.max(0.5, V2.R * Math.cos(a)), 1]); } pts[pts.length - 1][2] = 0; return pts; };
-const vprof = [...vhead(V2.z0, -1).reverse(), [V2.z0, V2.R], [V2.z1, V2.R], ...vhead(V2.z1, 1)];
-vprof[0][2] = 0;
-const VSH = turned("v102.shell", VF, vprof.map((p) => (p.length === 2 ? p : p)), { tone: "mid" }, { extra: seamZ(VF, (V2.z0 + V2.z1) / 2, V2.R) });
-[45, 135, 225, 315].forEach((deg, i) => {
-  const a = (deg * Math.PI) / 180, c = [V2.x + (V2.R + 0.9) * Math.cos(a), V2.y + (V2.R + 0.9) * Math.sin(a)];
-  disc(`stand.v102.leg${i}`, ZA([c[0], c[1], 0.8]), 0, V2.z0 + 8 - 0.8, 0.9, { tone: "lo" }, { owner: "v102.shell" });
-  box(`stand.v102.plate${i}`, [c[0] - 2, c[1] - 2, 0], [c[0] + 2, c[1] + 2, 0.8], { tone: "lo" }, { r: 0.2 });
-});
-const V_IN = nozzle("v102.in", VSH, [V2.x - V2.R, V2.y, 42], [-1, 0, 0], rB, { owner: "v102.shell", neck: 4 });
+const [VFR, VFZ] = V2.found, [VBR, VBZ] = V2.base;
+// la clase mat-concreto (estilo/anatomia.css del libro) le da a la fundación el concreto de la paleta
+disc("stand.v102.found", VF, 0, VFZ, VFR, { tone: "lo" }, { cls: "mat-concreto" });
+disc("stand.v102.base", VF, VFZ, VBZ, VBR, { tone: "lo" }, { owner: "stand.v102.found", extra: Dots([0, 1, 2, 3, 4, 5, 6, 7].map((i) => at([V2.x + ((V2.R + VBR) / 2) * Math.cos(i * 0.785 + 0.39), V2.y + ((V2.R + VBR) / 2) * Math.sin(i * 0.785 + 0.39), VBZ])), { size: 0.3 }) });
+const VSK = disc("v102.skirt", VF, VBZ, V2.z0, V2.R, { tone: "mid" }, { owner: "stand.v102.base" });
+const vhead = []; for (let i = 0; i <= 10; i++) { const a = (Math.PI / 2) * (i / 10); vhead.push([V2.z1 + V2.hd * Math.sin(a), Math.max(0.5, V2.R * Math.cos(a)), 1]); }
+vhead[vhead.length - 1][2] = 0;
+const VSH = turned("v102.shell", VF, [[V2.z0, V2.R], [V2.z1, V2.R], ...vhead], { tone: "mid" }, { owner: "v102.skirt", extra: seamZ(VF, (V2.z0 + V2.z1) / 2, V2.R) });
+const V_IN = nozzle("v102.in", VSH, [V2.x - V2.R, V2.y, V2.zin], [-1, 0, 0], rB, { owner: "v102.shell", neck: 4 });
 const V_GAS = nozzle("v102.gas", VSH, [V2.x, V2.y, V2.z1 + V2.hd - 0.3], ZD, rB, { owner: "v102.shell", neck: 4 });
-const V_LIQ = nozzle("v102.liq", VSH, [V2.x, V2.y, V2.z0 - V2.hd + 0.3], [0, 0, -1], rM, { owner: "v102.shell", neck: 2 });
-// visor de nivel del lado del lector: dos tomas y el vidrio entre ellas
+// la salida de líquido baja por dentro del faldón y lo cruza por un manguito
+const V_LIQ = pad("v102.liq.sleeve", VSK, [V2.x + V2.R, V2.y, V2.zliq], XD, rM + 0.6, 0.8, {}, { owner: "v102.skirt" }).face;
+// el puente de nivel del lado del lector: dos tomas con sus válvulas y el tubo con el visor entre ellas
 const LGd = G.unit3([-0.5, 0.86, 0]);
-const lgTop = [], lgZ = [30, 48];
+const lgTop = [], lgZ = V2.zlg;
 lgZ.forEach((z, i) => {
   const p0 = addv([V2.x, V2.y, z], LGd, V2.R);
   const pd = pad(`v102.lg.pad${i}`, VSH, p0, LGd, 0.9, 1.0, {}, { owner: "v102.shell" });
@@ -336,15 +336,18 @@ const GROUND = (name, x, y, w = 6) => box(`stand.${name}`, [x - w / 2, y - w / 2
 pipe("cws.hdr", [[RK.x0 + 8, LN.cws, laneZ(2)], [RK.x1, LN.cws, laneZ(2)]], 2, { open: [true, true], touch: ONRACK });
 const FLT = [V2.x - 12, LN.flare, laneZ(2.2)];
 pipe("flare.hdr", [[RK.x0, LN.flare, laneZ(2.2)], [RK.x1, LN.flare, laneZ(2.2)]], 2.2, { open: [true, true], touch: ONRACK, balls: [{ name: "flare.tee", c: FLT, R: 3.0 }] });
-// válvula de seguridad de V-102: boquilla de lado en el espacio de vapor, cuerpo, bonete y descarga a la tea
+// válvula de seguridad de V-102: sale de la cabeza, junto al gas, sobre su válvula de bloqueo, y descarga a la tea
+const PSVB = [V2.x + V2.psv[0], V2.y + V2.psv[1], V2.z1 + headDepth(Math.hypot(...V2.psv), V2.R, V2.hd) + 0.9 + 6.6];
 {
-  const pd = pad("psv.pad", VSH, [V2.x, V2.y - V2.R, 54], [0, -1, 0], 1.4, 1.0, {}, { owner: "v102.shell" });
-  const B = [V2.x, pd.face[1] - 3.2, 54];
-  disc("psv.neck", G.frameAlong(pd.face, [0, -1, 0]), 0, 3.2 - entry(2.2, 0.9), 0.9, { tone: "mid" }, { owner: "psv.pad" });
-  ball("psv.body", B, 2.2, { tone: "mid" });
-  turned("psv.bonnet", ZA(B), [[entry(2.2, 1.2), 1.2], [5.5, 1.0], [6.4, 1.4]], { tone: "mid" }, { owner: "psv.body" });
-  disc("psv.cap", ZA(B), 6.4, 7.8, 0.9, { tone: "mid" }, { owner: "psv.bonnet" });
-  pipe("psv.dis", [B, [FLT[0], B[1], B[2]], [FLT[0], B[1], 72], [FLT[0], LN.flare, 72], FLT], 0.9, { bend: 8, balls: [{ name: "psv.body", c: B, R: 2.2, shared: true, at: "start" }, { name: "flare.tee", c: FLT, R: 3.0, shared: true, at: "end" }] });
+  const pd = pad("psv.pad", VSH, [PSVB[0], PSVB[1], PSVB[2] - 7.5], ZD, 1.2, 0.9, {}, { owner: "v102.shell" });
+  const bv = addv(pd.face, ZD, 1.9);
+  pipe("psv.riser", [pd.face, PSVB], 0.7, { balls: [{ name: "psv.bv.body", c: bv, R: 1.25 }, { name: "psv.body", c: PSVB, R: 1.8, at: "end" }] });
+  const VB = G.frameAlong(bv, [-1, 0, 0]);
+  disc("psv.bv.stem", VB, entry(1.25, 0.35), 2.3, 0.35, { tone: "mid" }, { owner: "psv.bv.body" });
+  disc("psv.bv.wheel", VB, 2.3, 2.7, 1.2, { tone: "mid" }, { owner: "psv.bv.stem" });
+  turned("psv.bonnet", ZA(PSVB), [[entry(1.8, 1.0), 1.0], [4.8, 0.8], [5.6, 1.15]], { tone: "mid" }, { owner: "psv.body" });
+  disc("psv.cap", ZA(PSVB), 5.6, 6.9, 0.75, { tone: "mid" }, { owner: "psv.bonnet" });
+  pipe("psv.dis", [PSVB, [FLT[0], PSVB[1], PSVB[2]], [FLT[0], PSVB[1], 72], [FLT[0], LN.flare, 72], FLT], 0.9, { bend: 6, balls: [{ name: "psv.body", c: PSVB, R: 1.8, shared: true, at: "start" }, { name: "flare.tee", c: FLT, R: 3.0, shared: true, at: "end" }] });
 }
 // 6 · alimento: llega por el rack desde el oeste y baja al cabezal de E-101
 const zF = laneZ(rB);
@@ -368,9 +371,9 @@ pipe("p12", [[xS, 76, zS], [268, 76, zS], [268, LN.purge, zS], [268, LN.purge, l
 pipe("p05", [CD[1], [xD, C1.ys[1], zD], [xD, LN.recycle, zD], [xD, LN.recycle, laneZ(rM)], [RK.x0, LN.recycle, laneZ(rM)]], rM, { open: [false, true], flanges: [true, false], balls: [{ name: "p05.tee", c: [xD, C1.ys[0], zD], R: 2.0 }], touch: ONRACK });
 pipe("p05a", [CD[0], [xD, C1.ys[0], zD]], rM, { flanges: [true, false], balls: [{ name: "p05.tee", c: [xD, C1.ys[0], zD], R: 2.0, shared: true, at: "end" }] });
 // 13 · líquido de V-102 a V-103, con la válvula de control de nivel cerca del piso
-const LVc = [276, V2.y, 8];
+const LVc = [276, V2.y, V2.zliq];
 controlValve("lv", LVc, XD, { R: 2.4, r: rM, line: "p13" });
-pipe("p13", [V_LIQ, [V2.x, V2.y, 8], [296, V2.y, 8]], rM, { flanges: [true, false], open: [false, true], balls: [{ name: "lv.body", c: LVc, R: 2.4, shared: true }] });
+pipe("p13", [V_LIQ, [296, V2.y, V2.zliq]], rM, { open: [false, true], balls: [{ name: "lv.body", c: LVc, R: 2.4, shared: true }] });
 // vapor de servicio al precalentador, desde el rack
 pipe("hps", [[RK.x0, LN.hps, laneZ(rM)], [E1f.steam[0], LN.hps, laneZ(rM)], [E1f.steam[0], E1.y, laneZ(rM)], E1f.steam], rM, { open: [true, false], flanges: [false, true], touch: ONRACK });
 // condensado a un sumidero
@@ -400,7 +403,7 @@ writeFileSync(join(HERE, "out", "fig.svg"), svg);
 writeFileSync(join(HERE, "out", "fig.css"), k.ISO_CSS);
 writeFileSync(join(HERE, "preview.html"), k.pageHtml({ title: "Planta de benceno", theme: "light", width: 1000, body: `<div class="iso-stage">${svg}</div>`, script: "" }));
 const ANCLAS = { H101: [H1.x, H1.y, 70], E101: [E1.x0 + 12, E1.y, E1.z + E1.R], R101: [R1.x, R1.y, 100], E102: [E2.x0 + 30, E2.y, E2.z + E2.R], V102: [V2.x, V2.y, V2.z1 - 4],
-  C101A: [C1.m0 + 12, C1.ys[0], C1.z + C1.mR], C101B: [C1.m0 + 12, C1.ys[1], C1.z + C1.mR], RACK: [RK.xs[2], RK.y, RK.z], LV: [276, V2.y, 20], PSV: [V2.x, V2.y - V2.R - 4, 61],
+  C101A: [C1.m0 + 12, C1.ys[0], C1.z + C1.mR], C101B: [C1.m0 + 12, C1.ys[1], C1.z + C1.mR], RACK: [RK.xs[2], RK.y, RK.z], LV: [276, V2.y, V2.zliq + 12], PSV: [PSVB[0], PSVB[1], PSVB[2] + 4.4],
   FLARE: [20, LN.flare, laneZ(2.2) + 2.2], CW: [E2f.cws[0], E2.y + 16, 3], PLAT: [R1.x + 12, R1.y + 12, ZP + 6], PERSONA: PER.anclas.PECHO };
 writeFileSync(join(HERE, "planta_data.json"), JSON.stringify({ P, W, H, ROUTES, ANCLAS, PB }));
 console.log("items", R_.items.length, "scale", G.scaleOf(P).toFixed(3));

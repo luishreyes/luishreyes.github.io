@@ -155,9 +155,10 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   path(`M ${X(RACK.x0)} ${Z(RACK.z + RACK.t + 2.2)} H ${X(RACK.x1)}`, 'kt');
   hxE(E102, [E102.x0 + 16, E102.x1 - 16]);
   const V = V102;
-  [-4.8, 4.8].forEach(dx => rect(V.x + dx - 0.9, 0, V.x + dx + 0.9, V.z0 + 8));
-  rect(V.x - V.R, V.z0, V.x + V.R, V.z1);
-  path(`M ${X(V.x - V.R)} ${Z(V.z1)} A ${r1(V.R * s)} ${r1(V.hd * s)} 0 0 1 ${X(V.x + V.R)} ${Z(V.z1)} Z M ${X(V.x - V.R)} ${Z(V.z0)} A ${r1(V.R * s)} ${r1(V.hd * s)} 0 0 0 ${X(V.x + V.R)} ${Z(V.z0)} Z`);
+  // sobre su faldón, con el anillo de base y la fundación, como el reactor
+  rect(V.x - V.found[0], 0, V.x + V.found[0], V.found[1]); rect(V.x - V.base[0], V.found[1], V.x + V.base[0], V.base[1]);
+  rect(V.x - V.R, V.base[1], V.x + V.R, V.z0); rect(V.x - V.R, V.z0, V.x + V.R, V.z1);
+  path(`M ${X(V.x - V.R)} ${Z(V.z1)} A ${r1(V.R * s)} ${r1(V.hd * s)} 0 0 1 ${X(V.x + V.R)} ${Z(V.z1)} Z`);
   [1, 0].forEach(() => { rect(C101.m0 - 4, 0, C101.x1 + 4, 4); rect(C101.m0 - 2, 4, C101.x1 + 2, 5.5); rect(C101.m0, C101.z - C101.mR, C101.m1, C101.z + C101.mR); rect(C101.x0, C101.z - C101.R, C101.x1, C101.z + C101.R); });
   // piso y elevaciones
   path(`M ${X(-46)} ${Z(0)} H ${X(312)}`, 'k');
@@ -165,7 +166,7 @@ const { RACK, LANE, H101, E101, R101, E102, V102, C101 } = PB;
   el(0, 'EL. ±0,000'); el(RACK.z + RACK.t, 'EL. +5,500'); el(Rr.z1, 'EL. +14,400'); el(H.stack, 'EL. +16,000');
   const tag = (x, z, t) => out.push(txt(X(x), Z(z), t, 'lbl', 'middle'));
   tag(H.x, H.stack + 5, 'H-101'); tag(Rr.x, Rr.z1 + 22, 'R-101'); tag(E101.x0 + 10, E101.z + E101.R + 4, 'E-101');
-  tag((E102.x0 + E102.x1) / 2, E102.z + E102.R + 4, 'E-102'); tag(V.x, V.z1 + V.hd + 4, 'V-102'); tag((C101.m0 + C101.x1) / 2, -7.5, 'C-101 A/B');
+  tag((E102.x0 + E102.x1) / 2, E102.z + E102.R + 4, 'E-102'); out.push(txt(X(V.x + V.R) + 8, Z(33), 'V-102', 'lbl', 'start')); tag((C101.m0 + C101.x1) / 2, -7.5, 'C-101 A/B');
   const W = r1(pad * 2 + IZQ + (330 - X0) * s), Hh = r1(pad * 2 + Z1 * s);
   escribir('_planta-elevacion.qmd', `<div class="dg-marco"><svg class="dg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Elevación de la sección de reacción mirando al norte: el horno con su chimenea, el reactor sobre su faldón con la plataforma de la cabeza, el rack de tuberías a 5,5 m y, adelante, el enfriador, el separador y los compresores, con las elevaciones principales.">${out.join('')}</svg></div>`);
 }

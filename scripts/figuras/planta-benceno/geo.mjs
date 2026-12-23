@@ -14,7 +14,10 @@ export const PB = {
   E101: { y: -66, z: 24, R: 5, x0: 62, x1: 102, ch: 8 },
   R101: { x: 135, y: -70, R: 12, z0: 24, z1: 144, hd: 6 },
   E102: { y: 52, z: 28, R: 7, x0: 150, x1: 206, ch: 9 },
-  V102: { x: 247, y: 52, R: 6, z0: 24, z1: 58, hd: 3 },
+  // el separador, con las medidas de su figura en corte (../separador-v102/geo.mjs): la tangencia de abajo a 1,1 m, el
+  // faldón sobre su anillo de base y la fundación ([radio, cara de arriba]), la entrada, el puente de nivel y la salida
+  // de líquido, que cruza el faldón. psv: dónde sale de la cabeza la válvula de seguridad (desde el eje, en planta)
+  V102: { x: 247, y: 52, R: 6, z0: 11, z1: 45, hd: 3, found: [7.8, 1.6], base: [7.4, 1.85], zin: 34.5, zlg: [13, 38], zliq: 4.6, psv: [-0.7, -4.2] },
   // compresores con el motor al oeste y la carcasa al este (así la bajada a B no cae sobre el motor de A en pantalla)
   C101: { ys: [112, 140], m0: 214, m1: 238, mR: 6, x0: 244, x1: 262, R: 7, z: 13 },
   // tuberías (radio exterior dibujado)
