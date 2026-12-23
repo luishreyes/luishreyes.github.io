@@ -12,7 +12,7 @@ export const ROTULOS = [
   ['FLUJO_LIVIANO', 'fig', 'Sale el liviano\n(aceite o crema)', 285, 26, 'izq'],
   ['GRAVEDAD', 'fig', 'Disco de gravedad', 245, 146, 'izq'],
   ['BOMBA_LIVIANO', 'fig', 'Bomba centrípeta\ndel liviano', 245, 184, 'izq'],
-  ['DISCO_ARRIBA', 'fig', 'Disco de arriba', 245, 248, 'izq'],
+  ['DISCO_ARRIBA', 'fig', 'Disco superior', 245, 248, 'izq'],
   ['ZONA_NEUTRA', 'fig', 'Zona neutra', 245, 286, 'izq'],
   ['LIVIANO', 'fig', 'Liviano: aceite (o crema)', 245, 324, 'izq'],
   ['DISCOS', 'fig', 'Pila de discos', 245, 362, 'izq'],
@@ -89,7 +89,7 @@ export const PIES_EN = [
 
 export const DESCRIPCION = 'Separadora centrífuga de discos autodeslodante en isométrico, cortada por un plano que pasa por el eje, sin la mitad que mira al lector, puesta como purificadora de aceite. ' +
   'Abajo, el bastidor de fundición sobre cojines de caucho; el motor horizontal mueve un eje con un freno y una rueda de bronce que engrana con el tornillo sin fin del eje vertical del tazón, que gira en un rodamiento abajo y otro en el cuello. ' +
-  'La mezcla entra por gravedad por un tubo fijo, baja al distribuidor, sale bajo la pila de discos y sube por los agujeros alineados de los discos. Entre cada dos discos el aceite, el liviano, va hacia el eje, sube junto al distribuidor y sale por una bomba centrípeta hacia el tubo de la izquierda; el agua, el pesado, va hacia afuera, sube entre el disco de arriba y la capota del tazón, pasa sobre el disco de gravedad y sale por otra bomba centrípeta hacia el tubo de la derecha. La zona neutra entre los dos queda a la altura de los agujeros. ' +
+  'La mezcla entra por gravedad por un tubo fijo, baja al distribuidor, sale bajo la pila de discos y sube por los agujeros alineados de los discos. Entre cada dos discos el aceite, el liviano, va hacia el eje, sube junto al distribuidor y sale por una bomba centrípeta hacia el tubo de la izquierda; el agua, el pesado, va hacia afuera, sube entre el disco superior y la capota del tazón, pasa sobre el disco de gravedad y sale por otra bomba centrípeta hacia el tubo de la derecha. La zona neutra entre los dos queda a la altura de los agujeros. ' +
   'El sólido se junta contra la pared, en la cámara del diámetro mayor. El fondo móvil, apretado arriba por el agua de maniobra, baja una fracción de segundo cuando se vacía esa agua, y el sólido sale por las lumbreras al bastidor, que lo lleva por un ducto a un ciclón. Detrás del bastidor, a la derecha, una persona de 1,75 m de pie en el piso da la escala. ' +
   'Un círculo amplía el canal entre dos discos: las gotas de agua y el sólido van hacia afuera por la cara de abajo del disco de arriba, y las de aceite hacia el eje por la cara de arriba del disco de abajo.';
 
