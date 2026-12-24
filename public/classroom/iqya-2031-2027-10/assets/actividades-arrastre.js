@@ -66,7 +66,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
   /* ---------- 1. Los dos líquidos que hierven juntos ---------- */
   ZB.animacion('inmiscibles', {
     vista: [0, 0, 720, 410],
-    alt: 'Una gráfica de presión de vapor en función de la temperatura, entre 60 y 110 °C. La curva del agua corta la recta de 73,7 kPa a 91,29 °C. La del limoneno queda abajo, en unos 6 kPa a 90 °C. La suma de las dos corta la recta a 88,88 °C; a esa temperatura una barra a la derecha reparte los 73,7 kPa en 67,26 del agua y 6,44 del limoneno, y la relación de equilibrio da 0,724 kg de aceite por kilogramo de agua. Al final la recta sube a 101,3 kPa, el corte pasa a 97,39 °C y la relación a 0,736.',
+    alt: 'Una gráfica de presión de vapor en función de la temperatura, entre 60 y 110 °C. La curva del agua corta la recta de 73,7 kPa a 91,29 °C. La del limoneno queda abajo, en 6,7 kPa a 90 °C. La suma de las dos corta la recta a 88,88 °C; a esa temperatura una barra a la derecha reparte los 73,7 kPa en 67,26 del agua y 6,44 del limoneno, y la relación de equilibrio da 0,724 kg de aceite por kilogramo de agua. Al final la recta sube a 101,3 kPa, el corte pasa a 97,39 °C y la relación a 0,736.',
     montar: function (svg) {
       var S = {};
       var o = { x: 70, y: 40, w: 440, h: 300, xmin: 60, xmax: 110, ymin: 0, ymax: 110, xt: [60, 70, 80, 90, 100, 110], yt: [0, 20, 40, 60, 80, 100], xr: 'T (°C)', yr: 'p (kPa)' };
@@ -118,7 +118,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
     pasos: [
       { texto: 'El agua sola hierve en Bogotá donde su presión de vapor llega a la de la atmósfera, 73,7 kPa: a ' + n(Tsat(KO.P_BOGOTA), 2) + ' °C.', dur: 1.8,
         ir: function (S, t) { S.poner(KO.P_BOGOTA); S.agua.dibujar(TR(t, 0, 0.7)); ver(S.labAgua, TR(t, 0.5, 1)); ver(S.lim, 0); ver(S.labLim, 0); S.suma.dibujar(0); ver(S.labSuma, 0); ver(S.ptSuma, 0); ver(S.txSuma, 0); ver(S.vert, 0); ver(S.barra, 0); } },
-      { texto: 'El limoneno, solo, hierve a ' + n(biseccion(function (T) { return pvLim(T) - KO.P_BOGOTA; }, 100, 250), 1) + ' °C. Cerca de 90 °C su presión de vapor es apenas de unos 6 kPa, y su curva va pegada al eje.', dur: 1.6,
+      { texto: 'El limoneno, solo, hierve a ' + n(biseccion(function (T) { return pvLim(T) - KO.P_BOGOTA; }, 100, 250), 1) + ' °C. A 90 °C su presión de vapor es apenas de 6,7 kPa, y su curva va pegada al eje.', dur: 1.6,
         ir: function (S, t) { S.poner(KO.P_BOGOTA); ver(S.lim, 1); S.lim.dibujar(TR(t, 0, 0.7)); ver(S.labLim, TR(t, 0.5, 1)); } },
       { texto: 'Cuando están juntos, cada líquido pone su presión de vapor entera, como si el otro no estuviera, y la mezcla hierve donde la suma llega a 73,7 kPa (la <a href="https://libro.luishreyes.com/las-operaciones-unitarias.html#eq-inmiscibles" target="_blank" rel="noopener">ecuación de los inmiscibles</a>): a ' + n(EQ.bogota.T, 2) + ' °C, por debajo del agua sola.', dur: 2,
         ir: function (S, t) { S.poner(KO.P_BOGOTA); S.suma.dibujar(TR(t, 0, 0.7)); ver(S.labSuma, TR(t, 0.4, 0.8)); ver(S.ptSuma, TR(t, 0.6, 1)); ver(S.txSuma, TR(t, 0.7, 1)); ver(S.vert, TR(t, 0.7, 1)); } },
@@ -191,7 +191,9 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
           if (f >= 1) { y1 = yt - 26; }
           fl(x, y0, x, Math.min(y0, y1));
         });
-        S.curva.dibujar(tm / 60);
+        // el trazo avanza por longitud: la subida hasta T0 y la meseta van por separado
+        var l1 = Math.hypot(e.X(T0) - e.X(0), e.Y(mvDe(T0)) - e.Y(0)), l2 = e.X(60) - e.X(T0);
+        S.curva.dibujar((tm <= T0 ? l1 * tm / T0 : l1 + l2 * (tm - T0) / (60 - T0)) / (l1 + l2));
         poner(S.pt, { cx: e.X(tm), cy: e.Y(mvDe(tm)) });
         D.ponerTexto(S.reloj, 't = ' + n(tm, 1) + ' min');
         D.ponerTexto(S.mv, 'en la carga y el acero: ' + n(mvDe(tm), 0) + ' kg');
@@ -205,7 +207,7 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
         ir: function (S, t) { S.poner(L(0, 3, t)); } },
       { texto: 'El frente de condensación sube. Debajo de él la carga está caliente y mojada; encima sigue fría, y el vapor no la cruza: condensa en el frente. Los termopares lo ven pasar, primero el de abajo. Cada kilogramo de vapor deja ' + n(C.calor_vapor, 1) + ' kJ, y a los 20 min van ' + n(mvDe(20), 0) + ' kg en la carga.', dur: 2.6,
         ir: function (S, t) { S.poner(L(3, 20, t)); } },
-      { texto: 'A los ' + n(T0, 1) + ' min el frente llega arriba con ' + n(C.vapor_arranque, 0) + ' kg de vapor condensado en la carga y el acero, ' + n(C.vapor_arranque / C.m_carga, 3) + ' kg por kilogramo de cáscara, y sale la primera gota: es el $t_0$ de la <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#eq-av-arranque" target="_blank" rel="noopener">ecuación del tiempo muerto</a>, la cota de un frente plano.', dur: 2.6,
+      { texto: 'A los ' + n(T0, 1) + ' min el frente llega arriba con ' + n(C.vapor_arranque, 0) + ' kg de vapor condensado en la carga y el acero, ' + n(C.vapor_arranque / C.m_carga, 3) + ' kg por kilogramo de cáscara, y sale la primera gota: es el $t_0$ de la <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#eq-av-arranque" target="_blank" rel="noopener">ecuación del tiempo muerto</a>, que supone un frente plano.', dur: 2.6,
         ir: function (S, t) { S.poner(L(20, T0, t)); } },
       { texto: 'Desde ahí el vapor cruza el lecho caliente y se lleva el aceite que llega a la superficie de los trozos: unos 19 g por kilogramo de vapor, ' + n(C.veces_equilibrio, 0) + ' veces menos que el equilibrio. Las paredes siguen condensando ' + n(C.perdida_kg, 1) + ' kg/h, pero la carga ya no se queda con más vapor.', dur: 2,
         ir: function (S, t) { S.poner(L(T0, 60, t)); } }
@@ -325,9 +327,8 @@ window.ARRASTRE = {"caso":{"cp_acero":0.478354769295041,"marginal_corte":10.6972
         ir: function (S, t) { S.poner(L(TB, CUARTO - 0.01, t)); } },
       { texto: 'Cada ' + n(CUARTO, 1) + ' min, un cuarto de ciclo, entra una carga nueva, y ' + n(TB, 1) + ' min después corta la que lleva más tiempo: B vuelve a empezar a los ' + n(CUARTO, 1) + ' min, C a los ' + n(2 * CUARTO, 1) + ' y D a los ' + n(3 * CUARTO, 1) + '. Siempre hay tres o cuatro extractores con vapor, y la caldera ve una demanda casi pareja.', dur: 4,
         ir: function (S, t) { S.poner(L(CUARTO, CIC - 0.01, t)); } },
-      { texto: 'En promedio reciben vapor $4 \\times ' + m(TV, 1) + '/' + m(CIC, 1) + '$ = ' + n(C.en_vapor, 2) + ' extractores, y la <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#eq-av-bateria" target="_blank" rel="noopener">ecuación de la batería</a> le da a cada uno ' + n(SU.vapor_caldera - SU.linea, 1) + '/' + n(C.en_vapor, 2) + ' = ' + n(C.qe, 1) + ' kg/h. La batería trata $4 \\times ' + m(C.m_carga, 0) + '/(' + m(CIC, 1) + '/60)$ = ' + n(C.cascara, 0) + ' kg/h de cáscara.', dur: 1.2,
+      { texto: 'En promedio reciben vapor $4 \\times ' + m(TV, 1) + '/' + m(CIC, 1) + '$ = ' + n(C.en_vapor, 3) + ' extractores, y la <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#eq-av-bateria" target="_blank" rel="noopener">ecuación de la batería</a> le da a cada uno ' + n(SU.vapor_caldera - SU.linea, 1) + '/' + n(C.en_vapor, 3) + ' = ' + n(C.qe, 1) + ' kg/h. La batería trata $4 \\times ' + m(C.m_carga, 0) + '/(' + m(CIC, 1) + '/60)$ = ' + n(C.cascara, 0) + ' kg/h de cáscara.', dur: 1.2,
         ir: function (S) { S.poner(CIC - 0.01); } }
     ]
   });
-
 })();

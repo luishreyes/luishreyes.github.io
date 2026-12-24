@@ -694,7 +694,7 @@ export const pou202710Course: Course = {
             summary:
               'Qué leer del capítulo 32 del libro (secciones 32.1 a 32.4 y parte de la 32.5): las tres formas del arrastre y el Clevenger, el equilibrio de dos líquidos inmiscibles, la hidrodifusión y la brecha con el equilibrio, el rendimiento en el tiempo y el corte del lote, y el extractor con su tiempo muerto. Con las preguntas de la semana y lo que pasa en clase. El Quiz 3 sale de ahí.',
             date: '2026-11-22',
-            readingMinutes: 60,
+            readingMinutes: 45,
             tags: ['guía de lectura', 'libro', 'arrastre de vapor', 'líquidos inmiscibles', 'hidrodifusión', 'extractor'],
             href: GUIA + 'Guia_Semana_04.html',
             bannerImg: undefined,
