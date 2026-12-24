@@ -735,7 +735,7 @@ button { min-height: 28px; }
     <h2>Convenciones de servicios industriales</h2>
     <p class="sub">Los servicios se nombran con códigos estándar, a la entrada y a la salida del equipo: el vapor sale como condensado, <b>COND</b>, y el agua de enfriamiento lleva <b>CW</b> en las dos líneas. El curso usa mayúsculas, como el libro; Turton usa minúsculas (cw, hps). Las condiciones típicas son las de Turton y sirven para elegir el servicio correcto.</p>
     <div class="tscroll"><table class="t" id="utilTable"><thead><tr><th>Código</th><th>Servicio</th><th>Condiciones típicas</th><th>Retorno</th></tr></thead><tbody></tbody></table></div>
-    <div class="callout"><b>Cómo elegir el servicio.</b> El vapor debe condensar por lo menos unos 10 °C por encima de la temperatura que se quiere alcanzar: ese es el acercamiento mínimo. En el caso, E-201 lleva el alimento a 148,9 °C y por eso usa MPS (184 a 201 °C); E-202 lo lleva a 249 °C y necesita HPS de más de 45 barg, para que condense por encima de 259 °C. Con agua de torre, que llega a 30 °C, se enfría hasta unos 40 °C; para enfriar más hace falta agua refrigerada o salmuera.</div>
+    <div class="callout"><b>Cómo elegir el servicio.</b> El vapor debe condensar por lo menos unos 10 °C por encima de la temperatura que se quiere alcanzar: ese es el acercamiento mínimo. En el caso, E-201 lleva la alimentación a 148,9 °C y por eso usa MPS (184 a 201 °C); E-202 lo lleva a 249 °C y necesita HPS de más de 45 barg, para que condense por encima de 259 °C. Con agua de torre, que llega a 30 °C, se enfría hasta unos 40 °C; para enfriar más hace falta agua refrigerada o salmuera.</div>
   </div>
 </section>
 
@@ -1256,9 +1256,9 @@ var COMP = [
 /* Corrientes 1 a 6: extracto de la simulación del caso (presiones
    convertidas de psia a kPa). MDEA de la corriente 3 por diferencia. */
 var ST = {
-  1: { d: 'Nafta ácida (alimento)', T: 56.5, P: 154.5, VF: 0.00, n: 876.6, m: 171921, c: { H2: 0, H2O: 7.6, DBT: 8.7, N1: 203.0, N2: 657.2 } },
-  2: { d: 'Hidrógeno (alimento)', T: 56.6, P: 128.9, VF: 1.00, n: 1046.5, m: 2110, c: { H2: 1046.5 } },
-  3: { d: 'MDEA pobre (alimento al lavador)', T: 58.0, P: 7584.2, VF: 0.00, n: 12205.0, m: 355762, c: { H2O: 10861.5, MDEA: 1343.5 } },
+  1: { d: 'Nafta ácida (alimentación)', T: 56.5, P: 154.5, VF: 0.00, n: 876.6, m: 171921, c: { H2: 0, H2O: 7.6, DBT: 8.7, N1: 203.0, N2: 657.2 } },
+  2: { d: 'Hidrógeno (alimentación)', T: 56.6, P: 128.9, VF: 1.00, n: 1046.5, m: 2110, c: { H2: 1046.5 } },
+  3: { d: 'MDEA pobre (alimentación al lavador)', T: 58.0, P: 7584.2, VF: 0.00, n: 12205.0, m: 355762, c: { H2O: 10861.5, MDEA: 1343.5 } },
   4: { d: 'Mezcla reactiva', T: 55.5, P: 128.9, VF: 0.55, n: 1923.1, m: 174031 },
   5: { d: 'Mezcla reactiva tibia', T: 148.9, P: 103.4, VF: 0.58, n: 1923.1, m: 174031 },
   6: { d: 'Mezcla reactiva caliente', T: 249.0, P: 96.5, VF: 1.00, n: 1923.1, m: 174031 }
@@ -1269,7 +1269,7 @@ var ST = {
   var xi = 8.7; // C12H8S + 2 H2 -> C12H10 + H2S, conversión total del DBT
   var eff = { H2: mix.H2 - 2 * xi, H2O: 7.6, DBT: 0, BP: xi, H2S: xi, N1: 203.0, N2: 657.2 };
   var nEff = 1923.1 - xi;
-  ST[7] = { d: 'Alimento comprimido al reactor', n: 1923.1, m: 174031, c: mix };
+  ST[7] = { d: 'Alimentación comprimida al reactor', n: 1923.1, m: 174031, c: mix };
   ST[8] = { d: 'Efluente del reactor', n: nEff, m: 174031, c: eff };
   ST[9] = { d: 'Efluente enfriado al separador', n: nEff, m: 174031, c: eff };
   var gas = { H2: eff.H2, H2S: xi };
@@ -1286,7 +1286,7 @@ var CASE_IN = [1, 2, 3], CASE_OUT = [10, 14, 15];
 var EQUIP = [
   { id: 'e201', tag: 'E-201', d: 'Precalentador de la mezcla reactiva', u: 'MPS / COND', s: 'Lleva la mezcla de la corriente 4 a 148,9 °C (corriente 5). Usa vapor de media presión, que condensa entre 184 y 201 °C.' },
   { id: 'e202', tag: 'E-202', d: 'Calentador final de la mezcla reactiva', u: 'HPS / COND', s: 'Lleva la mezcla a 249 °C y la vaporiza por completo (corriente 6, fracción de vapor 1,00). Exige HPS porque el MPS no alcanza esa temperatura.' },
-  { id: 'c201', tag: 'C-201', d: 'Compresor de alimento al reactor', u: 'Eléctrico', s: 'Eleva la presión del alimento ya vaporizado hasta la del reactor. Un compresor solo recibe gas: por eso va después de E-202.' },
+  { id: 'c201', tag: 'C-201', d: 'Compresor de la alimentación del reactor', u: 'Eléctrico', s: 'Eleva la presión de la alimentación, ya vaporizada, hasta la del reactor. Un compresor solo recibe gas: por eso va después de E-202.' },
   { id: 'r201', tag: 'R-201', d: 'Reactor de desulfuración (lecho fijo)', u: '—', s: 'Lecho empacado de catalizador donde el DBT reacciona con H₂ y se forman bifenilo y H₂S. La reacción es exotérmica.' },
   { id: 'e203', tag: 'E-203', d: 'Enfriador de producto', u: 'CW', s: 'Enfría el efluente para condensar la nafta antes del separador. Servicio de enfriamiento: entra por abajo y sale por arriba.' },
   { id: 'v201', tag: 'V-201', d: 'Separador flash de hidrógeno y nafta', u: '—', s: 'Separa el gas (H₂ y H₂S) que sale por la cima de la nafta dulce que sale por el fondo.' },
@@ -1726,7 +1726,7 @@ function decodeTag(raw) {
   if (!f) return { err: 'La primera letra «' + L[0] + '» no corresponde a una variable ISA-5.1.' };
   var out = [{ p: L[0], m: 'Variable medida: ' + f[0] }], i = 1, prev = '';
   if (L[1] === 'D' && L.length > 2) { out.push({ p: 'D', m: 'Modificador: diferencial', s: 'PDT mide una diferencia de presión, por ejemplo en un filtro o un plato.' }); i = 2; }
-  else if (L[1] === 'F' && L[0] === 'F' && L.length > 2) { out.push({ p: 'F', m: 'Modificador: razón (fracción)', s: 'FFC controla la razón entre dos flujos, como aire/combustible o H₂/alimento.' }); i = 2; }
+  else if (L[1] === 'F' && L[0] === 'F' && L.length > 2) { out.push({ p: 'F', m: 'Modificador: razón (fracción)', s: 'FFC controla la razón entre dos flujos, como aire/combustible o H₂/alimentación.' }); i = 2; }
   else if (L[1] === 'Q' && L.length >= 2) { out.push({ p: 'Q', m: 'Modificador: integrar o totalizar', s: 'FQI totaliza el flujo: cuánto ha pasado en total.' }); i = 2; }
   else if (L[1] === 'S' && (L[2] === 'V' || L[2] === 'E')) { out.push({ p: 'S', m: 'Modificador: seguridad', s: L[2] === 'V' ? 'Válvula de seguridad o alivio.' : 'Elemento de seguridad, como un disco de ruptura.' }); i = 2; }
   else if (L[1] === 'K' && L.length > 2) { out.push({ p: 'K', m: 'Modificador: tasa de cambio' }); i = 2; }
@@ -1855,7 +1855,7 @@ var LOOPS = {
   ] },
   reactor: { label: 'Reactor', title: 'Reactor agitado enchaquetado', svg: function () {
     var s = G(270, 200, SY.cstr(90, 170, true)) + tx(270, 360, 'R-101', 'lbl-m', 'middle');
-    s += K('fc', ln([[30, 70], [245, 70], [245, 98]]) + cvAt(130, 70) + bubAt(130, 24, 'FC') + ln([[130, 41], [130, 49]], 'sig', false) + ln([[113, 24], [70, 24], [70, 70]], 'sig', false) + dot(70, 70)) + tx(34, 60, 'alimento', 'lbl-s muted');
+    s += K('fc', ln([[30, 70], [245, 70], [245, 98]]) + cvAt(130, 70) + bubAt(130, 24, 'FC') + ln([[130, 41], [130, 49]], 'sig', false) + ln([[113, 24], [70, 24], [70, 70]], 'sig', false) + dot(70, 70)) + tx(30, 88, 'alimentación', 'lbl-s muted');
     s += K('tc', ln([[30, 280], [216, 280]], 'util') + cvAt(150, 280) + bubAt(150, 206, 'TC') + ln([[167, 206], [225, 206]], 'sig', false) + ln([[150, 223], [150, 259]], 'sig', false)) + tx(34, 270, 'CW', 'lbl-m');
     s += K('tc', ln([[324, 158], [520, 158]], 'util')) + tx(526, 162, 'CW', 'lbl-m');
     s += K('lc', ln([[270, 304], [270, 336], [520, 336]]) + cvAt(430, 336) + bubAt(430, 266, 'LC') + ln([[413, 266], [324, 266]], 'sig', false) + ln([[430, 283], [430, 315]], 'sig', false)) + tx(526, 340, 'producto', 'lbl-s muted');
@@ -2172,7 +2172,7 @@ function drawPFD(opt) {
   return svgWrap('0 -14 1340 650', all, 'id="' + (opt.mini ? 'pfdMiniSvg' : 'pfdMain') + '"');
 }
 var PFD_INFO = {
-  'in1': { k: 'Entrada al diagrama', t: 'Nafta ácida', d: 'Alimento principal: corte de hidrocarburos con dibenzotiofeno (DBT) como compuesto azufrado. Entra a la izquierda con el círculo medio relleno, el negro hacia afuera.', n: 'Toda alimentación al proceso lleva su controlador de flujo (FC).', s: 1 },
+  'in1': { k: 'Entrada al diagrama', t: 'Nafta ácida', d: 'Alimentación principal: corte de hidrocarburos con dibenzotiofeno (DBT) como compuesto azufrado. Entra a la izquierda con el círculo medio relleno, el negro hacia afuera.', n: 'Toda alimentación al proceso lleva su controlador de flujo (FC).', s: 1 },
   'in2': { k: 'Entrada al diagrama', t: 'Hidrógeno', d: 'Reactivo gaseoso. Se mezcla con la nafta antes de los precalentadores; su flujo se fija en razón al de nafta (FFC).', s: 2 },
   'in3': { k: 'Entrada al diagrama', t: 'MDEA pobre', d: 'Solución acuosa de metildietanolamina que llega de la planta de regeneración. Se numera como alimentación (corriente 3) aunque entra a la derecha del plano: la línea recorre el borde superior para respetar la convención de entradas a la izquierda.', s: 3 },
   'out10': { k: 'Salida del diagrama', t: 'Nafta dulce', d: 'Producto desulfurado: el azufre salió como H₂S y el DBT quedó como bifenilo.', s: 10 },
@@ -2182,7 +2182,7 @@ var PFD_INFO = {
   'u-e202': { k: 'Servicio · no se numera', t: 'HPS y su condensado en E-202', d: 'Vapor de alta presión (40 a 50 barg, condensa a 252 a 265 °C): el único que alcanza los 249 °C de la corriente 6.', n: 'Calentamiento de arriba hacia abajo.' },
   'u-e203': { k: 'Servicio · no se numera', t: 'CW en E-203', d: 'Agua de la torre de enfriamiento: entra a unos 30 °C por el fondo y retorna a menos de 45 °C por la cima.', n: 'Enfriamiento de abajo hacia arriba: la válvula de control queda en el retorno, arriba.' },
   'u-e204': { k: 'Servicio · no se numera', t: 'CW en E-204', d: 'Retira el calor de compresión del gas ácido antes del lavador. Este enfriador no lleva lazo propio en el caso: la temperatura del gas no es crítica para el producto.' },
-  'c-fc1': { k: 'Lazo de control', t: 'FC · alimento de nafta', d: 'Controlada: flujo de la corriente 1. Manipulada: la misma corriente, con la válvula aguas abajo del medidor. Fija la capacidad de la unidad.', n: 'En el P&ID se descompone en FE, FT, FIC y FV.' },
+  'c-fc1': { k: 'Lazo de control', t: 'FC · alimentación de nafta', d: 'Controlada: flujo de la corriente 1. Manipulada: la misma corriente, con la válvula aguas abajo del medidor. Fija la capacidad de la unidad.', n: 'En el P&ID se descompone en FE, FT, FIC y FV.' },
   'c-ffc2': { k: 'Lazo de control', t: 'FFC · razón H₂ / nafta', d: 'Control de razón: mide el flujo de hidrógeno y lo ajusta para mantener una razón fija con el flujo de nafta que reporta el FC. Garantiza el exceso de H₂ que exige la reacción.', n: 'La segunda F es el modificador de razón (ISA-5.1).' },
   'c-fc3': { k: 'Lazo de control', t: 'FC · MDEA pobre', d: 'Fija el flujo de amina a la lavadora. El actuador se dibuja hacia abajo solo por espacio: la regla es que el lazo quede claro.' },
   'c-tc5': { k: 'Lazo de control', t: 'TC · E-201', d: 'Controlada: temperatura de la corriente 5 (148,9 °C). Manipulada: flujo de MPS por la válvula en la entrada del vapor, arriba.' },
