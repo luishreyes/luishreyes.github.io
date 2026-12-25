@@ -1,0 +1,203 @@
+const C = X.xCam(P);
+const at = (p) => k.iso(p, P);
+const S = (paths, style) => k.solidSvg(paths, style);
+const Ln = (d, style) => k.lineSvg(d, style);
+const Dots = (points, style) => k.dotsSvg(points, style);
+const V3 = G.viewOf(P), L3 = G.lightOf(P);
+const KS = G.scaleOf(P);
+const PHV = Math.atan2(V3[1], V3[0]) / D2R;                      // el lado del lector, alrededor de un eje vertical
+const VH = G.unit3([V3[0], V3[1], 0]);
+const pr = (p) => C.pr(p[0], p[1], p[2]);
+const r10 = (v) => { const t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); return t === "-0" ? "0" : t; };
+const r100 = (v) => { const t = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ""); return t === "-0" ? "0" : t; };
+const rr = DET ? r100 : r10;
+const pth1 = (pts) => pts.map(([x, y], i) => (i ? "L" : "M") + rr(x) + " " + rr(y)).join("") + "Z";
+const pthO = (pts) => pts.map(([x, y], i) => (i ? "L" : "M") + rr(x) + " " + rr(y)).join("");
+const seg = (a, b) => { const p = pr(a), q = pr(b); return `M${rr(p[0])} ${rr(p[1])}L${rr(q[0])} ${rr(q[1])}`; };
+const BAND = (s) => { const Bd = [0, 0.2, 0.42, 0.62]; let t = 0; while (t < Bd.length && s >= Bd[t]) t++; return t; };
+
+/* El dibujo va en milímetros; el audit, en centímetros. */
+const U = 0.1, CMC = new WeakMap();
+function cm(sh) {
+  if (!sh || typeof sh !== "object") return sh;
+  if (Array.isArray(sh)) return sh.map(cm);
+  if (CMC.has(sh)) return CMC.get(sh);
+  const sc = (v) => v.map((q) => q * U), out = { ...sh };
+  delete out._b; delete out._f;
+  if (sh.F) out.F = { ...sh.F, o: sc(sh.F.o) };
+  if (sh.kind === "body") out.poly = sh.poly.map(([a, b]) => [a * U, b * U]);
+  if (sh.kind === "prism") { out.poly = sh.poly.map(([a, b]) => [a * U, b * U]); out.s0 = sh.s0 * U; out.s1 = sh.s1 * U; }
+  if (sh.kind === "box") { out.o = sc(sh.o); out.half = sc(sh.half); }
+  if (sh.kind === "ball") { out.o = sc(sh.o); out.r = sh.r * U; }
+  if (sh.kind === "tube") { out.points = sh.points.map(sc); out.radii = sh.radii.map((r) => r * U); if (sh.tips) out.tips = sh.tips.map((t) => t && sc(t)); }
+  const host = (c) => { const o = cm(c); if (!o.piece) { o.piece = "frame"; o.ride = "frame"; } return o; };
+  if (sh.cut) out.cut = Array.isArray(sh.cut) ? sh.cut.map(host) : host(sh.cut);
+  CMC.set(sh, out);
+  return out;
+}
+const PA = { ...P, scale: P.scale / U };
+const R_ = A.recorder(PA, { order: [], spring: {} });
+const record = (sh) => { R_.solid(cm(sh)); return sh; };
+const put = (name, ref, svg, shapes = [], rest = {}) => { R_.put({ piece: "frame", ride: "frame", name, at: ref.map((v) => v * U), svg, shapes: shapes.map(cm), move: [0, 0, 0], ...rest }); };
+const wrap = (body, cls) => (cls ? `<g class="${cls}">${body}</g>` : body);
+const keyOfN = (n) => { const b = BAND(G.dot3(n, L3)); return b >= 4 ? `<path class="iso-top" d="D"/>` : `<path class="iso-shade" data-shade="${b}" d="D"/>`; };
+const faceSvg = (d, cls, tone = "mid", n = null) => `<g class="iso-solid ${cls}"><path class="iso-fill" d="${d}"/>${n ? keyOfN(n).replace("D", d) : `<path class="iso-shade" data-shade="0" d="${d}"/>`}<path class="iso-line iso-edge" data-tone="${tone}" d="${d}"/></g>`;
+
+/* ---------- piezas sencillas ---------- */
+function box(name, [x0, y0, z0], [x1, y1, z1], { cls = "kr-perfil", owner = name, ref, rec = true, ground = false, extra = "", r = 0 } = {}) {
+  const plan = { x: x0, y: y0, w: x1 - x0, d: y1 - y0, r };
+  const sh = A.box([x0, y0, z0], [x1, y1, z1], { name, owner, ...(ground ? { ground } : {}) });
+  if (rec) record(sh);
+  put(name, ref || [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], wrap(S(k.slabOf(plan, z0, z1 - z0, P, 1, 0), { tone: "mid" }), cls) + extra, [sh]);
+  return sh;
+}
+const ngon = (r, m, ph = 0) => Array.from({ length: m }, (_, i) => { const t = (TAU * i) / m + ph; return [r * Math.cos(t), r * Math.sin(t)]; });
+function disc(name, F, s0, s1, r, { cls = "kr-ss", owner = name, n = 0, ph = 0, ref, cut, extra = "", rec = true, seated, ground = false } = {}) {
+  const m = n || Math.max(16, Math.min(72, Math.round((r * KS) / 1.1)));
+  const sh = A.disc(F, Math.min(s0, s1), Math.max(s0, s1), r, { name, owner, ...(cut ? { cut } : {}), ...(seated ? { seated } : {}), ...(ground ? { ground } : {}) });
+  if (rec) record(sh);
+  put(name, ref || G.add3(F.o, G.mul3(F.a, (s0 + s1) / 2)), X.prismSvg(C, ngon(r, m, ph), Math.min(s0, s1), Math.max(s0, s1), { F, tone: "mid", cls }) + extra, [sh]);
+  return sh;
+}
+function ball(name, c, Rb, { cls = "kr-ss", owner = name } = {}) {
+  const sh = record(A.ball(c, Rb, { name, owner }));
+  put(name, c, wrap(S(G.sphereOf(c, Rb, P), { tone: "mid" }), cls), [sh]);
+  return { c, Rb };
+}
+const entry = (Rb, r) => Math.sqrt(Math.max(0, Rb * Rb - r * r)) - 0.3;
+const onBall = (b, d, r) => G.add3(b.c, G.mul3(G.unit3(d), entry(b.Rb, r)));
+function turned(name, F, meridian, { cls = "kr-ss", extra = "", owner = name, steps = 48, rec = true, ground = false } = {}) {
+  const paths = G.lathe(meridian, F, P, { steps });
+  const sh = A.lathe(F, meridian, { name, owner, ...(ground ? { ground } : {}) });
+  if (rec) record(sh);
+  const s0 = Math.min(...meridian.map((q) => q[0])), s1 = Math.max(...meridian.map((q) => q[0]));
+  put(name, G.add3(F.o, G.mul3(F.a, (s0 + s1) / 2)), wrap(S(paths, { tone: "mid" }), cls) + extra, [sh]);
+  return sh;
+}
+const FZp = (x, y) => ({ o: [x, y, 0], a: ZD, u: XD, v: YD });
+
+/* ---------- el barrido: una sección (s, r) que gira alrededor de un eje, cara por cara, de atrás hacia adelante ---------- */
+function sweepSvg({ F, profile, a0, a1, steps = 0, skip = [], cls = "kr-ss", tone = "mid", noEdge = [] }) {
+  const m = profile.length;
+  const n = steps || Math.max(2, Math.ceil(Math.abs(a1 - a0) / (5 * D2R)));
+  const pt = (phi, s, r) => G.add3(G.add3(F.o, G.mul3(F.a, s)), G.add3(G.mul3(F.u, r * Math.cos(phi)), G.mul3(F.v, r * Math.sin(phi))));
+  const phis = Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n);
+  const Pg = phis.map((phi) => profile.map(([s, r]) => pt(phi, s, r)));
+  const faces = [];
+  const fid = (i, j) => i * m + j;
+  let area2 = 0; for (let j = 0; j < m; j++) { const [s1, r1] = profile[j], [s2, r2] = profile[(j + 1) % m]; area2 += s1 * r2 - s2 * r1; }
+  const wind = area2 > 0 ? 1 : -1;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    if (skip.includes(j)) { faces.push(null); continue; }
+    const j2 = (j + 1) % m, q = [Pg[i][j], Pg[i + 1][j], Pg[i + 1][j2], Pg[i][j2]];
+    const cen = q.reduce((a, b) => G.add3(a, b), [0, 0, 0]).map((v) => v / 4);
+    const pm = (phis[i] + phis[i + 1]) / 2;
+    const ds = profile[j2][0] - profile[j][0], dr = profile[j2][1] - profile[j][1];
+    if (Math.hypot(ds, dr) < 1e-9) { faces.push(null); continue; }
+    const ns = wind * dr, nr = -wind * ds;
+    const er4 = G.add3(G.mul3(F.u, Math.cos(pm)), G.mul3(F.v, Math.sin(pm)));
+    let nn = G.add3(G.mul3(F.a, ns), G.mul3(er4, nr));
+    if (G.len3(nn) < 1e-9) { faces.push(null); continue; }
+    nn = G.unit3(nn);
+    faces.push({ i, j, q, n: nn, vis: G.dot3(nn, V3) > 1e-6, d: G.dot3(cen, V3) });
+  }
+  const vis = (f) => !!(f && f.vis);
+  const paint = faces.filter(vis).sort((p, q) => p.d - q.d);
+  const rank = new Map(paint.map((f, r) => [f, r]));
+  const edges = new Map(paint.map((f) => [f, []]));
+  const later = (a, b) => (!vis(a) ? b : !vis(b) ? a : rank.get(a) > rank.get(b) ? a : b);
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    if (noEdge.includes(j)) continue;
+    const fa = faces[fid(i, (j - 1 + m) % m)], fb = faces[fid(i, j)];
+    if (vis(fa) !== vis(fb) || (vis(fa) && vis(fb))) edges.get(later(fa, fb)).push([Pg[i][j], Pg[i + 1][j]]);
+  }
+  for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) {
+    const j2 = (j + 1) % m, e = [Pg[i][j], Pg[i][j2]];
+    if (i === 0 || i === n) { const f = faces[fid(i === 0 ? 0 : n - 1, j)]; if (vis(f)) edges.get(f).push(e); continue; }
+    const fa = faces[fid(i - 1, j)], fb = faces[fid(i, j)];
+    if (vis(fa) !== vis(fb)) edges.get(later(fa, fb)).push(e);
+  }
+  const out = [];
+  let runKey = null, runD = [], runE = [];
+  const flush = () => { if (runKey !== null) out.push(`<g class="iso-solid ${cls}" data-seamless="">` + runKey.replace("D", runD.join("")) + (runE.length ? `<path class="iso-line iso-edge" data-tone="${tone}" d="${runE.join("")}"/>` : "") + "</g>"); runKey = null; runD = []; runE = []; };
+  for (const f of paint) {
+    const key = keyOfN(f.n);
+    if (key !== runKey) { flush(); runKey = key; }
+    runD.push(pth1(f.q.map(pr)));
+    for (const [p, q] of edges.get(f)) { const a = pr(p), b = pr(q); runE.push("M" + rr(a[0]) + " " + rr(a[1]) + "L" + rr(b[0]) + " " + rr(b[1])); }
+  }
+  flush();
+  return out.join("");
+}
+
+/* ---------- los cortes del audit ---------- */
+const BIG = 30000;
+const halfSpaceAt = (n, o) => { n = G.unit3(n); const p = G.unit3(Math.abs(n[2]) < 0.9 ? G.cross3(ZD, n) : G.cross3(XD, n)); return A.orientedBox(G.add3(o, G.mul3(n, BIG)), [n, p, G.cross3(n, p)], [BIG, BIG, BIG], { name: "corte" }); };
+const wedgeCutsF = (F, a0, a1) => { const p0 = a0 * D2R, p1 = a1 * D2R; return [halfSpaceAt(G.sub3(G.mul3(F.u, Math.sin(p0)), G.mul3(F.v, Math.cos(p0))), F.o), halfSpaceAt(G.add3(G.mul3(F.u, -Math.sin(p1)), G.mul3(F.v, Math.cos(p1))), F.o)]; };
+const FY = { o: [0, 0, 0], a: YD, u: XD, v: ZD };
+const FZ = { o: [0, 0, 0], a: ZD, u: XD, v: YD };
+// una pieza entera alrededor de un eje vertical va en cuatro cuartos, dos detrás y dos delante (del lado del lector)
+const SECT = [[PHV - 90, PHV], [PHV, PHV + 90], [PHV + 90, PHV + 180], [PHV + 180, PHV + 270]];
+const SEMI = [[180, 270], [270, 360]];                         // la mitad de atrás (y ≤ 0), en el corte del detalle
+const delante = (a0, a1) => { const am = (a0 + a1) / 2; return Math.cos((am - PHV) * D2R) > 0; };
+
+/* una pieza de revolución alrededor de un eje vertical en (xa, ya): prof en (r, z) */
+function revV(name, prof, { xa = 0, ya = 0, cls = "kr-ss", owner = name, sectors = SECT, skip = [], extras = null, steps0 = 5, noEdge = [], ground = false, rec = true, clsDe = null } = {}) {
+  const F = FZp(xa, ya);
+  const profile = prof.map(([r, z]) => [z, r]);
+  const rmax = Math.max(...prof.map((q) => q[0])), zc = prof.reduce((q, p) => q + p[1], 0) / prof.length;
+  for (const [a0, a1] of sectors) {
+    const steps = Math.max(3, Math.round((a1 - a0) / steps0));
+    const c = clsDe ? clsDe(a0, a1) : cls;
+    const svg = sweepSvg({ F, profile, a0: a0 * D2R, a1: a1 * D2R, cls: c, skip, steps, noEdge }) + (extras ? extras(a0, a1) : "");
+    const sh = A.lathe(F, profile, { name: `${name}.${Math.round(a0)}`, owner, cut: wedgeCutsF(F, a0, a1), ...(ground ? { ground } : {}) });
+    if (rec) record(sh);
+    const am = ((a0 + a1) / 2) * D2R;
+    put(sectors.length > 1 ? `${name}.${Math.round(a0)}` : name, [xa + rmax * 0.8 * Math.cos(am), ya + rmax * 0.8 * Math.sin(am), zc], svg, [sh]);
+  }
+}
+/* una cara del corte del detalle: polígono en (x, z) en el plano y = 0 */
+function cap(name, polyXZ, { cls = "kr-cut", owner = name, extra = "", rec = true, ground = false } = {}) {
+  const d = pth1(polyXZ.map(([x, z]) => pr([x, 0, z])));
+  const sh = A.prism(FY, polyXZ, -0.03, 0, { name, owner, ...(ground ? { ground } : {}) });
+  if (rec) record(sh);
+  const cx = polyXZ.reduce((q, p) => q + p[0], 0) / polyXZ.length, cz = polyXZ.reduce((q, p) => q + p[1], 0) / polyXZ.length;
+  put(name, [cx, 0, cz], faceSvg(d, cls) + extra, [sh]);
+}
+const ringRZ = (r0, r1, z0, z1) => [[r0, z0], [r1, z0], [r1, z1], [r0, z1]];
+// los puntos de los pernos o de los orificios sobre una cara horizontal, en la mitad que se ve
+function dotsOnTop(xa, ya, z, r, n, { all = false, size = 0.7, ph = 0.5 } = {}) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const t = ((i + ph) / n) * TAU; if (all || Math.cos(t - PHV * D2R) > -0.3) pts.push(at([xa + r * Math.cos(t), ya + r * Math.sin(t), z + 0.4])); }
+  return Dots(pts, { size, tone: "mid" });
+}
+
+/* ---------- las flechas del flujo: un trazo a lo largo de puntos 3D, con la punta ---------- */
+function arrow(name, P3, { head = 9, w = 4, cls = "kr-flujo", hcls = "kr-flecha", shift = 0 } = {}) {
+  const sc = P3.map(at), n = sc.length;
+  const hw = (w * 0.6) / KS;
+  // shift: el registro se corre hacia el lector por la visual (no cambia en pantalla), para que la flecha se pinte encima
+  const shapes = [A.tube(P3.map((p) => G.add3(p, G.mul3(V3, shift))), hw)];
+  const b = sc[n - 1];
+  let j = n - 2; while (j > 0 && Math.hypot(sc[j][0] - b[0], sc[j][1] - b[1]) < head) j--;
+  const a = sc[j], Lh = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / Lh, uy = (b[1] - a[1]) / Lh;
+  const base = [b[0] - ux * head, b[1] - uy * head];
+  const d = sc.slice(0, j + 1).map(([x, yy], i) => (i ? "L" : "M") + rr(x) + " " + rr(yy)).join("") + "L" + rr(base[0]) + " " + rr(base[1]);
+  const tr = `M${rr(b[0])} ${rr(b[1])}L${rr(base[0] - uy * w)} ${rr(base[1] + ux * w)}L${rr(base[0] + uy * w)} ${rr(base[1] - ux * w)}Z`;
+  put(name, P3[Math.floor(n / 2)], `<path class="${cls}" d="${d}"/><path class="${hcls}" d="${tr}"/>`, shapes);
+}
+
+/* ---------- los tubos de las líneas ---------- */
+function tubeShape(part) {
+  const pts = [], rs = [];
+  part.points.forEach((q, i) => { if (!pts.length || G.len3(G.sub3(q, pts[pts.length - 1])) > 1 || i === part.points.length - 1) { if (pts.length > 1 && i === part.points.length - 1 && G.len3(G.sub3(q, pts[pts.length - 1])) <= 1) { pts.pop(); rs.pop(); } pts.push(q); rs.push(part.radii[i]); } });
+  return A.tube(pts, rs);
+}
+function route(name, ctl, r, bend, { cls = "kr-ss", owner = name, ends = [true, true], free = [false, false], maxLength = 260 } = {}) {
+  const line = G.fillet(ctl, bend, 12, { P, tube: r });
+  R_.route(name, line.map((p) => p.map((v) => v * U)), r * U, { owner, gaps: [], ends, free, piece: "frame", move: [0, 0, 0], ride: "frame" });
+  tubePieces(line, r, P, { maxLength, spacing: Math.max(2, Math.min(40, r * 0.5)), gaps: [], caps: true, breaks: [] }).forEach((part, index) => {
+    R_.put({ piece: "frame", ride: "frame", at: part.mid.map((v) => v * U), svg: wrap(tubeSvg(part, { tone: "mid" }), cls), move: [0, 0, 0], name: `${name}:${index}`, route: name, chunk: index, shapes: [cm(tubeShape(part))] });
+  });
+  return line;
+}

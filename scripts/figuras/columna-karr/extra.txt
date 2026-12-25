@@ -1,0 +1,17 @@
+
+/* un tubo por una línea de puntos ya lisa (sin codos que redondear) */
+function linea(name, line, r, { cls = "kr-ss", owner = name, ends = [true, true], free = [false, false], maxLength = 260 } = {}) {
+  R_.route(name, line.map((p) => p.map((v) => v * U)), r * U, { owner, gaps: [], ends, free, piece: "frame", move: [0, 0, 0], ride: "frame" });
+  tubePieces(line, r, P, { maxLength, spacing: Math.max(2, Math.min(40, r * 0.5)), gaps: [], caps: true, breaks: [] }).forEach((part, index) => {
+    R_.put({ piece: "frame", ride: "frame", at: part.mid.map((v) => v * U), svg: wrap(tubeSvg(part, { tone: "mid" }), cls), move: [0, 0, 0], name: `${name}:${index}`, route: name, chunk: index, shapes: [cm(tubeShape(part))] });
+  });
+  return line;
+}
+/* la flecha de dos puntas de la carrera, sobre un trazo blanco */
+function doble(name, p0, p1, { w = 4, head = 9 } = {}) {
+  const a = at(p0), b = at(p1), L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+  const punta = (q, s) => { const bx = q[0] - s * ux * head, by = q[1] - s * uy * head; return `M${rr(q[0])} ${rr(q[1])}L${rr(bx - uy * w)} ${rr(by + ux * w)}L${rr(bx + uy * w)} ${rr(by - ux * w)}Z`; };
+  const linea2 = `M${rr(a[0] + ux * head)} ${rr(a[1] + uy * head)}L${rr(b[0] - ux * head)} ${rr(b[1] - uy * head)}`;
+  const puntas = punta(b, 1) + punta(a, -1);
+  put(name, G.lerp3(p0, p1, 0.5), `<path class="kr-carrera-o" d="${linea2}"/><path class="kr-carrera-po" d="${puntas}"/><path class="kr-carrera" d="${linea2}"/><path class="kr-carrera-p" d="${puntas}"/>`, [A.tube([p0, p1], (w * 0.8) / KS)]);
+}

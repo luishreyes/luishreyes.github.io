@@ -243,6 +243,20 @@ export const CLASES = {
   'pm-flujo': { stroke: 'azul' }, 'pm-flecha': { fill: 'azul' }, 'pm-gas': { stroke: 'naranja' }, 'pm-gas-p': { fill: 'naranja' },
   'pm-interfaz': { stroke: 'azul' }, 'pm-capa': { stroke: 'naranja' },
   'pm-det-fondo': { fill: 'blanco' }, 'pm-det-marco': { stroke: 'tinta-2' }, 'pm-det-marca': { stroke: 'tinta-2' }, 'pm-det-linea': { stroke: 'tinta-2' },
+  // la columna Karr de extracción (capítulo 40): el cuerpo, los platos y las líneas de acero (el corte en la sombra más
+  // honda), el vástago, el prensaestopas, la guía y la biela de fundición, el accionamiento y el bastidor pintados, la
+  // empaquetadura de caucho; la fase pesada en el azul del agua y la liviana en el dorado del aceite, translúcidas; las
+  // gotas en el dorado, con el borde de su tono oscuro, y las flechas en los mismos dos colores; la carrera en la tinta
+  'kr-cut': 'acero/corte', 'kr-ss': 'acero', 'kr-plato': 'acero', 'kr-sep': 'fundicion', 'kr-cast': 'fundicion', 'kr-cast-cut': 'fundicion/corte',
+  'kr-paint': 'pintado', 'kr-perfil': 'pintado', 'kr-caucho': 'caucho',
+  'kr-pared': { fill: 'acero.sombras.0' }, 'kr-hueco': { stroke: 'tinta-2' }, 'kr-boca': { fill: 'hueco.oscuro' },
+  'kr-agua': { fill: 'agua.sombras.0', 'fill-opacity': 0.6 }, 'kr-aceite': { fill: 'aceite.sombras.0', 'fill-opacity': 0.7 },
+  'kr-aceite-sup': { fill: 'aceite.sombras.0', 'fill-opacity': 0.55 }, 'kr-borde-ac': { stroke: 'aceite.oscuro' }, 'kr-interfase': { stroke: 'aceite.oscuro' },
+  'kr-gota': { fill: 'aceite.sombras.0', stroke: 'aceite.oscuro' }, 'kr-halo': { stroke: 'blanco' },
+  'kr-sube': { stroke: 'aceite.oscuro' }, 'kr-sube-p': { fill: 'aceite.oscuro' }, 'kr-baja': { stroke: 'azul' }, 'kr-baja-p': { fill: 'azul' },
+  'kr-carrera': { stroke: 'tinta' }, 'kr-carrera-p': { fill: 'tinta' }, 'kr-carrera-o': { stroke: 'blanco' }, 'kr-carrera-po': { fill: 'blanco', stroke: 'blanco' },
+  'kr-ruptura': { stroke: 'tinta-2' }, 'kr-ruptura-marca': { stroke: 'tinta' },
+  'kr-det-fondo': { fill: 'blanco' }, 'kr-det-marco': { stroke: 'tinta-2' }, 'kr-det-marca': { stroke: 'tinta-2' }, 'kr-det-linea': { stroke: 'tinta-2' },
   // el extractor de vapor vivo del arrastre (capítulo 32): el recipiente, la canasta, las líneas y la chaqueta del
   // aislamiento de acero inoxidable (la pared por dentro, un paso más oscura; el corte en la sombra más honda); la lana
   // en el corte en el amarillo de los aislantes, como la línea de vapor; las válvulas, las abrazaderas, la trampa y las
@@ -289,6 +303,20 @@ export const CLASES = {
   'te-fria-o': { stroke: 'blanco' }, 'te-fria': { stroke: 'azul' }, 'te-fria-p': { fill: 'azul', stroke: 'blanco' },
   'te-pel': 'agua', 'te-pel-sec': { fill: 'agua.oscuro' }, 'te-lam-sec': { fill: 'tinta-2' }, 'te-estela': { stroke: 'agua.oscuro' },
   'te-det-fondo': { fill: 'blanco' }, 'te-det-marco': { stroke: 'tinta-2' }, 'te-det-marca': { stroke: 'tinta-2' }, 'te-det-linea': { stroke: 'tinta-2' },
+  // el elemento de ósmosis inversa en espiral (membrana-espiral/, capítulo 46): el jugo en los tonos del aceite y, ya
+  // concentrado, en el café del sólido; el agua en azul; la membrana, gris, con la capa densa y la pega oscuras
+  'me-malla': 'aceite', 'me-canal': { plano: 'aceite.cara' }, 'me-mem': 'pintado', 'me-tej': 'agua', 'me-pega': 'caucho',
+  'me-env': 'vidrio', 'me-env-c': 'vidrio/corte', 'me-atd': 'acero', 'me-tubo': 'acero', 'me-densa': { plano: 'caucho.sombras.0' },
+  'me-hebra-m': 'aceite', 'me-hebra-c': { plano: 'aceite.sombras.1' }, 'me-hebra': { fill: 'agua.tapa', stroke: 'agua.oscuro' },
+  'me-hilo': { stroke: 'aceite.oscuro' }, 'me-surco': { stroke: 'agua.oscuro' }, 'me-poro': { stroke: 'tinta-2' },
+  'me-sobre': { fill: 'pintado.sombras.0', stroke: 'guia' }, 'me-nucleo': { stroke: 'caucho.sombras.0' },
+  'me-franja': { fill: 'caucho.cara', 'fill-opacity': 0.3 }, 'me-franja-l': { stroke: 'tinta-2' },
+  'me-boca': { fill: 'agua.sombras.0' }, 'me-fibra': { stroke: 'vidrio.oscuro' }, 'me-corrido': { stroke: 'tinta-2' },
+  'me-sombra': { fill: 'tinta', 'fill-opacity': 0.08 }, 'me-pel': { fill: 'solido.oscuro' },
+  'me-orla': { stroke: 'blanco' }, 'me-orla-p': { fill: 'blanco', stroke: 'blanco' },
+  'me-jugo-f': { stroke: 'aceite.oscuro' }, 'me-jugo-p': { fill: 'aceite.oscuro' }, 'me-conc-f': { stroke: 'solido.oscuro' },
+  'me-conc-p': { fill: 'solido.oscuro' }, 'me-agua-f': { stroke: 'azul' }, 'me-agua-p': { fill: 'azul' },
+  'me-det-fondo': { fill: 'aceite.cara' }, 'me-det-marco': { stroke: 'tinta-2' }, 'me-det-marca': { stroke: 'tinta-2' }, 'me-det-linea': { stroke: 'tinta-2' },
   // el secador de aire sin calor de dos torres (capítulo 45): las torres, la tubería, las tes y el silenciador de acero
   // inoxidable (la cara del corte en la sombra más honda); los accesorios, las válvulas abiertas y los cabezales de los
   // filtros de fundición; las válvulas cerradas y los tubos del aire de mando en el caucho; la base, las patas, los
@@ -637,6 +665,7 @@ export const VISTAS = {
   'columnas-de-platos/_platos-isometrica': {},
   'columnas-empacadas/_columna-empacada': {},
   'transferencia-de-masa-entre-fases/_pared-mojada': {},
+  'extraccion-liquido-liquido/_karr': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'humidificacion-y-torres-de-enfriamiento/_torre-enfriamiento': {},
   'adsorcion-e-intercambio-ionico/_secador-dos-torres': {},

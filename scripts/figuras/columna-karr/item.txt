@@ -1,0 +1,11 @@
+if (process.env.KR_ITEM) {
+  for (const nm of process.env.KR_ITEM.split(",")) {
+    const me = R_.items.find((it) => it.name === nm);
+    for (const it of R_.items) {
+      if (it === me) continue;
+      const o = A.overlapsOf([me, it], PA, { step: STEP });
+      for (const pp of o.pairs) console.log(nm, "|", it.name, "  ", pp.front.map((f) => f.area.toFixed(1)).join(" / "));
+    }
+  }
+  process.exit(0);
+}

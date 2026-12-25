@@ -1,0 +1,414 @@
+
+/* ---------- lo propio de esta figura ---------- */
+// la mitad de atrás de una pieza de revolución, en un solo tramo, con lo que se pinta encima de ella (el líquido)
+const MEDIA = [[180, 360]];
+const media = (name, prof, o = {}) => revV(name, prof, { sectors: MEDIA, steps0: 5, ...o });
+// las dos caras del corte, a la izquierda y a la derecha del eje
+function capsLR(name, prof, o = {}) {
+  cap(`${name}.izq`, prof.map(([r, z]) => [-r, z]), o);
+  cap(`${name}.der`, prof.map(([r, z]) => [r, z]), o);
+}
+const cortado = (name, prof, { owner = name, ground = false, extra = "", skip = [], cls = "kr-ss", noEdge = [] } = {}) => { media(name, prof, { owner, ground, skip, cls, noEdge, extras: () => extra }); capsLR(`${name}.corte`, prof, { owner, ground, cls: "kr-cut" }); };
+const poliXZ = (pts, y = 0) => pth1(pts.map(([x, z]) => pr([x, y, z])));
+const medioDisco = (r, z, n = 36) => pth1(Array.from({ length: n + 1 }, (_, i) => { const a = PI + (PI * i) / n; return pr([r * Math.cos(a), r * Math.sin(a), z]); }));
+const medioArco = (r, z, n = 36) => pthO(Array.from({ length: n + 1 }, (_, i) => { const a = PI + (PI * i) / n; return pr([r * Math.cos(a), r * Math.sin(a), z]); }));
+// el azar de las gotas, siempre el mismo
+const azar = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const LAT = [Math.sin(PHV * D2R), -Math.cos(PHV * D2R), 0];                    // hacia la derecha de la pantalla
+const elipse = (p, a, b, n = 10) => { const [cx, cy] = at(p); return pth1(Array.from({ length: n }, (_, i) => [cx + a * KS * Math.cos((TAU * i) / n), cy + b * KS * Math.sin((TAU * i) / n)])); };
+
+/* un plato: el canto, la cara de arriba con sus huecos (de verdad abiertos: se ve lo que hay debajo) y, en el círculo, la
+   pared de cada hueco que mira al lector */
+const HUECOS = (() => {
+  const p = PL.paso, out = [];
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = p * (i + j / 2), y = p * j * Math.sqrt(3) / 2, d = Math.hypot(x, y); if (d > 1 && d + PL.hueco < PL.r - 0.5) out.push([x, y]); }
+  return out;
+})();
+if (HUECOS.length !== 30) throw new Error(`huecos: ${HUECOS.length}`);
+const circ = (x, y, r, z, n, inv = false) => { const pts = Array.from({ length: n }, (_, i) => { const a = (TAU * (inv ? n - i : i)) / n; return pr([x + r * Math.cos(a), y + r * Math.sin(a), z]); }); return pth1(pts); };
+function plato(name, z0, { extra = "" } = {}) {
+  const z1 = z0 + PL.t, F = FZp(0, 0), nh = DET ? 28 : 12;
+  const sh = record(A.disc(F, z0, z1, PL.r, { name, owner: "vastago" }));
+  let huecos = "", paredes = "";
+  for (const [x, y] of HUECOS) {
+    huecos += circ(x, y, PL.hueco, z1, nh, true);
+    if (DET) {
+      const arc = (z, rev) => Array.from({ length: 17 }, (_, i) => { const a = (PHV + 90 + (180 * (rev ? 16 - i : i)) / 16) * D2R; return pr([x + PL.hueco * Math.cos(a), y + PL.hueco * Math.sin(a), z]); });
+      paredes += pth1([...arc(z1, false), ...arc(z0, true)]);
+    }
+  }
+  const borde = circ(0, 0, PL.r, z1, 72);
+  const svg = X.prismSvg(C, ngon(PL.r, 72), z0, z1, { F, tone: "mid", cls: "kr-plato", cap: "none" }) +
+    `<g class="iso-solid kr-plato"><path class="iso-top" fill-rule="evenodd" d="${borde}${huecos}"/>${paredes ? `<path class="kr-pared" d="${paredes}"/>` : ""}<path class="iso-line iso-edge" data-tone="mid" d="${borde}"/><path class="iso-line kr-hueco" d="${huecos}"/></g>`;
+  put(name, [0, 0, (z0 + z1) / 2], svg + extra, [sh]);
+}
+// el tramo del vástago entre plato y plato: el separador (la varilla va por dentro)
+const separador = (name, z0, z1, o = {}) => disc(name, FZp(0, 0), z0, z1, VA.separador, { cls: "kr-sep", owner: "vastago", ...o });
+
+/* las gotas de un espacio, en dos ítems: detrás y delante del separador */
+function gotas(name, lista, { cls = "kr-gota" } = {}) {
+  const grupos = [["atras", lista.filter((g) => G.dot3(g.p, VH) < 0)], ["adelante", lista.filter((g) => G.dot3(g.p, VH) >= 0)]];
+  for (const [tag, gs] of grupos) {
+    if (!gs.length) continue;
+    const c = gs.reduce((q, g) => G.add3(q, g.p), [0, 0, 0]).map((v) => v / gs.length);
+    put(`${name}.${tag}`, c, `<path class="${cls}" d="${gs.map((g) => elipse(g.p, g.a, g.b, DET ? 14 : 9)).join("")}"/>`, gs.map((g) => A.ball(g.p, Math.min(g.a, g.b), {})));
+  }
+}
+// un punto al azar en el disco de radio r, fuera de lo que tapa el separador en pantalla
+function enDisco(rnd, r, libre = 9) {
+  for (;;) { const a = TAU * rnd(), q = r * Math.sqrt(rnd()), p = [q * Math.cos(a), q * Math.sin(a), 0]; if (Math.abs(G.dot3(p, LAT)) > libre || Math.abs(G.dot3(p, VH)) > 14) return p; }
+}
+
+if (!DET) {
+/* ====================================================================
+   1 · el bastidor: los parales con sus pies (partidos por la rotura), las vigas de atrás, los brazos y la placa del
+   accionamiento
+   ==================================================================== */
+const ha = BS.a / 2, yv = BS.y + ha, zTop = BS.vigas[3][0];
+{
+  const own = "bastidor";
+  for (const s of [-1, 1]) {
+    const x = s * BS.x;
+    box(`bastidor.pie${s}`, [x - ha, BS.pie[0], 0], [x + ha, BS.pie[1], BS.a], { owner: own, ground: true, extra: Dots([[x, BS.pie[0] + 25], [x, BS.pie[1] - 25]].map(([a, b]) => at([a, b, BS.a + 0.4])), { size: 0.9, tone: "mid" }) });
+    box(`bastidor.paral${s}a`, [x - ha, BS.y - ha, BS.a], [x + ha, yv, ZR0], { owner: own });
+    box(`bastidor.paral${s}b`, [x - ha, BS.y - ha, ZR1], [x + ha, yv, BS.vigas[3][1]], { owner: own, ground: true });
+  }
+  for (const [z0, z1] of BS.vigas) box(`bastidor.viga${z0}`, [-BS.x + ha, BS.y - ha, z0], [BS.x - ha, yv, z1], { owner: own });
+  const Q = BS.placa;
+  for (const x of [Q.x[0] + 20, Q.x[1] - 60]) box(`placa.brazo${x}`, [x, yv, zTop + 10], [x + 40, Q.y[1] - 6, Q.z], { owner: own });
+  box("placa", [Q.x[0], Q.y[0], Q.z], [Q.x[1], Q.y[1], Q.z + Q.t], { cls: "kr-paint", owner: own });
+  ANCH.BASTIDOR = [-BS.x, yv, 1700];
+}
+
+/* ====================================================================
+   2 · la zona de decantación de abajo, el cuerpo en dos tramos y la zona de arriba: la mitad de atrás, con el líquido que
+   se ve en la abertura; las bridas de las uniones, las abrazaderas y la tapa
+   ==================================================================== */
+const own = "columna";
+const abre = (name, z, dos = true) => {                 // un par de bridas en z: media vuelta cada una
+  if (dos) cortado(`${name}.a`, ringRZ(Ro, BR.r, z - BR.t, z), { owner: own, skip: [3] });
+  const pernos = Array.from({ length: BR.n }, (_, i) => { const a = PI + (PI * (i + 0.5)) / BR.n; return at([BR.pernos * Math.cos(a), BR.pernos * Math.sin(a), z + BR.t + 0.4]); });
+  cortado(`${name}.b`, ringRZ(Ro, BR.r, z, z + BR.t), { owner: own, skip: [3], extra: Dots(pernos, { size: 0.8, tone: "mid" }) });
+};
+{
+  // abajo: la boca, el fondo cónico, el cilindro, el cono y el cuello
+  const rb = TS.tubo - 2.5;
+  const prof = [[TS.tubo, AB.boca], [TS.tubo, AB.fondo - 2], [AB.R + tw, AB.z0], [AB.R + tw, AB.z1], [Ro, AB.cono], [Ro, CU.z0], [R, CU.z0], [R, AB.cono + 2], [AB.R, AB.z1 + 1], [AB.R, AB.z0 + 3], [TS.tubo, AB.fondo + 3], [rb, AB.fondo + 3], [rb, AB.boca]];
+  const agua = [[-R, CU.z0], [-R, AB.cono + 2], [-AB.R, AB.z1 + 1], [-AB.R, AB.z0 + 3], [-TS.tubo, AB.fondo + 3], [TS.tubo, AB.fondo + 3], [AB.R, AB.z0 + 3], [AB.R, AB.z1 + 1], [R, AB.cono + 2], [R, CU.z0]];
+  cortado("abajo", prof, { owner: own, extra: `<path class="kr-agua" d="${poliXZ(agua)}"/>` });
+  abre("brida.abajo", CU.z0);
+  // el cuerpo, en dos tramos
+  const tramo = (nm, z0, z1, g = false) => cortado(nm, ringRZ(R, Ro, z0, z1), { owner: own, ground: g, extra: `<path class="kr-agua" d="${poliXZ([[-R, z0], [R, z0], [R, z1], [-R, z1]])}"/>` });
+  tramo("cuerpo.abajo", CU.z0, ZR0);
+  tramo("cuerpo.arriba", ZR1, CU.z1);
+  abre("brida.arriba", CU.z1);
+  // arriba: el cuello, el cono y el cilindro; la fase pesada hasta la interfase, la capa de la liviana hasta el rebose
+  const pA = [[Ro, CU.z1], [Ro, AR.cono], [AR.R + tw, AR.z0], [AR.R + tw, AR.z1], [AR.R, AR.z1], [AR.R, AR.z0 + 1], [R, AR.cono + 2], [R, CU.z1]];
+  const aguaA = [[-R, CU.z1], [-R, AR.cono + 2], [-AR.R, AR.z0 + 1], [-AR.R, AR.interfase], [AR.R, AR.interfase], [AR.R, AR.z0 + 1], [R, AR.cono + 2], [R, CU.z1]];
+  const zi = AR.interfase, zn = AR.nivel, Ra = AR.R;
+  const liq = `<path class="kr-agua" d="${poliXZ(aguaA)}"/><path class="kr-agua" d="${medioDisco(Ra, zi)}"/>` +
+    `<path class="kr-aceite" d="${poliXZ([[-Ra, zi], [Ra, zi], [Ra, zn], [-Ra, zn]])}"/><path class="kr-aceite-sup" d="${medioDisco(Ra, zn)}"/>` +
+    `<path class="kr-borde-ac" d="${medioArco(Ra, zn)}${seg([-Ra, 0, zn], [Ra, 0, zn])}"/><path class="kr-interfase" d="${medioArco(Ra, zi)}"/><path class="kr-interfase" d="${seg([-Ra, 0, zi], [Ra, 0, zi])}"/>`;
+  cortado("arriba", pA, { owner: own, extra: liq });
+  // las bridas de la tapa y la tapa, con sus pernos
+  cortado("tapa.brida", ringRZ(AR.R + tw, TP.r, AR.z1 - TP.t, AR.z1), { owner: own, skip: [3] });
+  const pernos = Array.from({ length: TP.n / 2 }, (_, i) => { const a = PI + (PI * (i + 0.5)) / (TP.n / 2); return at([TP.pernos * Math.cos(a), TP.pernos * Math.sin(a), AR.z1 + TP.t + 0.4]); });
+  cortado("tapa", ringRZ(TP.ri, TP.r, AR.z1, AR.z1 + TP.t), { owner: own, extra: Dots(pernos, { size: 1, tone: "mid" }) });
+  // las abrazaderas a las vigas
+  for (const [nm, i] of [["abajo", 1], ["arriba", 2]]) {
+    const [z0, z1] = BS.vigas[i];
+    cortado(`abrazadera.${nm}`, ringRZ(AB.R + tw, AB.R + tw + 6, z0 + 10, z1 - 10), { owner: "abrazaderas", skip: [3] });
+    box(`abrazadera.${nm}.brazo`, [-28, yv, z0 + 6], [28, -(AB.R + tw + 5.6), z1 - 6], { cls: "kr-ss", owner: "abrazaderas" });
+  }
+  ANCH.CUERPO = [-(R + tw / 2), 0, 1235];
+  ANCH.DECANTA_ABAJO = [-(AB.R + tw / 2), 0, 640];
+  ANCH.DECANTA_ARRIBA = [-(AR.R + tw / 2), 0, 2130];
+  ANCH.INTERFASE = [-70, 0, zi];
+  ANCH.CAPA = [60, 0, (zi + zn) / 2];
+  // el venteo de la tapa
+  const vx = 62, vy = -72, zt = AR.z1 + TP.t;
+  route("tapa.venteo", [[vx, vy, zt], [vx, vy, zt + 62], [vx + 42, vy, zt + 62], [vx + 42, vy, zt + 34]], 6, 16, { ends: [true, false], free: [false, true] });
+}
+
+/* ====================================================================
+   3 · la pila de platos en su vástago: el separador entre plato y plato, las tuercas y la varilla hasta la cruceta; el
+   prensaestopas de la tapa y la guía
+   ==================================================================== */
+const PLATOS = [PL.abajo, PL.arriba].map((s) => Array.from({ length: s.n }, (_, i) => s.z + i * PL.sep));
+{
+  const F = FZp(0, 0);
+  PLATOS.forEach((zs, j) => {
+    zs.forEach((z, i) => {
+      plato(`plato${j}.${i}`, z);
+      if (i) separador(`separador${j}.${i}`, zs[i - 1] + PL.t, z);
+    });
+  });
+  const [z0s, z1s] = PLATOS, zU = z1s[z1s.length - 1] + PL.t;
+  // la punta de abajo, los dos medios separadores de la rotura y la tuerca de arriba
+  disc("vastago.tuerca-abajo", F, z0s[0] - 8, z0s[0], VA.tuerca, { cls: "kr-sep", owner: "vastago", n: 6 });
+  disc("vastago.punta", F, z0s[0] - 18, z0s[0] - 8, VA.r, { cls: "kr-sep", owner: "vastago" });
+  separador("separador.rotura-a", z0s[z0s.length - 1] + PL.t, ZR0, { ground: true });
+  separador("separador.rotura-b", ZR1, z1s[0]);
+  disc("vastago.tuerca-arriba", F, zU, zU + 8, VA.tuerca, { cls: "kr-sep", owner: "vastago", n: 6 });
+  disc("vastago.varilla", F, zU + 8, TS.guia.z[0], VA.r, { cls: "kr-sep", owner: "vastago" });
+  disc("vastago.varilla2", F, TS.guia.z[1], TS.cruceta.z[0], VA.r, { cls: "kr-sep", owner: "vastago" });
+  // el prensaestopas: el cuerpo, la empaquetadura en el corte y el collar con sus espárragos
+  const S_ = TS.prensa, ro0 = TP.ri;
+  media("prensa.cuerpo", ringRZ(ro0, S_.r, S_.z[0], S_.z[1]), { owner: "prensa", cls: "kr-cast" });
+  capsLR("prensa.corte", [[13, S_.z[0]], [S_.r, S_.z[0]], [S_.r, S_.z[1]], [13, S_.z[1]]], { owner: "prensa", cls: "kr-cast-cut" });
+  capsLR("prensa.estopa", ringRZ(ro0, 13, S_.z[0], S_.z[1]), { owner: "prensa", cls: "kr-caucho" });
+  media("prensa.collar", ringRZ(ro0, S_.r - 1, S_.z[1] + 5, S_.collar), { owner: "prensa", cls: "kr-cast" });
+  capsLR("prensa.collar.corte", ringRZ(ro0, S_.r - 1, S_.z[1] + 5, S_.collar), { owner: "prensa", cls: "kr-cast-cut" });
+  media("prensa.casquillo", ringRZ(ro0, 12.5, S_.z[1], S_.z[1] + 5), { owner: "prensa", cls: "kr-cast" });
+  ANCH.PRENSA = [-16, 0, S_.z[1] - 8];
+  ANCH.VASTAGO = [0, VA.r, 2300];
+  ANCH.PLATO = [-40, -5, PLATOS[1][3] + PL.t];
+  // la guía: el bloque alrededor de la varilla, colgado de la placa del accionamiento
+  const Q = BS.placa, [g0, g1] = TS.guia.z;
+  box("guia.bloque", [-20, -44, g0], [20, 15, g1], { cls: "kr-cast", owner: "guia", extra: `<path class="kr-boca" d="${circ(0, 0, VA.r + 1.2, g1 + 0.3, 16)}"/>` });
+  box("guia.placa", [-20, Q.y[1] - 8 - 0, g1], [20, Q.y[1], Q.z], { cls: "kr-cast", owner: "guia" });
+}
+
+/* ====================================================================
+   4 · el accionamiento: la cruceta con su pasador, la biela, la excéntrica en el eje de salida, el reductor y el motor
+   ==================================================================== */
+{
+  const own4 = "accionamiento", K = TS.cruceta, zp = K.pasador, zE = AC.z, FYp = { o: [0, 0, 0], a: YD, u: XD, v: ZD };
+  box("cruceta.base", [-11, -14, K.z[0]], [11, 14, K.z[1]], { cls: "kr-cast", owner: "vastago" });
+  for (const [y0, y1, t] of [[-14, -7, "a"], [7, 14, "b"]]) box(`cruceta.${t}`, [-11, y0, K.z[1]], [11, y1, K.alto], { cls: "kr-cast", owner: "vastago" });
+  disc("cruceta.pasador", { o: [0, 0, zp], a: YD, u: XD, v: ZD }, 14, 18, 5, { cls: "kr-ss", owner: "vastago" });
+  // la biela, a media carrera: el eje de la excéntrica está corrido AC.e a un lado
+  const cE = [AC.e, zE], L = Math.hypot(cE[0], cE[1] - zp), ux = cE[0] / L, uz = (cE[1] - zp) / L;
+  const en = (s, t) => [ux * s + uz * t, zp + uz * s - ux * t];
+  const poly = [[9.5, -6], [L - AC.aro + 0.6, -7.5], [L - AC.aro + 0.6, 7.5], [9.5, 6]].map(([s, t]) => en(s, t));
+  const prisma = (name, pl, y0, y1, o = {}) => { const sh = A.prism(FYp, pl, y0, y1, { name, owner: own4 }); record(sh); const c = pl.reduce((q, p) => [q[0] + p[0] / pl.length, q[1] + p[1] / pl.length], [0, 0]); put(name, [c[0], (y0 + y1) / 2, c[1]], X.prismSvg(C, pl, y0, y1, { F: FYp, tone: "mid", cls: o.cls || "kr-cast" }) + (o.extra || ""), [sh]); };
+  disc("biela.ojo", { o: [0, 0, zp], a: YD, u: XD, v: ZD }, -6.5, 6.5, 10, { cls: "kr-cast", owner: own4 });
+  prisma("biela", poly, -5, 5);
+  // el aro de la biela con la excéntrica adentro y el eje, dibujados sobre su cara
+  const circY = (x, z, r, y, n = 40) => pth1(Array.from({ length: n }, (_, i) => pr([x + r * Math.cos((TAU * i) / n), y, z + r * Math.sin((TAU * i) / n)])));
+  const Fe = { o: [cE[0], 0, cE[1]], a: YD, u: XD, v: ZD };
+  disc("biela.aro", Fe, -8, 8, AC.aro, { cls: "kr-cast", owner: own4 });
+  disc("excentrica", Fe, 8, 11, AC.ecc, { cls: "kr-ss", owner: own4 });
+  disc("excentrica.eje", { o: [0, 0, zE], a: YD, u: XD, v: ZD }, 11, 17, 9, { cls: "kr-cast", owner: own4 });
+  const Bx = AC.caja, Q = BS.placa, zb = Q.z + Q.t;
+  disc("reductor.eje", { o: [0, 0, zE], a: YD, u: XD, v: ZD }, Bx.y[1], -8, 9, { cls: "kr-ss", owner: own4 });
+  disc("reductor.tapa", { o: [0, 0, zE], a: YD, u: XD, v: ZD }, Bx.y[1], Bx.y[1] + 6, 30, { cls: "kr-paint", owner: own4 });
+  const tornillos = Dots([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => at([a * 38, Bx.y[1] + 0.4, zE + b * 46])), { size: 0.9, tone: "mid" });
+  box("reductor", [-Bx.x, Bx.y[0], zb], [Bx.x, Bx.y[1], zE + Bx.h], { cls: "kr-paint", owner: own4, r: 0, extra: tornillos });
+  // el motor, atornillado de brida al reductor, con sus aletas, su caja de bornes y su tapa del ventilador
+  const M = AC.motor, ym = (Bx.y[0] + Bx.y[1]) / 2, zm = zE + 2, Fm = { o: [0, ym, zm], a: XD, u: YD, v: ZD };
+  disc("motor.brida", Fm, Bx.x, M.x[0], M.r + 4, { cls: "kr-paint", owner: own4 });
+  let aletas = "";
+  for (let i = 0; i < 11; i++) { const a = (-20 + i * 13) * D2R; const y = ym + (M.r + 0.3) * Math.cos(a), z = zm + (M.r + 0.3) * Math.sin(a); aletas += seg([M.x[0] + 14, y, z], [M.x[1] - 14, y, z]); }
+  disc("motor", Fm, M.x[0], M.x[1], M.r, { cls: "kr-paint", owner: own4, extra: Ln(aletas, { tone: "lo" }) });
+  disc("motor.ventilador", Fm, M.x[1], M.x[1] + 34, M.r + 1.5, { cls: "kr-paint", owner: own4 });
+  const zc = zm + Math.sqrt(M.r ** 2 - 24 ** 2) + 0;
+  box("motor.bornes", [105, ym - 24, zc], [165, ym + 24, zm + M.r + 26], { cls: "kr-paint", owner: own4 });
+  ANCH.ACCIONAMIENTO = [-Bx.x, Bx.y[1], zE + 30];
+  ANCH.EXCENTRICA = [cE[0] - AC.ecc * 0.5, 11, cE[1] + AC.ecc * 0.5];
+  ANCH.BIELA = en(L * 0.45, 0).flatMap((v, i) => (i ? [0, v] : [v]));
+}
+
+/* ====================================================================
+   5 · las líneas: el anillo distribuidor con su entrada, la del solvente y el rebose de la fase liviana
+   ==================================================================== */
+const cara = (Rh, r) => Math.sqrt(Rh * Rh - r * r);
+const ejeR = (phi, z) => ({ o: [0, 0, z], a: radial(phi), u: [-Math.sin(phi * D2R), Math.cos(phi * D2R), 0], v: ZD });
+function boquilla(name, phi, z, Rh, { fin = TS.linea.fin } = {}) {
+  // el tubo soldado a la pared, la unión universal y el tramo que sigue
+  const F = ejeR(phi, z), r = TS.tubo, u = TS.linea.union;
+  disc(`${name}.tubo`, F, cara(Rh, r) - 0.4, u, r, { owner: own });
+  disc(`${name}.union`, F, u, u + 22, 17, { cls: "kr-cast", owner: own, n: 8 });
+  disc(`${name}.sigue`, F, u + 22, fin, r, { owner: own });
+}
+{
+  // el anillo: un aro de tubo que sale de una te y vuelve a ella, con sus orificios por encima
+  const c = radial(AN.phi).map((v) => v * AN.R); c[2] = AN.z;
+  const Tn = ball("anillo.te", c, 12.5, { cls: "kr-ss", owner: own });
+  const da = Math.asin(entry(12.5, AN.r) / 2 / AN.R) * 2, n = 40, pts = [];
+  for (let i = 0; i <= n; i++) { const a = AN.phi * D2R + da + ((TAU - 2 * da) * i) / n; pts.push([AN.R * Math.cos(a), AN.R * Math.sin(a), AN.z]); }
+  linea("anillo", pts, AN.r, { owner: own, maxLength: 48 });
+  disc("anillo.entrada", ejeR(AN.phi, AN.z), AN.R + entry(12.5, TS.tubo), cara(R, TS.tubo) + 0.3, TS.tubo, { owner: own });
+  const orif = Array.from({ length: AN.orificios }, (_, i) => { const a = AN.phi * D2R + (TAU * (i + 1)) / (AN.orificios + 1); return at([AN.R * Math.cos(a), AN.R * Math.sin(a), AN.z + AN.r + 0.3]); });
+  put("anillo.orificios", [0, 40, AN.z + 40], Dots(orif, { size: 0.75, tone: "hi" }), [A.lathe(FZp(0, 0), [[AN.z + AN.r + 0.1, AN.R - 1], [AN.z + AN.r + 0.1, AN.R + 1], [AN.z + AN.r + 0.6, AN.R + 1], [AN.z + AN.r + 0.6, AN.R - 1]], {})]);
+  boquilla("alimentacion", AN.phi, AN.z, Ro);
+  ANCH.DISTRIBUIDOR = [AN.R * Math.cos(150 * D2R), AN.R * Math.sin(150 * D2R), AN.z];
+  ANCH.ENTRADA_ACEITE = G.pointOf(ejeR(AN.phi, AN.z), TS.linea.union + 11, 0, 0);
+  // el solvente: el tubo radial, el codo y la bajada hacia los platos
+  const s = radial(SV.phi).map((v) => v * SV.r); s[2] = SV.z;
+  ball("solvente.codo", s, 12.8, { cls: "kr-ss", owner: own });
+  disc("solvente.adentro", ejeR(SV.phi, SV.z), SV.r + entry(12.8, TS.tubo), cara(R, TS.tubo) + 0.3, TS.tubo, { owner: own });
+  disc("solvente.bajada", FZp(s[0], s[1]), SV.boca, SV.z - entry(12.8, TS.tubo), TS.tubo, { owner: own });
+  boquilla("solvente", SV.phi, SV.z, Ro);
+  ANCH.ENTRADA_SOLVENTE = G.pointOf(ejeR(SV.phi, SV.z), 118, 0, 8);
+  // el rebose: el agujero en la pared por dentro, el tubo, el codo y la bajada
+  const F = ejeR(RB.phi, AR.nivel), q = radial(RB.phi).map((v) => v * RB.codo);
+  const Kc = ball("rebose.codo", [q[0], q[1], AR.nivel], 13.5, { cls: "kr-ss", owner: own });
+  disc("rebose.tubo", F, cara(AR.R + tw, TS.tubo) - 0.4, RB.codo - entry(13.5, TS.tubo), TS.tubo, { owner: own });
+  const Fb = FZp(q[0], q[1]);
+  disc("rebose.bajada", Fb, RB.fin + 57, AR.nivel - entry(13.5, TS.tubo), TS.tubo, { owner: own });
+  disc("rebose.union", Fb, RB.fin + 35, RB.fin + 57, 17, { cls: "kr-cast", owner: own, n: 8 });
+  disc("rebose.sigue", Fb, RB.fin, RB.fin + 35, TS.tubo, { owner: own });
+  const br = AR.R - 0.6, aB = RB.phi * D2R, bo = Array.from({ length: 20 }, (_, i) => { const t = (TAU * i) / 20, da2 = ((TS.tubo - 2) * Math.cos(t)) / br; return pr([br * Math.cos(aB + da2), br * Math.sin(aB + da2), AR.nivel + (TS.tubo - 2) * Math.sin(t)]); });
+  put("rebose.boca", [br * Math.cos(aB) + 8, br * Math.sin(aB), AR.nivel], `<path class="kr-boca" d="${pth1(bo)}"/>`, [A.disc(F, br - 1.2, br - 0.4, TS.tubo - 2, {})]);
+  ANCH.REFINADO = [Kc.c[0], Kc.c[1], AR.nivel - 60];
+}
+
+/* ====================================================================
+   6 · la pierna del extracto: de la brida del fondo baja, cruza y sube por fuera (partida por la rotura) hasta la te; por
+   un lado rebosa y baja, y por arriba tiene su venteo; los brazos que la sujetan a las vigas
+   ==================================================================== */
+{
+  const ownP = "pierna", r = TS.tubo, F = FZp(0, 0), x = PI_.x;
+  disc("fondo.brida-a", F, AB.boca - 8, AB.boca, 26, { owner: own, extra: "" });
+  disc("fondo.brida-b", F, AB.boca - 16, AB.boca - 8, 26, { owner: ownP });
+  route("pierna.abajo", [[0, 0, AB.boca - 16], [0, 0, PI_.zb], [x, 0, PI_.zb], [x, 0, ZR0]], r, PI_.codo, { owner: ownP, ends: [true, false], free: [false, true] });
+  const Rt = 14.5, Tt = ball("pierna.te", [x, 0, PI_.te], Rt, { cls: "kr-ss", owner: ownP });
+  route("pierna.arriba", [[x, 0, ZR1], onBall(Tt, [0, 0, -1], r)], r, PI_.codo, { owner: ownP, ends: [false, true], free: [true, false] });
+  route("pierna.venteo", [onBall(Tt, ZD, r), [x, 0, PI_.venteo], [x + 58, 0, PI_.venteo], [x + 58, 0, PI_.venteo - 34]], r, 27, { owner: ownP, ends: [true, false], free: [false, true] });
+  const Kt = ball("pierna.codo", [PI_.lado, 0, PI_.te], 13.5, { cls: "kr-ss", owner: ownP });
+  disc("pierna.rebose", { o: [0, 0, PI_.te], a: XD, u: YD, v: ZD }, x + entry(Rt, r), PI_.lado - entry(13.5, r), r, { owner: ownP });
+  const Fs = FZp(PI_.lado, 0);
+  disc("pierna.bajada", Fs, PI_.baja + 57, PI_.te - entry(13.5, r), r, { owner: ownP });
+  disc("pierna.union", Fs, PI_.baja + 35, PI_.baja + 57, 17, { cls: "kr-cast", owner: ownP, n: 8 });
+  disc("pierna.sigue", Fs, PI_.baja, PI_.baja + 35, r, { owner: ownP });
+  void Kt;
+  for (const i of [1, 2]) {
+    const zc = (BS.vigas[i][0] + BS.vigas[i][1]) / 2;
+    box(`pierna.brazo${i}`, [x - 8, yv, zc - 8], [x + 8, -(r - 0.4), zc + 8], { cls: "kr-ss", owner: ownP });
+  }
+  ANCH.PIERNA = [x, 0, 1250];
+  ANCH.PIERNA_FONDO = [x * 0.6, 0, PI_.zb];
+  ANCH.PIERNA_TE = [x, 0, PI_.te];
+  ANCH.VENTEO = [x + 58, 0, PI_.venteo - 14];
+  ANCH.EXTRACTO = [PI_.lado, 0, PI_.baja + 90];
+}
+
+/* ====================================================================
+   7 · las gotas de la fase liviana: del anillo al primer plato, entre los platos, en la zona de arriba hasta la interfase
+   (más grandes y juntas cerca de ella) y unas pocas que el extracto arrastra a la zona de abajo. Van más grandes de lo real
+   ==================================================================== */
+{
+  const rnd = azar(40), ga = 2.7;
+  const espacio = (name, z0, z1, n) => {
+    const l = [];
+    for (let i = 0; i < n; i++) {
+      const p = enDisco(rnd, 43), junto = i % 2 === 0;
+      l.push(junto ? { p: [p[0], p[1], z1 - 2.4 - 4 * rnd()], a: ga * 1.15, b: ga * 0.75 } : { p: [p[0], p[1], z0 + 6 + (z1 - z0 - 16) * rnd()], a: ga * (0.75 + 0.35 * rnd()), b: ga * (0.75 + 0.35 * rnd()) });
+    }
+    gotas(name, l);
+  };
+  const [za, zb] = PLATOS;
+  espacio("gotas.anillo", AN.z + 12, za[0], 14);
+  for (const zs of PLATOS) for (let i = 1; i < zs.length; i++) espacio(`gotas.${zs[0]}.${i}`, zs[i - 1] + PL.t, zs[i], 15);
+  espacio("gotas.rotura-a", za[za.length - 1] + PL.t, ZR0, 6);
+  espacio("gotas.rotura-b", ZR1, zb[0], 7);
+  // sobre el último plato y en el cono, sin tapar la entrada del solvente
+  const l1 = [];
+  while (l1.length < 16) { const p = enDisco(rnd, 44), z = zb[zb.length - 1] + 12 + 180 * rnd(); if (z > SV.boca - 14 && z < SV.z + 24 && G.dot3(p, LAT) < -4) continue; l1.push({ p: [p[0], p[1], z], a: ga, b: ga }); }
+  gotas("gotas.arriba", l1);
+  const l2 = [];
+  while (l2.length < 46) {
+    const f = Math.sqrt(rnd()), z = AR.z0 + 6 + (AR.interfase - AR.z0 - 14) * f, p = enDisco(rnd, Math.min(112, 60 + 160 * f));
+    const g = ga * (0.9 + 1.0 * f * f);
+    if (l2.every((q) => { const a = at(q.p), b = at([p[0], p[1], z]); return Math.hypot(a[0] - b[0], a[1] - b[1]) > (q.a + g) * KS; })) l2.push({ p: [p[0], p[1], z], a: g, b: g });
+  }
+  gotas("gotas.zona-arriba", l2);
+  // las que llegan a la interfase, aplastadas contra ella, a lo ancho del corte
+  const l3 = [];
+  for (let x = -112; x <= 112; x += 14.5) { const xx = x + 4 * (rnd() - 0.5); if (Math.abs(xx) < 11) continue; l3.push({ p: [xx, 4, AR.interfase - 3.4], a: 5.6 + 1.6 * rnd(), b: 3 }); }
+  gotas("gotas.interfase", l3);
+  const l4 = [];
+  for (let i = 0; i < 9; i++) { const p = enDisco(rnd, 80); l4.push({ p: [p[0], p[1], 760 + 170 * Math.sqrt(rnd())], a: ga * 0.8, b: ga * 0.8 }); }
+  gotas("gotas.zona-abajo", l4.map((g) => ({ ...g, p: g.p[2] > 890 ? [g.p[0] * 0.5, g.p[1] * 0.5, g.p[2]] : g.p })));
+}
+
+/* ====================================================================
+   8 · las flechas: la fase liviana (dorada) entra, sube y rebosa; la pesada (azul) entra, baja y sube por la pierna; la
+   carrera del vástago, en la tinta
+   ==================================================================== */
+{
+  const Oz = { cls: "kr-sube", hcls: "kr-sube-p", w: 4, head: 10 }, Wz = { cls: "kr-baja", hcls: "kr-baja-p", w: 4, head: 10 };
+  const Fa = ejeR(AN.phi, AN.z), Fv = ejeR(SV.phi, SV.z), f0 = TS.linea.fin;
+  arrow("flecha.aceite-entra", [G.pointOf(Fa, f0 + 95, 0, 0), G.pointOf(Fa, f0 + 12, 0, 0)], Oz);
+  arrow("flecha.solvente-entra", [G.pointOf(Fv, f0 + 95, 0, 0), G.pointOf(Fv, f0 + 12, 0, 0)], Wz);
+  const q = radial(RB.phi).map((v) => v * RB.codo);
+  arrow("flecha.refinado-sale", [[q[0], q[1], RB.fin - 10], [q[0], q[1], RB.fin - 95]], Oz);
+  arrow("flecha.extracto-sale", [[PI_.lado, 0, PI_.baja - 10], [PI_.lado, 0, PI_.baja - 95]], Wz);
+  // adentro
+  arrow("flecha.sube-abajo", [[24, 66, 1085], [24, 66, 1262]], Oz);
+  arrow("flecha.baja-abajo", [[-24, 66, 1395], [-24, 66, 1218]], Wz);
+  arrow("flecha.sube-arriba", [[24, 66, 1560], [24, 66, 1737]], Oz);
+  arrow("flecha.baja-arriba", [[-24, 66, 1850], [-24, 66, 1673]], Wz);
+  arrow("flecha.extracto-baja", [[0, 20, 830], [0, 20, 610]], Wz);
+  arrow("flecha.refinado", [[-25, 20, 2262], [-25, 20, 2345], [-100, 20, 2345]], Oz);
+  arrow("flecha.pierna-abajo", [[PI_.x + 32, 0, 860], [PI_.x + 32, 0, 1080]], Wz);
+  arrow("flecha.pierna-arriba", [[PI_.x + 32, 0, 1640], [PI_.x + 32, 0, 1860]], Wz);
+  doble("flecha.carrera", [44, 20, 2536], [44, 20, 2610]);
+}
+
+/* ====================================================================
+   9 · las marcas de la rotura, en las paredes del cuerpo, en los parales y en la pierna
+   ==================================================================== */
+{
+  const zm = (ZR0 + ZR1) / 2, ptsR = [[-Ro, 0], [Ro, 0], [-BS.x, yv], [BS.x, yv], [PI_.x, 0]];
+  for (const [i, [x, y]] of ptsR.entries()) {
+    const a = at([x, y, ZR0]), b = at([x, y, ZR1]), m = at([x, y, zm]);
+    const d = `M${rr(a[0])} ${rr(a[1])}L${rr(b[0])} ${rr(b[1])}`;
+    const d2 = `M${rr(m[0] - 9)} ${rr(m[1] + 1)}L${rr(m[0] + 9)} ${rr(m[1] - 7)}M${rr(m[0] - 9)} ${rr(m[1] + 8)}L${rr(m[0] + 9)} ${rr(m[1])}`;
+    put(`rotura.marca${i}`, [x, y + 2, zm], `<path class="kr-ruptura" d="${d}"/><path class="kr-ruptura-marca" d="${d2}"/>`, [A.tube([[x, y + 2, ZR0], [x, y + 2, ZR1]], 4)]);
+  }
+}
+
+/* ====================================================================
+   10 · la persona, de pie en el piso, junto a la pierna
+   ==================================================================== */
+{
+  const per = personaDePie({ P, pie: [PS.x, PS.y, 0], rumbo: PS.rumbo, mm: 1, adelante: "der" });
+  per.shapes.forEach(record);
+  put("persona", per.ref, per.svg, per.shapes);
+  ANCH.PERSONA = per.anclas.PECHO;
+}
+} else {
+/* ====================================================================
+   11 · el círculo: dos platos con el separador, la pared cortada del cuerpo, la fase continua y las gotas a su tamaño
+   ==================================================================== */
+  const za = ZPD, zb = ZPD + PL.sep, s0 = za - 60, s1 = zb + 75, rnd = azar(7);
+  cortado("cuerpo", ringRZ(R, Ro, s0, s1), { owner: "columna", ground: true, extra: `<path class="kr-agua" d="${poliXZ([[-R, s0], [R, s0], [R, s1], [-R, s1]])}"/>` });
+  // la carrera: a la derecha del separador, delante de las gotas
+  const F1 = [27, 30, za + PL.t + 15], F2 = [27, 30, za + PL.t + 15 + VA.carrera];
+  const [ax, ay] = at(F1), [bx, by] = at(F2);
+  const lejos = (p, m) => { const [x, y] = at(p); return Math.abs(x - (ax + bx) / 2) > 13 + m * KS || y > Math.max(ay, by) + 8 + m * KS || y < Math.min(ay, by) - 8 - m * KS; };
+  const [g0, g1] = DT.gota, radio = () => g0 + (g1 - g0) * Math.sqrt(rnd());
+  // las gotas de un espacio: la capa debajo del plato de arriba, las sueltas y las que acaban de pasar el de abajo
+  function espacio(name, z0, z1, { junto = 0, sueltas = 0, pasan = 0 }) {
+    const l = [];
+    const mete = (p, a, b) => { if (!lejos(p, a)) return false; const q = at(p); if (l.some((g) => { const c = g.s; return Math.hypot(c[0] - q[0], c[1] - q[1]) < 0.72 * (g.a + a) * KS; })) return false; l.push({ p, a, b, s: q }); return true; };
+    for (let i = 0, n = 0; n < junto && i < 6000; i++) {
+      const f = (PHV - 105 + 210 * rnd()) * D2R, q = 30 + 18.3 * Math.sqrt(rnd()), h = 5.2 * rnd() ** 1.6, r = radio();
+      const p = [q * Math.cos(f), q * Math.sin(f), z1 - 0.55 * r - h];
+      if (mete(p, h < 1.1 ? r * 1.3 : r, h < 1.1 ? r * 0.72 : r)) n++;
+    }
+    for (let i = 0, n = 0; n < sueltas && i < 6000; i++) { const p = enDisco(rnd, 48, 10), r = radio(); if (mete([p[0], p[1], z0 + 3 + (z1 - z0 - 8) * rnd()], r, r)) n++; }
+    for (let i = 0, n = 0; n < pasan && i < 6000; i++) {
+      const [hx, hy] = HUECOS[Math.floor(rnd() * HUECOS.length)], t = TAU * rnd(), q = 5.6 * Math.sqrt(rnd()), h = 9 * rnd(), r = radio();
+      if (mete([hx + q * Math.cos(t), hy + q * Math.sin(t), z0 + 1.2 + h], h < 3 ? r * 0.85 : r, h < 3 ? r * 1.25 : r)) n++;
+    }
+    gotas(name, l);
+  }
+  espacio("gotas.debajo", s0, za, { junto: 90, sueltas: 40 });
+  plato("plato.abajo", za);
+  espacio("gotas.entre", za + PL.t, zb, { junto: 120, sueltas: 70, pasan: 70 });
+  plato("plato.arriba", zb);
+  espacio("gotas.encima", zb + PL.t, s1, { sueltas: 60, pasan: 70 });
+  separador("separador.a", s0, za, { ground: true });
+  separador("separador.b", za + PL.t, zb, { ground: true });
+  separador("separador.c", zb + PL.t, s1, { ground: true });
+  doble("carrera", F1, F2, { w: 5, head: 11 });
+  ANCH.D_CARRERA = [27, 30, za + PL.t + 15 + VA.carrera / 2];
+  ANCH.D_SEPARADOR = [0, VA.separador, za + PL.t + 24];
+  ANCH.D_GOTAS = [-34, 34, zb - 4];
+  ANCH.D_PLATO = [40, 12, zb + PL.t];
+}
+
+/* ---------- orden y salida ---------- */

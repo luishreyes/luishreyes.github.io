@@ -1,0 +1,13 @@
+const svg = DET
+  ? k.figureSvg({ width: W_, height: H_, label: "Dos platos, ampliados", body: [`<style>${CSS}</style><defs><clipPath id="krDet"><circle cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/></clipPath></defs><g class="kr-items" clip-path="url(#krDet)"><circle class="kr-det-fondo" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>${groups.join("")}</g><circle class="kr-det-marco" cx="${W_ / 2}" cy="${H_ / 2}" r="${RDET}"/>`] })
+  : k.figureSvg({ width: W_, height: H_, label: "Una columna Karr", body: [`<style>${CSS}</style><g class="kr-items">${groups.join("")}</g>`] });
+const OUTD = join(HERE, "out");
+mkdirSync(OUTD, { recursive: true });
+const svgOut = compact(svg);
+const base = DET ? "detalle" : "fig";
+writeFileSync(join(OUTD, `${base}.svg`), svgOut);
+writeFileSync(join(OUTD, "fig.css"), k.ISO_CSS);
+writeFileSync(DET ? join(OUTD, "preview-detalle.html") : join(OUTD, "preview.html"), k.pageHtml({ title: "Columna Karr", theme: "light", width: DET ? 420 : W_, body: `<div class="iso-stage">${svgOut}</div>`, script: "" }));
+console.log("items", R_.items.length, "escala", KS.toFixed(4), "svg", Math.round(svgOut.length / 1024), "KB");
+writeFileSync(join(OUTD, `${base}_data.json`), JSON.stringify({ P, W: W_, H: H_, ANCLAS: ANCH, CDET, MDET, RDET }));
+if (!FAST && !process.argv.includes("--orden")) A.auditOrExit(R_, PA, { crowd: [], allow: [] });

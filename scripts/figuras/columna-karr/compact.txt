@@ -1,0 +1,30 @@
+function compact(svgText) {
+  const num = (v) => { let t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); if (t === "-0") t = "0"; return t.replace(/^(-?)0\./, "$1."); };
+  const cat = (list) => list.reduce((acc, t) => (!acc ? t : t.startsWith("-") || (t.startsWith(".") && /\.\d*$/.test(acc) && !/[a-z]$/i.test(acc)) ? acc + t : /[a-z]$/i.test(acc) ? acc + t : acc + " " + t), "");
+  return svgText.replace(/ d="([MLZ0-9.\s,-]+)"/g, (whole, d) => {
+    const tok = d.match(/[MLZ]|-?\d*\.?\d+(?:e-?\d+)?/g);
+    if (!tok) return whole;
+    const subs = []; let cur = null, cmd = "";
+    for (let i = 0; i < tok.length; ) {
+      const t = tok[i];
+      if (t === "M") { cmd = "M"; i++; continue; }
+      if (t === "L") { cmd = "L"; i++; continue; }
+      if (t === "Z") { if (cur) cur.closed = true; cur = null; i++; continue; }
+      const pnt = [Math.round(Number(t) * 10) / 10, Math.round(Number(tok[i + 1]) * 10) / 10]; i += 2;
+      if (cmd === "M" || !cur) { cur = { pts: [pnt], closed: false }; subs.push(cur); cmd = "L"; } else cur.pts.push(pnt);
+    }
+    let out = "", cx = 0, cy = 0;
+    subs.forEach((sp, k2) => {
+      const [x0, y0] = sp.pts[0];
+      out += k2 === 0 ? "M" + cat([num(x0), num(y0)]) : "m" + cat([num(x0 - cx), num(y0 - cy)]);
+      cx = x0; cy = y0;
+      if (sp.pts.length > 1) {
+        const ds = [];
+        for (let j = 1; j < sp.pts.length; j++) { ds.push(num(sp.pts[j][0] - cx), num(sp.pts[j][1] - cy)); cx = sp.pts[j][0]; cy = sp.pts[j][1]; }
+        out += "l" + cat(ds);
+      }
+      if (sp.closed) { out += "z"; cx = x0; cy = y0; }
+    });
+    return ` d="${out}"`;
+  });
+}
