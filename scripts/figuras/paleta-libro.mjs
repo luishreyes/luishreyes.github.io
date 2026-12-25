@@ -119,7 +119,7 @@ export const CLASES = {
   'eb-hueco': { fill: 'hueco.medio' }, 'eb-malla': { fill: 'hueco.medio' }, 'eb-vidrio': { fill: 'vidrio.sombras.0' },
   'eb-fs': { stroke: 'solido.oscuro' }, 'eb-fs-p': { fill: 'solido.oscuro' }, 'eb-fm': { stroke: 'aceite.oscuro' }, 'eb-fm-p': { fill: 'aceite.oscuro' },
   'eb-fh': { stroke: 'tinta-2' }, 'eb-fh-p': { fill: 'tinta-2' }, 'eb-fv': { stroke: 'naranja' }, 'eb-fv-p': { fill: 'naranja' }, 'eb-fo': { stroke: 'blanco' },
-  'eb-punta-m': { fill: 'aceite.oscuro', stroke: 'blanco' }, 'eb-punta-h': { fill: 'tinta-2', stroke: 'blanco' },
+  'eb-punta-m': { fill: 'aceite.oscuro', stroke: 'blanco' },
   'eb-d-hojuela': 'solido', 'eb-d-solucion': 'aceite', 'eb-d-pelicula': { stroke: 'aceite.sombras.0' }, 'eb-d-abierta': { fill: 'aceite.sombras.2' },
   'eb-d-muro': { stroke: 'solido.oscuro' }, 'eb-d-vacia': { fill: 'aceite.sombras.2', stroke: 'solido.sombras.0' },
   'eb-d-entera': { fill: 'solido.tapa', stroke: 'solido.oscuro' }, 'eb-d-gota': { fill: 'aceite.oscuro' },
@@ -227,6 +227,22 @@ export const CLASES = {
   'cem-flujo': { stroke: 'azul' }, 'cem-flecha': { fill: 'azul' }, 'cem-vapor': { stroke: 'naranja' }, 'cem-vapor-p': { fill: 'naranja' },
   'cem-ruptura': { stroke: 'tinta-2' }, 'cem-ruptura-marca': { stroke: 'tinta' },
   'cem-det-fondo': { fill: 'blanco' }, 'cem-det-marco': { stroke: 'tinta-2' }, 'cem-det-marca': { stroke: 'tinta-2' }, 'cem-det-linea': { stroke: 'tinta-2' },
+  // el cristalizador de circulación forzada y el círculo del borde de su faldón (capítulo 44): el cuerpo, la coraza, el
+  // faldón y los tubos de acero (el corte en el gris más hondo del metal, porque las paredes y el faldón son delgados
+  // y van contra el líquido; el faldón por los tonos de adentro); la bomba en la fundición, sus palas y la guarda en el amarillo, la estructura y el motor pintados; la suspensión y el
+  // licor en los tonos del agua, la primera más honda; los cristales de sal en el blanco y los grises claros; la
+  // suspensión y el licor circulan en el azul, el vapor en el naranja y la caída de los cristales en la tinta
+  'cz-cut': { plano: 'metal.oscuro' }, 'cz-ss': 'acero', 'cz-in': 'acero/dentro', 'cz-fal': 'acero/dentro', 'cz-rompe': 'acero/fondo', 'cz-tubo': 'acero',
+  'cz-pipe': 'acero', 'cz-trim': 'acero', 'cz-cast': 'fundicion', 'cz-pala': 'amarillo', 'cz-paint': 'pintado', 'cz-motor': 'pintado',
+  'cz-concreto': 'concreto', 'cz-yel': 'amarillo', 'cz-hueco': { fill: 'hueco.medio' }, 'cz-boca': { fill: 'agua.oscuro' },
+  'cz-susp': { fill: 'agua.oscuro', 'fill-opacity': 0.62 }, 'cz-sup': { fill: 'agua.oscuro', 'fill-opacity': 0.52, stroke: 'azul' },
+  'cz-licor': { fill: 'agua.sombras.2', 'fill-opacity': 0.5 }, 'cz-licor2': { fill: 'agua.oscuro', 'fill-opacity': 0.55 }, 'cz-licor3': { fill: 'agua.oscuro', 'fill-opacity': 0.12 },
+  'cz-sup-l': { fill: 'agua.sombras.2', 'fill-opacity': 0.6, stroke: 'azul' }, 'cz-remolino': { stroke: 'azul' }, 'cz-burbuja': { fill: 'blanco', stroke: 'azul' },
+  'cz-sal-t': { fill: 'blanco' }, 'cz-sal-i': { fill: 'zona' }, 'cz-sal-d': { fill: 'borde' }, 'cz-sal-l': { stroke: 'tinta-2' },
+  'cz-f-vapor': { stroke: 'naranja' }, 'cz-f-vapor-p': { fill: 'naranja' }, 'cz-f-susp': { stroke: 'azul' }, 'cz-f-susp-p': { fill: 'azul' },
+  'cz-f-licor': { stroke: 'azul' }, 'cz-f-licor-p': { fill: 'azul' }, 'cz-f-cae': { stroke: 'tinta-2' }, 'cz-f-cae-p': { fill: 'tinta-2' },
+  'cz-det-fondo': { fill: 'blanco' }, 'cz-det-marco': { stroke: 'tinta-2' }, 'cz-det-marca': { stroke: 'tinta-2' }, 'cz-det-linea': { stroke: 'tinta-2' },
+  'cz-inst': { fill: 'blanco', stroke: 'tinta' }, 'cz-inst-l': { stroke: 'tinta' }, 'cz-inst-t': { fill: 'tinta' },
   // la columna de pared mojada del laboratorio (capítulo 38): el pie, la cabeza, las abrazaderas, las líneas, los
   // rotámetros por fuera y el tablero del manómetro de acero inoxidable; la cruz, la válvula, el soplador y los
   // reguladores en la fundición; el bastidor, la mesa, el estante y el motor pintados; el cilindro del gas amarillo; las
@@ -686,6 +702,7 @@ export const VISTAS = {
   'columnas-de-platos/_platos-isometrica': {},
   'columnas-empacadas/_columna-empacada': {},
   'transferencia-de-masa-entre-fases/_pared-mojada': {},
+  'cristalizacion/_cristalizador': {},
   'extraccion-liquido-liquido/_karr': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'humidificacion-y-torres-de-enfriamiento/_torre-enfriamiento': {},
