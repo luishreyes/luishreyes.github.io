@@ -77,6 +77,7 @@ export function tonosDe(spec) {
   if (modo === 'corte') return { cara: s[0], tapa: s[0], s: [s[0], s[0], s[0], s[0]] };
   if (modo === 'corte1') return { cara: s[1], tapa: s[1], s: [s[1], s[1], s[1], s[1]] };
   if (modo === 'dentro') return { cara: s[2], tapa: s[3], s: [s[0], s[0], s[1], s[2]] };
+  if (modo === 'claro') return { cara: tapa, tapa, s: [s[2], s[3], cara, tapa] };
   if (modo === 'fondo' && nombre === 'acero') { const [b, r, e, m] = ['borde', 'rejilla', 'eje', 'metal.relleno'].map(tono); return { cara: b, tapa: r, s: [e, m, m, b] }; }
   throw new Error(`paleta: modo «${modo}» desconocido`);
 }
@@ -100,6 +101,30 @@ const LIQ = 0.45;          // el agua (y los demás líquidos) en corte: el tono
 const LIQ_SUP = 0.32;      // su superficie, vista desde arriba
 const corte = (pref) => ({ [`${pref}-cut`]: 'acero/corte' });
 export const CLASES = {
+  // el extractor de percolación de banda y el círculo de sus hojuelas (capítulo 41): la miscela, en los tonos del aceite,
+  // más hondos donde lleva más; cada línea va del color de la miscela que lleva
+  'eb-ss': 'acero', 'eb-banda': 'fundicion', 'eb-cast': 'fundicion', 'eb-bomba': 'fundicion', 'eb-pint': 'pintado', 'eb-motor': 'pintado',
+  'eb-casco': 'pintado', 'eb-conc': 'concreto',
+  'eb-p1': 'aceite/dentro', 'eb-p2': 'aceite', 'eb-p3': 'aceite', 'eb-p6': 'aceite/claro',
+  'eb-m1-f': { fill: 'aceite.sombras.0' }, 'eb-m1-t': { fill: 'aceite.sombras.1' }, 'eb-m2-f': { fill: 'aceite.sombras.1' }, 'eb-m2-t': { fill: 'aceite.sombras.2' },
+  'eb-m3-f': { fill: 'aceite.sombras.2' }, 'eb-m3-t': { fill: 'aceite.sombras.3' }, 'eb-m5-f': { fill: 'aceite.sombras.3' }, 'eb-m5-t': { fill: 'aceite.cara' },
+  'eb-m6-f': { fill: 'aceite.cara' }, 'eb-m6-t': { fill: 'aceite.tapa' },
+  'eb-lecho-f': { fill: 'solido.sombras.2' }, 'eb-lecho-t': { fill: 'solido.cara' }, 'eb-lecho-x': { fill: 'solido.sombras.1' },
+  'eb-h1': { fill: 'solido.tapa' }, 'eb-h2': { fill: 'solido.sombras.0' },
+  'eb-ov0': { fill: 'aceite.oscuro' }, 'eb-ov1': { fill: 'aceite.oscuro' }, 'eb-ov2': { fill: 'aceite.oscuro' }, 'eb-ov3': { fill: 'aceite.oscuro' },
+  'eb-ov4': { fill: 'aceite.oscuro' }, 'eb-ov5': { fill: 'aceite.oscuro' }, 'eb-ov6': { fill: 'aceite.oscuro' },
+  'eb-mojado': { fill: 'aceite.oscuro' }, 'eb-mojado6': { fill: 'aceite.oscuro' }, 'eb-hilo': { stroke: 'aceite.oscuro' }, 'eb-hilo6': { stroke: 'aceite.oscuro' },
+  'eb-chorro': { stroke: 'aceite.oscuro' }, 'eb-chorro6': { stroke: 'aceite.oscuro' }, 'eb-gota': { stroke: 'aceite.oscuro' }, 'eb-gota6': { stroke: 'aceite.oscuro' },
+  'eb-marca': { fill: 'solido.sombras.3', stroke: 'solido.oscuro' }, 'eb-marca2': { fill: 'solido.sombras.1', stroke: 'solido.oscuro' }, 'eb-marca-t': { fill: 'solido.sombras.2' },
+  'eb-hueco': { fill: 'hueco.medio' }, 'eb-malla': { fill: 'hueco.medio' }, 'eb-vidrio': { fill: 'vidrio.sombras.0' },
+  'eb-fs': { stroke: 'solido.oscuro' }, 'eb-fs-p': { fill: 'solido.oscuro' }, 'eb-fm': { stroke: 'aceite.oscuro' }, 'eb-fm-p': { fill: 'aceite.oscuro' },
+  'eb-fh': { stroke: 'tinta-2' }, 'eb-fh-p': { fill: 'tinta-2' }, 'eb-fv': { stroke: 'naranja' }, 'eb-fv-p': { fill: 'naranja' }, 'eb-fo': { stroke: 'blanco' },
+  'eb-punta-m': { fill: 'aceite.oscuro', stroke: 'blanco' }, 'eb-punta-h': { fill: 'tinta-2', stroke: 'blanco' },
+  'eb-d-hojuela': 'solido', 'eb-d-solucion': 'aceite', 'eb-d-pelicula': { stroke: 'aceite.sombras.0' }, 'eb-d-abierta': { fill: 'aceite.sombras.2' },
+  'eb-d-muro': { stroke: 'solido.oscuro' }, 'eb-d-vacia': { fill: 'aceite.sombras.2', stroke: 'solido.sombras.0' },
+  'eb-d-entera': { fill: 'solido.tapa', stroke: 'solido.oscuro' }, 'eb-d-gota': { fill: 'aceite.oscuro' },
+  'eb-det-fondo': { fill: 'blanco' }, 'eb-det-marco': { stroke: 'tinta-2' }, 'eb-det-marca': { stroke: 'tinta' }, 'eb-det-linea': { stroke: 'tinta-2' },
+  'eb-num-c': { fill: 'blanco', stroke: 'tinta-2' }, 'eb-num': { fill: 'tinta' },
   // tanque agitado (capítulo 14): la cáscara flota en el agua de la extracción
   ...corte('ta'), 'ta-ss': 'acero', 'ta-glass': 'vidrio', 'ta-trim': 'acero', 'ta-sub': 'agua', 'ta-drive': 'pintado', 'ta-cast': 'fundicion',
   'ta-lever': 'fundicion', 'ta-peel': 'cascara', 'ta-bore': { fill: 'hueco.claro' },
@@ -248,6 +273,36 @@ export const CLASES = {
   'ce-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'ce-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
   '.ce-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' }, 'ce-gota': { fill: 'azul' }, '.ce-malla.iso-line': { stroke: 'tinta-2' },
   'ce-flujo-o': { stroke: 'tinta-2' }, 'ce-flujo': { stroke: 'blanco' }, 'ce-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  // la torre de enfriamiento (torre-enfriamiento/, capítulo 42): el relleno lleva el degradado del agua, de caliente a fría
+  'te-gal': 'acero', 'te-pipe': 'acero', 'te-line': 'acero', 'te-blade': 'acero', 'te-lam': 'acero', 'te-cut': 'acero/corte',
+  'te-cast': 'fundicion', 'te-lever': 'fundicion', 'te-paint': 'pintado', 'te-motor': 'pintado', 'te-pump': 'pintado',
+  'te-pvc': 'pintado', 'te-noz': 'pintado', 'te-conc': 'concreto', 'te-concut': 'concreto/corte', 'te-yel': 'amarillo',
+  'te-dark': { plano: 'hueco.medio' }, 'te-bore': { fill: 'hueco.claro' }, 'te-bore-dk': { fill: 'hueco.oscuro' },
+  'te-s0': { 'stop-color': 'caliente.medio' }, 'te-s1': { 'stop-color': 'caliente.relleno' }, 'te-s2': { 'stop-color': 'agua.relleno' }, 'te-s3': { 'stop-color': 'agua.oscuro' },
+  'te-a0': { 'stop-color': 'acero.sombras.0' }, 'te-a1': { 'stop-color': 'acero.sombras.1' }, 'te-a2': { 'stop-color': 'acero.sombras.2' }, 'te-a3': { 'stop-color': 'acero.sombras.3' }, 'te-a4': { 'stop-color': 'acero.tapa' },
+  'te-tinte': { 'fill-opacity': 0.8 }, 'te-tapa-w': { fill: 'caliente.medio', 'fill-opacity': 0.6 }, 'te-tapa-c': { fill: 'agua.sombras.0', 'fill-opacity': 0.7 },
+  '.te-canto.iso-line': { stroke: 'tinta-2', 'stroke-opacity': 0.55 }, '.te-malla.iso-line': { stroke: 'tinta-2' },
+  'te-agua-cara': { fill: 'agua.sombras.0', 'fill-opacity': LIQ }, 'te-agua-sup': { fill: 'agua.sombras.0', 'fill-opacity': LIQ_SUP },
+  '.te-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' }, 'te-onda': { stroke: 'agua.oscuro' }, 'te-gota': { fill: 'naranja' }, 'te-lluvia': { stroke: 'azul' },
+  'te-flujo-o': { stroke: 'tinta-2' }, 'te-flujo': { stroke: 'blanco' }, 'te-flujo-p': { fill: 'blanco', stroke: 'tinta-2' },
+  'te-tibia-o': { stroke: 'blanco' }, 'te-tibia': { stroke: 'naranja' }, 'te-tibia-p': { fill: 'naranja', stroke: 'blanco' },
+  'te-fria-o': { stroke: 'blanco' }, 'te-fria': { stroke: 'azul' }, 'te-fria-p': { fill: 'azul', stroke: 'blanco' },
+  'te-pel': 'agua', 'te-pel-sec': { fill: 'agua.oscuro' }, 'te-lam-sec': { fill: 'tinta-2' }, 'te-estela': { stroke: 'agua.oscuro' },
+  'te-det-fondo': { fill: 'blanco' }, 'te-det-marco': { stroke: 'tinta-2' }, 'te-det-marca': { stroke: 'tinta-2' }, 'te-det-linea': { stroke: 'tinta-2' },
+  // el secador de aire sin calor de dos torres (capítulo 45): las torres, la tubería, las tes y el silenciador de acero
+  // inoxidable (la cara del corte en la sombra más honda); los accesorios, las válvulas abiertas y los cabezales de los
+  // filtros de fundición; las válvulas cerradas y los tubos del aire de mando en el caucho; la base, las patas, los
+  // actuadores, los vasos de los filtros y el tablero pintados; los indicadores en el amarillo; las bolas de cerámica en
+  // el sólido y la alúmina en el blanco del concreto, con el agua encima; el aire con agua en el azul y el seco en blanco
+  'sd2-cut': 'acero/corte', 'sd2-ss': 'acero', 'sd2-cast': 'fundicion', 'sd2-paint': 'pintado', 'sd2-cerrada': 'caucho', 'sd2-mando': 'caucho', 'sd2-yel': 'amarillo',
+  'sd2-hueco': { fill: 'hueco.medio' }, 'sd2-malla': { fill: 'acero.cara', stroke: 'tinta-2' }, 'sd2-hilo': { stroke: 'tinta-2' },
+  'sd2-bolas-f': { fill: 'solido.sombras.0' }, 'sd2-bola': { fill: 'solido.cara', stroke: 'solido.oscuro' }, 'sd2-bola-l': { fill: 'solido.tapa' },
+  'sd2-alum': { fill: 'concreto.sombras.0' }, 'sd2-grano': { stroke: 'concreto.tapa' }, 'sd2-mojada': { fill: 'agua.oscuro' },
+  'sd2-dial': { fill: 'blanco' }, 'sd2-placa': { fill: 'blanco' }, 'sd2-pantalla': { fill: 'hueco.oscuro' }, 'sd2-boca': { fill: 'hueco.oscuro' },
+  'sd2-piloto': { fill: 'amarillo.sombras.0', stroke: 'tinta-2' }, 'sd2-piloto-o': { fill: 'blanco', stroke: 'tinta-2' },
+  'sd2-aire-o': { stroke: 'tinta-2' }, 'sd2-aire': { stroke: 'blanco' }, 'sd2-aire-p': { fill: 'blanco', stroke: 'tinta-2' },
+  'sd2-agua-o': { stroke: 'blanco' }, 'sd2-agua': { stroke: 'azul' }, 'sd2-agua-p': { fill: 'azul', stroke: 'blanco' },
+  'sd2-det-fondo': { fill: 'blanco' }, 'sd2-det-marco': { stroke: 'tinta-2' }, 'sd2-det-marca': { stroke: 'tinta-2' }, 'sd2-det-linea': { stroke: 'tinta-2' },
   // el enfriador de glicol empacado de la winterización (capítulo 26): el gabinete, el serpentín aleteado, las aspas, el
   // evaporador de placas, el tanque y las líneas del glicol en el acero; las válvulas de bola, las uniones, las bisagras y
   // el marco del controlador en la fundición; la base, el recibidor, el filtro secador, la bomba, los motores, el tablero
@@ -567,6 +622,7 @@ PIEZAS.ecofiltro = [
 ];
 const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
+  'lixiviacion-y-extraccion-solido-liquido/_extractor-banda': {},
   'agitacion/_impulsores': {},
   'agitacion/_tanque-agitado': {},
   'arrastre-de-vapor/_extractor': {},
@@ -582,6 +638,8 @@ export const VISTAS = {
   'columnas-empacadas/_columna-empacada': {},
   'transferencia-de-masa-entre-fases/_pared-mojada': {},
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
+  'humidificacion-y-torres-de-enfriamiento/_torre-enfriamiento': {},
+  'adsorcion-e-intercambio-ionico/_secador-dos-torres': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
   'refrigeracion-y-congelacion/_enfriador-glicol': {},
