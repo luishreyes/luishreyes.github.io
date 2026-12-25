@@ -331,6 +331,26 @@ export const CLASES = {
   'sd2-aire-o': { stroke: 'tinta-2' }, 'sd2-aire': { stroke: 'blanco' }, 'sd2-aire-p': { fill: 'blanco', stroke: 'tinta-2' },
   'sd2-agua-o': { stroke: 'blanco' }, 'sd2-agua': { stroke: 'azul' }, 'sd2-agua-p': { fill: 'azul', stroke: 'blanco' },
   'sd2-det-fondo': { fill: 'blanco' }, 'sd2-det-marco': { stroke: 'tinta-2' }, 'sd2-det-marca': { stroke: 'tinta-2' }, 'sd2-det-linea': { stroke: 'tinta-2' },
+  // el secador rotatorio de cascada (secador-rotatorio/, capítulo 43): la carcasa, los levantadores, las tolvas y los
+  // ductos de los gases que salen en el acero (por dentro, un paso más oscuro; el corte en la sombra más honda); las
+  // llantas, los rodillos, la corona, el piñón y los accesorios en la fundición; la cámara, los ductos con refractario, el
+  // ventilador, las bases y los motores pintados; el refractario y el piso en el concreto; los sellos en el caucho; el
+  // gas del quemador y los actuadores en el amarillo; la cáscara prensada en los tonos de la cáscara y la seca en los del
+  // sólido; la llama y el gas caliente en el naranja; los gases que salen en flechas blancas con borde de tinta
+  'sr-ss': 'acero', 'sr-in': 'acero/dentro', 'sr-lev': 'acero', 'sr-lev2': 'acero', 'sr-cut': 'acero/corte',
+  'sr-cast': 'fundicion', 'sr-gear': 'fundicion', 'sr-paint': 'pintado', 'sr-motor': 'pintado', 'sr-burn': 'pintado',
+  'sr-conc': 'concreto', 'sr-refr': 'concreto', 'sr-refr-cut': 'concreto/corte', 'sr-yel': 'amarillo', 'sr-rub': 'caucho',
+  'sr-hu': 'cascara', 'sr-se': 'solido',
+  'sr-hu-t0': { fill: 'cascara.tapa', stroke: 'cascara.oscuro' }, 'sr-hu-t1': { fill: 'cascara.sombras.0', stroke: 'cascara.oscuro' }, 'sr-hu-t2': { fill: 'cascara.cara', stroke: 'cascara.oscuro' },
+  'sr-se-t0': { fill: 'solido.tapa', stroke: 'solido.oscuro' }, 'sr-se-t1': { fill: 'solido.sombras.0', stroke: 'solido.oscuro' }, 'sr-se-t2': { fill: 'solido.cara', stroke: 'solido.oscuro' },
+  'sr-hu-e': { stroke: 'cascara.sombras.0' }, 'sr-se-e': { stroke: 'solido.sombras.0' },
+  'sr-fondo': { fill: 'blanco' }, 'sr-hueco': { fill: 'hueco.oscuro' }, 'sr-boca': { fill: 'hueco.oscuro' },
+  'sr-llama': { fill: 'caliente.medio', stroke: 'caliente.oscuro' }, 'sr-llama-n': { fill: 'caliente.relleno' },
+  'sr-fl-o': { stroke: 'blanco' }, 'sr-fl': { stroke: 'naranja' }, 'sr-fl-p': { fill: 'naranja', stroke: 'blanco' },
+  'sr-ff-o': { stroke: 'tinta-2' }, 'sr-ff': { stroke: 'blanco' }, 'sr-ff-p': { fill: 'blanco', stroke: 'tinta-2' },
+  'sr-fg-o': { stroke: 'blanco' }, 'sr-fg': { stroke: 'tinta' }, 'sr-fg-p': { fill: 'tinta', stroke: 'blanco' },
+  'sr-fs-o': { stroke: 'blanco' }, 'sr-fs': { stroke: 'cascara.oscuro' }, 'sr-fs-p': { fill: 'cascara.oscuro', stroke: 'blanco' },
+  'sr-det-linea': { stroke: 'tinta-2' }, 'sr-inst': { fill: 'blanco', stroke: 'tinta' }, 'sr-inst-l': { stroke: 'tinta' }, 'sr-inst-t': { fill: 'tinta' },
   // el enfriador de glicol empacado de la winterización (capítulo 26): el gabinete, el serpentín aleteado, las aspas, el
   // evaporador de placas, el tanque y las líneas del glicol en el acero; las válvulas de bola, las uniones, las bisagras y
   // el marco del controlador en la fundición; la base, el recibidor, el filtro secador, la bomba, los motores, el tablero
@@ -650,6 +670,7 @@ PIEZAS.ecofiltro = [
 ];
 const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
+  'separacion-por-membranas/_elemento-espiral': {},
   'lixiviacion-y-extraccion-solido-liquido/_extractor-banda': {},
   'agitacion/_impulsores': {},
   'agitacion/_tanque-agitado': {},
@@ -669,6 +690,7 @@ export const VISTAS = {
   'refrigeracion-y-congelacion/_condensador-evaporativo': {},
   'humidificacion-y-torres-de-enfriamiento/_torre-enfriamiento': {},
   'adsorcion-e-intercambio-ionico/_secador-dos-torres': {},
+  'secado/_secador-rotatorio': {},
   'refrigeracion-y-congelacion/_banco-hielo': {},
   'refrigeracion-y-congelacion/_compresor-tornillo': {},
   'refrigeracion-y-congelacion/_enfriador-glicol': {},
