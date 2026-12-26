@@ -4,13 +4,14 @@
 //
 //   import { lamina } from '../lamina-libro.mjs';
 //   await lamina({ k, vista, cuerpo, estilo, caja: [x0, y0, x1, y1], rotulos: [[[ax, ay], texto, x, y, lado]…],
-//     descripcion, salida, fuentes, separar });
+//     descripcion, salida, fuentes, separar, ancho });
 //
 // k es el kit del skill anatomy; vista, la clave de la paleta («capítulo/_figura»); cuerpo, el contenido del SVG;
 // estilo, su CSS propio; caja, el contorno del dibujo. En cada rótulo, [ax, ay] es el punto que señala y (x, y) el
 // texto (primer renglón), en unidades del dibujo; lado 'der' (la línea llega por la izquierda del texto) o 'izq'; un
 // texto con «\n» va en dos renglones. Con separar: true, los rótulos de una misma columna (el mismo x y el mismo lado) que
-// quedarían muy juntos se corren lo menos posible hacia arriba o hacia abajo, en su orden. Los anchos se miden con la
+// quedarían muy juntos se corren lo menos posible hacia arriba o hacia abajo, en su orden. ancho es el de la lámina en
+// puntos, para una figura que va en página girada (hasta 600; si no se da, 428). Los anchos de los rótulos se miden con la
 // letra de la edición (Archivo 600). Avisa si dos rótulos se tocan, si la línea de uno pasa sobre el texto de otro, si
 // dos líneas se cruzan y si queda texto en español.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ import { aplicarPaleta, cssAnatomia } from './paleta-libro.mjs';
 const ANCHO = 428, LETRA = 7.5, TINTA = '#19222F', TRAZO = 0.32, MARGEN = 3;
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 
-export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, descripcion, salida, fuentes, separar = false }) {
+export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, descripcion, salida, fuentes, separar = false, ancho = ANCHO }) {
   const b64 = (f) => readFileSync(join(fuentes, f)).toString('base64');
   const letras = [500, 600].map((w) => `@font-face{font-family:Archivo;font-weight:${w};src:url(data:font/ttf;base64,${b64(`Archivo-${w}.ttf`)})}`).join('');
   const { chromium } = createRequire(import.meta.url)('playwright');   // el global (NODE_PATH) o el del proyecto
@@ -36,10 +37,10 @@ export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, des
     const largo = new Map(renglones.map((t, i) => [t, medidas[i]]));
 
     let letra = 15, R;
-    for (let vuelta = 0; vuelta < 8; vuelta++) { R = rotulado(separar ? separados(rotulos, letra) : rotulos, letra, largo, caja); letra = (LETRA * (R.caja[2] - R.caja[0])) / ANCHO; }
+    for (let vuelta = 0; vuelta < 8; vuelta++) { R = rotulado(separar ? separados(rotulos, letra) : rotulos, letra, largo, caja); letra = (LETRA * (R.caja[2] - R.caja[0])) / ancho; }
     R = rotulado(separar ? separados(rotulos, letra) : rotulos, letra, largo, caja);
     R.avisos.forEach((a) => console.warn('¡Ojo!', a));
-    const [vx, vy, x1, y1] = R.caja.map(r2), vw = r2(x1 - vx), vh = r2(y1 - vy), s = ANCHO / vw, ALTO = Math.ceil(vh * s);
+    const [vx, vy, x1, y1] = R.caja.map(r2), vw = r2(x1 - vx), vh = r2(y1 - vy), s = ancho / vw, ALTO = Math.ceil(vh * s);
 
     const fino = r2(0.5 / s);
     const rotCss = `.rot-linea{fill:none;stroke:${TINTA};stroke-width:${fino}px}.rot-punto{fill:#FFF500;stroke:${TINTA};stroke-width:${fino}px}.rot-texto{fill:${TINTA};font-family:Archivo;font-weight:600}`;
@@ -53,11 +54,11 @@ export async function lamina({ k, vista, cuerpo, estilo = '', caja, rotulos, des
     // los tubos, que son trazos gruesos, se quedan con el suyo, y las líneas de los rótulos también
     const anchoTrazo = (decl) => decl.replace(/stroke-width:([\d.]+)/, (_, w) => (+w > 1.2 || (+w === fino && decl.includes(TINTA)) ? `stroke-width:${w}` : `stroke-width:${Math.round(((+w * TRAZO) / (s * 0.8)) * 1000) / 1000}`));
     const css = res.css.map(([decl, n]) => `.cpo .${n}{${anchoTrazo(hex(decl))}}`).join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="cpo" width="${ANCHO}pt" height="${ALTO}pt" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${descripcion}"><style>${css}</style>${res.cuerpo}</svg>\n`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="cpo" width="${ancho}pt" height="${ALTO}pt" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${descripcion}"><style>${css}</style>${res.cuerpo}</svg>\n`;
     mkdirSync(dirname(salida), { recursive: true });
     writeFileSync(salida, svg);
     if (/[áéíóúñ¿¡]/i.test(svg.replace(/<style>[\s\S]*?<\/style>/, ''))) console.warn('¡Ojo! queda texto en español en el SVG');
-    console.log(salida, `${ANCHO} × ${ALTO} pt`, Math.round(svg.length / 1024), 'KB', 'escala', s.toFixed(4), 'letra', letra.toFixed(1), 'u');
+    console.log(salida, `${ancho} × ${ALTO} pt`, Math.round(svg.length / 1024), 'KB', 'escala', s.toFixed(4), 'letra', letra.toFixed(1), 'u');
   } finally { await nav.close(); }
 }
 
