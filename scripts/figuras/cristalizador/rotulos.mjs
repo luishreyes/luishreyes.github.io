@@ -42,13 +42,13 @@ export const ROTULOS_EN = [
   ['FALDON', 'fig', 'Skirt baffle', 1145, 535, 'der'],
   ['FINOS', 'fig', 'Fines liquor', 1145, 627, 'der'],
   ['ANILLO', 'fig', 'Settling zone', 1145, 744, 'der'],
-  ['SUSPENSION', 'fig', 'Magma', 1145, 812, 'der'],
+  ['SUSPENSION', 'fig', 'Suspension', 1145, 812, 'der'],
   ['ROMPE', 'fig', 'Vortex breaker', 1145, 868, 'der'],
   ['TUBERIA', 'fig', 'Circulation pipe', 1145, 990, 'der'],
-  ['PRODUCTO', 'fig', 'Magma to\ncentrifuge', 1145, 1066, 'der'],
+  ['PRODUCTO', 'fig', 'Suspension\nto centrifuge', 1145, 1066, 'der'],
   ['SALMUERA', 'fig', 'Brine feed', 1145, 1270, 'der'],
   ['PERSONA', 'fig', '1.75 m person', 1145, 1482, 'der'],
 ];
-export const PIES_EN = [['Skirt edge, enlarged', 0, -14]];
+export const PIES_EN = [['Edge of the skirt baffle', 0, -14]];
 
-export const DESCRIPCION_EN = 'Forced-circulation crystallizer in isometric, with a person standing next to it for scale. On the right, the body, a tall cylinder with a dished head and a conical bottom on four steel columns, cut by the vertical plane through its axis. Inside, a cylindrical skirt baffle, open at the top and at the bottom, separates the magma, which swirls and boils at the surface, from an annulus of clear liquor next to the wall. Above are the vapor space and the vapor outlet, with its elbow. From the cone, with a vortex breaker in its throat, the circulation pipe goes down; it gives off the magma to the centrifuge, takes in the brine feed, and reaches the axial-flow pump. On the left, the pump pushes the magma up through the expansion joint and the tubes of a vertical heater, with a window in the shell; the third-effect vapor enters the heater through a vapor belt and the condensate leaves at the bottom. The magma returns to the body through an inlet tangent to the skirt. The liquor turns under the edge of the skirt, rises in the annulus, and leaves through a nozzle. A circle enlarges that edge: the coarse crystals fall and the smallest ones rise with the liquor.';
+export const DESCRIPCION_EN = 'Forced-circulation crystallizer in isometric, with a person standing next to it for scale. On the right, the body, a tall cylinder with a dished head and a conical bottom on four steel columns, cut by the vertical plane through its axis. Inside, a cylindrical skirt baffle, open at the top and at the bottom, separates the suspension, which swirls and boils at the surface, from an annulus of clear liquor next to the wall. Above are the vapor space and the vapor outlet, with its elbow. From the cone, with a vortex breaker in its throat, the circulation pipe goes down; it gives off the suspension to the centrifuge, takes in the brine feed, and reaches the axial-flow pump. On the left, the pump pushes the suspension up through the expansion joint and the tubes of a vertical heater, with a window in the shell; the third-effect vapor enters the heater through a vapor belt and the condensate leaves at the bottom. The suspension returns to the body through an inlet tangent to the skirt baffle. The liquor turns under the edge of the skirt baffle, rises in the annulus, and leaves through a nozzle. A circle enlarges that edge: the coarse crystals fall and the smallest ones rise with the liquor.';

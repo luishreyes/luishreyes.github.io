@@ -30,7 +30,7 @@ export const DESCRIPCION = 'Elemento de ósmosis inversa en espiral de 203 mm de
 
 // Los rótulos de la lámina en inglés (libro.mjs --lamina), con el mismo formato
 export const ROTULOS_EN = [
-  ['ATD', 'fig', 'Anti-telescoping\ndevice', 80, 378, 'izq'],
+  ['ATD', 'fig', 'Antitelescoping\ndevice', 80, 378, 'izq'],
   ['TUBO', 'fig', 'Permeate tube', 190, 305, 'izq'],
   ['ENVOLTURA', 'fig', 'Outer wrap', 345, 200, 'izq'],
   ['MANO', 'fig', 'Hand', 590, 70, 'izq'],
@@ -40,7 +40,7 @@ export const ROTULOS_EN = [
   ['HOJA', 'fig', 'Unrolled leaf', 720, 835, 'der'],
   ['MALLA', 'fig', 'Feed spacer', 1165, 595, 'der'],
   ['MEMBRANA', 'fig', 'Membrane', 1165, 640, 'der'],
-  ['TEJIDO', 'fig', 'Permeate carrier', 1165, 685, 'der'],
+  ['TEJIDO', 'fig', 'Permeate spacer', 1165, 685, 'der'],
   ['CONCENTRADO', 'fig', 'Concentrate', 890, 8, 'izq'],
   ['D_CANAL', 'd', 'Juice channel', 1035, -32, 'izq'],
   ['D_SOPORTE', 'd', 'Porous\nsupport', 1300, 372, 'der'],
@@ -48,4 +48,4 @@ export const ROTULOS_EN = [
   ['D_PELICULA', 'd', 'Concentrated\nfilm', 1300, 489, 'der'],
 ];
 
-export const DESCRIPCION_EN = 'Spiral-wound reverse-osmosis element, 203 mm in diameter and 1016 mm long, in isometric, lying outside its pressure vessel, with a hand resting on the outer wrap for scale. The anti-telescoping device at the inlet is moved outward and shows the face of the roll: the leaves spiraling around the permeate tube, with the juice channel between one leaf and the next. A window cut in the outer wrap shows the feed spacer of the last turn. One leaf is unrolled toward the reader: the inlet half is complete, with its edges glued; the outlet half is stepped back to show the top membrane, the permeate carrier, the bottom membrane, and the feed spacer. Ochre arrows: the juice enters through the face and runs straight along the element; a brown arrow: the concentrate leaves at the other end. Blue arrows: the water crosses the membrane, travels inside the permeate carrier at right angles to the juice until it reaches the tube, and leaves through the inlet end. In a circle, a section of the leaf: the juice channel with the strands of the spacer, the concentrated film, the dense layer, the porous support, and the permeate carrier, where the water flows toward the tube.';
+export const DESCRIPCION_EN = 'Spiral-wound reverse-osmosis element, 203 mm in diameter and 1016 mm long, in isometric, lying outside its pressure vessel, with a hand resting on the outer wrap for scale. The antitelescoping device at the inlet is moved outward and shows the face of the roll: the leaves spiraling around the permeate tube, with the juice channel between one leaf and the next. A window cut in the outer wrap shows the feed spacer of the last turn. One leaf is unrolled toward the reader: the inlet half is complete, with its edges glued; the outlet half is stepped back to show the top membrane, the permeate spacer, the bottom membrane, and the feed spacer. Ochre arrows: the juice enters through the face and runs straight along the element; a brown arrow: the concentrate leaves at the other end. Blue arrows: the water crosses the membrane, travels inside the permeate spacer at right angles to the juice until it reaches the tube, and leaves through the inlet end. In a circle, a section of the leaf: the juice channel with the strands of the spacer, the concentrated film, the dense layer, the porous support, and the permeate spacer, where the water flows toward the tube.';
