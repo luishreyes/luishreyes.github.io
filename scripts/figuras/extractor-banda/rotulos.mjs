@@ -48,7 +48,7 @@ export const ROTULOS_EN = [
   ['MARCA', 'fig', 'Marc to\ndesolventizer', 1126, 742, 'der'],
   ['TOLVA_MISCELA', 'fig', 'Miscella\nhopper', 852, 706, 'der'],
   ['PERSONA', 'fig', '1.75 m\nperson', 552, 706, 'der'],
-  ['BOMBA1', 'fig', 'Stage\npump', 262, 646, 'der'],
+  ['BOMBA1', 'fig', 'Section\npump', 262, 646, 'der'],
   ['RECUPERACION', 'fig', 'Miscella to\nrecovery', 2, 566, 'der'],
   ['D_SOLUCION', 'd', 'Retained\nsolution', 886, 32, 'izq'],
   ['D_CELULA', 'd', 'Oil in\nintact cells', 886, 130, 'izq'],
