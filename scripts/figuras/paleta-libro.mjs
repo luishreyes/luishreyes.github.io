@@ -347,6 +347,19 @@ export const CLASES = {
   'sd2-aire-o': { stroke: 'tinta-2' }, 'sd2-aire': { stroke: 'blanco' }, 'sd2-aire-p': { fill: 'blanco', stroke: 'tinta-2' },
   'sd2-agua-o': { stroke: 'blanco' }, 'sd2-agua': { stroke: 'azul' }, 'sd2-agua-p': { fill: 'azul', stroke: 'blanco' },
   'sd2-det-fondo': { fill: 'blanco' }, 'sd2-det-marco': { stroke: 'tinta-2' }, 'sd2-det-marca': { stroke: 'tinta-2' }, 'sd2-det-linea': { stroke: 'tinta-2' },
+  // la bomba de vacío de anillo líquido (capítulo 12): la tubería y el separador de acero, la bomba y los accesorios de
+  // fundición, el rotor de bronce, el motor, el enfriador y el patín pintados, la guarda en el amarillo; el agua de sello y
+  // su tubería en el agua (el anillo en su sombra más honda, plana), el gas en blanco y el agua de enfriamiento en la tinta
+  'bal-ss': 'acero', 'bal-xcut': 'acero/corte', 'bal-cast': 'fundicion', 'bal-bomba': 'fundicion', 'bal-placa': 'fundicion', 'bal-xcast': 'fundicion/corte',
+  'bal-rotor': 'cobre', 'bal-xrot': 'cobre/corte', 'bal-paint': 'pintado', 'bal-motor': 'pintado', 'bal-enf': 'pintado', 'bal-yel': 'amarillo', 'bal-cauc': 'caucho', 'bal-vidrio': 'vidrio',
+  'bal-tagua': 'agua', 'bal-agua-x': { fill: 'agua.oscuro' }, 'bal-pagua': 'agua/corte', 'bal-pagua-f': { fill: 'agua.sombras.0', stroke: 'azul' }, 'bal-agua-v': { fill: 'agua.oscuro' }, 'bal-agua-s': { fill: 'agua.sombras.0' },
+  'bal-superficie': { stroke: 'azul' }, 'bal-gota': { stroke: 'azul' }, 'bal-visor-agua': { fill: 'agua.oscuro' },
+  'bal-lumbrera': { fill: 'hueco.oscuro' }, 'bal-boca': { fill: 'hueco.oscuro' }, 'bal-dial': { fill: 'blanco' },
+  'bal-giro-o': { stroke: 'blanco' }, 'bal-giro': { stroke: 'naranja' }, 'bal-giro-p': { fill: 'naranja', stroke: 'blanco' },
+  'bal-agua-o': { stroke: 'blanco' }, 'bal-agua': { stroke: 'azul' }, 'bal-agua-p': { fill: 'azul', stroke: 'blanco' },
+  'bal-gas-o': { stroke: 'tinta-2' }, 'bal-gas': { stroke: 'blanco' }, 'bal-gas-p': { fill: 'blanco', stroke: 'tinta-2' },
+  'bal-frio-o': { stroke: 'blanco' }, 'bal-frio': { stroke: 'tinta-2' }, 'bal-frio-p': { fill: 'tinta-2', stroke: 'blanco' },
+  'bal-det-fondo': { fill: 'blanco' }, 'bal-det-marco': { stroke: 'tinta-2' }, 'bal-det-marca': { stroke: 'tinta-2' }, 'bal-det-linea': { stroke: 'tinta-2' },
   // el secador rotatorio de cascada (secador-rotatorio/, capítulo 43): la carcasa, los levantadores, las tolvas y los
   // ductos de los gases que salen en el acero (por dentro, un paso más oscuro; el corte en la sombra más honda); las
   // llantas, los rodillos, la corona, el piñón y los accesorios en la fundición; la cámara, los ductos con refractario, el
@@ -443,6 +456,23 @@ export const CLASES = {
   '.fl-aceite .iso-line[data-tone="mid"],.fl-liq .iso-line[data-tone="mid"]': { stroke: 'aceite.medio' },
   '.fl-agua .iso-line[data-tone="lo"]': { stroke: 'agua.oscuro' },
   'fl-flujo': { stroke: 'azul' }, 'fl-flujo-p': { fill: 'azul' }, 'fl-flujo-ac': { stroke: 'aceite.oscuro' }, 'fl-flujo-ac-p': { fill: 'aceite.oscuro' },
+  // la mezcladora de cintas de la premezcla (mezcladora-cintas/, capítulo 9): la artesa, la cinta exterior, el eje y las
+  // conexiones en el acero (por dentro, un paso más oscuro; el corte en la sombra más honda); la cinta interior en el gris
+  // más hondo de los metales, para no confundirla con la exterior; los soportes y las válvulas en la fundición; el bastidor,
+  // la tarima, el reductor y el motor pintados; la guarda y el interruptor en el amarillo; el fuelle, los empaques y la
+  // empaquetadura en el caucho, la bocina en el cobre y la grasa en el aceite; el lote en el sólido, y lo que queda hundido
+  // detrás del corte, con su tono oscuro muy claro encima
+  'mzc-ss': 'acero', 'mzc-ext': 'acero', 'mzc-eje': 'acero', 'mzc-in': 'acero/dentro', 'mzc-cut': 'acero/corte', 'mzc-cut1': 'acero/corte1',
+  'mzc-int': { '--anatomy-paper': 'metal.medio', '--anatomy-face': 'metal.medio', '--anatomy-top': 'metal.relleno', '--anatomy-shade-0': 'metal.oscuro', '--anatomy-shade-1': 'metal.oscuro', '--anatomy-shade-2': 'metal.medio', '--anatomy-shade-3': 'metal.medio' },
+  'mzc-cast': 'fundicion', 'mzc-cut-cast': 'fundicion/corte', 'mzc-paint': 'pintado', 'mzc-cut-p': 'pintado/corte', 'mzc-yel': 'amarillo', 'mzc-rub': 'caucho', 'mzc-tela': 'concreto/claro',
+  'mzc-bron': 'cobre/corte', 'mzc-emp': { plano: 'caucho.cara' }, 'mzc-emp-l': { stroke: 'eje' }, 'mzc-grasa': 'aceite/corte1', 'mzc-aire': { plano: 'blanco' }, 'mzc-rodillo': { fill: 'acero.tapa', stroke: 'tinta' },
+  'mzc-se-f': { fill: 'solido.sombras.2' }, 'mzc-se-t': { fill: 'solido.cara' }, 'mzc-se-x': { fill: 'solido.sombras.0' }, 'mzc-g0': { stroke: 'solido.sombras.0' }, 'mzc-g1': { stroke: 'solido.tapa' },
+  'mzc-hund': { fill: 'solido.oscuro', 'fill-opacity': 0.26 }, 'mzc-hund-l': { stroke: 'solido.oscuro' },
+  'mzc-hueco': { fill: 'hueco.oscuro' }, 'mzc-reja': { stroke: 'acero.sombras.2' }, 'mzc-trazos': { stroke: 'tinta' },
+  'mzc-fs-o': { stroke: 'blanco' }, 'mzc-fs': { stroke: 'solido.oscuro' }, 'mzc-fs-p': { fill: 'solido.oscuro', stroke: 'blanco' },
+  'mzc-ff-o': { stroke: 'tinta-2' }, 'mzc-ff': { stroke: 'blanco' }, 'mzc-ff-p': { fill: 'blanco', stroke: 'tinta-2' },
+  'mzc-fg-o': { stroke: 'blanco' }, 'mzc-fg': { stroke: 'tinta' }, 'mzc-fg-p': { fill: 'tinta', stroke: 'blanco' },
+  'mzc-det-fondo': { fill: 'blanco' }, 'mzc-det-marco': { stroke: 'tinta-2' }, 'mzc-det-marca': { stroke: 'tinta' }, 'mzc-det-linea': { stroke: 'tinta-2' },
   // mezclador estático (capítulo 15): el ácido entra al agua
   ...corte('mz'), 'mz-cut-w': 'fundicion/corte', 'mz-cut-gk': 'caucho/corte', 'mz-ss': 'acero', 'mz-weld': 'fundicion',
   'mz-trim': 'acero', 'mz-sub': 'agua', 'mz-el': 'acero', 'mz-gasket': 'caucho', 'mz-lance': 'acero', 'mz-lance-sub': 'agua',
@@ -498,6 +528,18 @@ export const CLASES = {
   '.fp-cake .iso-line': { stroke: 'solido.oscuro' }, '.fp-slurry .iso-fill,.fp-slurry .iso-shade': { fill: 'suspension.relleno' },
   '.fp-wash .iso-fill,.fp-wash .iso-shade': { fill: 'agua.sombras.0' }, 'fp-flow': { stroke: 'azul' }, 'fp-feed': { stroke: 'suspension.medio' },
   'fp-level': { stroke: 'azul' }, '.fp-over .fp-cake .iso-line': { stroke: 'alerta' }, 'fp-setpoint': { stroke: 'alerta' },
+  // el silo del carbonato (silo/, capítulo 8): la envolvente, el tornillo, el canal y la tubería de acero (el corte en la
+  // sombra más honda); las bridas menudas, los instrumentos y las válvulas en la fundición; las columnas, el motorreductor,
+  // la compuerta y la baranda pintados; la celda de carga en el amarillo; la conexión a tierra en el cobre; los empaques,
+  // el fuelle y las mangueras en el caucho; las mangas, de fieltro, en el tono claro del concreto; el carbonato en el
+  // sólido, con las franjas un paso más oscuras; el aire en el azul
+  'slo-cut': 'acero/corte', 'slo-cut-p': 'pintado/corte', 'slo-goma': 'caucho/corte', 'slo-ss': 'acero', 'slo-eje': 'acero', 'slo-cast': 'fundicion',
+  'slo-paint': 'pintado', 'slo-conc': 'concreto', 'slo-celda': 'amarillo', 'slo-cobre': 'cobre', 'slo-goma3': 'caucho', 'slo-tela': 'concreto/claro', 'slo-polvo': 'solido',
+  'slo-bore': { fill: 'hueco.oscuro' }, 'slo-alambre': { stroke: 'tinta-2' },
+  'slo-polvo-c': { fill: 'solido.cara' }, 'slo-polvo-b': { fill: 'solido.sombras.2' }, 'slo-grano': { fill: 'solido.oscuro' }, 'slo-polvo-line': { stroke: 'solido.oscuro' },
+  'slo-grueso': { fill: 'solido.oscuro' }, 'slo-fino': { fill: 'solido.sombras.0' },
+  'slo-flujo': { stroke: 'azul' }, 'slo-flecha': { fill: 'azul' }, 'slo-flujo-s': { stroke: 'solido.oscuro' }, 'slo-flecha-s': { fill: 'solido.oscuro' },
+  'slo-ruptura': { stroke: 'tinta' }, 'slo-det-fondo': { fill: 'blanco' }, 'slo-det-marco': { stroke: 'tinta-2' }, 'slo-det-marca': { stroke: 'tinta-2' }, 'slo-det-linea': { stroke: 'tinta-2' },
   // prensa de tornillo (capítulo 18): la jaula, el tornillo y la capota de acero; la caja de la entrada, los bastidores,
   // el anillo y el reductor de fundición; las hojuelas y la torta en los tonos del sólido (sueltas, con huecos, a la
   // entrada; cada vez más oscuras hacia la salida); el aceite en los del aceite; la tuerca del husillo, de bronce
@@ -686,6 +728,7 @@ PIEZAS.ecofiltro = [
 ];
 const RAMPA_GRANO = ['solido.oscuro', 'solido.sombras.0', 'solido.sombras.1'];
 export const VISTAS = {
+  'almacenamiento-de-solidos/_silo': {},
   'separacion-por-membranas/_elemento-espiral': {},
   'lixiviacion-y-extraccion-solido-liquido/_extractor-banda': {},
   'agitacion/_impulsores': {},
@@ -750,8 +793,10 @@ export const VISTAS = {
   'separacion-centrifuga/_separadora': {},
   'sedimentacion-y-decantacion/_florentino': {},
   'tamizado-y-analisis-granulometrico/_tamizadora': { granos: { 'tz-grain': RAMPA_GRANO } },
+  'transporte-y-mezclado-de-solidos/_mezcladora-isometrica': {},
   'tratamiento-termico/_tubo-retencion': {},
   'valvulas-tuberias-y-medicion-de-flujo/_tanque-llegada': {},
+  'ventiladores-compresores-y-vacio/_anillo-liquido': {},
   'valvulas-tuberias-y-medicion-de-flujo/_valvula-control': {},
 };
 
