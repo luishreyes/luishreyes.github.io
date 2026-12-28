@@ -353,7 +353,7 @@ export const pou202710Course: Course = {
       title: 'Módulo 7 · Separaciones mecánicas',
       topics: [
         'Decantación de aceite y agua en el florentino.',
-        'Filtración con torta y resistencia del medio filtrante.',
+        'Filtración de torta y resistencia del medio filtrante.',
         'Winterización: el enfriado y el filtro de profundidad del aceite.',
       ],
     },
@@ -434,7 +434,7 @@ export const pou202710Course: Course = {
     { date: '2027-03-30', day: 'Martes', week: 9, topic: 'Retroalimentación 2', details: ['Sustentación de la Bitácora 2 por equipos'] },
     { date: '2027-04-01', day: 'Jueves', week: 9, topic: 'Condensación y decantación', details: ['El condensador del arrastre', 'Gases no condensables y venteo', 'El decantador florentino'], quiz: 'Quiz 7' },
     { date: '2027-04-06', day: 'Martes', week: 10, topic: 'Refrigeración', details: ['Ciclo de compresión de vapor', 'El enfriado de la winterización'], quiz: 'Quiz 8' },
-    { date: '2027-04-08', day: 'Jueves', week: 10, topic: 'Filtración y winterización', details: ['Ley de Darcy, torta y medio filtrante', 'Filtración de profundidad'], quiz: 'Quiz 9' },
+    { date: '2027-04-08', day: 'Jueves', week: 10, topic: 'Filtración y winterización', details: ['La torta y el medio filtrante', 'Filtración de profundidad'], quiz: 'Quiz 9' },
     { date: '2027-04-13', day: 'Martes', week: 11, topic: 'Taller 4: el filtro de la winterización y el florentino', details: ['Con datos por pareja'], taller: 'Taller 4' },
     { date: '2027-04-15', day: 'Jueves', week: 11, topic: 'Servicios de planta e integración energética', details: ['Vapor, trampas y agua de enfriamiento', 'Recuperación de calor'], quiz: 'Quiz 10', proyecto: 'Bitácora 3: domingo 18 de abril · Coevaluación: lunes 19 de abril' },
     { date: '2027-04-20', day: 'Martes', week: 12, topic: 'Examen 2: condensación, refrigeración, separaciones mecánicas y servicios', details: ['En papel: primero individual y después en pareja'], examen: 'Examen 2' },
@@ -728,10 +728,10 @@ export const pou202710Course: Course = {
             week: 10,
             title: 'Guía de lectura · Semana 10: filtración y winterización',
             summary:
-              'Qué leer del capítulo 18 del libro: la filtración con torta y la ley de Darcy, la resistencia de la torta y la del medio, los ensayos a presión constante, la compresibilidad, las ayudas filtrantes y la filtración de profundidad, con la winterización del aceite: el reposo, el agua que llega al filtro y el área de las placas. Con las preguntas de la semana. De ahí sale el Quiz 9, y es la base del filtro de la winterización en la Bitácora 3 y del Taller 4.',
+              'Qué leer del capítulo 18 del libro: la filtración de torta, la resistencia de la torta y la del medio, los ensayos a presión constante, la compresibilidad, las ayudas filtrantes y la filtración de profundidad, con la winterización del aceite: el reposo, el agua que llega al filtro y el área de las placas. Con las preguntas de la semana. De ahí sale el Quiz 9, y es la base del filtro de la winterización en la Bitácora 3 y del Taller 4.',
             date: '2026-11-28',
             readingMinutes: 50,
-            tags: ['guía de lectura', 'libro', 'filtración', 'ley de Darcy', 'torta', 'ayudas filtrantes', 'filtración de profundidad', 'winterización'],
+            tags: ['guía de lectura', 'libro', 'filtración', 'torta', 'ayudas filtrantes', 'filtración de profundidad', 'winterización'],
             href: GUIA + 'Guia_Semana_10_Filtracion.html',
           }
         : SEMANA_2027[r.slug]

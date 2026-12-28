@@ -72,7 +72,7 @@ const SESIONES = [
   { s: 9, f: '2027-03-30', tipo: 'retro', tema: 'Retroalimentación 2', det: ['Sustentación de la Bitácora 2 por equipos'] },
   { s: 9, f: '2027-04-01', tipo: 'clase', quiz: 'Quiz 7', tema: 'Condensación y decantación', det: ['El condensador del arrastre', 'Gases no condensables y venteo', 'El decantador florentino'] },
   { s: 10, f: '2027-04-06', tipo: 'clase', quiz: 'Quiz 8', tema: 'Refrigeración', det: ['Ciclo de compresión de vapor', 'El enfriado de la winterización'] },
-  { s: 10, f: '2027-04-08', tipo: 'clase', quiz: 'Quiz 9', tema: 'Filtración y winterización', det: ['Ley de Darcy, torta y medio filtrante', 'Filtración de profundidad'] },
+  { s: 10, f: '2027-04-08', tipo: 'clase', quiz: 'Quiz 9', tema: 'Filtración y winterización', det: ['La torta y el medio filtrante', 'Filtración de profundidad'] },
   { s: 11, f: '2027-04-13', tipo: 'taller', taller: 'Taller 4', tema: 'Taller 4: el filtro de la winterización y el florentino', det: ['Con datos por pareja'] },
   { s: 11, f: '2027-04-15', tipo: 'clase', quiz: 'Quiz 10', tema: 'Servicios de planta e integración energética', det: ['Vapor, trampas y agua de enfriamiento', 'Recuperación de calor'], proyecto: 'Bitácora 3: domingo 18 de abril · Coevaluación: lunes 19 de abril' },
   { s: 12, f: '2027-04-20', tipo: 'examen', examen: 'Examen 2', tema: 'Examen 2: condensación, refrigeración, separaciones mecánicas y servicios', det: ['En papel: primero individual y después en pareja'] },
