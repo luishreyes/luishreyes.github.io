@@ -1,6 +1,6 @@
 # Alambique de cobre en isométrico (skill `anatomy`)
 
-Figuras de la pestaña «Alambique» del Explorador de destilación por lotes (POU 2026-20). Son dos, una por equipo:
+Figuras del Explorador de destilación por lotes: la pestaña «Alambique» de la versión de POU 2026-20 y las escenas 1 (el alambique) y 5 (la columna) de la de POU 2027-10. Son dos, una por equipo:
 
 - **el alambique simple** (`build.mjs`), cuando el modo es alambique simple. Es un alambique de cobre como el del
   laboratorio. El calderín va en su camisa de vapor sobre cuatro patas, con la línea de vapor (válvula de globo,
@@ -37,13 +37,13 @@ valor (`snap`). Al pasar el puntero se resalta el equipo (calderín, cuello, con
 | `st.css` | Cobre, agua, vidrio, diales y lo vivo; temas papel y blueprint. |
 | `libro.mjs` | Las vistas quietas para el libro web, sin tocar el explorador: arma el isométrico con la persona de 1,75 m (solo con `--libro`), lo deja a mitad del lote (`wr` 0,5; el corazón recibiendo) con los colores de `../paleta-libro.mjs`, le pone los nombres en español y escribe los dos fragmentos `.qmd`. |
 | `rotulos.mjs` | Los nombres de las piezas de cada vista (ancla, lado, texto, posición fija si hace falta). Lo que no está en el dibujo no se nombra. |
-| `splice.mjs` | Reinserta `out/` en el HTML publicado, entre los marcadores `STILL_*_START/END`, y copia `out-col/fig.svg` a `simulaciones/fig/alambique/columna.svg`. |
+| `splice.mjs` | Reinserta `out/` en las dos versiones publicadas (2026-20 y 2027-10), entre los marcadores `STILL_*_START/END`, y copia `out-col/fig.svg` a `simulaciones/fig/alambique/columna.svg` de cada curso. Con `2026-20`, `2027-10` o la ruta de un HTML, solo esa. |
 
 ```sh
 node columna.mjs --audit   # la columna: settle + audit (unos 15 s); debe terminar en «audit passed»
 node build.mjs --audit     # settle + audit (alrededor de un minuto); debe terminar en «audit passed»
 node build.mjs --js        # solo el código en vivo, el CSS y la vista previa (necesita un build previo)
-node splice.mjs            # mete la figura nueva en public/.../Explorador_Destilacion_por_Lotes.html
+node splice.mjs            # mete la figura nueva en las dos versiones de Explorador_Destilacion_por_Lotes.html
 ```
 
 **Vistas para el libro.** `--libro` es aditivo: agrega la persona (en el alambique simple, de pie detrás del tanque; en el de columna, al final de la fila de recibos) y las anclas de los rótulos, y escribe aparte (`out/alambique-libro.*`, `out-col/*-libro.*`) sin tocar lo del explorador. Ninguno de los dos equipos es más chico que una persona (2,2 m de largo y 1,4 m de alto el simple; 2,7 m de alto el de columna), así que la escala es la persona y no una mano.
