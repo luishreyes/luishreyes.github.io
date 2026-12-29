@@ -197,7 +197,7 @@ window.LOTES = {"constantes":{"P_BOGOTA":73.7,"M_E":46.069,"M_W":18.015,"RHO20":
             ver(f.g, q > 0 ? (k === 5 ? 0.35 : 1) : 0);
             ver(f.pl, b > 0.99 ? 1 : 0); ver(f.pv, b > 0.99 ? 1 : 0);
           });
-          ver(S.f100, k === 5 ? TR(t, 0, 0.7) : 0);
+          ver(S.f100, k === 5 ? 0.35 * TR(t, 0, 0.7) : 0);
           ver(S.pc, 1); ver(S.tc, k === 0 ? TR(t, 0.3, 1) : 0);
           ver(S.pf, k >= 3 ? (k === 3 ? TR(t, 0.8, 1) : 1) : 0); ver(S.tf, k >= 3 ? (k === 3 ? TR(t, 0.8, 1) : 1) : 0);
           var lin = [];
@@ -278,6 +278,10 @@ window.LOTES = {"constantes":{"P_BOGOTA":73.7,"M_E":46.069,"M_W":18.015,"RHO20":
       s('path', { d: dTrazo(curvaEq(0.8, 0.004).map(function (q) { return [e.X(q[0]), e.Y(q[1])]; })), fill: 'none', stroke: K.tinta, 'stroke-width': 2.4 }, svg);
       S.xd = grupo(svg, 1); D.punto(S.xd, e.X(XDC), e.Y(XDC), { r: 6, color: AMA });
       txt(S.xd, e.X(XDC) - 8, e.Y(XDC) - 12, 'x_D = ' + n(XDC, 3), { tam: 12, color: K.tinta, peso: 700, halo: K.blanco, ancla: 'end' });
+      S.xw = grupo(svg, 0);                                       // el calderín de la carga, solo en el primer paso
+      linea(S.xw, e.X(ESC[0].xW), e.Y(0), e.X(ESC[0].xW), e.Y(ESC[0].escalera[ESC[0].escalera.length - 1][1]), { color: K.tinta, ancho: 1.4, guion: '3 3' });
+      D.punto(S.xw, e.X(ESC[0].xW), e.Y(0), { r: 5, color: AMA });
+      txt(S.xw, e.X(ESC[0].xW) + 9, e.Y(0) - 9, 'x_W = ' + n(ESC[0].xW, 3), { tam: 12, color: K.tinta, peso: 700, halo: K.blanco });
       S.it = ESC.map(function (q, i) {
         var g = grupo(svg, 0), cg = s('g', { 'clip-path': 'url(#es-c)' }, g);
         var op = linea(cg, e.X(XDC), e.Y(XDC), e.X(0), e.Y(q.ordenada), { color: COLI[i], ancho: 1.4, guion: '5 4' });
@@ -292,7 +296,7 @@ window.LOTES = {"constantes":{"P_BOGOTA":73.7,"M_E":46.069,"M_W":18.015,"RHO20":
     },
     pasos: [
       { texto: 'La columna tiene cinco etapas, cuatro platos y el calderín, y debe sacar el destilado siempre en $x_D$ = ' + n(XDC, 3) + '. En el diagrama es el punto de la diagonal desde el que parte la recta de operación; el calderín, con el líquido de la carga, está abajo, en $x_W$ = ' + n(ESC[0].xW, 3) + '.', dur: 2,
-        ir: function (S, t) { S.it.forEach(function (q) { ver(q.g, 0); }); S.pn.poner(['x_D = ' + n(XDC, 3), 'x_W = ' + n(ESC[0].xW, 3), '5 etapas: 4 platos y el calderín'], TR(t, 0.3, 1)); } },
+        ir: function (S, t) { ver(S.xw, TR(t, 0.3, 0.8)); S.it.forEach(function (q) { ver(q.g, 0); }); S.pn.poner(['x_D = ' + n(XDC, 3), 'x_W = ' + n(ESC[0].xW, 3), '5 etapas: 4 platos y el calderín'], TR(t, 0.3, 1)); } },
       { texto: 'Al comienzo basta una razón de reflujo $R_D$ = ' + n(ESC[0].R, 2) + '. La recta de operación pasa por $(x_D, x_D)$ con pendiente $R_D/(R_D + 1)$, y la escalera, que alterna la curva de equilibrio y la recta, llega a $x_W$ justo con la quinta etapa.', dur: 3.2,
         ir: function (S, t) { pinta(S, 0, TR(t, 0, 0.9), [1, 0, 0]); S.pn.poner(['inicio', 'x_W = ' + n(ESC[0].xW, 3), 'R_D = ' + n(ESC[0].R, 2), 'pendiente ' + n(ESC[0].pendiente, 3)], 1); } },
       { texto: 'Con el líquido más pobre, $x_W$ = ' + n(ESC[1].xW, 3) + ', la misma recta no alcanza: hacen falta más etapas. Con las cinco que hay, solo sirve una recta más empinada, la de $R_D$ = ' + n(ESC[1].R, 2) + ', que pone la escalera de nuevo sobre el calderín.', dur: 3.2,
@@ -304,6 +308,7 @@ window.LOTES = {"constantes":{"P_BOGOTA":73.7,"M_E":46.069,"M_W":18.015,"RHO20":
     ]
   });
   function pinta(S, activo, f, vis) {                            // la escalera del instante activo se dibuja de 0 a f; los demás, completos o apagados
+    ver(S.xw, 0);
     S.it.forEach(function (q, i) {
       var op = vis[i];
       ver(q.g, op > 0 ? (i === activo ? 1 : Math.min(1, op)) : 0);

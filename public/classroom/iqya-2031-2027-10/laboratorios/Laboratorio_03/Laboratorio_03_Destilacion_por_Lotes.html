@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio 3 · Destilación por lotes · Proyecto de Operaciones Unitarias</title>
+<link rel="stylesheet" href="/classroom/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/deloitte.css">
+<style>
+  body {
+    margin: 0;
+    background: var(--gris-5);
+    font-family: var(--tipo);
+    color: var(--gris-1);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.62;
+  }
+
+  /* ---- Barra de progreso de lectura ---- */
+  .progress {
+    position: fixed; top: 0; left: 0; height: 4px; width: 0;
+    background: var(--verde); z-index: 200; transition: width .08s linear;
+  }
+
+  .page {
+    max-width: 940px;
+    margin: 40px auto 90px;
+    background: var(--blanco);
+    box-shadow: var(--sombra);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* ===================== ENCABEZADO ===================== */
+  .doc-head {
+    background: var(--papel);
+    border-bottom: 5px solid var(--verde);
+    padding: 46px 64px 40px;
+    position: relative;
+  }
+  .doc-head .org {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    font-size: 14px; font-weight: 700; letter-spacing: .03em; color: var(--gris-1);
+  }
+  .doc-head .org span { color: var(--gris-3); font-weight: 600; }
+  .doc-head .badge {
+    display: inline-block; background: var(--verde); color: #fff;
+    font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 999px; margin: 28px 0 18px; white-space: nowrap;
+  }
+  .doc-head h1 { font-size: 43px; line-height: 1.1; margin: 0 0 10px; letter-spacing: -.015em; max-width: 22ch; }
+  .doc-head .subtitle { font-size: 20px; color: var(--gris-2); margin: 0; font-weight: 500; max-width: 56ch; }
+  .doc-meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;
+    margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--gris-4);
+  }
+  .doc-meta div { font-size: 15px; color: var(--gris-2); }
+  .doc-meta b { display: block; color: var(--gris-1); font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+
+  /* ===================== CUERPO ===================== */
+  .doc-body { padding: 8px 64px 60px; }
+  .doc-body section { padding-top: 46px; scroll-margin-top: 24px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--verde-osc); margin-bottom: 12px;
+  }
+  .eyebrow::before { content: ""; width: 26px; height: 4px; background: var(--verde); border-radius: 2px; }
+  h2.sec { font-size: 30px; line-height: 1.18; margin: 0 0 18px; letter-spacing: -.01em; }
+  h2.sec .secnum { color: var(--verde); font-weight: 700; }
+  h3.sub { font-size: 21px; margin: 34px 0 10px; letter-spacing: -.005em; }
+  .doc-body p { font-size: 17px; color: var(--gris-1); margin: 0 0 16px; text-wrap: pretty; }
+  .doc-body ul, .doc-body ol { font-size: 17px; color: var(--gris-1); margin: 0 0 16px; padding-left: 22px; line-height: 1.7; }
+  .doc-body li { margin-bottom: 7px; }
+  .doc-body ul ul, .doc-body ol ul { font-size: 16px; margin: 6px 0 4px; }
+  .lead { font-size: 20px; color: var(--gris-2); line-height: 1.55; font-weight: 400; }
+  .lead b { color: var(--gris-1); font-weight: 600; }
+  .doc-body a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+  a.platform-link { color: var(--teal); font-weight: 600; }
+  a.platform-link::after { content: " ↗"; font-size: .82em; }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+    font-size: .88em; background: var(--gris-5); color: var(--gris-1);
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  /* ---- Logo de la herramienta ---- */
+  .tool-logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--papel); border: 1px solid var(--gris-4); border-radius: 8px;
+    padding: 14px 22px; margin: 4px 0 22px; min-height: 64px;
+  }
+  .tool-logo img { height: 40px; width: auto; max-width: 280px; object-fit: contain; display: block; }
+
+  /* ---- Índice / sumario por partes ---- */
+  .toc-intro { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gris-2); margin: 30px 0 14px; }
+  .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0 0 8px; }
+  .part-card {
+    background: var(--papel); border-radius: 8px; padding: 24px 26px;
+    border-top: 5px solid var(--verde);
+  }
+  .part-card .pt-k { font-size: 12px; font-weight: 700; color: var(--verde-osc); letter-spacing: .08em; text-transform: uppercase; }
+  .part-card h3 { font-size: 20px; margin: 5px 0 16px; letter-spacing: -.005em; }
+  .part-card ol { list-style: none; margin: 0; padding: 0; counter-reset: p; display: grid; gap: 9px; font-size: 16px; }
+  .part-card li { counter-increment: p; margin: 0; }
+  .part-card a {
+    display: flex; align-items: baseline; gap: 13px; text-decoration: none; cursor: pointer;
+    color: var(--gris-1); font-size: 16px; font-weight: 600; transition: color .18s ease;
+  }
+  .part-card a::before { content: counter(p, decimal-leading-zero); color: var(--verde-osc); font-weight: 700; font-size: 13px; min-width: 24px; }
+  .part-card a:hover { color: var(--verde-osc); }
+  .part-card a.is-active { color: var(--verde-osc); font-weight: 700; }
+
+  /* ---- Blocks / cards ---- */
+  .blocks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 22px 0 6px; }
+  .blocks-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 6px; }
+  .block {
+    background: var(--papel); border-radius: 8px; padding: 22px 24px;
+    border-top: 5px solid var(--verde); display: flex; flex-direction: column; gap: 6px;
+  }
+  .block .bn { font-size: 12px; font-weight: 700; color: var(--verde-osc); letter-spacing: .08em; }
+  .block b { font-size: 18px; line-height: 1.2; }
+  .block span { font-size: 14.5px; color: var(--gris-2); line-height: 1.45; }
+  .block code { font-size: 13px; word-break: break-word; }
+  .block ul { font-size: 14.5px; color: var(--gris-2); line-height: 1.45; margin: 4px 0 0; padding-left: 18px; }
+  .block ul li { margin-bottom: 4px; }
+  .block-full { grid-column: 1 / -1; }
+  .block--bad { border-top-color: #DC2626; }
+  .block--bad b { color: #991B1B; }
+  .block--good { border-top-color: var(--verde); }
+  .block--good b { color: var(--verde-osc); }
+
+  /* ===================== TABLAS ===================== */
+  .tbl-wrap { margin: 0 0 8px; overflow-x: auto; border-radius: 8px; }
+  table.ou { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+  table.ou th, table.ou td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--gris-4); vertical-align: top; line-height: 1.4; }
+  table.ou thead th { background: var(--gris-1); color: #fff; font-weight: 700; font-size: 13.5px; letter-spacing: .02em; }
+  table.ou thead th:first-child { border-top-left-radius: 6px; }
+  table.ou thead th:last-child { border-top-right-radius: 6px; }
+  table.ou td:first-child { font-weight: 700; color: var(--gris-1); }
+  table.ou .mag { color: var(--verde-osc); font-weight: 600; }
+  table.ou tbody tr:nth-child(even) { background: var(--papel); }
+  table.ou tbody tr:last-child td { border-bottom: none; }
+
+  /* ===================== CALLOUTS ===================== */
+  .callout {
+    display: grid; grid-template-columns: 42px 1fr; gap: 18px;
+    border-radius: 8px; padding: 20px 24px; margin: 24px 0; align-items: start;
+  }
+  .callout .ic {
+    width: 42px; height: 42px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 21px; font-weight: 700;
+  }
+  .callout > div > b { display: block; font-size: 15.5px; margin-bottom: 4px; }
+  .callout p { font-size: 15.5px; margin: 0; color: var(--gris-1); line-height: 1.5; }
+  .callout p b { display: inline; color: inherit; font-size: inherit; }
+  .callout ul { font-size: 15.5px; margin: 6px 0 0; padding-left: 20px; color: var(--gris-1); line-height: 1.5; }
+  .callout ul li { margin-bottom: 6px; }
+  .callout--nota { background: var(--teal-claro); }
+  .callout--nota .ic { background: var(--teal); color: #fff; }
+  .callout--nota b { color: var(--teal); }
+  .callout--tip { background: var(--verde-claro); }
+  .callout--tip .ic { background: var(--verde); color: #fff; }
+  .callout--tip b { color: var(--verde-osc); }
+  .callout--warn { background: #FEF2F2; }
+  .callout--warn .ic { background: #DC2626; color: #fff; }
+  .callout--warn b { color: #991B1B; }
+
+  /* ===================== COLLAPSIBLES ===================== */
+  details { margin: 18px 0; }
+  details summary {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-radius: 8px; background: var(--papel);
+    border: 1px solid var(--gris-4); cursor: pointer; list-style: none;
+    font-size: 15.5px; font-weight: 600; color: var(--gris-1);
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; font-size: 18px; color: var(--verde); font-weight: 700; }
+  details[open] summary::after { content: "−"; }
+  details summary:hover { background: var(--gris-5); }
+  details[open] summary { border-radius: 8px 8px 0 0; border-bottom-color: transparent; }
+  details .detail-body {
+    padding: 18px 22px 20px; border: 1px solid var(--gris-4); border-top: none;
+    border-radius: 0 0 8px 8px; background: var(--blanco);
+    font-size: 15px; color: var(--gris-1); line-height: 1.55;
+  }
+  .detail-body p { margin: 0 0 12px; font-size: 15px; }
+  .detail-body ol, .detail-body ul { margin: 0 0 12px; padding-left: 22px; font-size: 15px; }
+  .detail-body li { margin-bottom: 6px; }
+  .detail-body h4 { font-size: 15px; font-weight: 700; color: var(--gris-1); margin: 16px 0 6px; }
+
+  /* ===================== FOOTER ===================== */
+  .doc-foot {
+    border-top: 1px solid var(--gris-4); margin-top: 50px; padding-top: 22px;
+    display: flex; justify-content: space-between; font-size: 13px; color: var(--gris-3);
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 720px) {
+    .doc-head, .doc-body { padding-left: 26px; padding-right: 26px; }
+    .doc-meta, .blocks, .blocks-3, .parts { grid-template-columns: 1fr 1fr; }
+    .doc-head h1 { font-size: 33px; }
+  }
+  @media (max-width: 520px) {
+    .blocks-3, .parts { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; max-width: none; border-radius: 0; }
+    .progress { display: none; }
+    section, .blocks, .blocks-3, .tbl-wrap, .callout, .parts { break-inside: avoid; }
+  }
+
+  /* ---- Outer layout with sticky side nav ---- */
+  .page { margin: 0; }
+  .outer-layout {
+    max-width: 1200px;
+    margin: 40px auto 90px;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 24px;
+    padding: 0 20px;
+    align-items: start;
+  }
+  .side-nav {
+    position: sticky;
+    top: 28px;
+    max-height: calc(100vh - 56px);
+    overflow-y: auto;
+    background: var(--blanco);
+    border: 1px solid var(--gris-4);
+    border-radius: 8px;
+    padding: 20px 16px;
+    box-shadow: var(--sombra);
+    scrollbar-width: thin;
+  }
+  .sn-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--verde-osc); margin: 0 0 8px; padding: 0 4px; }
+  .sn-label.sn-label2 { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--gris-4); }
+  .sn-item { display: flex; align-items: flex-start; gap: 7px; font-family: var(--tipo); font-size: 13px; color: var(--gris-2); text-decoration: none; padding: 6px 8px; border-radius: 5px; line-height: 1.3; transition: all .15s; margin-bottom: 2px; }
+  .sn-item:hover { color: var(--gris-1); background: var(--gris-5); }
+  .sn-item:target { color: var(--verde-osc); }
+  .sn-num { font-size: 11px; font-weight: 700; color: var(--verde-osc); min-width: 16px; padding-top: 1px; flex-shrink: 0; }
+  html { scroll-behavior: smooth; }
+  @media (max-width: 880px) {
+    .outer-layout { grid-template-columns: 1fr; padding: 0 12px; }
+    .side-nav { display: none; }
+    .page { margin: 0; }
+  }
+  .pts { display: inline-block; margin-left: 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--verde-osc); background: var(--verde-claro); border-radius: 4px; padding: 3px 9px; vertical-align: middle; }
+
+  /* Acceso al cuaderno */
+  .abrir { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; border: 2px solid var(--verde); background: var(--verde-claro); border-radius: 8px; padding: 24px 28px; margin: 26px 0 8px; }
+  .abrir h3 { margin: 0 0 6px; font-size: 20px; }
+  .abrir p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--gris-2); }
+  .abrir .botones { display: flex; flex-direction: column; gap: 9px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--tipo); font-size: 13.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none !important; border-radius: 5px; padding: 12px 22px; white-space: nowrap; }
+  .btn--primario { background: var(--verde); color: #fff; }
+  .btn--primario:hover { background: var(--verde-osc); }
+  .btn--secundario { border: 2px solid var(--gris-4); color: var(--gris-1); background: var(--blanco); }
+  .btn--secundario:hover { border-color: var(--gris-2); }
+  @media (max-width: 700px) { .abrir { grid-template-columns: 1fr; } }
+  @media print { .abrir { break-inside: avoid; } .btn { border: 1px solid var(--gris-4); } }
+  /* Impresión como la del Taller 1: las secciones pueden partirse entre hojas. */
+  @media print {
+    .side-nav { display: none !important; }
+    .outer-layout { display: block; max-width: none; margin: 0; padding: 0; }
+    .doc-head { padding: 28px 32px 26px; }
+    .doc-body { padding: 0 32px 24px; }
+    .doc-body section { padding-top: 26px; break-inside: auto; }
+    .eyebrow, h2.sec, h3.sub { break-after: avoid; }
+    .doc-body li, .callout, .tbl-wrap { break-inside: avoid; }
+    #evaluacion { break-before: page; }
+  }
+</style>
+<style>
+  /* Ecuaciones con KaTeX autoalojado y la figura de los dos modos. */
+  .eqbox { background: var(--papel); padding: 16px 22px; margin: 8px 0 18px; text-align: center; font-size: 18px; overflow-x: auto; }
+  .eqbox .katex-display { margin: 0; }
+  .eqbox.dos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 56px; }
+  .doc-body .katex { font-size: 1.04em; }
+  .doc-body p .kx, .doc-body td .kx { white-space: nowrap; }
+  .fig-modos { margin: 26px 0; }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .modos svg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .doc-body .modo-t { margin: 0 0 6px; font-weight: 600; text-align: center; max-width: none; }
+  .fig-modos figcaption { padding-left: 14px; }
+  table.ou.corta { min-width: 0; }
+  @media screen and (max-width: 720px) { .modos { grid-template-columns: 1fr; gap: 28px; } }
+  @media print {
+    .eqbox, .fig-modos, tr { break-inside: avoid; }
+    h3.sub + p { break-before: avoid; }
+    #procedimiento { break-before: page; }
+    #evaluacion { break-before: auto; }
+    #evaluacion .tbl-wrap { break-inside: auto; }
+  }
+</style>
+<link rel="stylesheet" href="assets/lectura-curso.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
+</head>
+<body>
+<header class="barra"><span class="marca">Uniandes · IQYA-2031</span><span class="cual">Laboratorio 3 · Destilación por lotes</span></header>
+
+<div class="progress" id="progress"></div>
+
+<div class="outer-layout">
+
+<nav class="side-nav" aria-label="Secciones">
+  <p class="sn-label">Contenido</p>
+  <a class="sn-item" href="#objetivos"><span class="sn-num">01</span>Objetivos</a>
+  <a class="sn-item" href="#antes"><span class="sn-num">02</span>Antes de la práctica</a>
+  <a class="sn-item" href="#equipo"><span class="sn-num">03</span>El equipo</a>
+  <a class="sn-item" href="#carga"><span class="sn-num">04</span>La carga</a>
+  <a class="sn-item" href="#procedimiento"><span class="sn-num">05</span>Procedimiento</a>
+  <a class="sn-item" href="#calculos"><span class="sn-num">06</span>Cálculos</a>
+  <a class="sn-item" href="#memorando"><span class="sn-num">07</span>El memorando</a>
+  <a class="sn-item" href="#evaluacion"><span class="sn-num">08</span>Evaluación</a>
+</nav>
+
+<article class="page">
+
+  <header class="doc-head">
+    <div class="org">
+      Universidad de los Andes
+      <span>Ingeniería Química y de Alimentos</span>
+    </div>
+    <div class="badge">Laboratorio 3 · Proyecto de Operaciones Unitarias</div>
+    <h1>Destilación por lotes</h1>
+    <p class="subtitle">La misma mezcla de etanol y agua en un alambique de mesa, en modo de olla y en modo de reflujo: qué grado da cada uno, cuántas etapas hace el empaque y cuánto cuesta el reflujo en tiempo y en calor. Los resultados van a la Bitácora&nbsp;4.</p>
+    <div class="doc-meta">
+      <div><b>Curso</b>Proyecto de Operaciones Unitarias · IQYA-2031 · 2027-10</div>
+      <div><b>Modalidad</b>En equipo, con prelaboratorio y pregunta oral individuales</div>
+      <div><b>Sesión</b>Jueves 29 de abril, la primera mitad de los equipos; martes 4 de mayo, la segunda: 80 minutos</div>
+      <div><b>Entrega</b>Memorando, domingo 9 de mayo, 11:59 p. m., por <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a></div>
+      <div><b>Nota</b>20&nbsp;% el prelaboratorio, 20&nbsp;% el desempeño y la pregunta oral, 60&nbsp;% el memorando</div>
+    </div>
+  </header>
+
+  <div class="doc-body">
+
+    <section id="s0">
+      <p class="lead">La rectificación del aceite de su planta es por lotes, y su <b>política de reflujo</b> decide a la vez qué tan puro sale el destilado, cuánto dura el lote y cuánto calor gasta el calderín. En este laboratorio se ve ese intercambio en pequeño. Cada equipo destila 4&nbsp;L de etanol y agua en un alambique de mesa que trabaja de dos maneras: en modo de olla, que es la destilación diferencial de la ecuación de Rayleigh, y en modo de reflujo, con una columna empacada que devuelve parte del condensado. Su equipo opera uno de los dos modos y recibe los datos de los demás. Con una corrida de cada modo se calculan las etapas teóricas del empaque, su HETP y los minutos y los megajulios que costó cada litro de etanol.</p>
+
+      <div class="callout callout--warn">
+        <span class="ic">!</span>
+        <div>
+          <b>Seguridad</b>
+          <p>Bata, gafas y zapato cerrado durante toda la sesión; sin ellos no se entra. El destilado de los dos modos se inflama a la temperatura del laboratorio: se trabaja sin llamas ni chispas, en un lugar ventilado y con los frascos tapados. Nada de lo que entra o sale del equipo se bebe, porque ni el equipo ni los frascos son de grado alimentario. El alambique está caliente y encendido cuando usted llega. No se mueve ni se deja solo, y la cabeza y la tapa de la columna no se levantan mientras trabaja ni en los 20&nbsp;minutos siguientes a apagarlo.</p>
+        </div>
+      </div>
+
+      <div class="callout callout--nota">
+        <span class="ic">i</span>
+        <div>
+          <b>Sin prelaboratorio no se entra</b>
+          <p>El prelaboratorio es individual, en Bloque Neón, y se cierra cuando empieza su sesión. Quien no lo presentó no entra a la práctica, y su equipo trabaja sin esa persona.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="objetivos">
+      <div class="eyebrow">Para qué</div>
+      <h2 class="sec"><span class="secnum">1.</span> Objetivos</h2>
+      <ol>
+        <li>Seguir la composición del destilado y la del calderín durante un lote, con un balance de materia corte a corte que se comprueba con el residuo.</li>
+        <li>Comparar el modo de olla con el equilibrio del etanol y el agua en Bogotá y con la ecuación de Rayleigh.</li>
+        <li>Hallar la razón de reflujo del modo de reflujo a partir del calor, y con ella las etapas teóricas y el HETP del empaque.</li>
+        <li>Calcular lo que cuesta el reflujo, en minutos y en megajulios por litro de etanol, y decir qué de eso sirve para la rectificación de la planta.</li>
+      </ol>
+    </section>
+
+    <section id="antes">
+      <div class="eyebrow">Preparación</div>
+      <h2 class="sec"><span class="secnum">2.</span> Antes de la práctica</h2>
+      <ul>
+        <li>Lea en el <a href="https://libro.luishreyes.com/destilacion-por-lotes.html" target="_blank" rel="noopener">capítulo&nbsp;31 del libro</a> las secciones <a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-operacion" target="_blank" rel="noopener">31.1</a> (la operación por lotes), <a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-rayleigh" target="_blank" rel="noopener">31.2</a> (la destilación diferencial), <a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-energia" target="_blank" rel="noopener">31.3</a> (el calor y el tiempo) y <a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-rectificacion" target="_blank" rel="noopener">31.6</a> (la rectificación por lotes), que son parte de la <a href="../../lecturas/Guias/Guia_Semana_13.html" target="_blank" rel="noopener">guía de lectura de la semana&nbsp;13</a>. Agregue la <a href="https://libro.luishreyes.com/vacio-azeotropos-y-destilacion-especial.html#la-altura-del-empaque" target="_blank" rel="noopener">35.4.2</a>, que define el HETP en una página.</li>
+        <li>Presente el prelaboratorio en Bloque Neón. Pregunta por el fundamento de la práctica y por los cálculos que va a hacer con sus datos.</li>
+        <li>Repártanse el trabajo antes de llegar: quién lleva el tiempo y cambia los frascos, quién pesa, quién mide las densidades y quién lee el vatímetro y anota. Todos responden la pregunta oral sobre todo el montaje.</li>
+        <li>Traiga calculadora y la <a href="Laboratorio_03_Hoja_de_datos.pdf" target="_blank" rel="noopener">hoja de datos</a> impresa, una por equipo. El asistente la firma al terminar.</li>
+      </ul>
+    </section>
+
+    <section id="equipo">
+      <div class="eyebrow">El montaje</div>
+      <h2 class="sec"><span class="secnum">3.</span> El equipo</h2>
+      <p>El <a class="platform-link" href="https://stillspirits.com/products/air-still-pro" target="_blank" rel="noopener">Air Still Pro</a> es un alambique eléctrico de mesa. Tiene un hervidor de 4&nbsp;L, que hace de calderín, una columna por donde sube el vapor y una cabeza con un condensador que enfría un ventilador. El condensado sale por una punta delgada como destilado, y lo que la punta no alcanza a dejar pasar rebosa por un vertedero, vuelve a la columna y baja hasta el hervidor.</p>
+      <figure class="fig fig-modos">
+        <div class="fig-frame">
+          <div class="modos">
+            <div class="modo"><p class="modo-t">Modo de olla</p><svg viewBox="0 28 460 540" role="img" aria-label="Modo de olla: el vapor del hervidor sube por la columna vacía, condensa arriba y todo el condensado sale por la punta P al frasco; los primeros 30 mL quedan en un vial." xmlns="http://www.w3.org/2000/svg" font-size="18" fill="#19222F"><defs><marker id="lab3-v-p" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#C2410C"/></marker><marker id="lab3-l-p" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2E5E9E"/></marker></defs><rect x="24" y="352" width="136" height="104" fill="#D6E5F3"/><path d="M24 352 q8.5 -6 17 0 t17 0 t17 0 t17 0 t17 0 t17 0 t17 0 t17 0" fill="none" stroke="#2E5E9E" stroke-width="2"/><g fill="#fff" stroke="#8FB0CF" stroke-width="1.6"><circle cx="50" cy="402" r="5"/><circle cx="128" cy="392" r="6"/><circle cx="112" cy="424" r="4.5"/><circle cx="68" cy="428" r="4"/><circle cx="140" cy="430" r="4"/><circle cx="42" cy="374" r="4"/><circle cx="120" cy="370" r="4"/></g><g fill="#fff" stroke="#525C64" stroke-width="1.6"><path d="M46 454 l5 -8 9 1 4 7 z"/><path d="M76 454 l3 -8 10 0 5 8 z"/><path d="M108 454 l5 -7 9 0 3 7 z"/></g><text x="82" y="398" text-anchor="start" fill="#19222F"><tspan font-style="italic">x</tspan><tspan dy="5" font-size="13">W</tspan></text><path d="M30 463 h124" stroke="#C2410C" stroke-width="5"/><path d="M162 338 V470 H22 V300 H162 V316" fill="none" stroke="#19222F" stroke-width="4"/><rect x="16" y="470" width="152" height="16" fill="#19222F"/><text x="92" y="511" text-anchor="middle">Hervidor, 4 L</text><path d="M162 316 H196 M162 338 H196" stroke="#19222F" stroke-width="4"/><rect x="198" y="380" width="56" height="17" fill="#D6E5F3"/><rect x="258" y="190" width="58" height="16" fill="#D6E5F3"/><rect x="318" y="191" width="50" height="12" fill="#D6E5F3"/><path d="M196 316 V126 M196 338 V398 H256 V172 M256 140 V126" fill="none" stroke="#19222F" stroke-width="4"/><path d="M256 206 H280 M294 206 H318 V204 M318 190 V126" fill="none" stroke="#19222F" stroke-width="4"/><rect x="184" y="62" width="146" height="66" fill="#F1F6FA" stroke="#19222F" stroke-width="4"/><path d="M206 128 V104 H308 V93 H206 V82 H308 V74 H316 V112 H287 V128" fill="none" stroke="#8A96A3" stroke-width="5" stroke-linejoin="round"/><g fill="#19222F"><ellipse cx="238" cy="44" rx="18" ry="6"/><ellipse cx="276" cy="44" rx="18" ry="6"/><rect x="253" y="38" width="8" height="24"/></g><text x="174" y="82" text-anchor="end">Condensador</text><text x="174" y="104" text-anchor="end">con ventilador</text><rect x="273" y="222" width="28" height="44" fill="#FFF59A"/><path d="M280 206 V218 H271 V268 H303 V218 H294 V206" fill="none" stroke="#19222F" stroke-width="3"/><text x="266" y="291">Vial, 30 mL</text><path d="M318 189 H378 V232 M318 205 H362 V232" fill="none" stroke="#19222F" stroke-width="3.5"/><path d="M358 232 H382 L373 254 H367 Z" fill="#19222F"/><text x="390" y="249">Punta P</text><rect x="338" y="356" width="64" height="72" fill="#FFF59A"/><path d="M356 306 V322 Q336 330 336 346 V430 H404 V346 Q404 330 384 322 V306" fill="none" stroke="#19222F" stroke-width="3.5"/><text x="370" y="455" text-anchor="middle">Frasco del corte</text><text x="390" y="290" text-anchor="start" fill="#19222F"><tspan font-style="italic">x</tspan><tspan dy="5" font-size="13">D</tspan></text><path d="M226 398 V424 H164" fill="none" stroke="#2E5E9E" stroke-width="4"/><circle cx="196" cy="424" r="11" fill="#fff" stroke="#19222F" stroke-width="3"/><path d="M202 417 L189 424 L202 431 Z" fill="#19222F"/><text x="196" y="455" text-anchor="middle">Bomba</text><path d="M150 486 V542 H196" fill="none" stroke="#19222F" stroke-width="3"/><rect x="196" y="524" width="76" height="36" fill="#fff" stroke="#19222F" stroke-width="3"/><text x="234" y="548" text-anchor="middle" font-weight="600">W</text><text x="282" y="548">Vatímetro</text><g fill="none" stroke="#C2410C" stroke-width="3" stroke-dasharray="7 5"><path d="M92 346 V327 H190" marker-end="url(#lab3-v-p)"/><path d="M218 327 V140" /></g><path d="M218 146 V134" stroke="#C2410C" stroke-width="3" marker-end="url(#lab3-v-p)"/><text x="190" y="291" text-anchor="end" fill="#C2410C">Vapor</text><g fill="#2E5E9E"><circle cx="287" cy="140" r="3.6"/><circle cx="287" cy="153" r="3.6"/><circle cx="287" cy="166" r="3.6"/><circle cx="287" cy="179" r="3"/></g><path d="M370 262 V300" stroke="#565200" stroke-width="5" stroke-dasharray="7 4" fill="none" stroke-linecap="round"/><circle cx="244" cy="352" r="3" fill="#2E5E9E"/><circle cx="244" cy="368" r="3" fill="#2E5E9E"/><text x="186" y="226" text-anchor="end">Columna</text><text x="186" y="248" text-anchor="end">vacía</text></svg></div>
+            <div class="modo"><p class="modo-t">Modo de reflujo</p><svg viewBox="0 28 460 540" role="img" aria-label="Modo de reflujo: el vapor del hervidor entra por el pie de la columna, sube por el empaque y condensa arriba; el condensado cae a un vaso con un vertedero, una parte sale por la punta R al frasco y el resto rebosa por el vertedero, baja por el empaque como reflujo y una bomba lo devuelve al hervidor." xmlns="http://www.w3.org/2000/svg" font-size="18" fill="#19222F"><defs><marker id="lab3-v-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#C2410C"/></marker><marker id="lab3-l-r" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2E5E9E"/></marker></defs><rect x="24" y="352" width="136" height="104" fill="#D6E5F3"/><path d="M24 352 q8.5 -6 17 0 t17 0 t17 0 t17 0 t17 0 t17 0 t17 0 t17 0" fill="none" stroke="#2E5E9E" stroke-width="2"/><g fill="#fff" stroke="#8FB0CF" stroke-width="1.6"><circle cx="50" cy="402" r="5"/><circle cx="128" cy="392" r="6"/><circle cx="112" cy="424" r="4.5"/><circle cx="68" cy="428" r="4"/><circle cx="140" cy="430" r="4"/><circle cx="42" cy="374" r="4"/><circle cx="120" cy="370" r="4"/></g><g fill="#fff" stroke="#525C64" stroke-width="1.6"><path d="M46 454 l5 -8 9 1 4 7 z"/><path d="M76 454 l3 -8 10 0 5 8 z"/><path d="M108 454 l5 -7 9 0 3 7 z"/></g><text x="82" y="398" text-anchor="start" fill="#19222F"><tspan font-style="italic">x</tspan><tspan dy="5" font-size="13">W</tspan></text><path d="M30 463 h124" stroke="#C2410C" stroke-width="5"/><path d="M162 338 V470 H22 V300 H162 V316" fill="none" stroke="#19222F" stroke-width="4"/><rect x="16" y="470" width="152" height="16" fill="#19222F"/><text x="92" y="511" text-anchor="middle">Hervidor, 4 L</text><path d="M162 316 H196 M162 338 H196" stroke="#19222F" stroke-width="4"/><rect x="198" y="380" width="56" height="17" fill="#D6E5F3"/><rect x="258" y="172" width="58" height="34" fill="#D6E5F3"/><rect x="318" y="191" width="50" height="12" fill="#D6E5F3"/><clipPath id="lab3-lecho"><rect x="199" y="200" width="54" height="96"/></clipPath><g clip-path="url(#lab3-lecho)" fill="none" stroke-width="3" stroke-linecap="round"><path transform="translate(202.6 204.7) rotate(41)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(217.2 204.7) rotate(59)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(225.6 203.9) rotate(62)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(241.7 205.2) rotate(-54)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(253.8 203.2) rotate(6)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(208.4 213.5) rotate(-40)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(219.9 216.2) rotate(37)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(232.3 215.9) rotate(-51)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(247.6 213.9) rotate(-70)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(261.9 214.1) rotate(-40)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(204.4 227.1) rotate(-29)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(217.3 226.1) rotate(25)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(226.5 227.3) rotate(27)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(243.3 227.2) rotate(-28)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(253.3 225.0) rotate(-50)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(205.8 236.4) rotate(14)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(218.5 237.5) rotate(-23)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(233.0 238.0) rotate(-3)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(246.1 236.9) rotate(29)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(257.8 238.4) rotate(-67)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(203.2 249.0) rotate(-67)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(216.4 247.6) rotate(11)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(225.5 246.6) rotate(-45)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(243.3 247.1) rotate(36)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(256.1 249.3) rotate(-22)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(207.3 259.1) rotate(39)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(219.0 259.7) rotate(42)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(235.8 257.6) rotate(62)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(245.0 258.5) rotate(16)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(262.1 258.5) rotate(59)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(202.2 269.4) rotate(-26)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(213.4 268.7) rotate(-49)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(228.9 271.5) rotate(-47)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(238.7 271.5) rotate(5)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(253.5 269.2) rotate(13)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(209.6 280.9) rotate(-11)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(218.8 282.2) rotate(-65)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(234.0 282.0) rotate(-52)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(248.2 282.3) rotate(18)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(261.4 279.8) rotate(-9)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(200.2 293.0) rotate(-29)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(214.8 293.5) rotate(49)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(230.4 291.9) rotate(-2)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/><path transform="translate(242.1 291.9) rotate(-29)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#B4632A"/><path transform="translate(253.5 290.9) rotate(-17)" d="M-5 -2.5 Q0 4.5 5 -2.5" stroke="#8A96A3"/></g><path d="M198 299 H254" stroke="#19222F" stroke-width="3" stroke-dasharray="5 3"/><path d="M196 316 V126 M196 338 V398 H256 V172 M256 140 V126" fill="none" stroke="#19222F" stroke-width="4"/><path d="M256 206 H280 M294 206 H318 V204 M318 190 V126" fill="none" stroke="#19222F" stroke-width="4"/><rect x="184" y="62" width="146" height="66" fill="#F1F6FA" stroke="#19222F" stroke-width="4"/><path d="M206 128 V104 H308 V93 H206 V82 H308 V74 H316 V112 H287 V128" fill="none" stroke="#8A96A3" stroke-width="5" stroke-linejoin="round"/><g fill="#19222F"><ellipse cx="238" cy="44" rx="18" ry="6"/><ellipse cx="276" cy="44" rx="18" ry="6"/><rect x="253" y="38" width="8" height="24"/></g><text x="174" y="82" text-anchor="end">Condensador</text><text x="174" y="104" text-anchor="end">con ventilador</text><rect x="273" y="222" width="28" height="44" fill="#FFF59A"/><path d="M280 206 V218 H271 V268 H303 V218 H294 V206" fill="none" stroke="#19222F" stroke-width="3"/><text x="266" y="291">Vial, 30 mL</text><path d="M318 189 H378 V232 M318 205 H362 V232" fill="none" stroke="#19222F" stroke-width="3.5"/><path d="M358 232 H382 L373 254 H367 Z" fill="#19222F"/><text x="390" y="249">Punta R</text><rect x="338" y="404" width="64" height="24" fill="#FFF59A"/><path d="M356 306 V322 Q336 330 336 346 V430 H404 V346 Q404 330 384 322 V306" fill="none" stroke="#19222F" stroke-width="3.5"/><text x="370" y="455" text-anchor="middle">Frasco del corte</text><text x="390" y="290" text-anchor="start" fill="#19222F"><tspan font-style="italic">x</tspan><tspan dy="5" font-size="13">D</tspan></text><path d="M226 398 V424 H164" fill="none" stroke="#2E5E9E" stroke-width="4"/><circle cx="196" cy="424" r="11" fill="#fff" stroke="#19222F" stroke-width="3"/><path d="M202 417 L189 424 L202 431 Z" fill="#19222F"/><text x="196" y="455" text-anchor="middle">Bomba</text><path d="M150 486 V542 H196" fill="none" stroke="#19222F" stroke-width="3"/><rect x="196" y="524" width="76" height="36" fill="#fff" stroke="#19222F" stroke-width="3"/><text x="234" y="548" text-anchor="middle" font-weight="600">W</text><text x="282" y="548">Vatímetro</text><g fill="none" stroke="#C2410C" stroke-width="3" stroke-dasharray="7 5"><path d="M92 346 V327 H190" marker-end="url(#lab3-v-r)"/><path d="M218 327 V312" marker-end="url(#lab3-v-r)"/><path d="M218 190 V136" marker-end="url(#lab3-v-r)"/></g><text x="190" y="291" text-anchor="end" fill="#C2410C">Vapor</text><g fill="#2E5E9E"><circle cx="287" cy="140" r="3.6"/><circle cx="287" cy="153" r="3.6"/><circle cx="287" cy="164" r="3"/></g><path d="M370 262 V300" stroke="#565200" stroke-width="3" stroke-dasharray="3 9" fill="none" stroke-linecap="round"/><path d="M258 170 Q242 168 242 186 V194" fill="none" stroke="#2E5E9E" stroke-width="4" marker-end="url(#lab3-l-r)"/><path d="M242 308 V370" stroke="#2E5E9E" stroke-width="4" marker-end="url(#lab3-l-r)"/><text x="264" y="350" fill="#2E5E9E">Reflujo</text><path d="M326 152 H262 V166" fill="none" stroke="#525C64" stroke-width="1.6"/><text x="332" y="158">Vertedero</text><text x="186" y="236" text-anchor="end">Empaque</text><path d="M189 230 H203" stroke="#525C64" stroke-width="1.6"/></svg></div>
+          </div>
+        </div>
+        <figcaption><b>Figura 1.</b> El Air Still Pro en sus dos modos, sin escala. En los dos, el vapor sube por la columna y condensa arriba, y los primeros 30&nbsp;mL quedan en un vial dentro del equipo. Con la punta P el condensado sale casi todo al frasco. La punta R deja pasar una parte, y el resto rebosa por el vertedero y baja por el empaque como reflujo.</figcaption>
+      </figure>
+      <p>Hay cuatro estaciones, y cada equipo opera un solo modo. El monitor deja puestos la punta y el empaque.</p>
+      <div class="tbl-wrap">
+      <table class="ou">
+        <thead><tr><th>Modo</th><th>Columna</th><th>Punta</th><th>Luz</th><th>Apagado</th><th>Estaciones</th></tr></thead>
+        <tbody>
+          <tr><td>Olla</td><td>Vacía</td><td>P</td><td>Morada</td><td>A mano</td><td>1 y 2</td></tr>
+          <tr><td>Reflujo</td><td>Con sillas de acero inoxidable y de cobre, por debajo del vertedero</td><td>R</td><td>Verde</td><td>Solo, cuando se acaba el alcohol</td><td>3 y 4</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Cada estación tiene además un vatímetro entre el tomacorriente y el equipo, frascos con tapa, rotulados y tarados, un picnómetro de 25&nbsp;mL, un termómetro, un cronómetro y un baño de agua a unos 20&nbsp;°C. Las balanzas de 0,01&nbsp;g se comparten.</p>
+      <h3 class="sub">Las medidas</h3>
+      <p>El equipo no deja sacar muestras del hervidor. Lo que pasa adentro se reconstruye con lo que sale, y por eso cada corte se pesa, se cronometra y se le mide la densidad.</p>
+      <div class="tbl-wrap">
+      <table class="ou">
+        <thead><tr><th>Se mide</th><th>Con qué</th><th>Para qué</th></tr></thead>
+        <tbody>
+          <tr><td>Masa de cada corte</td><td>Balanza de 0,01&nbsp;g</td><td>Los moles que salieron y los que quedan en el calderín</td></tr>
+          <tr><td>Densidad y temperatura de cada corte</td><td>Picnómetro y termómetro</td><td>La composición del destilado; con ella y el balance, la del calderín</td></tr>
+          <tr><td>Hora de cada cambio de frasco</td><td>Un solo cronómetro</td><td>El caudal de destilado, que entra en la razón de reflujo</td></tr>
+          <tr><td>Potencia y energía</td><td>Vatímetro</td><td>El vapor que se produce, las pérdidas de calor y el costo del reflujo</td></tr>
+          <tr><td>Masa y densidad del residuo</td><td>Las mide el monitor al final</td><td>La comprobación del balance</td></tr>
+          <tr><td>Altura del empaque</td><td>La mide el monitor antes</td><td>El HETP</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="carga">
+      <div class="eyebrow">La mezcla</div>
+      <h2 class="sec"><span class="secnum">4.</span> La carga</h2>
+      <p>Las cuatro estaciones cargan lo mismo: 4&nbsp;L de etanol y agua de 10&nbsp;% en volumen, la mezcla del caso del capítulo&nbsp;31, que allá son 10&nbsp;L. Se escogió porque su equilibrio se conoce bien, y así lo que se aparte del cálculo se le puede atribuir al equipo o a la medida. El aceite de la planta no da esa seguridad.</p>
+      <div class="tbl-wrap">
+      <table class="ou corta">
+        <thead><tr><th>Dato de diseño</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Masa de la carga, <span class="kx" data-tex="m_0">m_0</span></td><td>3,94&nbsp;kg</td></tr>
+          <tr><td>Fracción en masa de etanol, <span class="kx" data-tex="w_0">w_0</span></td><td>0,080</td></tr>
+          <tr><td>Fracción molar de etanol, <span class="kx" data-tex="x_0">x_0</span></td><td>0,033</td></tr>
+          <tr><td>Moles, <span class="kx" data-tex="n_0">n_0</span></td><td>208&nbsp;mol, con 6,9&nbsp;mol de etanol</td></tr>
+          <tr><td>Temperatura a la que empieza a hervir en Bogotá, a 73,7&nbsp;kPa</td><td>84,1&nbsp;°C</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>El monitor prepara la carga y escribe en su hoja la masa y la densidad de la que quedó en su estación. Los cálculos parten de esos dos datos; la tabla sirve para saber qué esperar. La carga lleva perlas de cerámica secas, para que hierva sin saltos. En la segunda sesión se vuelve a usar la mezcla de la primera, con el destilado y el residuo juntos de nuevo y la concentración corregida.</p>
+      <div class="callout callout--tip">
+        <span class="ic">i</span>
+        <div>
+          <b>El alambique llega hirviendo</b>
+          <p>Con 4&nbsp;L, este equipo tarda entre 60 y 90&nbsp;minutos en dar la primera gota, y la sesión dura 80. El monitor lo enciende antes, para que empiece a destilar poco antes de las 11:00, y lo cuida hasta que usted llegue. Si gotea antes, recoge lo que salga en el frasco&nbsp;0, anota la hora y se lo entrega; ese frasco se pesa y se mide como un corte más.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="procedimiento">
+      <div class="eyebrow">En la sesión</div>
+      <h2 class="sec"><span class="secnum">5.</span> Procedimiento</h2>
+      <h3 class="sub">Parte A · El montaje, 5&nbsp;minutos</h3>
+      <ol>
+        <li>Reconozca las piezas de la figura&nbsp;1 en su estación sin tocar la cabeza ni la columna, y marque su modo en la hoja.</li>
+        <li>Copie los datos que da el monitor: la masa y la densidad de la carga, el volumen y la masa del picnómetro vacío, la altura del empaque si trabaja en reflujo, la presión del laboratorio, y las horas de encendido y de la primera gota. Copie también la masa vacía de cada frasco, con su tapa, que está escrita en el rótulo.</li>
+      </ol>
+      <h3 class="sub">Parte B · Los cortes, 60&nbsp;minutos</h3>
+      <ol start="3">
+        <li>A la hora que diga el monitor, retire el frasco&nbsp;0, ponga el frasco&nbsp;1 bajo la punta y anote la hora con segundos. Todas las horas salen del mismo reloj.</li>
+        <li>Cambie el frasco cada 10&nbsp;minutos, hasta completar seis cortes. El cambio se hace entre dos gotas, y la hora en que termina un corte es la hora en que empieza el siguiente. Tape de inmediato el que retira: el etanol se evapora primero, y el corte perdería masa y grado.</li>
+        <li>En cada cambio lea en el vatímetro la potencia, en W, y la energía acumulada, en kWh.</li>
+        <li>Pese el frasco tapado y seco por fuera, con 0,01&nbsp;g, antes de sacarle nada.</li>
+        <li>Mida la densidad con un corte de retraso. Deje el frasco tapado unos 5&nbsp;minutos en el baño de agua, inviértalo dos o tres veces y anote la temperatura del líquido. Enjuague el picnómetro con unos pocos mililitros del mismo corte, llénelo sin burbujas, tápelo, séquelo por fuera y péselo. En modo de reflujo un corte trae apenas de 30 a 65&nbsp;mL, que alcanzan para una sola medida.</li>
+        <li>Anote lo que vea: si el goteo cambia de ritmo, si el destilado sale tibio, si el ventilador se detiene, si se derramó algo. En modo de reflujo el equipo puede apagarse solo; si lo hace, anote la hora y siga con las densidades.</li>
+      </ol>
+      <h3 class="sub">Parte C · El cierre, 10&nbsp;minutos</h3>
+      <ol start="9">
+        <li>Al terminar el corte&nbsp;6, retire el frasco y anote la hora. El monitor apaga el equipo y deja otro frasco bajo la punta para lo que escurra.</li>
+        <li>Mida la densidad del último corte y revise la hoja con el asistente, que la firma. Tómele una foto: va como anexo del memorando, y los datos del memorando salen de ella.</li>
+        <li>Vacíe los frascos y el picnómetro en el recipiente del etanol recuperado, que se vuelve a usar. Nada va al desagüe.</li>
+      </ol>
+      <p>Cuando el equipo se enfría, el monitor pesa el vial, lo que escurrió y el residuo del hervidor, y les mide la densidad. El asistente publica en Bloque Neón las cuatro hojas de su sesión con esos datos: el viernes 30&nbsp;de&nbsp;abril las de la primera y el miércoles 5&nbsp;de&nbsp;mayo las de la segunda.</p>
+      <div class="callout callout--nota">
+        <span class="ic">i</span>
+        <div>
+          <b>La pregunta oral</b>
+          <p>Mientras corren los cortes, el profesor o el asistente le hace a cada integrante una pregunta sobre lo que está pasando en su equipo: qué se mide, por qué, qué cambiaría si cambia algo. Se responde solo y vale, con el desempeño en la práctica, el 20&nbsp;% de la nota del laboratorio.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculos">
+      <div class="eyebrow">Con los datos</div>
+      <h2 class="sec"><span class="secnum">6.</span> Cálculos</h2>
+      <p>Cada equipo calcula dos corridas de su sesión: la suya y una del otro modo. Las estaciones 1 y 3 trabajan juntas, y la 2 con la 4. Las otras corridas del mismo modo son sus réplicas. La <a href="Laboratorio_03_Plantilla.xlsx" download>plantilla de Excel</a> trae estos cálculos armados en una hoja, que se duplica para la segunda corrida; usted copia ahí los datos de las hojas firmadas.</p>
+
+      <h3 class="sub">La composición de cada corte</h3>
+      <p>La masa del líquido del picnómetro entre su volumen da la densidad, y la densidad con la temperatura da la fracción en masa de etanol, <span class="kx" data-tex="w_E">w_E</span>, en la tabla <span style="white-space:nowrap">2-112</span> del manual de Perry, que está en la plantilla. De ahí salen la fracción molar, con <span class="kx" data-tex="M_E">M_E</span> = 46,07&nbsp;g/mol y <span class="kx" data-tex="M_\text{agua}">M_agua</span> = 18,015&nbsp;g/mol, y el grado, que es la fracción de volumen de etanol a 20&nbsp;°C (<a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-operacion" target="_blank" rel="noopener">sección&nbsp;31.1</a>):</p>
+      <div class="eqbox dos"><span class="kx kx-d" data-tex="x = \frac{w_E/M_E}{w_E/M_E + (1 - w_E)/M_\text{agua}}">x = fracw_E/M_Ew_E/M_E + (1 - w_E)/M_agua</span><span class="kx kx-d" data-tex="\varphi_E = \frac{w_E\,\rho_\text{mezcla}}{\rho_E}">φ_E = fracw_E ρ_mezclaρ_E</span></div>
+      <p>Las dos densidades de <span class="kx" data-tex="\varphi_E">φ_E</span> son a 20&nbsp;°C, y <span class="kx" data-tex="\rho_E">ρ_E</span> = 0,7893&nbsp;g/mL es la del etanol puro.</p>
+
+      <h3 class="sub">El balance del calderín</h3>
+      <p>Los moles de cada corte, <span class="kx" data-tex="n_{D,k}">n_D,k</span>, salen de su masa y su composición. Restados de la carga, corte por corte, dejan los moles y la composición del calderín al final de cada uno (<a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-rayleigh" target="_blank" rel="noopener">sección&nbsp;31.2</a>):</p>
+      <div class="eqbox dos"><span class="kx kx-d" data-tex="n_{W,k} = n_{W,k-1} - n_{D,k}">n_W,k = n_W,k-1 - n_D,k</span><span class="kx kx-d" data-tex="x_{W,k} = \frac{n_{W,k-1}\,x_{W,k-1} - n_{D,k}\,x_{D,k}}{n_{W,k}}">x_W,k = fracn_W,k-1 x_W,k-1 - n_D,k x_D,kn_W,k</span></div>
+      <p>La cuenta empieza en <span class="kx" data-tex="n_0">n_0</span> y <span class="kx" data-tex="x_0">x_0</span>, y el vial es el primer corte, porque es lo primero que salió. El último <span class="kx" data-tex="n_W">n_W</span> y el último <span class="kx" data-tex="x_W">x_W</span> se comparan con la masa y la composición del residuo que midió el monitor. Lo que falte o sobre es el cierre del balance, y dice cuánto valen sus datos.</p>
+
+      <h3 class="sub">La olla y la ecuación de Rayleigh</h3>
+      <p>En modo de olla el destilado de cada corte se compara con el vapor en equilibrio, <span class="kx" data-tex="y^*">y^*</span>, a la composición media del calderín en ese corte. Después se calcula la fracción destilada con la ecuación de Rayleigh, entre la carga y el <span class="kx" data-tex="x_W">x_W</span> final, con trapecios:</p>
+      <div class="eqbox dos"><span class="kx kx-d" data-tex="\ln\frac{n_0}{n_W} = \int_{x_W}^{x_0}\frac{dx}{y^* - x}">ln(n_0)/(n_W) = ∫_x_W^x_0(dx)/(y^* - x)</span><span class="kx kx-d" data-tex="\Psi = 1 - \frac{n_W}{n_0}">Ψ = 1 - (n_W)/(n_0)</span></div>
+      <p>Compare esa <span class="kx" data-tex="\Psi">Ψ</span> con la que da el balance. Si el destilado sale más rico que el equilibrio, una parte del vapor condensó en la columna vacía y volvió al hervidor, y la olla hizo algo más de una etapa.</p>
+
+      <h3 class="sub">El calor y la razón de reflujo</h3>
+      <p>En modo de olla casi todo el vapor sale como destilado. El calor que se fue con él, comparado con la potencia del vatímetro, da el calor que no produjo destilado, <span class="kx" data-tex="\dot Q_p">Q_p</span>: lo que pierde el equipo al ambiente, lo que calienta el líquido que queda y lo que gastan el ventilador y la bomba (<a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-energia" target="_blank" rel="noopener">sección&nbsp;31.3</a>).</p>
+      <div class="eqbox"><span class="kx kx-d" data-tex="\dot Q_p = P - \dot n_D\,\Delta H_v">Q_p = P - n_D Δ H_v</span></div>
+      <p>Aquí <span class="kx" data-tex="P">P</span> es la potencia media del corte, <span class="kx" data-tex="\dot n_D">n_D</span> su caudal de destilado en moles y <span class="kx" data-tex="\Delta H_v">Δ H_v</span> el calor de vaporización de la mezcla. El modo de reflujo se hace en un equipo igual, a casi la misma temperatura, y se le asigna la misma pérdida. Con ella salen el vapor que sube del hervidor y la razón de reflujo de cada corte (<a href="https://libro.luishreyes.com/destilacion-por-lotes.html#la-recta-de-operación-y-los-escalones" target="_blank" rel="noopener">sección&nbsp;31.6.2</a>):</p>
+      <div class="eqbox dos"><span class="kx kx-d" data-tex="\dot n_V = \frac{P - \dot Q_p}{\Delta H_v}">n_V = (P - Q_p)/(Δ H_v)</span><span class="kx kx-d" data-tex="R_D = \frac{\dot n_V}{\dot n_D} - 1">R_D = ( n_V)/( n_D) - 1</span></div>
+
+      <h3 class="sub">Las etapas y el HETP</h3>
+      <p>Con el <span class="kx" data-tex="x_D">x_D</span> y el <span class="kx" data-tex="R_D">R_D</span> de un corte se traza la recta de operación y se bajan los escalones, entre ella y la curva de equilibrio, desde <span class="kx" data-tex="x_D">x_D</span> hasta el <span class="kx" data-tex="x_W">x_W</span> medio del calderín:</p>
+      <div class="eqbox"><span class="kx kx-d" data-tex="y_{n+1} = \frac{R_D}{R_D + 1}\,x_n + \frac{x_D}{R_D + 1}">y_n+1 = (R_D)/(R_D + 1) x_n + (x_D)/(R_D + 1)</span></div>
+      <p>El último escalón casi nunca cae justo en <span class="kx" data-tex="x_W">x_W</span>. La fracción que se usó de él, medida sobre el eje <span class="kx" data-tex="x">x</span>, da los decimales de <span class="kx" data-tex="N">N</span>, que cuenta el hervidor como una etapa. Las demás las hizo el empaque, y su altura <span class="kx" data-tex="Z">Z</span> repartida entre ellas es el HETP (<a href="https://libro.luishreyes.com/vacio-azeotropos-y-destilacion-especial.html#la-altura-del-empaque" target="_blank" rel="noopener">sección&nbsp;35.4.2</a>):</p>
+      <div class="eqbox"><span class="kx kx-d" data-tex="\mathrm{HETP} = \frac{Z}{N - 1}">HETP = (Z)/(N - 1)</span></div>
+      <p>Tome el <span class="kx" data-tex="N">N</span> del empaque de los tres primeros cortes. En los últimos la recta de operación pasa muy cerca de la curva de equilibrio, y un error pequeño en <span class="kx" data-tex="x_W">x_W</span> cambia el número de escalones en varias unidades.</p>
+
+      <h3 class="sub">El costo del reflujo</h3>
+      <p>Compare las dos corridas en una tabla, con el grado del destilado acumulado, el porcentaje recogido del etanol de la carga y los minutos y los megajulios del vatímetro por litro de etanol puro, contados desde la primera gota. Hágalo dos veces: a la misma hora de corrida y con el mismo porcentaje de etanol recogido. La segunda exige interpolar entre dos cortes, y es la que se parece a la decisión de la planta, donde la recuperación se fija y se paga el tiempo que haga falta.</p>
+
+      <h3 class="sub">El error de los resultados</h3>
+      <p>Con la balanza de 0,01&nbsp;g y el termómetro de 0,5&nbsp;°C, el grado de un corte queda con un error de pocas décimas de % vol. Pesan más el minuto que se anote mal en un corte de diez, que cambia su caudal en una décima parte y con él <span class="kx" data-tex="R_D">R_D</span> y <span class="kx" data-tex="N">N</span>, y la composición de la carga, que pasa casi entera al <span class="kx" data-tex="x_W">x_W</span> del final porque ese sale de una resta. El memorando tiene que decir qué conclusiones se sostienen con ese error y cuáles no; el cierre del balance y las réplicas ayudan a juzgarlo.</p>
+    </section>
+
+    <section id="memorando">
+      <div class="eyebrow">La entrega</div>
+      <h2 class="sec"><span class="secnum">7.</span> El memorando</h2>
+      <p>Un memorando técnico de <b>dos páginas</b>, dirigido al jefe de proceso de la planta de aceite, que responde qué dice el laboratorio sobre la política de reflujo de la rectificación. Lleva, en este orden:</p>
+      <ol>
+        <li>El encabezado, con para, de (los integrantes y su equipo), fecha y asunto.</li>
+        <li>El propósito y el resultado principal, en un párrafo que se pueda leer solo.</li>
+        <li>El método, en un párrafo: el equipo, los dos modos, la carga, qué se midió y cómo.</li>
+        <li>Los resultados: una figura con el grado del destilado contra el tiempo en los dos modos, y una tabla con el cierre del balance, la razón de reflujo, las etapas, el HETP y el costo del reflujo.</li>
+        <li>El análisis: qué tan cerca estuvo la olla del equilibrio y de la ecuación de Rayleigh, cuántas etapas hizo el empaque y con qué seguridad, por qué el grado cambia durante el lote y qué se pagó por la pureza.</li>
+        <li>La recomendación para el diseño: qué toma la Bitácora&nbsp;4 de este laboratorio y qué no. El aceite es otra mezcla, se rectifica al vacío y lleva empaque estructurado, así que hay que decir, para cada resultado, si pasa el número, si pasa solo la tendencia o si pasa la manera de medirlo.</li>
+      </ol>
+      <p>Anexos, que no cuentan en las dos páginas: la foto de la hoja de datos firmada y la plantilla de Excel con sus dos corridas. Un memorando que no parta de la hoja firmada y de los datos que publica el asistente no se califica. Se sube a Bloque Neón el domingo 9&nbsp;de&nbsp;mayo a las 11:59 p.&nbsp;m., uno por equipo, y pierde una unidad de la nota por cada 15&nbsp;minutos de demora. Una semana después, la <a href="../../guias/Guia_Bitacoras_Calculo/Guia_Bitacoras_Calculo.html#bitacora-4" target="_blank" rel="noopener">Bitácora&nbsp;4</a> usa estos resultados como contraste de su cálculo.</p>
+      <div class="callout callout--tip">
+        <span class="ic">i</span>
+        <div>
+          <b>Nivel de uso de IA generativa: 3</b>
+          <p>Se puede usar la IA para buscar, leer y resumir fuentes, verificando cada referencia en Google Scholar, Web of Science o Scopus y declarando el uso al final del memorando. Los cálculos, el análisis y el texto son del equipo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="evaluacion">
+      <div class="eyebrow">Cómo se califica</div>
+      <h2 class="sec"><span class="secnum">8.</span> Evaluación</h2>
+      <div class="tbl-wrap">
+      <table class="ou corta">
+        <thead><tr><th>Parte</th><th>Quién</th><th>Peso</th></tr></thead>
+        <tbody>
+          <tr><td>Prelaboratorio en Bloque Neón</td><td>Individual</td><td>20&nbsp;%</td></tr>
+          <tr><td>Desempeño en la práctica y pregunta oral</td><td>Individual</td><td>20&nbsp;%</td></tr>
+          <tr><td>Memorando técnico</td><td>Equipo</td><td>60&nbsp;%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 class="sub">Rúbrica del memorando</h3>
+      <div class="tbl-wrap">
+      <table class="ou">
+        <thead><tr><th>Criterio</th><th>Qué se espera</th><th>Puntos</th></tr></thead>
+        <tbody>
+          <tr><td>Datos y balance</td><td>Los datos salen de la hoja firmada y de los resultados publicados; el método se puede repetir con lo que dice el párrafo, y el balance incluye el vial y se comprueba con el residuo.</td><td>15</td></tr>
+          <tr><td>Resultados</td><td>Figura y tabla correctas y legibles, con unidades y los dos modos.</td><td>20</td></tr>
+          <tr><td>La olla y Rayleigh</td><td>El destilado de cada corte comparado con el equilibrio, la fracción destilada medida contra la calculada con trapecios y la diferencia explicada.</td><td>20</td></tr>
+          <tr><td>Las etapas y el costo del reflujo</td><td>Pérdida de calor, razón de reflujo, etapas y HETP bien calculados, con su error; el costo en minutos y en megajulios, a la misma hora y con la misma recuperación.</td><td>20</td></tr>
+          <tr><td>Recomendación para el diseño</td><td>Lo que la Bitácora&nbsp;4 toma del laboratorio y lo que no, justificado con las diferencias entre los dos sistemas.</td><td>15</td></tr>
+          <tr><td>Redacción y formato</td><td>Dos páginas, que se leen sin el resto; voz técnica, cifras con sus unidades y declaración del uso de IA.</td><td>10</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Fuentes: los tiempos y el manejo del equipo son los de Still Spirits, <i>Air Still Pro Starter Guide</i> (SEP23V2). Las densidades son las de D. W. Green y R. H. Perry (eds.), <i>Perry's Chemical Engineers' Handbook</i>, 8.ª ed., McGraw-Hill, 2008, tabla <span style="white-space:nowrap">2-112</span>, que está en la <a href="https://biblioteca.uniandes.edu.co" target="_blank" rel="noopener">Biblioteca</a>.</p>
+    </section>
+
+    <div class="doc-foot">
+      <span>IQYA-2031 · Proyecto de Operaciones Unitarias · 2027-10</span>
+      <span>Laboratorio 3 · Universidad de los Andes</span>
+    </div>
+  </div>
+</article>
+</div>
+
+<script src="/classroom/vendor/katex/katex.min.js"></script>
+<script>
+(function () {
+  /* Fórmulas: cada [data-tex] se compone con KaTeX autoalojado; sin KaTeX queda el texto plano. */
+  if (window.katex) document.querySelectorAll('[data-tex]').forEach(function (el) {
+    try { katex.render(el.getAttribute('data-tex'), el, { displayMode: el.classList.contains('kx-d'), throwOnError: false, strict: 'ignore' }); } catch (e) {}
+  });
+})();
+</script>
+
+<script>
+/* ── Barra de progreso ─────────────────────────────────────────────── */
+(function () {
+  var bar = document.getElementById('progress');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+/* ── Índice: desplazamiento suave y sección activa (scroll-spy) ────── */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.side-nav .sn-item'));
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      e.preventDefault();
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', '#' + el.id);
+    });
+  });
+  var sects = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+                   .filter(Boolean);
+  if (!sects.length) return;
+  function update() {
+    var y = window.scrollY + Math.min(220, window.innerHeight * 0.3);
+    var cur = null;
+    for (var i = 0; i < sects.length; i++) {
+      if (sects[i].getBoundingClientRect().top + window.scrollY <= y) cur = sects[i].id;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = sects[sects.length - 1].id;
+    links.forEach(function (a) {
+      var on = cur !== null && a.getAttribute('href') === '#' + cur;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+</body>
+</html>
