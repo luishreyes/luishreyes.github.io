@@ -36,6 +36,7 @@ const PRESENTACIONES_PROPIAS = new Set([
   'arrastre-de-vapor', 'bombas', 'valvulas-control-vacio',
   'agitacion-y-mezclado', 'condensacion-y-decantacion', 'refrigeracion',
   'filtracion-y-winterizacion', 'servicios-e-integracion-energetica',
+  'destilacion-por-lotes',
 ]);
 const LECTURAS_PROPIAS = new Set([
   'lectura-01-operaciones-unitarias',
@@ -123,6 +124,17 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
     tags: ['guía de lectura', 'libro', 'agitación', 'impulsores', 'número de potencia', 'gotas', 'escalado'],
     href: GUIA + 'Guia_Semana_07.html',
   },
+  // El banner es la columna del alambique del capítulo 31 del libro, una figura propia, sin sus rótulos.
+  'lectura-12-destilacion-por-lotes': {
+    week: 13, order: 13,
+    title: 'Guía de lectura · Semana 13: destilación por lotes',
+    summary:
+      'Qué leer del capítulo 31 del libro (secciones 31.1 a 31.4 y 31.6): cómo cambian el líquido y el destilado de un alambique mientras trabaja, la ecuación de Rayleigh y su integral con trapecios, el calor y el tiempo del lote, los cortes, y la columna sobre el calderín con sus escalones, el reflujo mínimo y las dos maneras de manejar el reflujo. Con las preguntas de la semana. De ahí sale el Quiz 11, y es la base del Laboratorio 3 y de la rectificación en la Bitácora 4.',
+    date: '2026-12-29', readingMinutes: 55,
+    tags: ['guía de lectura', 'libro', 'destilación por lotes', 'ecuación de Rayleigh', 'cortes', 'reflujo', 'rectificación por lotes'],
+    href: GUIA + 'Guia_Semana_13.html',
+    bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/destilacion-por-lotes.jpg',
+  },
 };
 
 // Lecturas de pectina que no tienen lugar en 2027-10: el mezclado y el escalado
@@ -154,18 +166,18 @@ const SIMULADORES_RETIRADOS = new Set([
 ]);
 // La semana de 2027-10 de lo heredado que se queda, según su cronograma.
 const SEMANA_2027: Record<string, number> = {
-  'destilacion-diferencial': 13, 'diseno-de-platos': 15,
+  'diseno-de-platos': 15,
   'eficiencias-en-destilacion': 15, 'comunicacion-visual': 16,
   'explorador-intercambiadores': 9,
   'explorador-filtracion': 10, 'explorador-mccabe-thiele': 13,
-  'explorador-destilacion-lotes': 13, 'explorador-torre-de-platos': 15,
+  'explorador-torre-de-platos': 15,
   'explorador-graficos': 16,
-  'lectura-12-destilacion-por-lotes': 13, 'lectura-14-comunicacion-visual': 16,
+  'lectura-14-comunicacion-visual': 16,
 };
 // La sesión de 2027-10 de las presentaciones heredadas, para que el Material las ordene
 // con las nuevas.
 const SESION_2027: Record<string, number> = {
-  'destilacion-diferencial': 25, 'diseno-de-platos': 29, 'eficiencias-en-destilacion': 29,
+  'diseno-de-platos': 29, 'eficiencias-en-destilacion': 29,
 };
 
 // Descripciones que en 2026-20 hablaban de la planta de pectina.
@@ -196,6 +208,8 @@ const DESCRIPCIONES: Record<string, string> = {
     'Cómo se le quita al aceite frío el agua que trae, con la winterización del capítulo 18 del libro y sus figuras: la filtración de torta y la de profundidad, la ecuación de la filtración con la resistencia de la torta y la de la tela, la recta de Ruth y su ensayo, los ensayos de Ruth y el escalado, la torta compresible y el efecto de la presión, la resistencia de algunas tortas, y como contexto la prensa de cámaras en isométrico, su ciclo y el tambor rotatorio a vacío, con dos videos; después la torta de ayuda filtrante, su resistencia, la precapa, la alimentación al cuerpo y el polvo, y el aceite frío: cómo retiene un filtro de profundidad, los cartuchos, las bolsas y las placas, el agua del aceite, el reposo del lote, el área de placa y la seguridad del filtro. Con seis animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
   'servicios-e-integracion-energetica':
     'De dónde sale el calor que gasta la planta de aceite esencial y cuánto se puede recuperar, con sus servicios de los capítulos 28 y 27 del libro y sus figuras: la temperatura de cada servicio y el manómetro en Bogotá, la casa de calderas en isométrico, el calor, el gas y el costo del vapor, el diámetro de la línea y su condensado, las trampas, la presión que las hace drenar y el estancamiento, la torre de enfriamiento con su purga, su reposición y sus ciclos; después las corrientes calientes y frías, las curvas compuestas, el pliegue y sus tres reglas, y el agua de la caldera calentada con el vapor del arrastre, con cuatro animaciones. Cierra con lo que pide la Bitácora 3.',
+  'destilacion-por-lotes':
+    'Qué cambia en un alambique mientras trabaja y qué se gana cuando se le pone una columna, con el alambique de 10 L del capítulo 31 del libro y sus figuras: la destilación diferencial y la ecuación de Rayleigh, la integral con trapecios, la composición que gotea y la del recibo, la temperatura del calderín, el calor y el tiempo del lote, los cortes, la doble destilación, la columna sobre el calderín con sus escalones, el reflujo mínimo, y el reflujo constante frente a la composición constante. Cierra con lo que pide la Bitácora 4 y con el Laboratorio 3.',
   'trabajo-en-equipo':
     'La sesión del quiz de práctica: qué distingue a un equipo que funciona, cuánto pesa el equipo en la nota, cómo la coevaluación convierte la nota del equipo en una nota individual para cada integrante, con un ejemplo que se mueve en vivo, y las ocho secciones del contrato que cada equipo firma en clase y sube a Bloque Neón.',
 };
@@ -233,6 +247,15 @@ const REEMPLAZOS: Record<string, Presentation> = {
     description: DESCRIPCIONES['filtracion-y-winterizacion'],
     sessionNumber: 20,
     file: 'Filtracion_y_Winterizacion/Presentacion_Filtracion_y_Winterizacion.html',
+  },
+  // La de destilación diferencial de 2026-20 llegaba hasta el alambique; la de 2027-10 sigue con la columna y el reflujo.
+  'destilacion-diferencial': {
+    id: 'destilacion-por-lotes',
+    week: 13,
+    title: 'Destilación por lotes',
+    description: DESCRIPCIONES['destilacion-por-lotes'],
+    sessionNumber: 25,
+    file: 'Destilacion_por_Lotes/Presentacion_Destilacion_por_Lotes.html',
   },
 };
 
@@ -649,6 +672,17 @@ export const pou202710Course: Course = {
             'Abre en la winterización del aceite del capítulo 18 del libro: el enfriado, el reposo del lote en TK-201 y el filtro de placas F-201, con el agua que sale de solución al enfriar, las gotas que alcanzan a caer al fondo y el área de placa por los tres criterios. La segunda parte es la torta: la recta de Ruth con los ensayos de McCabe, la torta compresible, la prensa del lodo de alumbre en isométrico, que se llena a caudal y después a presión constante, y el tambor rotatorio con el perfil de su torta. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
           tags: ['filtración', 'winterización', 'filtro de placas', 'reposo', 'ley de Stokes', 'agua disuelta', 'recta de Ruth', 'torta compresible', 'filtro prensa', 'tambor rotatorio'],
         }
+      : sim.id === 'explorador-destilacion-lotes'
+      ? {
+          // La versión de 2027-10, con el armazón y la imagen del libro: el alambique y la columna del capítulo 31 y el lote del aceite del 35.
+          ...sim,
+          week: 13,
+          sessionNumber: 25,
+          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-destilacion-lotes.jpg',
+          description:
+            'Abre en el alambique de 10 L del capítulo 31 del libro y sigue el lote: lo que queda en el calderín, lo que gotea y lo que se junta, la integral de Rayleigh con trapecios, el calor y el tiempo, y los cortes. Después le pone una columna a la misma carga, con los escalones de cada instante, el reflujo mínimo y las dos maneras de manejar el reflujo, comparadas por destilado, tiempo y calor. La última parte es el lote del aceite esencial al vacío del capítulo 35: cuánto linalol se va con el limoneno según el reflujo y las etapas.',
+          tags: ['destilación por lotes', 'ecuación de Rayleigh', 'alambique', 'cortes', 'reflujo constante', 'composición constante', 'McCabe-Thiele', 'aceite esencial al vacío'],
+        }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week },
   ),
   // Los que ya tienen versión nueva con el armazón pero no van en el aula de 2027-10, porque los da
@@ -789,6 +823,19 @@ export const pou202710Course: Course = {
       tags: ['laboratorio', 'agitación', 'emulsión', 'número de potencia', 'Weber', 'memorando'],
       category: 'guia',
       href: '/classroom/iqya-2031-2027-10/laboratorios/Laboratorio_02/Laboratorio_02_Agitacion_y_Emulsion.html',
+    },
+    {
+      slug: 'laboratorio-03-destilacion-por-lotes',
+      week: 13,
+      order: 40,
+      title: 'Laboratorio 3: destilación por lotes',
+      summary:
+        'La guía de la práctica del 29 de abril y el 4 de mayo: la misma carga de etanol y agua destilada en el Air Still Pro en modo de olla, que es el alambique del capítulo 31 del libro, y en modo de reflujo, que es la columna. Con los cortes medidos salen el balance del lote y la ecuación de Rayleigh, las pérdidas de calor, la razón de reflujo, las etapas teóricas y la altura equivalente del empaque, y lo que cuesta el reflujo en tiempo. Con la seguridad, el procedimiento, los cálculos, la hoja de datos para imprimir, la plantilla de Excel y la rúbrica del memorando.',
+      date: '2026-12-29',
+      readingMinutes: 15,
+      tags: ['laboratorio', 'destilación por lotes', 'reflujo', 'ecuación de Rayleigh', 'HETP', 'memorando'],
+      category: 'guia',
+      href: '/classroom/iqya-2031-2027-10/laboratorios/Laboratorio_03/Laboratorio_03_Destilacion_por_Lotes.html',
     },
     {
       // Nuevo en 2027-10: el Taller 3 de 2026-20 (selección de bombas de pectina) salió.
