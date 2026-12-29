@@ -187,6 +187,9 @@
 .xl-iso { --c-cab: #C2410C; --c-cor: #2E5E9E; --c-col: #6E6A00; }
 .xl-iso .st-funnel { fill: #EEDCCA; }
 
+/* La leyenda del alambique en dos renglones: el grado de los líquidos y los tres recibos */
+.dl-fila { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+
 /* La tabla que compara las dos maneras de manejar el reflujo */
 .dl-pila { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 .dl-pila i { display: block; width: 14px; height: 56px; }
@@ -505,30 +508,38 @@ window.Modelo = (function () {
     return { R: Math.max(0, m), x: xt };
   }
   M.Rmin = Rmin;
-  // el lote a reflujo constante. fin: {xW} o {xb}; devuelve x_W, n_W/n0, x_D y x̄_D
+  // el lote a reflujo constante. fin: {xW} o {xb}; devuelve x_W, n_W/n0, x_D y x̄_D. Las x_W bajan en proporción, así que
+  // quedan juntas al comienzo y cerca de cero, donde el integrando crece. Si el calderín se agota sin que el promedio haya bajado a xb, lo que sigue
+  // saliendo es agua, y el balance cierra el lote en xb
   function reflujoCte(tb, x0, R, N, fin, npts) {
-    var n = npts || 250, lo = fin.xW || 1e-5, xa = x0, da = xDde(tb, x0, R, N), ln = 0, C = [{ x: x0, r: 1, xD: da, xb: da }];
-    for (var i = 1; i < n; i++) {
-      var b = x0 + (lo - x0) * i / (n - 1), db = xDde(tb, b, R, N, Math.min(tb.xmax - 1e-7, da + 1e-9));
-      ln -= (xa - b) * (1 / (da - xa) + 1 / (db - b)) / 2;
-      var r = Math.exp(ln), xb = (x0 - r * b) / (1 - r);
+    var n = npts || 250, lo = fin.xW || 1e-5, xa = x0, da = xDde(tb, x0, R, N), ln = 0, C = [{ x: x0, r: 1, xD: da, xb: da }], i, k;
+    // un tramo hasta b; en el que cruza el grado pedido, si no es el último de los finos, no avanza y devuelve true
+    var tramo = function (b, fino) {
+      var db = xDde(tb, b, R, N, Math.min(tb.xmax - 1e-7, da + 1e-9)), l = ln - (xa - b) * (1 / (da - xa) + 1 / (db - b)) / 2, r = Math.exp(l), xb = (x0 - r * b) / (1 - r);
       if (fin.xb && xb < fin.xb) {
-        var p = C[C.length - 1], s = (p.xb - fin.xb) / (p.xb - xb);
-        C.push({ x: p.x + s * (b - p.x), r: p.r + s * (r - p.r), xD: p.xD + s * (db - p.xD), xb: fin.xb });
-        break;
+        if (!fino) return true;
+        var p = C[C.length - 1], s = (p.xb - fin.xb) / (p.xb - xb), xf = p.x + s * (b - p.x);
+        C.push({ x: xf, r: 1 - (x0 - xf) / (fin.xb - xf), xD: p.xD + s * (db - p.xD), xb: fin.xb });
+        return true;
       }
       C.push({ x: b, r: r, xD: db, xb: xb });
-      xa = b; da = db;
+      xa = b; da = db; ln = l;
+      return false;
+    };
+    for (i = 1; i < n; i++) {
+      var u = i / (n - 1), b = x0 * Math.pow(lo / x0, u * (1 + 2 * u) / 3);
+      if (tramo(b)) { var c = xa; for (k = 1; k <= 12 && !tramo(c + (b - c) * k / 12, true); k++); break; }   // el último tramo, partido en doce
     }
+    if (fin.xb && C[C.length - 1].xb > fin.xb) C.push({ x: xa, r: 1 - (x0 - xa) / (fin.xb - xa), xD: da, xb: fin.xb });
     return C;
   }
   M.reflujoCte = reflujoCte;
-  // el lote a composición constante (Bogart): x_W, R, n_D y t·ṅ_V hasta que R pasa de Rmax
+  // el lote a composición constante (Bogart): x_W, R, n_D y t·ṅ_V hasta el calderín en que las N etapas piden justo Rmax
   function compCte(tb, x0, n0, xD, N, Rmax, npts) {
-    var n = npts || 400, C = [], I = 0, pg = 0, Ra = 0;
+    var n = npts || 400, C = [], I = 0, pg = 0, Ra = 0, xf = Math.max(pasos(tb, xD, Rmax, N), 1e-7);
+    if (!(xf < x0)) return C;
     for (var i = 0; i < n; i++) {
-      var x = x0 + (1e-4 - x0) * i / (n - 1), R = Rde(tb, x, xD, N, Ra || 0);
-      if (!(R <= Rmax)) break;
+      var x = x0 * Math.pow(xf / x0, i / (n - 1)), R = i < n - 1 ? Rde(tb, x, xD, N, Ra || 0) : Rmax;
       var g = (R + 1) / Math.pow(xD - x, 2);
       if (i) I += (C[i - 1].x - x) * (pg + g) / 2;
       C.push({ x: x, R: R, nD: n0 * (x0 - x) / (xD - x), tV: n0 * (xD - x0) * I });
@@ -579,7 +590,7 @@ window.Modelo = (function () {
       var b = baseCol(s), o = { b: b, cte: loteR(b, s.R, s.N), comp: loteComp(b, s.N, s.Rmax), eq: null };
       if (o.comp.cumple) {
         var g = function (R) { return loteR(b, R, s.N, 250).nD - o.comp.nD; }, Rq = NaN;
-        if (g(60) > 0) Rq = raiz(g, o.comp.R0 * 1.02, 60, 1e-4);
+        for (var hi = 60; hi < 4000 && !Rq; hi *= 4) if (g(hi) > 0) Rq = raiz(g, o.comp.R0, hi, 1e-4);
         if (Rq) o.eq = loteR(b, Rq, s.N);
       }
       return o;
@@ -677,7 +688,7 @@ window.Modelo = (function () {
   function aLote(R, N, o) {
     o = o || {};
     var P = { top: o.top == null ? 1.5 : o.top, dp: o.dp == null ? 0.024384 : o.dp, f: o.f == null ? 1 : o.f }, kg = o.kg == null ? 450 : o.kg, ps = o.pasos || 40;
-    var n0 = AW0.map(function (w, i) { return w * KG0 / AMM[i]; }), n = n0.slice(), mem = { T: [] }, h = kg / ps, S = [], m = 0, i, j, q = o.geo ? Math.pow((KG0 - kg) / KG0, 1 / ps) : 0;
+    var n0 = AW0.map(function (w, i) { return w * KG0 / AMM[i]; }), n = n0.slice(), mem = { T: [] }, h = kg / ps, S = [], m = 0, i, j, kL = AW0[0] * KG0, q = o.geo ? Math.pow((kL - kg) / kL, 1 / ps) : 0;
     var f = function (nn) {
       var s = 0, i, x = [0, 0, 0]; for (i = 0; i < 3; i++) s += Math.max(nn[i], 1e-14); for (i = 0; i < 3; i++) x[i] = Math.max(nn[i], 1e-14) / s;
       var d = axD(x, R, N, P, mem), md = 0; for (i = 0; i < 3; i++) md += d[i] * AMM[i];
@@ -685,7 +696,7 @@ window.Modelo = (function () {
     };
     var mas = function (a, b, k) { return [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]]; };
     for (j = 0; j < ps; j++) {
-      if (q) h = (KG0 - m) * (1 - q);   // pasos en proporción a lo que queda: finos al final, donde la pérdida crece
+      if (q) h = (kL - m) * (1 - q);   // pasos en proporción al limoneno que queda: finos al final, donde la pérdida crece
       var k1 = f(n), k2 = f(mas(n, k1.d, h / 2)), k3 = f(mas(n, k2.d, h / 2)), k4 = f(mas(n, k3.d, h));
       S.push({ m: m, x: k1.x, xD: k1.xD, n: n });
       n = n.map(function (v, i) { return Math.max(v + h / 6 * (k1.d[i] + 2 * k2.d[i] + 2 * k3.d[i] + k4.d[i]), 1e-14); });
@@ -700,7 +711,8 @@ window.Modelo = (function () {
   M.aLote = aLote;
   var memAc = memoria(400);
   function clAc(s) { return [s.aP, s.adp, s.af, s.akg].join('|'); }
-  function opAc(s, pasosN) { return { top: s.aP / 10, dp: s.adp / 10, f: s.af, kg: KG0 - s.akg, pasos: pasosN || 40, geo: !!pasosN }; }
+  // cuarenta pasos en proporción al limoneno que queda, para el recuadro, la curva y las barras: los tres dan el mismo número
+  function opAc(s) { return { top: s.aP / 10, dp: s.adp / 10, f: s.af, kg: KG0 - s.akg, pasos: 40, geo: true }; }
   function aceite(s) {
     return memAc(['l', clAc(s), s.aN, s.aR].join('|'), function () {
       var o = aLote(s.aR, s.aN, opAc(s)), P = o.P;
@@ -713,18 +725,52 @@ window.Modelo = (function () {
   // la pérdida de linalol con cada reflujo, para N etapas; cada punto se guarda aparte para poder calcularlos de a pocos
   var R_AC = [0.5, 0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8];
   M.R_AC = R_AC;
-  function perdida(s, N, R) { return memAc(['q', clAc(s), N, R].join('|'), function () { return aLote(R, N, opAc(s, 20)).perd; }); }
+  function perdida(s, N, R) { return memAc(['q', clAc(s), N, R].join('|'), function () { return aLote(R, N, opAc(s)).perd; }); }
   M.perdida = perdida;
   // el menor reflujo con que no se pierde más de lim (fracción) con N etapas
   function reflujoPara(s, lim, N) {
     return memAc(['x', clAc(s), N, lim].join('|'), function () {
-      var g = function (lr) { return Math.log(aLote(Math.exp(lr), N, opAc(s, 20)).perd / lim); };
+      var g = function (lr) { return Math.log(aLote(Math.exp(lr), N, opAc(s)).perd / lim); };
       if (g(Math.log(30)) > 0) return NaN;
       if (g(Math.log(0.3)) < 0) return 0.3;
       return Math.exp(raiz(g, Math.log(0.3), Math.log(30), 1e-4));
     });
   }
   M.reflujoPara = reflujoPara;
+
+  /* ── 4. Lo que dibujan las gráficas de la columna y del aceite: las series y los marcos de los ejes ── */
+  function paso(rango, n) { var raw = rango / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+  function arriba(v, n) { var p = paso(v, n); return Math.ceil(v / p - 1e-9) * p; }
+  M.paso = paso; M.arriba = arriba;
+  // un lote contra el tiempo: { t, R, v (% vol de lo que gotea), x (calderín), rec }
+  M.serieCte = function (q, b) { var n0 = b.c.n0, x0 = b.c.x0; return q.C.map(function (p) { return { t: (q.R + 1) * n0 * (1 - p.r) / b.V, R: q.R, v: vol(p.xD), x: p.x, rec: (x0 - p.r * p.x) / x0 }; }); };
+  M.serieComp = function (q, b) { var v = vol(b.xDo); return q.C.map(function (p) { return { t: p.tV / b.V, R: p.R, v: v, x: p.x, rec: p.nD * b.xDo / b.c.etanol }; }); };
+  // el calor por litro de etanol recogido, con el precalentamiento: MJ entre los litros de etanol puro
+  M.litrosE = function (rec, c) { return c.L * c.vol / 100 * rec; };
+  M.mjPorL = function (q, b) { return (q.Q + b.Qpre) / 1000 / M.litrosE(q.rec, b.c); };
+  M.marcos = {
+    // los lotes en el tiempo: S es la lista de series
+    politicas: function (S, xDo) {
+      var tm = 0.1, rm = 1, vmin = xDo;
+      S.forEach(function (Z) { Z.forEach(function (z) { tm = Math.max(tm, z.t); rm = Math.max(rm, z.R); vmin = Math.min(vmin, z.v); }); });
+      return { t: [0, tm * 1.03], R: [0, arriba(rm, 4)], v: [Math.floor(Math.min(vmin, 75) / 10) * 10, 100] };
+    },
+    // lo recogido contra el tiempo: hasta donde la curva ya va acostada, o hasta el lote escogido si cae más allá
+    rinde: function (B, act) {
+      var u = B[B.length - 1], tm = Math.max(u.cumple ? u.t : 1, act.cumple ? act.t * 1.05 : 0) * 0.72;
+      if (act.cumple && act.t > tm) tm = act.t * 1.06;
+      return { t: [0, tm], rec: [0, 100] };
+    },
+    // el calor por litro: hasta 2,4 veces el mínimo, o hasta el lote escogido
+    cuesta: function (min, act) { return { R: [0, 20], q: [0, arriba(Math.max(2.4 * min, act ? 1.12 * act : 0), 5)] }; },
+    // la temperatura del calderín y el linalol del destilado, este en potencias de diez
+    vigila: function (S, lim) {
+      var n = S.length - 1, L = S.map(function (z) { return 1e6 * wDeX3(z.xD)[1]; }), la = Math.floor(Math.log10(Math.min.apply(null, L))), lb = Math.ceil(Math.log10(Math.max.apply(null, L)));
+      return { T: [Math.min(50, Math.floor((S[0].T - 3) / 10) * 10), Math.max(lim + 4, S[n].T + 3)], L: L, e: [la, Math.max(lb, la + 1)] };
+    },
+    // la pérdida de linalol en potencias de diez, en %
+    perdida: function (act) { return { R: [0.5, 8], e: [Math.min(-2, Math.floor(Math.log10(act))), 2] }; }
+  };
 
   /* ── El caso y el cálculo de cada estado ── */
   M.CASO = {
@@ -1120,7 +1166,10 @@ return FStill;
   var M = window.Modelo, D = XL.dib, C = D.C, entre = D.entre;
   var num = XL.num, un = XL.un, pct = XL.pct, kn = XL.kn, kc = XL.kc, NB = XL.NB, reducido = XL.reducido;
   // la paleta de las gráficas del libro: azul, oliva, naranja, tinta y gris
-  var S1 = '#2E5E9E', S2 = '#6E6A00', S3 = '#C2410C', S4 = C.tinta, S5 = C.guia;
+  var S1 = '#2E5E9E', S2 = '#6E6A00', S3 = '#C2410C', S5 = C.guia;
+  // en las escenas del alambique, el naranja, el azul y el oliva son solo los tres cortes, como en el libro: lo que gotea y
+  // lo juntado van en tinta (lo juntado, a trazos) y lo del calderín, en gris
+  var GRIS = '#6B7680', TRAZOS = '7 4';
 
   /* ================= Lo que se repite en los textos ================= */
   function L31(a, t) { return ['destilacion-por-lotes.html#' + a, t]; }
@@ -1129,11 +1178,14 @@ return FStill;
   function vx(x) { return M.vol(x); }
   function dL(v) { return v < 10 ? 2 : 1; }
   function lit(v) { return un(v, dL(v), 'L'); }
-  function horas(t) { return un(t, t < 10 ? 2 : 1, 'h'); }
+  function dH(t) { return t < 1 ? 3 : t < 10 ? 2 : 1; }
+  function horas(t) { return un(t, dH(t), 'h'); }
   function mj(kJ) { var v = kJ / 1000; return un(v, v < 10 ? 2 : v < 100 ? 1 : 0, 'MJ'); }
   function perd(f) { var p = 100 * f; return num(p, p < 0.1 ? 3 : p < 10 ? 2 : 1); }
   function sitioTx(s) { return s === 'mar' ? 'al nivel del mar' : 'en Bogotá'; }
   function xs4(x) { return num(x, x < 0.1 ? 4 : 3); }
+  // «12 % más» o «12 % menos», de una razón
+  function masMenos(q) { return pct(Math.abs(q)) + (q < 0 ? ' menos' : ' más'); }
 
   /* ================= Los controles: cada uno cambia solo su clave ================= */
   function Tmin(st) { return Math.ceil((M.burbuja(M.xDeVol(st.vol), M.P_SITIO[st.sitio]).T + 0.3) * 10) / 10; }
@@ -1147,7 +1199,7 @@ return FStill;
     sitio: { etiqueta: 'Presión del sitio', tipo: 'opciones', opciones: [{ valor: 'bog', texto: 'Bogotá' }, { valor: 'mar', texto: 'Nivel del mar' }], nota: '73,7 o 101,3 kPa' },
     Tc: { etiqueta: 'Temperatura de la carga', min: 12, max: 40, paso: 1, decimales: 0, unidad: '°C' },
     Q: { etiqueta: 'Calor que recibe el calderín', min: 0.2, max: 3, paso: 0.005, decimales: 3, unidad: 'kW', nota: 'neto, sin las pérdidas al aire' },
-    Tfin: { etiqueta: 'Temperatura en que se para el lote', min: Tmin, max: Tmax, paso: 0.05, formato: function (v) { return un(v, Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? 1 : 2, '°C'); }, nota: 'la del calderín' },
+    Tfin: { etiqueta: 'Temperatura en que se para el lote', min: Tmin, max: Tmax, paso: 0.05, formato: function (v) { return un(v, Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? 1 : 2, '°C'); }, nota: 'la del calderín', ver: function (st) { return !(enEscena('rayleigh') && st.met === 'flash'); } },
     met: { etiqueta: 'Manera de sumar', tipo: 'opciones', opciones: [{ valor: 'trap', texto: 'Trapecios' }, { valor: 'flash', texto: 'Flashes en serie' }] },
     nt: { etiqueta: 'Trapecios', tipo: 'contador', min: 1, max: 24, menos: 'Un trapecio menos', mas: 'Un trapecio más', ver: function (st) { return st.met === 'trap'; } },
     nf: { etiqueta: 'Flashes', tipo: 'contador', min: 1, max: 24, menos: 'Un flash menos', mas: 'Un flash más', ver: function (st) { return st.met === 'flash'; } },
@@ -1157,7 +1209,7 @@ return FStill;
     // la columna
     N: { etiqueta: 'Etapas de equilibrio', tipo: 'contador', min: 2, max: 10, menos: 'Una etapa menos', mas: 'Una etapa más', nota: 'contando el calderín' },
     R: { etiqueta: 'Razón de reflujo, R<sub>D</sub>', min: 0.5, max: 20, paso: 0.1, decimales: 1, ver: function (st) { return st.pol === 'cte' || !enEscena('escalones'); } },
-    pol: { etiqueta: 'Manejo del reflujo', tipo: 'opciones', opciones: [{ valor: 'cte', texto: 'Reflujo fijo' }, { valor: 'comp', texto: 'Grado fijo' }] },
+    pol: { etiqueta: 'Manejo del reflujo', tipo: 'opciones', opciones: [{ valor: 'cte', texto: 'Reflujo constante' }, { valor: 'comp', texto: 'Composición constante' }] },
     xDo: { etiqueta: 'Grado que se pide', min: 70, max: 95, paso: 0.5, formato: function (v) { return gv(v); }, nota: 'el de todo lo que se junta' },
     Rmax: { etiqueta: 'Reflujo en que se para', min: 5, max: 60, paso: 1, decimales: 0, nota: 'a composición constante' },
     xw: { etiqueta: 'Etanol en el calderín, x<sub>W</sub>', min: 0.002, max: function (st) { return Math.floor(x0Col(st) * 1e4) / 1e4; }, paso: 0.0001, formato: function (v) { return num(v, 4) + ' · ' + gv(vx(v)); }, nota: 'baja a medida que avanza el lote' },
@@ -1219,7 +1271,7 @@ return FStill;
       fija: 'La misma columna, con el reflujo que sube a medida que el calderín se empobrece para que siempre gotee 90 % vol. Se para cuando R<sub>D</sub> llega a 20.' }),
     cfg(DE2, { id: 'lab-reflujo', ceja: 'Laboratorio 3 · modo de reflujo', titulo: 'Cuatro litros con reflujo', escena: 'escalones', resultado: resCol,
       cambios: { cL: 4, cQ: 0.3, cTc: 20, N: 4, R: 3, xDo: 87 },
-      fija: 'Los 4 L del laboratorio con el empaque puesto, 300 W netos, cuatro etapas con el calderín y R<sub>D</sub> = 3. Las etapas y el reflujo son supuestos: salen de los datos de la corrida.' }),
+      fija: 'Los 4 L del laboratorio con el empaque puesto, 300 W netos, cuatro etapas con el calderín y R<sub>D</sub> = 3. Las etapas y el reflujo son supuestos; los suyos salen de los datos de su corrida.' }),
     cfg(DE3, { id: 'aceite', ceja: 'Ejemplo 35.4 del libro', titulo: 'Quinientos kilogramos de aceite', escena: 'aceite', cambios: {}, resultado: resAc, alerta: function (r) { return r.a.Tf > 90; },
       fija: 'El aceite winterizado, con 94 % de limoneno, 4 % de linalol y 2 % de citral, a 15 mbar, con seis etapas y R<sub>D</sub> = 2, hasta dejar 50 kg.' }),
     cfg(DE3, { id: 'margen', ceja: 'Tabla 35.9 del libro', titulo: 'Volatilidad 40 % menor', escena: 'politica-aceite', cambios: { af: 0.6, aN: 7, aR: 4 }, resultado: resAc, alerta: function (r) { return r.a.Tf > 90; },
@@ -1239,8 +1291,7 @@ return FStill;
   function aro(x, y, col, r) { return E('circle', { cx: r1(x), cy: r1(y), r: r || 4, fill: C.blanco, stroke: col, 'stroke-width': 2 }); }
   // un subíndice dentro de un texto de SVG: sb('x', 'D')
   function sb(a, b) { return a + '<tspan dy="4" font-size="78%">' + b + '</tspan><tspan dy="-4">\u200B</tspan>'; }
-  function paso(rango, n) { var raw = rango / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
-  function arriba(v, n) { var p = paso(v, n); return Math.ceil(v / p - 1e-9) * p; }
+  var paso = M.paso, arriba = M.arriba;
   /* Un recuadro con sus ejes: { x0, x1, y0, y1 } en la vista, { xa, xb, ya, yb } en datos, nx y ny marcas; logX, logY para
      escala logarítmica con las marcas de xt, yt; xl el rótulo del eje x, sinX sin números abajo */
   function ejes(o) {
@@ -1286,6 +1337,7 @@ return FStill;
   function grafica(o) {
     return Object.assign({ tipo: 'svg', vista: [380, 400] }, o, {
       montar: function (g) {
+        this.fig = g.closest('figure');
         this.g0 = D.el('g', {}, g); this.g1 = D.el('g', {}, g); this.g2 = D.el('g', { 'pointer-events': 'none' }, g);
         var yo = this;
         if (o.leer) {
@@ -1299,6 +1351,7 @@ return FStill;
       },
       poner: function (r, modo, X) {
         this.r = r; this.g2.innerHTML = ''; this.g0.innerHTML = o.dib.call(this, r, X);
+        if (o.tituloDe && this.fig) this.fig.querySelector('.xl-fig-t').textContent = o.tituloDe(r);
         if (o.alPoner) o.alPoner.call(this, r, modo, X);
         this.g1.innerHTML = o.mov ? o.mov.call(this, r) : '';
       }
@@ -1326,6 +1379,15 @@ return FStill;
   function enEscena(id) { var a = window.Explorador; return !!a && !!a.escenas && !!a.escenas[a.escena()] && a.escenas[a.escena()].id === id; }
   var LOTE = { p: 0, corre: false };       // la fracción destilada que se ve: la comparten el alambique y las curvas
   var DUR = 6;                             // segundos que dura la animación de un lote completo
+  // el instante que muestran los números y el veredicto: el de la animación mientras corre, y si no, el del avance
+  function instanteLote(r) { return enEscena('lote') && LOTE.vivo ? M.enPsi(r.o, Math.min(LOTE.p, r.o.psi), r.s.Q) : r.q; }
+  // los números siguen a la animación cinco veces por segundo; el lector de pantalla solo oye el final
+  function contarLote(X, forzar) {
+    var t = performance.now(); if (!forzar && t - (LOTE.tk || 0) < 200) return;
+    LOTE.tk = t; LOTE.vivo = LOTE.corre;
+    ['kpis', 'veredicto'].forEach(function (id) { document.getElementById(id).setAttribute('aria-live', LOTE.corre ? 'off' : 'polite'); });
+    X.app.repintar();
+  }
   // los tres recibos cuando se ha destilado p: cabezas, corazón y colas
   function recibos(r, p) {
     var k = r.cor, o = r.o, s = r.s, c = function (a, b, id) { return b - a > 1e-9 ? M.corte(o, s, a, b, id) : { L: 0, vol: 0 }; };
@@ -1348,7 +1410,7 @@ return FStill;
     ];
   }
   function leyAlambique(e) {
-    return '<span>agua</span>' + GRAD + '<span>etanol</span>' + '<br>' + NOM_CORTE.map(function (n, i) { return '<em>' + XL.muestra(COL_CORTE[i]) + n + '</em>'; }).join('');
+    return '<span class="dl-fila"><span>agua</span>' + GRAD + '<span>etanol</span></span><span class="dl-fila">' + NOM_CORTE.map(function (n, i) { return '<em>' + XL.muestra(COL_CORTE[i]) + n + '</em>'; }).join('') + '</span>';
   }
   var ALAMBIQUE = {
     titulo: 'El alambique', tipo: 'iso', ancha: true, peso: 1.35, plantilla: 'fig-alambique',
@@ -1365,12 +1427,13 @@ return FStill;
     poner: function (r, modo, X) {
       if (modo === 'entrar' && !reducido()) { LOTE.p = 0; LOTE.corre = true; } else if (modo !== 'fijo' || !LOTE.corre) { LOTE.p = r.q.psi; LOTE.corre = false; }
       this.pintar(r, 0, true, X, true);
+      if (LOTE.corre || LOTE.vivo) contarLote(X, true);
     },
-    repetir: function () { if (!reducido()) { LOTE.p = 0; LOTE.corre = true; } },
+    repetir: function (r, X) { if (!reducido()) { LOTE.p = 0; LOTE.corre = true; contarLote(X, true); } },
     cuadro: function (dt, r, X) {
       if (!this.f) return;
       var quieto = X.pausada() || reducido();
-      if (LOTE.corre && !quieto) { LOTE.p += dt * r.o.psi / DUR; if (LOTE.p >= r.q.psi) { LOTE.p = r.q.psi; LOTE.corre = false; } }
+      if (LOTE.corre && !quieto) { LOTE.p += dt * r.o.psi / DUR; if (LOTE.p >= r.q.psi) { LOTE.p = r.q.psi; LOTE.corre = false; } contarLote(X, !LOTE.corre); }
       this.pintar(r, quieto ? 0 : dt, quieto, X, false);
     },
     desmontar: function () { this.f = null; }
@@ -1385,20 +1448,20 @@ return FStill;
       var a = this.ax = ejes({ x0: 44, x1: 364, y0: 58, y1: 222, xa: 0, xb: xb, ya: 0, yb: vm, nx: 4, ny: 4, sinX: true });
       var Ta = Math.floor(r.o.T0 - 0.2), Tb = Math.ceil(r.o.Tfin + 0.2);
       var b = this.bx = ejes({ x0: 44, x1: 364, y0: 262, y1: 346, xa: 0, xb: xb, ya: Ta, yb: Tb, nx: 4, ny: 3, xl: 'Ψ, fracción destilada' });
-      var L = function (q, ax, col) { return PA(poly(q.map(function (u) { return [ax.X(u[0]), ax.Y(u[1])]; })), { stroke: col, 'stroke-width': 2.6 }); };
-      return TX(10, 18, 'grado alcohólico, % vol', 'f-t') + leyenda(44, 42, [[S3, 'gotea', null, 88], [S2, 'juntado', null, 100], [S1, 'calderín']]) + a.svg + L(P[2], a, S1) + L(P[1], a, S2) + L(P[0], a, S3) +
-        TX(10, 250, 'temperatura del calderín, °C', 'f-t') + b.svg + L(P[3], b, C.tinta);
+      var L = function (q, ax, col, guion) { return PA(poly(q.map(function (u) { return [ax.X(u[0]), ax.Y(u[1])]; })), { stroke: col, 'stroke-width': 2.6, 'stroke-dasharray': guion }); };
+      return TX(10, 18, 'grado alcohólico, % vol', 'f-t') + leyenda(44, 42, [[C.tinta, 'gotea', null, 88], [C.tinta, 'juntado', TRAZOS, 100], [GRIS, 'calderín']]) + a.svg + L(P[2], a, GRIS) + L(P[1], a, C.tinta, TRAZOS) + L(P[0], a, C.tinta) +
+        TX(10, 250, 'temperatura del calderín, °C', 'f-t') + b.svg + L(P[3], b, GRIS);
     },
     alPoner: function (r) { this.pv = null; },
     marca: function (r) {
       var q = M.enPsi(r.o, LOTE.p, r.s.Q), a = this.ax, b = this.bx, x = a.X(q.psi);
-      return LN(x, 58, x, 346, { stroke: C.tinta, 'stroke-width': 1.1, 'stroke-dasharray': '4 3' }) + punto(x, a.Y(vx(q.y)), 6) + punto(x, a.Y(vx(q.xb)), 6) + punto(x, a.Y(vx(q.x)), 6) + punto(x, b.Y(q.T), 6);
+      var tr = { stroke: C.tinta, 'stroke-width': 1.1, 'stroke-dasharray': '4 3' }; return LN(x, 58, x, 222, tr) + LN(x, 262, x, 346, tr) + punto(x, a.Y(vx(q.y)), 6) + punto(x, a.Y(vx(q.xb)), 6) + punto(x, a.Y(vx(q.x)), 6) + punto(x, b.Y(q.T), 6);
     },
     mov: function (r) { this.pv = LOTE.p; return this.marca(r); },
     cuadro: function (dt, r) { if (this.ax && LOTE.p !== this.pv) { this.pv = LOTE.p; this.g1.innerHTML = this.marca(r); } },
     leer: function (r, x) {
       var q = M.enPsi(r.o, this.ax.inv(x), r.s.Q);
-      return lectura(this.ax, x, 'Ψ = ' + num(q.psi, 3) + ' · ' + un(q.T, 1, '°C'), [[S3, 'gotea ' + gv(vx(q.y))], [S2, 'juntado ' + gv(vx(q.xb))], [S1, 'calderín ' + gv(vx(q.x))]]);
+      return lectura(this.ax, x, 'Ψ = ' + num(q.psi, 3) + ' · ' + un(q.T, 1, '°C'), [[C.tinta, 'gotea ' + gv(vx(q.y))], [C.tinta, 'juntado ' + gv(vx(q.xb))], [GRIS, 'calderín ' + gv(vx(q.x))]]);
     }
   });
   function pasoCarga(c, p, T0, y0) {
@@ -1413,7 +1476,7 @@ return FStill;
     pregunta: '¿Qué gotea, qué se ha juntado y qué queda en el calderín en cada momento?',
     controles: ['av', 'vol', 'Tfin'], mas: ['sitio', 'L', 'cab', 'fc'], datos: ['av', 'vol', 'L', 'Tfin', 'sitio'],
     kpis: function (r) {
-      var q = r.q;
+      var q = instanteLote(r);
       return [
         { etiqueta: 'Gotea', valor: num(vx(q.y), 1), unidad: '% vol', nota: 'x<sub>D</sub> = ' + num(q.y, 4) },
         { etiqueta: 'Se ha juntado', valor: num(q.LD, dL(q.LD)), unidad: 'L', nota: q.psi > 0 ? 'de ' + gv(vx(q.xb)) + ' · ' + pct(q.rec) + ' del etanol' : 'cae la primera gota' },
@@ -1421,18 +1484,18 @@ return FStill;
       ];
     },
     veredicto: function (r) {
-      var q = r.q;
+      var q = instanteLote(r);
       if (q.psi <= 0) return { alerta: false, html: 'La primera gota sale con <b>' + gv(vx(q.y)) + '</b>, el vapor en equilibrio con una carga de ' + gv(r.s.vol) + ' que hierve a ' + un(q.T, 1, '°C') + '.' };
       return { alerta: false, html: 'Ya gotea ' + gv(vx(q.y)) + ', y lo juntado tiene <b>' + gv(vx(q.xb)) + '</b>, porque lo primero que salió era más rico.' };
     },
     prediccion: {
-      base: { av: 0, vol: 10 }, llevar: { av: 0, vol: 20 },
+      base: { vol: 10, av: 0 }, llevar: { vol: 20, av: 0 },
       pregunta: function (rb) { return 'Con una carga de 10 % vol la primera gota sale con ' + gv(vx(rb.o.y0)) + '. Si la carga trae 20 % vol, ¿con qué grado sale?'; },
       opciones: ['Con el doble de grado', 'Con más grado, sin llegar al doble', 'Con el mismo grado'],
       instruccion: 'Lleve el avance a 0 % y el grado de la carga a 20 % vol, y mire lo que gotea.',
       cumple: function (st) { return st.av === 0 && Math.abs(st.vol - 20) < 0.05; },
       correcta: function (rn, rb) { var q = vx(rn.o.y0) / vx(rb.o.y0); return q > 1.9 ? 0 : q > 1.03 ? 1 : 2; },
-      explica: function (rn, rb) { return 'Sale con ' + gv(vx(rn.o.y0)) + ', apenas ' + num(vx(rn.o.y0) / vx(rb.o.y0), 2) + ' veces los ' + gv(vx(rb.o.y0)) + ' de antes. La curva de equilibrio sube muy rápido con poco etanol en el líquido y después se acuesta, y además la carga hierve más frío, a ' + un(rn.o.T0, 1, '°C') + '.'; }
+      explica: function (rn, rb) { return 'Sale con ' + gv(vx(rn.o.y0)) + ', apenas ' + num(vx(rn.o.y0) / vx(rb.o.y0), 2) + ' veces los ' + gv(vx(rb.o.y0)) + ' de antes. La curva de equilibrio sube muy rápido con poco etanol en el líquido y después se acuesta.'; }
     },
     figuras: [ALAMBIQUE, CURVAS],
     calculo: function (r) {
@@ -1457,7 +1520,8 @@ return FStill;
 
   /* ================= 2. La ecuación de Rayleigh ================= */
   var AREA = grafica({
-    titulo: 'La suma', ancha: true, vista: [420, 400],
+    titulo: 'El área por trapecios', ancha: true, vista: [420, 400],
+    tituloDe: function (r) { return r.s.met === 'flash' ? 'Los flashes en serie' : 'El área por trapecios'; },
     alt: 'Con los trapecios, la curva de 1/(y − x) contra la composición del calderín, entre la del final del lote y la de la carga, con los trapecios que aproximan el área bajo ella: el último, al lado del final, es el que más se aparta. Con los flashes en serie, la curva de equilibrio y una recta por cada flash, que va del líquido que entra al vapor y al líquido que salen; cada líquido es la carga del flash siguiente.',
     dib: function (r) { return r.s.met === 'flash' ? this.dibF(r) : this.dibT(r); },
     dibT: function (r) {
@@ -1482,7 +1546,7 @@ return FStill;
       var g = PA(poly(cu), { stroke: S5, 'stroke-width': 2.4 }) + LN(a.X(0), a.Y(0), a.X(xm), a.Y(xm), { stroke: C.tinta, 'stroke-width': 1, 'stroke-dasharray': '4 3' });
       p.pasos.forEach(function (q) { g += LN(a.X(q.xa), a.Y(q.xa), a.X(q.x), a.Y(q.y), { stroke: S1, 'stroke-width': 1.8 }) + LN(a.X(q.x), a.Y(q.y), a.X(q.x), a.Y(q.x), { stroke: S1, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }); });
       h += recorte(a, g);
-      p.pasos.forEach(function (q) { h += aro(a.X(q.x), a.Y(q.y), S3, 3.8); });
+      p.pasos.forEach(function (q) { h += aro(a.X(q.x), a.Y(q.y), S1, 3.8); });
       h += punto(a.X(x0), a.Y(x0)) + TX(a.X(x0) - 6, a.Y(x0) - 14, 'carga', 'f-v f-halo', 'end');
       h += TX(58, 72, 'equilibrio', 'f-ts f-halo');
       return h;
@@ -1490,8 +1554,9 @@ return FStill;
   });
   var N_FL = [1, 2, 3, 5, 10, 20, 50, 100];
   var CONVERGE = grafica({
-    titulo: 'La cuenta que alcanza', vista: [380, 400],
-    alt: 'Con los trapecios, una barra por cada número de tramos con el error del área: al doblar los tramos el error baja a la cuarta parte. Con los flashes, el grado del destilado acumulado contra el número de flashes, que sube hacia el del lote de Rayleigh, marcado con una línea a trazos.',
+    titulo: 'Error y número de trapecios', vista: [380, 400],
+    tituloDe: function (r) { return r.s.met === 'flash' ? 'Grado y número de flashes' : 'Error y número de trapecios'; },
+    alt: 'Con los trapecios, una barra por cada número de tramos con el error del área: cuando los tramos ya son pequeños, doblarlos baja el error a cerca de la cuarta parte. Con los flashes, el grado del destilado acumulado contra el número de flashes, que sube hacia el del lote de Rayleigh, marcado con una línea a trazos.',
     dib: function (r) { return r.s.met === 'flash' ? this.dibF(r) : this.dibT(r); },
     dibT: function (r) {
       var L = [2, 3, 4, 6, 8, 12, 16, 24], n = r.s.nt, h = TX(12, 20, 'error del área, %', 'f-t');
@@ -1501,7 +1566,7 @@ return FStill;
         var y = y0 + dy * (i + 0.5), w = V[i] / m * 215, sel = k === n;
         h += TX(92, y + 5, k + (k === 1 ? ' trapecio' : ' trapecios'), sel ? 'f-v' : 'f-ts', 'end') + RC(100, y - bw / 2, Math.max(1.5, w), bw, { fill: sel ? S1 : C.aguaM, stroke: sel ? C.tinta : 'none', 'stroke-width': 1.2 }) + TX(106 + w, y + 5, num(V[i], V[i] < 1 ? 2 : 1) + ' %', sel ? 'f-v' : 'f-ts');
       });
-      h += LN(100, y0, 100, 332, { class: 'f-eje' }) + TX(12, 362, 'Con el doble de trapecios, el error', 'f-ts') + TX(12, 380, 'baja a cerca de la cuarta parte.', 'f-ts');
+      h += LN(100, y0, 100, 332, { class: 'f-eje' }) + TX(12, 362, 'Con tramos ya pequeños, doblar los trapecios', 'f-ts') + TX(12, 380, 'baja el error a cerca de la cuarta parte.', 'f-ts');
       return h;
     },
     dibF: function (r) {
@@ -1509,7 +1574,7 @@ return FStill;
       var K = this.k === s.psiF + '|' + x0 + '|' + s.sitio ? this.v : (this.k = s.psiF + '|' + x0 + '|' + s.sitio, this.v = N_FL.map(function (n) { return vx(M.flashes(tb, x0, s.psiF, n).xb); }));
       var ya = Math.floor(K[0] - 1), yb = Math.ceil(lim + 1), a = this.ax = ejes({ x0: 46, x1: 364, y0: 52, y1: 332, xa: 1, xb: 100, ya: ya, yb: yb, logX: true, xt: [1, 2, 5, 10, 20, 50, 100], ny: 5, xl: 'flashes en serie', fx: function (q) { return String(q); } });
       N_FL.forEach(function (n, i) { P.push([a.X(n), a.Y(K[i])]); });
-      h += a.svg + LN(46, a.Y(lim), 364, a.Y(lim), { stroke: S2, 'stroke-width': 2, 'stroke-dasharray': '6 4' }) + TX(364, a.Y(lim) - 9, 'Rayleigh: ' + gv(lim), 'f-v f-halo', 'end');
+      h += a.svg + LN(46, a.Y(lim), 364, a.Y(lim), { stroke: C.tinta, 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }) + TX(364, a.Y(lim) - 9, 'Rayleigh: ' + gv(lim), 'f-v f-halo', 'end');
       h += PA(poly(P), { stroke: S1, 'stroke-width': 2.2 }); P.forEach(function (q) { h += aro(q[0], q[1], S1); });
       return h + punto(a.X(s.nf), a.Y(vx(r.fl.xb)));
     }
@@ -1520,13 +1585,13 @@ return FStill;
   var RAYLEIGH = {
     id: 'rayleigh', titulo: 'La ecuación de Rayleigh', corto: 'Rayleigh',
     pregunta: '¿En cuántos tramos hay que partir el lote para que la cuenta salga bien?',
-    controles: ['met', 'nt', 'nf', 'Tfin'], mas: ['psiF', 'vol', 'sitio'], datos: ['met', 'nt', 'nf', 'psiF', 'vol'],
-    info: function (r) { return r.s.met === 'flash' ? 'Todos los flashes vaporizan la misma parte de su carga, y juntos destilan Ψ = ' + num(r.s.psiF, 2) + '. Esa fracción se cambia en «Más ajustes».' : 'Los trapecios parten en tramos iguales de x<sub>W</sub> el camino entre la carga y ' + un(r.o.Tfin, 1, '°C') + '.'; },
+    controles: ['met', 'nt', 'nf', 'psiF', 'Tfin'], mas: ['vol', 'sitio'], datos: ['met', 'nt', 'nf', 'psiF', 'vol'],
+    info: function (r) { return r.s.met === 'flash' ? 'Todos los flashes vaporizan la misma parte de su carga, y juntos destilan Ψ = ' + num(r.s.psiF, 2) + '.' : 'Los trapecios parten en tramos iguales de x<sub>W</sub> el camino entre la carga y ' + un(r.o.Tfin, 1, '°C') + '.'; },
     kpis: function (r) {
       if (r.s.met === 'flash') { var f = r.fl; return [
         { etiqueta: 'Destilado de ' + f.N + (f.N === 1 ? ' flash' : ' flashes'), valor: num(vx(f.xb), 1), unidad: '% vol', nota: XL.nt('x̄') + '<sub>D</sub> = ' + num(f.xb, 4) },
         { etiqueta: 'El lote de Rayleigh', valor: num(vx(r.ray.xb), 1), unidad: '% vol', nota: 'infinitos flashes' },
-        { etiqueta: 'Queda en el calderín', valor: num(vx(f.x), 2), unidad: '% vol', nota: 'x<sub>W</sub> = ' + num(f.x, 5) + ' · límite ' + num(r.ray.x, 5) }]; }
+        { etiqueta: 'Queda en el calderín', valor: num(vx(f.x), 2), unidad: '% vol', nota: 'x<sub>W</sub> = ' + num(f.x, 5) + ' · en el lote: ' + num(r.ray.x, 5) }]; }
       var t = r.tr; return [
         { etiqueta: 'Área con ' + t.k + (t.k === 1 ? ' trapecio' : ' trapecios'), valor: num(t.I, 4), unidad: '', nota: 'integral fina: ' + num(r.o.I, 4) },
         { etiqueta: 'Error del área', valor: num(100 * errT(t, r.o), errT(t, r.o) < 1 ? 2 : 0), unidad: '%', nota: 'siempre por encima' },
@@ -1537,12 +1602,12 @@ return FStill;
       var e = errT(r.tr, r.o), u = ultimo(r); return { alerta: false, html: 'Con ' + r.tr.k + (r.tr.k === 1 ? ' trapecio' : ' trapecios') + ' el área se pasa <b>' + num(100 * e, e < 0.01 ? 2 : e < 1 ? 1 : 0) + NB + '%</b>' + (r.tr.k > 1 ? ', y ' + pct(u) + ' de ese error está en el último, donde la curva se empina.' : '.') };
     },
     prediccion: {
-      base: { met: 'flash', nf: 1, psiF: 0.2, vol: 10, sitio: 'bog' }, llevar: { met: 'flash', nf: 5, psiF: 0.2, vol: 10, sitio: 'bog' },
+      base: { sitio: 'bog', vol: 10, met: 'flash', psiF: 0.2, nf: 1 }, llevar: { sitio: 'bog', vol: 10, met: 'flash', psiF: 0.2, nf: 5 },
       pregunta: function (rb) { return 'Un solo flash que vaporiza el 20 % de los moles de la carga da un destilado de ' + gv(vx(rb.fl.xb)) + '. Si ese 20 % sale en cinco flashes en serie y se junta todo el vapor, ¿qué grado tiene?'; },
-      opciones: ['El mismo grado', 'Entre 2 y 6 puntos más', 'Más de 10 puntos más'],
+      opciones: ['El mismo grado, o casi', 'Entre 2 y 6 puntos más', 'Más de 6 puntos más'],
       instruccion: 'Pase a flashes en serie, ponga cinco y mire el destilado.',
       cumple: function (st) { return st.met === 'flash' && st.nf === 5 && Math.abs(st.psiF - 0.2) < 0.003 && Math.abs(st.vol - 10) < 0.05 && st.sitio === 'bog'; },
-      correcta: function (rn, rb) { var d = vx(rn.fl.xb) - vx(rb.fl.xb); return d < 1 ? 0 : d <= 8 ? 1 : 2; },
+      correcta: function (rn, rb) { var d = vx(rn.fl.xb) - vx(rb.fl.xb); return d < 2 ? 0 : d <= 6 ? 1 : 2; },
       explica: function (rn, rb) { return 'Tiene ' + gv(vx(rn.fl.xb)) + ', ' + num(vx(rn.fl.xb) - vx(rb.fl.xb), 1) + ' puntos más. Cada flash retira un vapor en equilibrio con un líquido todavía rico, y solo el último llega al líquido pobre del final. Con infinitos flashes, que es lo que hace el alambique, serían ' + gv(vx(rn.ray.xb)) + '.'; }
     },
     figuras: [AREA, CONVERGE],
@@ -1590,8 +1655,8 @@ return FStill;
       tramosT(r).forEach(function (q) { h += RC(a.X(q[0]), 40, a.X(q[1]) - a.X(q[0]), 140, { fill: q[2] }) + RC(b.X(q[0]), 222, b.X(q[1]) - b.X(q[0]), 124, { fill: q[2] }); });
       h += a.svg + b.svg;
       tramosT(r).forEach(function (q, k) { var w = a.X(q[1]) - a.X(q[0]); if (w > q[3].length * 7.2 + 6) h += TX((a.X(q[0]) + a.X(q[1])) / 2, 172, q[3], 'f-ts', 'middle', { style: k ? 'fill:' + COL_CORTE[k - 1] : null }); });
-      h += LN(a.X(0), a.Y(s.Tc), a.X(o.tpre), a.Y(o.T0), { stroke: S5, 'stroke-width': 2.4, 'stroke-dasharray': '6 4' });
-      h += PA(poly(A.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: S1, 'stroke-width': 2.8 }) + PA(poly(B.map(function (q) { return [b.X(q[0]), b.Y(q[1])]; })), { stroke: S3, 'stroke-width': 2.8 });
+      h += LN(a.X(0), a.Y(s.Tc), a.X(o.tpre), a.Y(o.T0), { stroke: GRIS, 'stroke-width': 2.4, 'stroke-dasharray': '6 4' });
+      h += PA(poly(A.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: GRIS, 'stroke-width': 2.8 }) + PA(poly(B.map(function (q) { return [b.X(q[0]), b.Y(q[1])]; })), { stroke: C.tinta, 'stroke-width': 2.8 });
       h += punto(a.X(o.tpre), a.Y(o.T0)) + punto(a.X(o.t), a.Y(o.Tfin)) + punto(b.X(o.tpre), b.Y(vx(o.y0))) + punto(b.X(o.t), b.Y(vx(o.yf)));
       h += TX(a.X(o.tpre) + 4, a.Y(o.T0) + 24, 'hierve a ' + un(o.T0, 1, '°C'), 'f-v f-halo');
       h += TX(b.X(o.tpre) - 10, b.Y(vx(o.y0)) + 6, gv(vx(o.y0)), 'f-v f-halo', 'end') + TX(b.X(o.t) - 10, b.Y(vx(o.yf)) + 15 > 343 ? b.Y(vx(o.yf)) - 12 : b.Y(vx(o.yf)) + 15, gv(vx(o.yf)), 'f-v f-halo', 'end');
@@ -1601,24 +1666,24 @@ return FStill;
       var t = this.ax.inv(x), o = r.o, c = o.cu;
       if (t < o.tpre) return lectura(this.ax, x, horas(t), [[C.sec, 'la carga va en ' + un(r.s.Tc + (o.T0 - r.s.Tc) * Math.max(0, t) / o.tpre, 0, '°C')]]);
       var q = M.enPsi(o, M.interp(c.Q, c.psi, (t - o.tpre) * 3600 * r.s.Q), r.s.Q);
-      return lectura(this.ax, x, horas(q.t) + ' · ' + un(q.T, 1, '°C'), [[S3, 'gotea ' + gv(vx(q.y))], [S2, 'juntado ' + lit(q.LD)], [S1, pct(q.rec) + ' del etanol']]);
+      return lectura(this.ax, x, horas(q.t) + ' · ' + un(q.T, 1, '°C'), [[C.tinta, 'gotea ' + gv(vx(q.y))], [C.tinta, 'juntado ' + lit(q.LD)], [C.tinta, 'con ' + pct(q.rec) + ' del etanol']]);
     }
   });
-  function porL(r) { return r.o.Qtot / 1000 / (r.o.c.L * r.o.c.vol / 100 * (1 - r.o.queda)); }
+  function porL(r) { return r.o.Qtot / 1000 / M.litrosE(1 - r.o.queda, r.o.c); }
   var CALOR = grafica({
     titulo: 'El calor y el etanol', vista: [380, 400],
-    alt: 'Arriba, una barra con el calor del lote partido en tres: el que calienta la carga hasta que hierve, el que vaporiza lo que sale y el que calienta el líquido que queda. Abajo, el etanol recogido, en porcentaje del de la carga, contra el calor gastado: no hay nada hasta que la carga hierve, después crece rápido y al final se acuesta.',
+    alt: 'Arriba, una barra con el calor del lote partido en tres: el que calienta la carga hasta que hierve, el que vaporiza lo que sale y el que calienta el líquido que queda. Abajo, el etanol recogido, en porcentaje del etanol de la carga, contra el calor gastado: no hay nada hasta que la carga hierve, después crece rápido y al final se acuesta.',
     dib: function (r) {
       var o = r.o, c = o.cu, n = c.x.length - 1, Q = o.Qtot, h = TX(12, 24, 'calor del lote: ' + mj(Q), 'f-t'), x = 12, W = 352, P = [], i;
-      [[o.Qpre, C.metal, 'calentar la carga'], [o.Qlat, S3, 'vaporizar'], [o.Qsens, S1, 'calentar lo que queda']].forEach(function (q, k) {
+      [[o.Qpre, C.metal, 'calentar la carga'], [o.Qlat, C.tinta, 'vaporizar'], [o.Qsens, C.blanco, 'calentar lo que queda']].forEach(function (q, k) {
         var w = q[0] / Q * W; h += RC(x, 38, w, 34, { fill: q[1], stroke: C.tinta, 'stroke-width': 1 }); x += w;
         h += RC(12, 88 + 22 * k, 12, 12, { fill: q[1], stroke: C.tinta, 'stroke-width': 0.8 }) + TX(32, 99 + 22 * k, q[2], 'f-ts') + TX(364, 99 + 22 * k, mj(q[0]) + ' · ' + pct(q[0] / Q), 'f-v', 'end');
       });
       var a = this.ax = ejes({ x0: 46, x1: 364, y0: 190, y1: 346, xa: 0, xb: Q / 1000 * 1.001, ya: 0, yb: 100, ny: 4, xl: 'calor gastado, MJ' });
-      h += TX(12, 176, 'etanol recogido, % del de la carga', 'f-t');
+      h += TX(12, 176, 'recogido, % del etanol de la carga', 'f-t');
       for (i = 0; i <= n; i += 12) { var z = Math.min(i, n); P.push([a.X((o.Qpre + c.Q[z]) / 1000), a.Y(100 * c.psi[z] * c.xb[z] / o.c.x0)]); }
       P.push([a.X(Q / 1000), a.Y(100 * (1 - o.queda))]);
-      h += a.svg + PA(poly([[a.X(0), a.Y(0)], [a.X(o.Qpre / 1000), a.Y(0)]].concat(P)), { stroke: S2, 'stroke-width': 2.8 }) + punto(a.X(Q / 1000), a.Y(100 * (1 - o.queda))) + TX(a.X(Q / 1000) - 8, a.Y(100 * (1 - o.queda)) + 26, pct(1 - o.queda), 'f-v f-halo', 'end');
+      h += a.svg + PA(poly([[a.X(0), a.Y(0)], [a.X(o.Qpre / 1000), a.Y(0)]].concat(P)), { stroke: C.tinta, 'stroke-width': 2.8 }) + punto(a.X(Q / 1000), a.Y(100 * (1 - o.queda))) + TX(a.X(Q / 1000) - 8, a.Y(100 * (1 - o.queda)) + 26, pct(1 - o.queda), 'f-v f-halo', 'end');
       return h;
     }
   });
@@ -1628,7 +1693,7 @@ return FStill;
     controles: ['Tfin', 'Q', 'L'], mas: ['Tc', 'vol', 'sitio', 'cab', 'fc'], datos: ['Tfin', 'Q', 'L', 'Tc', 'vol'],
     kpis: function (r) {
       var o = r.o; return [
-        { etiqueta: 'Duración del lote', valor: num(o.t, 2), unidad: 'h', nota: un(o.tpre * 60, 0, 'min') + ' antes de la primera gota' },
+        { etiqueta: 'Duración del lote', valor: num(o.t, dH(o.t)), unidad: 'h', nota: un(o.tpre * 60, 0, 'min') + ' antes de la primera gota' },
         { etiqueta: 'Calor', valor: num(o.Qtot / 1000, 2), unidad: 'MJ', nota: num(porL(r), 1) + ' MJ por litro de etanol' },
         { etiqueta: 'Etanol recogido', valor: num(100 * (1 - o.queda), 1), unidad: '%', nota: lit(o.LD) + ' de ' + gv(o.volD) }];
     },
@@ -1636,7 +1701,7 @@ return FStill;
       var o = r.o; return { alerta: false, html: 'El lote dura <b>' + horas(o.t) + '</b> y ' + pct(o.Qpre / o.Qtot) + ' de ese tiempo se va en calentar la carga; al final gotea ' + gv(vx(o.yf)) + ', a ' + un(o.Tagua - o.Tfin, 1, '°C') + ' de la ebullición del agua.' };
     },
     prediccion: {
-      base: { Tfin: 90, sitio: 'bog', vol: 10 }, llevar: { Tfin: 91, sitio: 'bog', vol: 10 },
+      base: { sitio: 'bog', vol: 10, Tfin: 90 }, llevar: { sitio: 'bog', vol: 10, Tfin: 91 },
       pregunta: function (rb) { return 'Hasta 90 °C el lote dura ' + horas(rb.o.t) + ' y recoge ' + pct(1 - rb.o.queda) + ' del etanol. Si sigue hasta 91 °C, un grado más, ¿cuánto se alarga?'; },
       opciones: ['Menos del 10 %', 'Entre el 10 y el 25 %', 'Más del 25 %'],
       instruccion: 'Lleve la temperatura en que se para a 91 °C y mire la duración.',
@@ -1710,43 +1775,48 @@ return FStill;
       return h;
     }
   });
+  // el lote se para antes de que salga la fracción de las cabezas
+  function soloCabezas(r) { return r.cor.pc >= r.o.psi - 1e-9; }
   var CORTES_ESC = {
     id: 'cortes', titulo: 'Los cortes', corto: 'Cortes',
     pregunta: '¿Hasta dónde se junta el corazón, y cuánto etanol se va con las cabezas y las colas?',
     controles: ['fc', 'cab', 'Tfin'], mas: ['vol', 'L', 'Q', 'sitio'], datos: ['fc', 'cab', 'Tfin', 'vol'],
     kpis: function (r) {
       var k = r.cor; return [
-        { etiqueta: 'Corazón', valor: num(k.cor.L, dL(k.cor.L)), unidad: 'L', nota: k.cor.L > 0 ? 'de ' + gv(k.cor.vol) : 'el corte cierra antes de empezar', alerta: !(k.cor.L > 0) },
-        { etiqueta: 'Etanol en el corazón', valor: num(100 * k.cor.et, 1), unidad: '%', nota: 'del de la carga' },
+        { etiqueta: 'Corazón', valor: num(k.cor.L, dL(k.cor.L)), unidad: 'L', nota: k.cor.L > 0 ? 'de ' + gv(k.cor.vol) : 'no hay corazón', alerta: !(k.cor.L > 0) },
+        { etiqueta: 'Etanol en el corazón', valor: num(100 * k.cor.et, 1), unidad: '%', nota: 'del etanol de la carga' },
         { etiqueta: 'Etanol en las colas', valor: num(100 * k.col.et, 1), unidad: '%', nota: k.col.L > 0 ? lit(k.col.L) + ' de ' + gv(k.col.vol) : 'el lote se para antes' }];
     },
     veredicto: function (r) {
       var k = r.cor;
+      if (soloCabezas(r)) return { alerta: true, html: 'El lote se para antes de que se acaben las cabezas: con <b>' + un(r.o.Tfin, 1, '°C') + '</b> en el calderín no hay corazón ni colas.' };
       if (!(k.cor.L > 0)) return { alerta: true, html: 'Lo que gotea ya va por debajo de <b>' + gv(r.s.fc) + '</b> cuando se acaban las cabezas: con este corte no hay corazón.' };
       if (k.col.n < 1e-6) return { alerta: false, html: 'El lote se para antes de que gotee ' + gv(r.s.fc) + ': todo sigue siendo corazón, con <b>' + gv(k.cor.vol) + '</b>, y no hay colas.' };
       return { alerta: false, html: 'El corazón se cierra a las ' + horas(k.cor.tb) + ', con el calderín a <b>' + un(k.cor.Tb, 1, '°C') + '</b>, y queda en ' + gv(k.cor.vol) + ', por encima del grado del corte.' };
     },
     prediccion: {
-      base: { fc: 30, vol: 10, cab: 1, Tfin: 90, sitio: 'bog' }, llevar: { fc: 40, vol: 10, cab: 1, Tfin: 90, sitio: 'bog' },
+      base: { sitio: 'bog', vol: 10, Tfin: 90, cab: 1, fc: 30 }, llevar: { sitio: 'bog', vol: 10, Tfin: 90, cab: 1, fc: 40 },
       pregunta: function (rb) { return 'Con el corazón hasta 30 % vol se junta ' + pct(rb.cor.cor.et) + ' del etanol, a ' + gv(rb.cor.cor.vol) + '. Si se cierra en 40 % vol, ¿cuánto del etanol del corazón pasa a las colas?'; },
       opciones: ['Más de la cuarta parte', 'Entre la décima y la cuarta parte', 'Menos de la décima parte'],
       instruccion: 'Suba el fin del corazón a 40 % vol y mire los recibos.',
-      cumple: function (st) { return Math.abs(st.fc - 40) < 0.1 && Math.abs(st.vol - 10) < 0.05 && Math.abs(st.cab - 1) < 0.05 && Math.abs(st.Tfin - 90) < 0.03; },
+      cumple: function (st) { return Math.abs(st.fc - 40) < 0.1 && Math.abs(st.vol - 10) < 0.05 && Math.abs(st.cab - 1) < 0.05 && Math.abs(st.Tfin - 90) < 0.03 && st.sitio === 'bog'; },
       correcta: function (rn, rb) { var q = 1 - rn.cor.cor.et / rb.cor.cor.et; return q > 0.25 ? 0 : q >= 0.1 ? 1 : 2; },
       explica: function (rn, rb) { return 'Pasa ' + pct(1 - rn.cor.cor.et / rb.cor.cor.et) + ': el corazón queda con ' + pct(rn.cor.cor.et) + ' del etanol y gana solo ' + num(rn.cor.cor.vol - rb.cor.cor.vol, 1) + ' puntos de grado, hasta ' + gv(rn.cor.cor.vol) + '. El corte cambia mucho lo que se recoge y poco el grado, porque el recibo promedia.'; }
     },
     figuras: [CORTES_G, RECIBOS],
     calculo: function (r) {
-      var o = r.o, k = r.cor, s = r.s, qa = M.enPsi(o, k.pc, s.Q), qb = M.enPsi(o, k.ph, s.Q);
+      var o = r.o, k = r.cor, s = r.s, qa = M.enPsi(o, k.pc, s.Q), qb = M.enPsi(o, k.ph, s.Q), hay = k.cor.n > 1e-6 && k.col.n > 1e-6;   // si el corte del corazón ocurre en este lote
       return { intro: 'Los cortes parten el mismo destilado en tres recibos. Cada uno se calcula con el balance del lote entre el instante en que se abre y el instante en que se cierra.', pasos: [
-        { titulo: 'Las cabezas', texto: 'Se separan como una fracción fija de los moles de la carga. Traen casi el mismo grado de la primera gota, así que el densímetro no las distingue; se cortan por volumen y por olor.',
-          num: 'n_{\\text{cab}} = ' + kn(s.cab / 100, 3) + '\\times ' + kn(o.c.n0, 1) + ' = ' + kn(k.cab.n, 1) + '\\ \\mathrm{mol}', res: 'Son ' + lit(k.cab.L) + (k.cab.L > 0 ? ' de ' + gv(k.cab.vol) : '') + '.', libro: L31('sec-dl-cortes', 'Libro, sección 31.4') },
+        { titulo: 'Las cabezas', texto: 'Lo primero que sale lleva los compuestos más volátiles y se aparta. El corte se decide aquí por lo que ha salido, como una fracción de los moles de la carga.' + (soloCabezas(r) ? ' Este lote se para antes de llegar a ella.' : ''),
+          num: 'n_{\\text{cab}} = ' + kn(soloCabezas(r) ? o.psi : s.cab / 100, 3) + '\\times ' + kn(o.c.n0, 1) + ' = ' + kn(k.cab.n, 1) + '\\ \\mathrm{mol}', res: k.cab.L > 0 ? 'Son ' + lit(k.cab.L) + ' de ' + gv(k.cab.vol) + '.' : 'Con el corte en cero no se apartan cabezas.', libro: L31('sec-dl-cortes', 'Libro, sección 31.4') },
         { titulo: 'El fin del corazón', texto: 'El corazón se cierra cuando el densímetro marca el grado del corte. Ese grado es una composición del vapor, y con ella se encuentran la del calderín y la fracción destilada.',
-          num: 'y = x(' + kn(s.fc, 1) + '\\ \\%\\,\\text{vol}) = ' + kn(M.xDeVol(s.fc), 4) + ' \\\\ x_W = ' + kn(qb.x, 5) + ' \\qquad \\Psi = ' + kn(k.ph, 4) + ' \\qquad T = ' + kn(qb.T, 1) + '\\ ^\\circ\\mathrm{C}', libro: L31('exm-dl-cortes', 'Libro, ejemplo 31.4') },
-        { titulo: 'Lo que trae el corazón', texto: 'El etanol del corazón es lo que perdió el calderín entre los dos cortes, y su composición, ese etanol entre los moles que salieron.',
+          num: gvK(s.fc) + ' \\;\\Rightarrow\\; y = ' + kn(M.xDeVol(s.fc), 4) + (hay ? ' \\\\ x_W = ' + kn(qb.x, 5) + ' \\qquad \\Psi = ' + kn(k.ph, 4) + ' \\qquad T = ' + kn(qb.T, 1) + '\\ ^\\circ\\mathrm{C}' : ''),
+          res: hay ? '' : 'En este lote el corte no se alcanza: ' + (soloCabezas(r) ? 'se para antes de que se acaben las cabezas.' : k.cor.n < 1e-6 ? 'cuando se acaban las cabezas ya gotea ' + gv(vx(qa.y)) + ', por debajo del corte.' : 'al parar todavía gotea ' + gv(vx(o.yf)) + ', por encima del corte.'), libro: L31('exm-dl-cortes', 'Libro, ejemplo 31.4') },
+        k.cor.n < 1e-6 ? { titulo: 'Lo que trae el corazón', texto: 'Su etanol sería lo que pierde el calderín entre los dos cortes. Aquí no sale nada entre ellos, y el recibo del corazón queda vacío.', ec: '\\bar x_{\\text{cor}} = \\frac{(n_Wx_W)_a - (n_Wx_W)_b}{(n_W)_a - (n_W)_b}', libro: L31('eq-dl-promedio', 'Libro, ecuación 31.4') } :
+        { titulo: 'Lo que trae el corazón', texto: 'El etanol del corazón es lo que perdió el calderín entre ' + (hay ? 'los dos cortes' : 'el corte de las cabezas y el final del lote') + ', y su composición, ese etanol entre los moles que salieron.',
           ec: '\\bar x_{\\text{cor}} = \\frac{(n_Wx_W)_a - (n_Wx_W)_b}{(n_W)_a - (n_W)_b}',
           num: '\\bar x_{\\text{cor}} = \\frac{' + kn(qa.nW * qa.x, 2) + ' - ' + kn(qb.nW * qb.x, 2) + '}{' + kn(qa.nW, 1) + ' - ' + kn(qb.nW, 1) + '} = ' + kn(k.cor.x, 4), res: 'Son ' + lit(k.cor.L) + ' de ' + gv(k.cor.vol) + ', con ' + pct(k.cor.et, 1) + ' del etanol de la carga.', libro: L31('eq-dl-promedio', 'Libro, ecuación 31.4') },
-        { titulo: 'Las colas y el calderín', texto: 'Las colas salen del mismo balance, entre el corte y la temperatura en que se para. El etanol de los tres recibos y el que queda suman el de la carga.',
+        { titulo: 'Las colas y el calderín', texto: (k.col.n > 1e-6 ? 'Las colas salen del mismo balance, entre ' + (hay ? 'el corte' : 'el fin de las cabezas') + ' y la temperatura en que se para.' : 'En este lote no hay colas.') + ' El etanol de los tres recibos y el que queda suman el de la carga.',
           num: kn(100 * k.cab.et, 1) + ' + ' + kn(100 * k.cor.et, 1) + ' + ' + kn(100 * k.col.et, 1) + ' + ' + kn(100 * k.queda, 1) + ' = 100\\ \\%', libro: L31('tbl-dl-cortes', 'Libro, tabla 31.6') }],
         libro: [L31('sec-dl-cortes', 'Sección 31.4, Los cortes'), L31('exm-dl-cortes', 'Ejemplo 31.4, cabezas, corazón y colas'), L31('fig-dl-cortes', 'Figura 31.6, los cortes del lote'), L31('sec-dl-doble', 'Sección 31.5, La doble destilación')] };
     }
@@ -1804,7 +1874,7 @@ return FStill;
     id: 'escalones', titulo: 'Los escalones', corto: 'Escalones',
     pregunta: '¿Qué grado da la columna cuando el calderín se empobrece, y qué reflujo haría falta para sostenerlo?',
     controles: ['xw', 'R', 'N'], mas: ['pol', 'xDo', 'cvol'], datos: ['xw', 'N', 'R', 'pol', 'xDo'],
-    info: function (r) { return r.s.pol === 'comp' ? 'Con el destilado fijo en ' + gv(r.s.xDo) + ', el reflujo es el que piden los escalones. El manejo se cambia en «Más ajustes».' : 'La carga empieza en x<sub>W</sub> = ' + num(r.b.c.x0, 4) + '. En «Más ajustes» se puede fijar el destilado y dejar que el reflujo suba.'; },
+    info: function (r) { return r.s.pol === 'comp' ? 'A composición constante, de ' + gv(r.s.xDo) + ', el reflujo es el que piden los escalones. El manejo se cambia en «Más ajustes».' : 'La carga empieza en x<sub>W</sub> = ' + num(r.b.c.x0, 4) + '. En «Más ajustes» se puede pasar a composición constante, con el reflujo que sube.'; },
     kpis: function (r) {
       var i = r.i; return [
         r.s.pol === 'comp' ? { etiqueta: 'Reflujo que hace falta', valor: i.posible ? rTx(i.R) : 'no hay', unidad: '', nota: 'para que gotee ' + gv(r.s.xDo), alerta: !i.posible } : { etiqueta: 'Gotea', valor: num(vx(i.xD), 1), unidad: '% vol', nota: 'x<sub>D</sub> = ' + num(i.xD, 4) },
@@ -1822,47 +1892,46 @@ return FStill;
         { alerta: false, html: 'La columna da <b>' + gv(vx(i.xD)) + '</b>: ya gotea por debajo de los ' + gv(s.xDo) + ' que se piden' + (s.R < i.Rm.R ? ', y con ' + RD + ' = ' + num(s.R, 1) + ' no llegaría ni con infinitas etapas.' : '.') };
     },
     prediccion: {
-      base: { xw: 0.016, R: 4, N: 5, pol: 'cte', cvol: 10 }, llevar: { xw: 0.005, R: 4, N: 5, pol: 'cte', cvol: 10 },
+      base: { cvol: 10, N: 5, pol: 'cte', R: 4, xw: 0.016 }, llevar: { cvol: 10, N: 5, pol: 'cte', R: 4, xw: 0.005 },
       pregunta: function (rb) { return 'Con el calderín en 5 % vol gotea ' + gv(vx(rb.i.xD)) + ', con cinco etapas y reflujo 4. Cuando el calderín baja a 1,6 % vol, ¿qué gotea?'; },
-      opciones: ['Casi lo mismo', 'Entre 70 y 85 % vol', 'Menos de 70 % vol'],
+      opciones: ['Casi lo mismo, más de 89 % vol', 'Entre 70 y 89 % vol', 'Menos de 70 % vol'],
       instruccion: 'Lleve x<sub>W</sub> a 0,0050 sin mover el reflujo ni las etapas.',
-      cumple: function (st) { return Math.abs(st.xw - 0.005) < 0.0002 && Math.abs(st.R - 4) < 0.05 && st.N === 5 && st.pol === 'cte'; },
-      correcta: function (rn) { var v = vx(rn.i.xD); return v > 85 ? 0 : v >= 70 ? 1 : 2; },
+      cumple: function (st) { return Math.abs(st.xw - 0.005) < 0.0002 && Math.abs(st.R - 4) < 0.05 && st.N === 5 && st.pol === 'cte' && Math.abs(st.cvol - 10) < 0.05; },
+      correcta: function (rn) { var v = vx(rn.i.xD); return v > 89 ? 0 : v >= 70 ? 1 : 2; },
       explica: function (rn, rb) { return 'Gotea ' + gv(vx(rn.i.xD)) + '. La recta de operación conserva su pendiente, así que para llegar con cinco escalones a un calderín más pobre tiene que bajar entera, y el destilado baja con ella. Para sostener ' + gv(rn.s.xDo) + ' haría falta, como mínimo, un reflujo de ' + rTx(rn.i.Rm.R) + '; con el calderín de antes, ' + rTx(rb.i.Rm.R) + '.'; }
     },
     figuras: [MCCABE, COLUMNA],
     calculo: function (r) {
       var i = r.i, s = r.s, X = i.esc.x, tb = i.b.tb, f = 1 / (i.R + 1), P = [];
       P.push({ titulo: 'La recta de operación', texto: 'El balance de un tramo de la columna, desde un plato hasta la cabeza, une el líquido que baja de cada plato con el vapor que le llega. Con el mismo caudal molar en todos los platos es una recta que empieza en x<sub>D</sub>.',
-        ec: 'y_{n+1} = \\frac{R_D}{R_D+1}\\,x_n + \\frac{x_D}{R_D+1}', num: 'y_{n+1} = ' + kn(i.R * f, 4) + '\\,x_n + ' + kn(i.xD * f, 4), libro: L31('eq-dl-recta', 'Libro, ecuación 31.8') });
+        ec: 'y_{n+1} = \\frac{R_D}{R_D+1}\\,x_n + \\frac{x_D}{R_D+1}', num: i.posible ? 'y_{n+1} = ' + kn(i.R * f, 4) + '\\,x_n + ' + kn(i.xD * f, 4) : 'R_D \\to \\infty \\;\\Rightarrow\\; y_{n+1} = x_n', res: i.posible ? '' : 'Con ' + s.N + ' etapas ningún reflujo da ' + gv(s.xDo) + ' desde este calderín, y los números van a reflujo total.', libro: L31('eq-dl-recta', 'Libro, ecuación 31.8') });
       var filas = X.map(function (x, n) { var y = n ? (i.R * X[n - 1] + i.xD) * f : i.xD; return 'y_{' + (n + 1) + '} = ' + kn(y, 4) + ' \\;\\Rightarrow\\; x_{' + (n + 1) + '} = ' + kn(x, 4); });
-      P.push({ titulo: 'Los escalones', texto: 'Desde y<sub>1</sub> = x<sub>D</sub> se baja a la curva de equilibrio para tener el líquido del plato, y de ahí a la recta para tener el vapor del siguiente. El último escalón es el calderín.' + (s.pol === 'cte' ? ' Con el reflujo fijo se tantea x<sub>D</sub> hasta que el último caiga en x<sub>W</sub>.' : ' Con el destilado fijo se tantea R<sub>D</sub> hasta que el último caiga en x<sub>W</sub>.'),
+      P.push({ titulo: 'Los escalones', texto: 'Desde y<sub>1</sub> = x<sub>D</sub> se baja a la curva de equilibrio para tener el líquido del plato, y de ahí a la recta para tener el vapor del siguiente. El último escalón es el calderín.' + (s.pol === 'cte' ? ' A reflujo constante se tantea x<sub>D</sub> hasta que el último caiga en x<sub>W</sub>.' : ' A composición constante se tantea R<sub>D</sub> hasta que el último caiga en x<sub>W</sub>.'),
         num: filas.join(' \\\\ '), res: !i.posible ? 'Ni a reflujo total alcanza: el escalón ' + s.N + ' cae en x = ' + num(X[X.length - 1], 4) + ', todavía por encima de x<sub>W</sub> = ' + num(i.xw, 4) + '.' : 'El escalón ' + s.N + ' cae en x<sub>W</sub> = ' + num(i.xw, 4) + ' con x<sub>D</sub> = ' + num(i.xD, 4) + ' y ' + RD + ' = ' + rTx(i.R) + '.', libro: L31('tbl-dl-escalones', 'Libro, tabla 31.7') });
       P.push({ titulo: 'El reflujo mínimo', texto: 'Al bajar el reflujo la recta se acerca a la curva de equilibrio. El mínimo es el de la recta que apenas la toca. En esta mezcla el toque puede quedar en el calderín o más arriba, por la forma de la curva, y por eso se busca el máximo sobre toda x.',
         ec: '\\frac{R_{D,\\text{mín}}}{R_{D,\\text{mín}}+1} = \\max_x\\,\\frac{x_D - y(x)}{x_D - x}',
         num: '\\frac{' + kn(i.b.xDo, 4) + ' - ' + kn(tb.y(i.Rm.x), 4) + '}{' + kn(i.b.xDo, 4) + ' - ' + kn(i.Rm.x, 4) + '} = ' + kn(i.Rm.R / (i.Rm.R + 1), 4) + ' \\;\\Rightarrow\\; R_{D,\\text{mín}} = ' + kn(i.Rm.R, 2),
         res: Math.abs(i.Rm.x - i.xw) < 1e-4 ? 'La recta toca la curva en la composición del calderín.' : 'La recta toca la curva en x = ' + num(i.Rm.x, 3) + ', por encima del calderín.', libro: L31('eq-dl-rmin', 'Libro, ecuación 31.9') });
-      P.push({ titulo: 'Lo que lleva el lote', texto: 'Hasta este instante se ha destilado una parte de la carga, que sale del balance del lote con x<sub>D</sub> en lugar de y.', num: '\\Psi = ' + kn(i.psi, 4) + ' \\qquad \\bar x_D = ' + kn(i.xb, 4), res: i.psi > 0 ? 'Se ha juntado ' + pct(i.rec) + ' del etanol de la carga, a ' + gv(vx(i.xb)) + '.' : 'El lote apenas empieza.', libro: L31('eq-dl-reflujo', 'Libro, ecuación 31.10') });
+      if (i.posible) P.push({ titulo: 'Lo que lleva el lote', texto: 'Hasta este instante se ha destilado una parte de la carga, que sale del balance del lote con x<sub>D</sub> en lugar de y.', num: '\\Psi = ' + kn(i.psi, 4) + ' \\qquad \\bar x_D = ' + kn(i.xb, 4), res: i.psi > 0 ? 'Se ha juntado ' + pct(i.rec) + ' del etanol de la carga, a ' + gv(vx(i.xb)) + '.' : 'El lote apenas empieza.', libro: L31('eq-dl-reflujo', 'Libro, ecuación 31.10') });
       return { intro: 'En un instante la columna se comporta como una columna continua alimentada en su propio calderín, y sus etapas se cuentan con escalones. Lo que cambia de un instante a otro es el calderín.', pasos: P,
         libro: [L31('sec-dl-rectificacion', 'Sección 31.6, La rectificación por lotes'), L31('fig-dl-mccabe-lotes', 'Figura 31.8, los escalones al comienzo y al final'), L31('fig-dl-alambique-columna', 'Figura 31.7, el alambique con columna')] };
     }
   };
 
   /* ================= 6. Las dos políticas ================= */
-  function serieCte(q, b) { var n0 = b.c.n0; return q.C.map(function (p) { return { t: (q.R + 1) * n0 * (1 - p.r) / b.V, R: q.R, v: vx(p.xD), x: p.x, rec: (b.c.x0 - p.r * p.x) / b.c.x0 }; }); }
-  function serieComp(q, b, v) { return q.C.map(function (p) { return { t: p.tV / b.V, R: p.R, v: v, x: p.x, rec: p.nD * b.xDo / b.c.etanol }; }); }
+  var serieCte = M.serieCte, serieComp = M.serieComp;
   function enT(S, t, k) { var i = 1; while (i < S.length - 1 && S[i].t < t) i++; var a = S[i - 1], b = S[i], f = b.t > a.t ? entre((t - a.t) / (b.t - a.t), 0, 1) : 1; return a[k] + (b[k] - a[k]) * f; }
   var POLITICAS_G = grafica({
     titulo: 'Los lotes en el tiempo', ancha: true, vista: [420, 400],
     alt: 'Dos gráficas contra el tiempo desde que hierve. Arriba, la razón de reflujo: constante en un lote y creciente en el otro. Abajo, el grado de lo que gotea: el del reflujo constante empieza por encima del que se pide y cae al final; el de composición constante se queda en el grado pedido. Una línea a trazos es el lote de reflujo constante que junta el mismo destilado que el de composición constante.',
     dib: function (r) {
-      var p = r.pol, b = p.b, S = [], h = '', tm = 0.1, rm = 1, vmin = r.s.xDo;
+      var p = r.pol, b = p.b, S = [], h = '', m;
       if (p.cte.cumple) S.push([S3, serieCte(p.cte, b), null]);
       if (p.eq && p.eq.cumple) S.push([S2, serieCte(p.eq, b), '6 4']);
-      if (p.comp.cumple) S.push([S1, serieComp(p.comp, b, r.s.xDo), null]);
-      S.forEach(function (q) { q[1].forEach(function (z) { tm = Math.max(tm, z.t); rm = Math.max(rm, z.R); vmin = Math.min(vmin, z.v); }); });
+      if (p.comp.cumple) S.push([S1, serieComp(p.comp, b), null]);
+      m = M.marcos.politicas(S.map(function (q) { return q[1]; }), r.s.xDo);
       this.S = S; if (!S.length) return TX(210, 190, 'con ' + r.s.N + ' etapas y estos reflujos', 'f-t', 'middle') + TX(210, 210, 'no se llega a ' + gv(r.s.xDo), 'f-t', 'middle');
-      var a = this.ax = ejes({ x0: 46, x1: 404, y0: 62, y1: 186, xa: 0, xb: tm * 1.03, ya: 0, yb: arriba(rm, 4), ny: 4, sinX: true }), c = this.bx = ejes({ x0: 46, x1: 404, y0: 230, y1: 346, xa: 0, xb: tm * 1.03, ya: Math.floor(Math.min(vmin, 75) / 10) * 10, yb: 100, ny: 4, xl: 'tiempo desde que hierve, h' });
+      var a = this.ax = ejes({ x0: 46, x1: 404, y0: 62, y1: 186, xa: 0, xb: m.t[1], ya: 0, yb: m.R[1], ny: 4, sinX: true }), c = this.bx = ejes({ x0: 46, x1: 404, y0: 230, y1: 346, xa: 0, xb: m.t[1], ya: m.v[0], yb: m.v[1], ny: 4, xl: 'tiempo desde que hierve, h' });
       h += TX(12, 18, 'razón de reflujo, ' + sb('R', 'D'), 'f-t') + leyenda(46, 44, [[S3, 'reflujo constante', null, 142], [S1, 'composición constante', null]]) + TX(12, 216, 'grado de lo que gotea, % vol', 'f-t') + a.svg + c.svg;
       h += LN(46, c.Y(r.s.xDo), 404, c.Y(r.s.xDo), { stroke: C.tinta, 'stroke-width': 1, 'stroke-dasharray': '3 3' });
       S.forEach(function (q) {
@@ -1879,20 +1948,20 @@ return FStill;
     }
   });
   var COMPARA = {
-    titulo: 'Lo que da cada uno', tipo: 'html', altoCel: 360,
+    titulo: 'Comparación de los lotes', tipo: 'html', altoCel: 360,
     alt: 'Tabla que compara el lote a reflujo constante escogido, el de composición constante y el de reflujo constante que junta el mismo destilado: reflujo, destilado, etanol recogido, tiempo y calor.',
     montar: function (d) { d.classList.add('dl-html'); this.d = d; },
     poner: function (r) {
       var p = r.pol, s = r.s, q = [p.cte, p.comp, p.eq], na = '<span style="font-weight:400">no llega</span>';
       var f = function (g) { return q.map(function (z) { return '<td>' + (z && z.cumple ? g(z) : na) + '</td>'; }).join(''); };
       this.d.innerHTML = '<table class="dl-tabla"><thead><tr><th></th><th><i style="background:' + S3 + '"></i>Reflujo constante</th><th><i style="background:' + S1 + '"></i>Composición constante</th><th><i style="background:' + S2 + '"></i>Constante, mismo destilado</th></tr></thead><tbody>' +
-        '<tr><th>Reflujo, ' + RD + '</th>' + q.map(function (z, k) { return '<td>' + (!z || !z.cumple ? (k === 0 ? num(s.R, 1) : na) : k === 1 ? rTx(z.R0) + ' a ' + rTx(z.Rf) : rTx(z.R)) + '</td>'; }).join('') + '</tr>' +
+        '<tr><th>Reflujo, ' + RD + '</th>' + q.map(function (z, k) { return '<td>' + (!z || !z.cumple ? (k === 0 ? num(s.R, 1) : na) : k === 1 ? rTx(z.R0) + ' a ' + num(z.Rf, 0) : rTx(z.R)) + '</td>'; }).join('') + '</tr>' +
         '<tr><th>Destilado, L</th>' + f(function (z) { return num(z.L, 2); }) + '</tr>' +
         '<tr><th>Etanol, %</th>' + f(function (z) { return num(100 * z.rec, 1); }) + '</tr>' +
-        '<tr><th>Tiempo, h</th>' + f(function (z) { return num(z.t, 2); }) + '</tr>' +
+        '<tr><th>Tiempo, h</th>' + f(function (z) { return num(z.t, dH(z.t)); }) + '</tr>' +
         '<tr><th>Calor, MJ</th>' + f(function (z) { return num(z.Q / 1000, 2); }) + '</tr>' +
         '<tr><th>Queda, % vol</th>' + f(function (z) { return num(vx(z.xWf), 2); }) + '</tr></tbody></table>' +
-        '<p class="dl-nota">Los tres entregan destilado de ' + gv(s.xDo) + ' en promedio, con ' + s.N + ' etapas. El tiempo y el calor corren desde que la carga hierve; antes hay ' + un(p.b.tpre * 60, 0, 'min') + ' de precalentamiento.</p>';
+        '<p class="dl-nota">' + (p.cte.cumple && p.comp.cumple ? 'Los tres entregan' : p.cte.cumple || p.comp.cumple ? 'Los que llegan entregan' : 'Ninguno llega a entregar') + ' destilado de ' + gv(s.xDo) + ' en promedio, con ' + s.N + ' etapas. El tiempo y el calor corren desde que la carga hierve; antes hay ' + un(p.b.tpre * 60, 0, 'min') + ' de precalentamiento.</p>';
     }
   };
   var POLITICAS = {
@@ -1902,17 +1971,18 @@ return FStill;
     kpis: function (r) {
       var p = r.pol, s = r.s; return [
         { etiqueta: 'Reflujo ' + num(s.R, 1), valor: p.cte.cumple ? num(100 * p.cte.rec, 1) : '0', unidad: '%', nota: p.cte.cumple ? 'del etanol, en ' + horas(p.cte.t) : 'empieza en ' + gv(vx(p.cte.xD0)) + ', bajo lo pedido', alerta: !p.cte.cumple },
-        { etiqueta: 'Composición constante', valor: p.comp.cumple ? num(100 * p.comp.rec, 1) : '0', unidad: '%', nota: p.comp.cumple ? 'del etanol, en ' + horas(p.comp.t) : 'pide más de ' + num(s.Rmax, 0) + ' desde el comienzo', alerta: !p.comp.cumple },
-        { etiqueta: 'Reflujo del mismo destilado', valor: p.eq ? rTx(p.eq.R) : 'no hay', unidad: '', nota: p.eq ? horas(p.eq.t) + ', ' + pct(p.eq.t / p.comp.t - 1) + ' más de tiempo' : '' }];
+        { etiqueta: 'Composición constante', valor: p.comp.cumple ? num(100 * p.comp.rec, 1) : '0', unidad: '%', nota: p.comp.cumple ? 'del etanol, en ' + horas(p.comp.t) : isFinite(p.comp.R0) ? 'pide más de ' + num(s.Rmax, 0) + ' desde el comienzo' : 'ningún reflujo da ese grado', alerta: !p.comp.cumple },
+        { etiqueta: 'Reflujo del mismo destilado', valor: p.eq ? rTx(p.eq.R) : 'no hay', unidad: '', nota: p.eq ? horas(p.eq.t) + ', ' + masMenos(p.eq.t / p.comp.t - 1) + ' de tiempo' : '' }];
     },
     veredicto: function (r) {
       var p = r.pol;
+      if (!p.comp.cumple && !isFinite(p.comp.R0)) return { alerta: true, html: 'Con ' + r.s.N + ' etapas ningún reflujo da ' + gv(r.s.xDo) + ' desde esta carga: a reflujo total llega a <b>' + gv(vx(M.xDde(p.b.tb, p.b.c.x0, 1e6, r.s.N))) + '</b>.' };
       if (!p.comp.cumple) return { alerta: true, html: 'Con ' + r.s.N + ' etapas y un tope de ' + num(r.s.Rmax, 0) + ' en el reflujo no se puede empezar en <b>' + gv(r.s.xDo) + '</b>.' };
       if (!p.eq) return { alerta: false, html: 'A composición constante se recoge <b>' + pct(p.comp.rec) + '</b> del etanol en ' + horas(p.comp.t) + '.' };
-      return { alerta: false, html: 'Para el mismo destilado, el reflujo constante tarda <b>' + pct(p.eq.t / p.comp.t - 1) + '</b> más y gasta ' + pct(p.eq.Q / p.comp.Q - 1) + ' más de calor que la composición constante.' };
+      return { alerta: false, html: 'Para el mismo destilado, el reflujo constante tarda <b>' + masMenos(p.eq.t / p.comp.t - 1) + '</b> y gasta ' + masMenos(p.eq.Q / p.comp.Q - 1) + ' de calor que la composición constante.' };
     },
     prediccion: {
-      base: { Rmax: 20, N: 5, xDo: 90, cvol: 10 }, llevar: { Rmax: 40, N: 5, xDo: 90, cvol: 10 },
+      base: { cvol: 10, N: 5, xDo: 90, Rmax: 20 }, llevar: { cvol: 10, N: 5, xDo: 90, Rmax: 40 },
       pregunta: function (rb) { return 'El lote a composición constante se para cuando el reflujo llega a 20 y ha recogido ' + pct(rb.pol.comp.rec, 1) + ' del etanol. Si se deja subir hasta 40, ¿cuánto más recoge?'; },
       opciones: ['Casi nada, menos de un punto', 'Entre uno y seis puntos', 'Más de seis puntos'],
       instruccion: 'Lleve a 40 el reflujo en que se para y compare lo recogido.',
@@ -1931,12 +2001,12 @@ return FStill;
       if (c.cumple) {
         P.push({ titulo: 'El lote a composición constante', texto: 'Si el destilado no cambia, el balance da el destilado directo, y el tiempo es la integral del reflujo que piden los escalones en cada x<sub>W</sub>.',
           ec: 'n_D = n_0\\,\\frac{x_0-x_W}{x_D-x_W} \\qquad t = \\frac{n_0(x_D-x_0)}{\\dot n_V}\\int_{x_W}^{x_0}\\frac{R_D+1}{(x_D-x_W)^2}\\,dx_W',
-          num: 'n_D = ' + kn(n0, 1) + '\\times\\frac{' + kn(b.c.x0, 5) + ' - ' + kn(c.xWf, 5) + '}{' + kn(b.xDo, 4) + ' - ' + kn(c.xWf, 5) + '} = ' + kn(c.nD, 2) + '\\ \\mathrm{mol} \\\\ t = ' + kn(c.t, 3) + '\\ \\mathrm{h}', res: 'El reflujo empieza en ' + rTx(c.R0) + ' y termina en ' + rTx(c.Rf) + '.', libro: L31('eq-dl-bogart', 'Libro, ecuación 31.12') });
+          num: 'n_D = ' + kn(n0, 1) + '\\times\\frac{' + kn(b.c.x0, 5) + ' - ' + kn(c.xWf, 5) + '}{' + kn(b.xDo, 4) + ' - ' + kn(c.xWf, 5) + '} = ' + kn(c.nD, 2) + '\\ \\mathrm{mol} \\\\ t = ' + kn(c.t, 3) + '\\ \\mathrm{h}', res: 'El reflujo empieza en ' + rTx(c.R0) + ' y termina en ' + num(c.Rf, 0) + '. El calderín del final es el que las ' + r.s.N + ' etapas piden con ese reflujo.', libro: L31('eq-dl-bogart', 'Libro, ecuación 31.12') });
         P.push({ titulo: 'El calor del reflujo', texto: 'Cada mol de reflujo se vaporizó en el calderín y se condensó arriba sin salir como producto.', ec: 'Q_R = \\Delta H_v\\int R_D\\,dn_D',
           num: 'Q_R = ' + kn(c.QR / 1000, 2) + '\\ \\mathrm{MJ}\\ \\text{de}\\ ' + kn(c.Q / 1000, 2) + '\\ \\mathrm{MJ}' + (e ? ' \\\\ \\text{con } R_D = ' + kn(e.R, 2) + ':\\ Q_R = ' + kn(e.QR / 1000, 2) + '\\ \\mathrm{MJ}\\ \\text{de}\\ ' + kn(e.Q / 1000, 2) + '\\ \\mathrm{MJ}' : ''), res: 'Vaporizar el producto pide solo ' + mj(c.QP) + '.', libro: L31('eq-dl-calor-reflujo', 'Libro, ecuación 31.13') });
       }
-      if (e) P.push({ titulo: 'El reflujo constante del mismo destilado', texto: 'Se tantea el reflujo fijo que junta los mismos moles al mismo grado. Con él se comparan las dos maneras sin ventaja para ninguna.', num: 'R_D = ' + kn(e.R, 2) + ' \\qquad t = \\frac{(' + kn(e.R, 2) + ' + 1)\\times ' + kn(e.nD, 2) + '}{' + kn(b.V, 1) + '} = ' + kn(e.t, 3) + '\\ \\mathrm{h}', res: 'Es ' + pct(e.t / c.t - 1) + ' más de tiempo que a composición constante.', libro: L31('exm-dl-composicion', 'Libro, ejemplo 31.6') });
-      return { intro: 'Una columna por lotes se puede manejar con el reflujo quieto, y el grado baja, o con el grado quieto, y el reflujo sube. El cálculo sigue los dos lotes hasta el mismo grado promedio.', pasos: P,
+      if (e) P.push({ titulo: 'El reflujo constante del mismo destilado', texto: 'Se tantea el reflujo constante que junta los mismos moles al mismo grado. Con él se comparan las dos maneras sin ventaja para ninguna.', num: 'R_D = ' + kn(e.R, 2) + ' \\qquad t = \\frac{(' + kn(e.R, 2) + ' + 1)\\times ' + kn(e.nD, 2) + '}{' + kn(b.V, 1) + '} = ' + kn(e.t, 3) + '\\ \\mathrm{h}', res: 'Es ' + masMenos(e.t / c.t - 1) + ' de tiempo que a composición constante.', libro: L31('exm-dl-composicion', 'Libro, ejemplo 31.6') });
+      return { intro: 'Una columna por lotes se puede manejar a reflujo constante, y el grado baja, o a composición constante, y el reflujo sube. El cálculo sigue los dos lotes hasta el mismo grado promedio.', pasos: P,
         libro: [L31('sec-dl-rectificacion', 'Sección 31.6, La rectificación por lotes'), L31('tbl-dl-reflujo', 'Tabla 31.9, el lote con varios reflujos'), L31('tbl-dl-composicion', 'Tabla 31.10, el lote a composición constante'), L31('fig-dl-modos', 'Figura 31.9, los dos lotes en el tiempo')] };
     }
   };
@@ -1944,49 +2014,51 @@ return FStill;
   /* ================= 7. El costo del reflujo ================= */
   var N_FAM = [4, 5, 6, 8], R_MARCA = [2, 3, 4, 6, 10, 16];
   function fam(N) { var L = N_FAM.slice(); if (L.indexOf(N) < 0) { L.push(N); L.sort(function (a, b) { return a - b; }); } return L; }
-  function mjL(q, b) { return (q.Q + b.Qpre) / 1000 / q.L; }
+  var mjL = M.mjPorL;   // MJ por litro de etanol, como en la escena del calor
   // del barrido, el valor en un R cualquiera
   function enR(B, R, k) { for (var i = 1; i < B.length; i++) if (B[i].R >= R && B[i - 1].cumple) return B[i - 1][k] + (B[i][k] - B[i - 1][k]) * Math.log(R / B[i - 1].R) / Math.log(B[i].R / B[i - 1].R); return NaN; }
   var RINDE = grafica({
-    titulo: 'Lo que rinde el tiempo', ancha: true, vista: [420, 400],
+    titulo: 'Etanol recogido y tiempo', ancha: true, vista: [420, 400],
     alt: 'El etanol recogido al grado pedido contra la duración del lote, con una curva por número de etapas. Sobre cada curva el reflujo crece hacia la derecha: al comienzo cada unidad de reflujo recoge mucho y después la curva se acuesta. Con más etapas la curva sube, pero dos curvas de muchas etapas casi se confunden.',
     dib: function (r) {
-      var s = r.s, L = fam(s.N), h = '', tm = 0; L.forEach(function (n) { var B = M.barridoR(s, n), u = B[B.length - 1]; if (n === s.N && u.cumple) tm = u.t; });
-      var act = r.pol.cte; tm = Math.max(tm || 1, act.cumple ? act.t * 1.05 : 0) * 0.72; if (act.cumple && act.t > tm) tm = act.t * 1.06;
+      var s = r.s, L = fam(s.N), h = '', act = r.pol.cte, tm = M.marcos.rinde(M.barridoR(s, s.N), act).t[1];
       var a = this.ax = ejes({ x0: 46, x1: 378, y0: 36, y1: 346, xa: 0, xb: tm, ya: 0, yb: 100, ny: 5, xl: 'tiempo desde que hierve, h' }), g = '', et = [];
       h += TX(12, 20, 'etanol recogido a ' + gv(s.xDo) + ', %', 'f-t') + a.svg;
       L.forEach(function (n) {
         var B = M.barridoR(s, n).filter(function (q) { return q.cumple; }), sel = n === s.N; if (!B.length) return;
-        g += PA(poly(B.map(function (q) { return [a.X(q.t), a.Y(100 * q.rec)]; })), { stroke: sel ? S1 : C.guia, 'stroke-width': sel ? 3 : 1.6 });
+        if (sel && act.cumple) B = B.concat([act]).sort(function (p, q) { return p.R - q.R; });   // la curva pasa por el lote escogido
+        g += PA(suave(B.map(function (q) { return [a.X(q.t), a.Y(100 * q.rec)]; })), { stroke: sel ? S1 : C.guia, 'stroke-width': sel ? 3 : 1.6 });
         var y = 0, i; for (i = 1; i < B.length; i++) if (B[i].t >= tm) { y = 100 * (B[i - 1].rec + (B[i].rec - B[i - 1].rec) * (tm - B[i - 1].t) / (B[i].t - B[i - 1].t)); break; }
         if (!y) y = 100 * B[B.length - 1].rec;
         et.push({ n: n, y: a.Y(y) + 5, sel: sel });
       });
       h += recorte(a, g);
-      et.sort(function (p, q) { return p.y - q.y; }); for (var j = 0; j < et.length; j++) et[j].y = j ? Math.max(et[j].y, et[j - 1].y + 16) : et[j].y - 9;
-      et.forEach(function (q, j) { h += TX(383, q.y, (j ? '' : 'N = ') + q.n, q.sel ? 'f-v' : 'f-ts', null, q.sel ? { style: 'fill:' + S1 } : null); });
+      et.sort(function (p, q) { return Math.abs(p.y - q.y) < 1 ? q.n - p.n : p.y - q.y; }); for (var j = 0; j < et.length; j++) et[j].y = j ? Math.max(et[j].y, et[j - 1].y + 16) : Math.max(et[j].y - 5, 37);
+      if (et.length) h += TX(383, 20, 'N', 'f-ts');
+      et.forEach(function (q) { h += TX(383, q.y, String(q.n), q.sel ? 'f-v' : 'f-ts', null, q.sel ? { style: 'fill:' + S1 } : null); });
       var B = M.barridoR(s, s.N);
-      R_MARCA.forEach(function (R) { var t = enR(B, R, 't'), e = enR(B, R, 'rec'); if (isNaN(t) || t > tm * 0.97 || t < tm * 0.05 || Math.abs(R / s.R - 1) < 0.12) return; h += aro(a.X(t), a.Y(100 * e), S1, 3.6) + TX(a.X(t) + 3, a.Y(100 * e) + 20, num(R, 0), 'f-ts f-halo'); });
-      if (act.cumple) h += punto(a.X(act.t), a.Y(100 * act.rec)) + TX(a.X(act.t) + 8, a.Y(100 * act.rec) + 24, sb('R', 'D') + ' = ' + num(s.R, 1), 'f-v f-halo');
+      R_MARCA.forEach(function (R) { var t = enR(B, R, 't'), e = enR(B, R, 'rec'); if (isNaN(t) || t > tm * 0.97 || t < tm * 0.05 || Math.abs(R / s.R - 1) < 0.12 || (act.cumple && a.Y(100 * e) < 50 && Math.abs(a.X(t) - a.X(act.t) + (act.t > 0.78 * tm ? 25 : -38)) < 44)) return; var y = a.Y(100 * e); h += aro(a.X(t), y, S1, 3.6) + (y < 50 ? TX(a.X(t), y + 20, num(R, 0), 'f-ts f-halo', 'middle') : TX(a.X(t) - 5, y - 8, num(R, 0), 'f-ts f-halo', 'end')); });
+      if (act.cumple) h += punto(a.X(act.t), a.Y(100 * act.rec)) + (act.t > 0.78 * tm ? TX(a.X(act.t) + 6, a.Y(100 * act.rec) + 26, sb('R', 'D') + ' = ' + num(s.R, 1), 'f-v f-halo', 'end') : TX(a.X(act.t) + 8, a.Y(100 * act.rec) + 24, sb('R', 'D') + ' = ' + num(s.R, 1), 'f-v f-halo'));
       h += TX(370, 334, 'los números sobre la curva son ' + sb('R', 'D'), 'f-ts f-halo', 'end');
       return h;
     }
   });
   var CUESTA = grafica({
-    titulo: 'El calor por litro', vista: [380, 400],
-    alt: 'El calor que cuesta cada litro de destilado, con el precalentamiento incluido, contra la razón de reflujo: baja al comienzo, porque el precalentamiento se reparte entre más destilado, pasa por un mínimo y vuelve a subir con el reflujo.',
+    titulo: 'El calor por litro de etanol', vista: [380, 400],
+    alt: 'El calor que cuesta cada litro de etanol recogido, con el precalentamiento incluido, contra la razón de reflujo: baja al comienzo, porque el precalentamiento se reparte entre más etanol, pasa por un mínimo y vuelve a subir con el reflujo.',
     dib: function (r) {
-      var s = r.s, b = r.b, B = M.barridoR(s, s.N).filter(function (q) { return q.cumple; }), h = TX(12, 20, 'calor, MJ por litro de destilado', 'f-t');
+      var s = r.s, b = r.b, B = M.barridoR(s, s.N).filter(function (q) { return q.cumple; }), h = TX(12, 20, 'calor, MJ por litro de etanol', 'f-t');
       if (B.length < 3) return h + TX(190, 190, 'con ' + s.N + ' etapas ningún reflujo', 'f-ts', 'middle') + TX(190, 208, 'llega a ' + gv(s.xDo), 'f-ts', 'middle');
-      var Ru = M.Rde(b.tb, b.c.x0, b.xDo, s.N); if (isFinite(Ru)) { [1.004, 1.012, 1.03, 1.06, 1.1, 1.16, 1.24, 1.34, 1.46, 1.6, 1.76, 1.94].forEach(function (f) { var q = M.loteR(b, Ru * f, s.N, 120); if (q.cumple) B.push(q); }); B.sort(function (p, q) { return p.R - q.R; }); }
-      var P = B.map(function (q) { return [q.R, mjL(q, b)]; }), m = P.reduce(function (z, q) { return q[1] < z[1] ? q : z; }), ym = arriba(m[1] * 2.4, 5);
+      var Ru = M.Rde(b.tb, b.c.x0, b.xDo, s.N); if (isFinite(Ru)) { [1.004, 1.012, 1.03, 1.06, 1.1, 1.16, 1.24, 1.34, 1.46, 1.6, 1.76, 1.94].forEach(function (f) { var q = M.loteR(b, Ru * f, s.N, 120); if (q.cumple) B.push(q); }); }
+      var c = r.pol.cte; if (c.cumple) B.push(c); B.sort(function (p, q) { return p.R - q.R; });
+      var P = B.map(function (q) { return [q.R, mjL(q, b)]; }), m = P.reduce(function (z, q) { return q[1] < z[1] ? q : z; }), ym = M.marcos.cuesta(m[1], c.cumple ? mjL(c, b) : 0).q[1];
       this.min = m;
       var a = this.ax = ejes({ x0: 46, x1: 364, y0: 36, y1: 346, xa: 0, xb: 20, ya: 0, yb: ym, nx: 4, ny: 5, xl: 'razón de reflujo, ' + sb('R', 'D') });
-      var pre = B.map(function (q) { return [q.R, b.Qpre / 1000 / q.L]; });
-      h += a.svg + recorte(a, PA(poly(pre.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: S5, 'stroke-width': 2, 'stroke-dasharray': '6 4' }) + PA(poly(P.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: S3, 'stroke-width': 3 }));
+      var pre = B.map(function (q) { return [q.R, b.Qpre / 1000 / M.litrosE(q.rec, b.c)]; });
+      h += a.svg + recorte(a, PA(poly(pre.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: S5, 'stroke-width': 2, 'stroke-dasharray': '6 4' }) + PA(suave(P.map(function (q) { return [a.X(q[0]), a.Y(q[1])]; })), { stroke: S1, 'stroke-width': 3 }));
       h += TX(364, a.Y(pre[pre.length - 1][1]) - 9, 'solo calentar la carga', 'f-ts f-halo', 'end');
-      var c = r.pol.cte, v = c.cumple ? Math.min(ym, mjL(c, b)) : 0, x = a.X(s.R), cerca = c.cumple && Math.abs(s.R / m[0] - 1) < 0.3;
-      h += aro(a.X(m[0]), a.Y(m[1]), S3, 5);
+      var v = c.cumple ? mjL(c, b) : 0, x = a.X(s.R), cerca = c.cumple && Math.abs(s.R / m[0] - 1) < 0.3;
+      h += aro(a.X(m[0]), a.Y(m[1]), S1, 5);
       if (!cerca) h += TX(a.X(m[0]) + 2, a.Y(m[1]) + 26, 'mínimo: ' + num(m[1], 1), 'f-ts f-halo');
       if (c.cumple) h += punto(x, a.Y(v)) + (cerca ? TX(x - 6, a.Y(v) + 28, un(mjL(c, b), 1, 'MJ/L') + ', cerca del mínimo', 'f-v f-halo') : s.R > m[0] ? TX(x - 12, a.Y(v) - 6, un(mjL(c, b), 1, 'MJ/L'), 'f-v f-halo', 'end') : TX(x + 12, a.Y(v) - 6, un(mjL(c, b), 1, 'MJ/L'), 'f-v f-halo'));
       return h;
@@ -1997,24 +2069,24 @@ return FStill;
     pregunta: '¿Hasta qué reflujo vale la pena subir, y cuánto ahorra una etapa más?',
     controles: ['R', 'N', 'xDo'], mas: ['cvol', 'cL', 'cQ', 'cTc'], datos: ['R', 'N', 'xDo', 'cvol', 'cL', 'cQ', 'cTc'],
     kpis: function (r) {
-      var c = r.pol.cte, b = r.b; if (!c.cumple) return [{ etiqueta: 'Etanol recogido', valor: '0', unidad: '%', nota: 'empieza en ' + gv(vx(c.xD0)), alerta: true }, { etiqueta: 'Duración', valor: 'sin dato', unidad: '', nota: 'el grado no alcanza' }, { etiqueta: 'Calor por litro', valor: 'sin dato', unidad: '', nota: 'no hay destilado' }];
+      var c = r.pol.cte, b = r.b; if (!c.cumple) return [{ etiqueta: 'Etanol recogido', valor: '0', unidad: '%', nota: 'empieza en ' + gv(vx(c.xD0)), alerta: true }, { etiqueta: 'Duración', valor: 'no hay', unidad: '', nota: 'el grado no alcanza' }, { etiqueta: 'Calor por litro de etanol', valor: 'no hay', unidad: '', nota: 'no hay destilado' }];
       return [
         { etiqueta: 'Etanol recogido', valor: num(100 * c.rec, 1), unidad: '%', nota: lit(c.L) + ' de ' + gv(r.s.xDo) },
-        { etiqueta: 'Duración', valor: num(c.t, 2), unidad: 'h', nota: 'y ' + un(b.tpre * 60, 0, 'min') + ' para que hierva' },
-        { etiqueta: 'Calor por litro', valor: num(mjL(c, b), 1), unidad: 'MJ', nota: 'con el precalentamiento' }];
+        { etiqueta: 'Duración', valor: num(c.t, dH(c.t)), unidad: 'h', nota: 'y ' + un(b.tpre * 60, 0, 'min') + ' para que hierva' },
+        { etiqueta: 'Calor por litro de etanol', valor: num(mjL(c, b), 1), unidad: 'MJ', nota: 'con el precalentamiento' }];
     },
     veredicto: function (r) {
       var c = r.pol.cte, s = r.s; if (!c.cumple) return { alerta: true, html: 'Con ' + s.N + ' etapas y ' + RD + ' = ' + num(s.R, 1) + ' la primera gota sale con <b>' + gv(vx(c.xD0)) + '</b>: nunca se juntan ' + gv(s.xDo) + '.' };
-      var d = M.loteR(r.b, s.R + 1, s.N, 120); return { alerta: false, html: 'Subir el reflujo de ' + num(s.R, 1) + ' a ' + num(s.R + 1, 1) + ' recogería <b>' + num(100 * (d.rec - c.rec), 1) + '</b> puntos más de etanol, con ' + (d.t - c.t > 2 ? horas(d.t - c.t) : un(60 * (d.t - c.t), 0, 'min')) + ' más de lote.' };
+      var d = M.loteR(r.b, s.R + 1, s.N); return { alerta: false, html: 'Subir el reflujo de ' + num(s.R, 1) + ' a ' + num(s.R + 1, 1) + (100 * (d.rec - c.rec) < 0.05 ? ' ya no recoge más etanol y alarga el lote ' + (d.t - c.t > 2 ? horas(d.t - c.t) : un(60 * (d.t - c.t), 0, 'min')) + '.' : ' recogería <b>' + num(100 * (d.rec - c.rec), 1) + '</b> puntos más de etanol, con ' + (d.t - c.t > 2 ? horas(d.t - c.t) : un(60 * (d.t - c.t), 0, 'min')) + ' más de lote.') };
     },
     prediccion: {
-      base: { N: 5, R: 4, xDo: 90, cvol: 10 }, llevar: { N: 7, R: 4, xDo: 90, cvol: 10 },
+      base: { cvol: 10, xDo: 90, N: 5, R: 4 }, llevar: { cvol: 10, xDo: 90, N: 7, R: 4 },
       pregunta: function (rb) { return 'Con cinco etapas y reflujo 4 se recoge ' + pct(rb.pol.cte.rec) + ' del etanol. Con dos etapas más y el mismo reflujo, ¿cuánto se recoge?'; },
       opciones: ['Más del 90 %', 'Entre el 80 y el 90 %', 'Menos del 80 %'],
       instruccion: 'Sume dos etapas, deje el reflujo en 4 y mire lo que se recoge.',
       cumple: function (st) { return st.N === 7 && Math.abs(st.R - 4) < 0.05 && Math.abs(st.xDo - 90) < 0.1 && Math.abs(st.cvol - 10) < 0.05; },
       correcta: function (rn) { var q = rn.pol.cte.rec; return q > 0.9 ? 0 : q >= 0.8 ? 1 : 2; },
-      explica: function (rn, rb) { var k = M.loteR(rn.b, 8, 5, 250); return 'Llega a ' + pct(rn.pol.cte.rec) + '. Con el reflujo fijo, cuando el calderín se empobrece el mínimo pasa de 4 y ninguna cantidad de etapas sostiene el grado. Doblar el reflujo con las cinco etapas de antes recogería ' + pct(k.rec) + ', en ' + horas(k.t) + ' en lugar de ' + horas(rb.pol.cte.t) + '.'; }
+      explica: function (rn, rb) { var k = M.loteR(rn.b, 8, 5, 250); return 'Llega a ' + pct(rn.pol.cte.rec) + '. A reflujo constante, cuando el calderín se empobrece el mínimo pasa de 4 y ninguna cantidad de etapas sostiene el grado. Doblar el reflujo con las cinco etapas de antes recogería ' + pct(k.rec) + ', en ' + horas(k.t) + ' en lugar de ' + horas(rb.pol.cte.t) + '.'; }
     },
     figuras: [RINDE, CUESTA],
     calculo: function (r) {
@@ -2024,12 +2096,12 @@ return FStill;
         ec: '\\text{etanol recogido} = \\frac{n_D\\,\\bar x_D}{n_0\\,x_0}', num: '\\frac{' + kn(c.nD, 2) + '\\times ' + kn(b.xDo, 4) + '}{' + kn(b.c.etanol, 2) + '} = ' + kn(100 * c.rec, 1) + '\\ \\%', libro: L31('eq-dl-reflujo', 'Libro, ecuación 31.10') });
       P.push({ titulo: 'El tiempo', texto: 'Por cada mol de destilado suben R<sub>D</sub> + 1 moles de vapor. La columna no acorta el lote: con el mismo calor, más reflujo es más tiempo.',
         ec: 't = \\frac{(R_D+1)\\,n_D}{\\dot n_V}', num: 't = \\frac{' + kn(s.R + 1, 1) + '\\times ' + kn(c.nD, 2) + '}{' + kn(b.V, 1) + '} = ' + kn(c.t, 3) + '\\ \\mathrm{h}', libro: L31('eq-dl-block', 'Libro, ecuación 31.11') });
-      P.push({ titulo: 'El calor', texto: 'El calor del lote suma el que vaporiza el producto, el que vaporiza el reflujo y el que calienta el líquido que queda. Para comparar por litro de destilado hay que sumarle el precalentamiento, que es el mismo con cualquier reflujo.',
-        num: 'Q = ' + kn(c.QP / 1000, 2) + ' + ' + kn(c.QR / 1000, 2) + ' + ' + kn((c.Q - c.QP - c.QR) / 1000, 2) + ' = ' + kn(c.Q / 1000, 2) + '\\ \\mathrm{MJ} \\\\ \\frac{Q + Q_{\\text{pre}}}{V_D} = \\frac{' + kn(c.Q / 1000, 2) + ' + ' + kn(b.Qpre / 1000, 2) + '}{' + kn(c.L, 3) + '} = ' + kn(mjL(c, b), 1) + '\\ \\mathrm{MJ/L}',
+      P.push({ titulo: 'El calor', texto: 'El calor del lote suma el que vaporiza el producto, el que vaporiza el reflujo y el que calienta el líquido que queda. Para comparar por litro de etanol recogido hay que sumarle el precalentamiento, que es el mismo con cualquier reflujo.',
+        num: 'Q = ' + kn(c.QP / 1000, 2) + ' + ' + kn(c.QR / 1000, 2) + ' + ' + kn((c.Q - c.QP - c.QR) / 1000, 2) + ' = ' + kn(c.Q / 1000, 2) + '\\ \\mathrm{MJ} \\\\ V_E = ' + kn(b.c.L, 1) + '\\times ' + kn(b.c.vol / 100, 3) + '\\times ' + kn(c.rec, 4) + ' = ' + kn(M.litrosE(c.rec, b.c), 3) + '\\ \\mathrm{L} \\\\ \\frac{Q + Q_{\\text{pre}}}{V_E} = \\frac{' + kn(c.Q / 1000, 2) + ' + ' + kn(b.Qpre / 1000, 2) + '}{' + kn(M.litrosE(c.rec, b.c), 3) + '} = ' + kn(mjL(c, b), 1) + '\\ \\mathrm{MJ/L}',
         res: 'De todo ese calor, ' + pct(c.QR / (c.Q + b.Qpre)) + ' es del reflujo.', fuente: 'El calor por litro, con el precalentamiento adentro, es una cuenta del explorador: el capítulo compara los lotes desde que hierven.', libro: L31('eq-dl-calor-reflujo', 'Libro, ecuación 31.13') });
       var mas = M.loteR(b, s.R, s.N + 1, 250);
       P.push({ titulo: 'Una etapa más', texto: 'La otra manera de recoger más es alargar la columna. Con el mismo reflujo, una etapa más da esto:', num: 'N = ' + (s.N + 1) + ':\\quad ' + kn(100 * mas.rec, 1) + '\\ \\%\\ \\text{en}\\ ' + kn(mas.t, 3) + '\\ \\mathrm{h}', res: 'La ganancia se acaba cuando la columna ya casi alcanza lo que permite el reflujo.', libro: L31('tbl-dl-reflujo', 'Libro, tabla 31.9') });
-      return { intro: 'El reflujo se paga en vapor, que es tiempo y calor. El cálculo da lo que recoge un lote a reflujo constante y lo que cuesta cada litro.', pasos: P,
+      return { intro: 'El reflujo se paga en vapor, que es tiempo y calor. El cálculo da lo que recoge un lote a reflujo constante y lo que cuesta cada litro de etanol.', pasos: P,
         libro: [L31('tbl-dl-reflujo', 'Tabla 31.9, el lote con varios reflujos'), L31('exm-dl-reflujo', 'Ejemplo 31.5, la columna a reflujo constante'), L31('eq-dl-calor-reflujo', 'Ecuación 31.13, el calor del reflujo')] };
     }
   };
@@ -2053,15 +2125,15 @@ return FStill;
     leer: function (r, x) { var m = this.ax.inv(x), S = r.a.S; return lectura(this.ax, x, un(m, 0, 'kg') + ' · ' + horas(m * (r.s.aR + 1) / r.s.aV), SP.map(function (q, k) { return [q[1], q[0] + ' ' + num(100 * interpS(S, m, function (z) { return z.w[k]; }), 1) + ' %']; })); }
   });
   var VIGILA = grafica({
-    titulo: 'Lo que hay que vigilar', vista: [380, 400],
+    titulo: 'Temperatura y linalol en el destilado', vista: [380, 400],
     alt: 'Dos gráficas contra los kilogramos destilados. Arriba, la temperatura del calderín, que sube al final del lote, con el límite de 90 °C marcado en rojo. Abajo, en escala logarítmica, el linalol del destilado que sale en cada instante, que crece decenas de veces hacia el final.',
     dib: function (r) {
-      var A = r.a, S = A.S, mm = S[S.length - 1].m, Tm = Math.max(LIM_T + 4, A.Tf + 3), T0 = Math.min(50, Math.floor((A.T0 - 3) / 10) * 10), h = '';
-      var a = ejes({ x0: 56, x1: 364, y0: 34, y1: 168, xa: 0, xb: mm * 1.001, ya: T0, yb: Tm, nx: 4, ny: 4, sinX: true });
-      var L = S.map(function (z) { var w = M.wDeX3(z.xD); return 1e6 * w[1]; }), la = Math.floor(Math.log10(Math.max(1e-3, L[0]))), lb = Math.ceil(Math.log10(L[L.length - 1])), yt = []; for (var k = la; k <= lb; k++) yt.push(Math.pow(10, k));
-      var b = this.ax = ejes({ x0: 56, x1: 364, y0: 218, y1: 346, xa: 0, xb: mm * 1.001, ya: Math.pow(10, la), yb: Math.pow(10, Math.max(lb, la + 1)), logY: true, yt: yt, nx: 4, xl: 'destilado, kg', fy: function (q) { return num(q, q < 1 ? (q < 0.1 ? 2 : 1) : 0); } });
+      var A = r.a, S = A.S, mm = S[S.length - 1].m, m = M.marcos.vigila(S, LIM_T), h = '';
+      var a = ejes({ x0: 62, x1: 364, y0: 34, y1: 168, xa: 0, xb: mm * 1.001, ya: m.T[0], yb: m.T[1], nx: 4, ny: 4, sinX: true });
+      var L = m.L, la = m.e[0], lb = m.e[1], yt = []; for (var k = la; k <= lb; k++) yt.push(Math.pow(10, k));
+      var b = this.ax = ejes({ x0: 62, x1: 364, y0: 218, y1: 346, xa: 0, xb: mm * 1.001, ya: Math.pow(10, la), yb: Math.pow(10, lb), logY: true, yt: yt, nx: 4, xl: 'destilado, kg', fy: function (q) { return num(q, q < 1 ? Math.round(-Math.log10(q)) : 0); } });
       h += TX(12, 18, 'temperatura del calderín, °C', 'f-t') + TX(12, 204, 'linalol en el destilado, mg/kg', 'f-t') + a.svg + b.svg;
-      h += LN(56, a.Y(LIM_T), 364, a.Y(LIM_T), { stroke: C.alerta, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }) + TX(64, a.Y(LIM_T) + 17, 'límite: ' + un(LIM_T, 0, '°C'), 'f-ts f-alerta f-halo');
+      h += LN(62, a.Y(LIM_T), 364, a.Y(LIM_T), { stroke: C.alerta, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }) + TX(64, a.Y(LIM_T) + 17, 'límite: ' + un(LIM_T, 0, '°C'), 'f-ts f-alerta f-halo');
       h += PA(poly(S.map(function (z) { return [a.X(z.m), a.Y(z.T)]; })), { stroke: C.tinta, 'stroke-width': 2.8 }) + punto(a.X(mm), a.Y(A.Tf)) + TX(a.X(mm) - 12, a.Y(A.Tf) + (A.Tf > LIM_T - 6 && A.Tf <= LIM_T + 3 ? 24 : 4), un(A.Tf, 1, '°C'), 'f-v f-halo', 'end');
       h += PA(poly(S.map(function (z, i) { return [b.X(z.m), b.Y(L[i])]; })), { stroke: S3, 'stroke-width': 2.8 }) + punto(b.X(mm), b.Y(L[L.length - 1])) + TX(b.X(mm) - 12, b.Y(L[L.length - 1]) + (b.Y(L[L.length - 1]) < 236 ? 8 : 0), num(L[L.length - 1], 0), 'f-v f-halo', 'end');
       return h;
@@ -2076,7 +2148,7 @@ return FStill;
       ec: 'x_{i,j} = \\frac{y_{i,j}\\,p_j}{p_{v,i}(T_j)} \\qquad y_{i,j+1} = \\frac{R_D\\,x_{i,j} + x_{i,D}}{R_D+1}',
       num: 'x_{\\text{linalol},W} = ' + kn(S[0].x[1], 5) + ' \\;\\Rightarrow\\; x_{\\text{linalol},D} = ' + kc(S[0].xD[1], 2) + '\\ \\text{(al comienzo)} \\\\ x_{\\text{linalol},W} = ' + kn(A.xR[1], 5) + ' \\;\\Rightarrow\\; x_{\\text{linalol},D} = ' + kc(S[S.length - 1].xD[1], 2) + '\\ \\text{(al final)}',
       fuente: 'El equilibrio es el de la ley de Raoult con las presiones de vapor de Clará y coautores.' + (s.af < 1 ? ' La presión de vapor del linalol va dividida por ' + num(s.af, 1) + ', con lo que la volatilidad relativa queda ' + num(100 * (1 - s.af), 0) + ' % menor.' : ''), libro: L35('sec-ve-lote', 'Libro, sección 35.5') });
-    P.push({ titulo: 'El balance del lote', texto: 'Con el destilado del instante se descuenta del calderín lo que salió y se pasa al instante siguiente. El explorador avanza en cuarenta pasos de Runge y Kutta.',
+    P.push({ titulo: 'El balance del lote', texto: 'Con el destilado del instante se descuenta del calderín lo que salió y se pasa al instante siguiente.',
       ec: 'dx_{i,W} = (x_{i,D} - x_{i,W})\\,\\frac{dn_W}{n_W}', num: 'n_0 = ' + kn(1000 * n0, 0) + '\\ \\mathrm{mol} \\\\ \\text{linalol en el destilado: } ' + kn(A.kd[1], 3) + '\\ \\mathrm{kg}\\ \\text{de}\\ ' + kn(M.AW0[1] * M.KG0, 1) + '\\ \\mathrm{kg} \\;\\Rightarrow\\; ' + kn(100 * A.perd, A.perd < 0.001 ? 3 : 2) + '\\ \\%',
       res: 'El destilado lleva ' + un(A.kd[0], 2, 'kg') + ' de limoneno y el residuo, de ' + un(A.kgR, 0, 'kg') + ', ' + fKg(A.kr[1]) + ' de linalol.', libro: L35('eq-ve-lote', 'Libro, ecuación 35.6') });
     return P;
@@ -2098,16 +2170,16 @@ return FStill;
     },
     veredicto: function (r) {
       var A = r.a, w = A.wR;
-      if (A.Tf > LIM_T) return { alerta: true, html: 'El residuo hierve a <b>' + un(A.Tf, 1, '°C') + '</b>, por encima de los 90 °C en que el aceite se degrada: baje la presión o pare antes.' };
+      if (A.Tf > LIM_T) return { alerta: true, html: 'El residuo hierve a <b>' + un(A.Tf, 1, '°C') + '</b>, por encima del límite de diseño de 90 °C: baje la presión o pare antes.' };
       return { alerta: false, html: 'Quedan ' + un(A.kgR, 0, 'kg') + ' con <b>' + num(100 * w[1], 1) + NB + '%</b> de linalol y ' + num(100 * w[2], 1) + NB + '% de citral; la carga traía 4 y 2' + NB + '%.' };
     },
     prediccion: {
-      base: { akg: 50, aR: 2, aN: 6, aP: 15, af: 1 }, llevar: { akg: 35, aR: 2, aN: 6, aP: 15, af: 1 },
+      base: { aN: 6, aR: 2, aP: 15, adp: 0.24384, af: 1, akg: 50 }, llevar: { aN: 6, aR: 2, aP: 15, adp: 0.24384, af: 1, akg: 35 },
       pregunta: function (rb) { return 'Al parar en 50 kg se pierde ' + perd(rb.a.perd) + ' % del linalol. Si se destilan 15 kg más, hasta dejar 35 kg, ¿cuánto se pierde?'; },
-      opciones: ['Más del doble', 'Cerca de la mitad más', 'Casi lo mismo'],
+      opciones: ['Más del doble', 'Más, sin llegar al doble', 'Casi lo mismo'],
       instruccion: 'Baje el residuo a 35 kg y mire el linalol perdido y la temperatura.',
-      cumple: function (st) { return Math.abs(st.akg - 35) < 0.5 && Math.abs(st.aR - 2) < 0.05 && st.aN === 6 && Math.abs(st.aP - 15) < 0.5 && st.af === 1; },
-      correcta: function (rn, rb) { var q = rn.a.perd / rb.a.perd; return q > 2 ? 0 : q >= 1.15 ? 1 : 2; },
+      cumple: function (st) { return Math.abs(st.akg - 35) < 0.5 && Math.abs(st.aR - 2) < 0.05 && st.aN === 6 && Math.abs(st.aP - 15) < 0.5 && Math.abs(st.adp - 0.24384) < 0.006 && st.af === 1; },
+      correcta: function (rn, rb) { var q = rn.a.perd / rb.a.perd; return q > 2 ? 0 : q >= 1.1 ? 1 : 2; },
       explica: function (rn, rb) { return 'Se pierde ' + perd(rn.a.perd) + ' %, ' + num(rn.a.perd / rb.a.perd, 1) + ' veces lo de antes, por destilar otro 3 % de la carga. Al final del lote queda poco limoneno en el calderín y el linalol empieza a subir por la columna. El residuo también se calienta, de ' + un(rb.a.Tf, 1, '°C') + ' a ' + un(rn.a.Tf, 1, '°C') + '.'; }
     },
     figuras: [CALDERIN, VIGILA],
@@ -2119,47 +2191,76 @@ return FStill;
 
   /* ================= 9. La política de reflujo del aceite ================= */
   var N_AC = [4, 5, 6, 7, 8];
-  // una curva suave por los puntos (Catmull y Rom), porque la malla de reflujos es gruesa
-  function suave(P) { var d = 'M' + r1(P[0][0]) + ' ' + r1(P[0][1]); for (var i = 0; i < P.length - 1; i++) { var a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)]; d += 'C' + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(r1).join(' '); } return d; }
+  // una curva suave por los puntos, porque la malla de reflujos es gruesa: cúbica por tramos, sin pasarse de los puntos
+  // (Fritsch y Butland), que aguanta puntos muy juntos
+  function suave(P) {
+    P = P.filter(function (q, i) { return !i || q[0] - P[i - 1][0] > 1e-6; });
+    if (P.length < 2) return '';
+    var n = P.length, h = [], d = [], t = [], i, s;
+    for (i = 0; i < n - 1; i++) { h.push(P[i + 1][0] - P[i][0]); d.push((P[i + 1][1] - P[i][1]) / h[i]); }
+    for (i = 0; i < n; i++) t.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]));
+    s = 'M' + r1(P[0][0]) + ' ' + r1(P[0][1]);
+    for (i = 0; i < n - 1; i++) s += 'C' + [P[i][0] + h[i] / 3, P[i][1] + t[i] * h[i] / 3, P[i + 1][0] - h[i] / 3, P[i + 1][1] - t[i + 1] * h[i] / 3, P[i + 1][0], P[i + 1][1]].map(r1).join(' ');
+    return s;
+  }
   // los puntos (N, R) que faltan por calcular se hacen de a uno por cuadro, para que los controles no esperen
-  var CUENTA = { clave: '', faltan: [], ok: {} };
+  var CUENTA = { clave: '', faltan: [], ok: {}, mas: {}, v: 0 };
   function clA(s) { return [s.aP, s.adp, s.af, s.akg].join('|'); }
   function preparar(s) {
-    var c = clA(s); if (CUENTA.clave === c) return; CUENTA.clave = c; CUENTA.ok = {}; CUENTA.faltan = [];
+    var c = clA(s); if (CUENTA.clave === c) return; CUENTA.clave = c; CUENTA.ok = {}; CUENTA.mas = {}; CUENTA.faltan = [];
     [s.aN].concat(N_AC.filter(function (n) { return n !== s.aN; })).forEach(function (n) { CUENTA.ok[n] = []; M.R_AC.forEach(function (R, i) { CUENTA.faltan.push([n, i]); }); });
   }
   function avanzar(s, ms) {
-    var t0 = performance.now(), n = 0;
-    while (CUENTA.faltan.length && (n === 0 || performance.now() - t0 < ms)) { var q = CUENTA.faltan.shift(); if (!CUENTA.ok[q[0]]) CUENTA.ok[q[0]] = []; CUENTA.ok[q[0]][q[1]] = M.perdida(s, q[0], M.R_AC[q[1]]); n++; }
-    return n;
+    var t0 = performance.now(), n = 0, q;
+    while (n === 0 || performance.now() - t0 < ms) {
+      if (CUENTA.faltan.length) { q = CUENTA.faltan.shift(); if (!CUENTA.ok[q[0]]) CUENTA.ok[q[0]] = []; CUENTA.ok[q[0]][q[1]] = M.perdida(s, q[0], M.R_AC[q[1]]); }
+      else if (!afinar(s)) break;
+      n++; CUENTA.v++;
+    }
   }
   function curvaN(n) { return (CUENTA.ok[n] || []).map(function (v, i) { return [M.R_AC[i], v]; }).filter(function (q) { return q && q[1] != null; }); }
-  // el reflujo con que la curva de N etapas corta la pérdida lim, interpolado en logaritmos
-  function reflujoDe(n, lim) { var P = curvaN(n); if (P.length < M.R_AC.length) return null; if (P[0][1] <= lim) return P[0][0]; for (var i = 1; i < P.length; i++) if (P[i][1] <= lim) { var f = Math.log(lim / P[i - 1][1]) / Math.log(P[i][1] / P[i - 1][1]); return Math.exp(Math.log(P[i - 1][0]) + f * Math.log(P[i][0] / P[i - 1][0])); } return Infinity; }
+  // el reflujo con que la curva de N etapas corta la pérdida lim, interpolado en logaritmos entre los puntos calculados
+  function reflujoDe(n, lim) {
+    var P = curvaN(n); if (P.length < M.R_AC.length) return null;
+    P = P.concat(CUENTA.mas[n] || []).sort(function (p, q) { return p[0] - q[0]; });
+    if (P[0][1] <= lim) return P[0][0];
+    for (var i = 1; i < P.length; i++) if (P[i][1] <= lim) { var f = Math.log(lim / P[i - 1][1]) / Math.log(P[i][1] / P[i - 1][1]); return Math.exp(Math.log(P[i - 1][0]) + f * Math.log(P[i][0] / P[i - 1][0])); }
+    return Infinity;
+  }
+  // con la malla completa, el corte de cada columna se afina con el lote calculado justo ahí
+  function afinar(s) {
+    return N_AC.some(function (n) {
+      var R = reflujoDe(n, s.lim / 100), L = CUENTA.mas[n] || (CUENTA.mas[n] = []);
+      if (!R || !isFinite(R) || M.R_AC.some(function (z) { return Math.abs(z / R - 1) < 1e-9; }) || L.some(function (q) { return Math.abs(q[0] / R - 1) < 0.002; })) return false;
+      L.push([R, M.perdida(s, n, R)]); return true;
+    });
+  }
   function hAc(s, R) { return (R + 1) * (M.KG0 - s.akg) / s.aV; }
   var tCuenta = 0;   // la figura que esté a la vista hace la cuenta, y si están las dos, solo una por cuadro
   function progresivo(o) {
     var g = grafica(o), p0 = g.poner;
-    g.poner = function (r, modo, X) { preparar(r.s); if (reducido() || modo === 'entrar') avanzar(r.s, reducido() ? 5000 : 12); this.n = CUENTA.faltan.length; p0.call(this, r, modo, X); };
-    g.cuadro = function (dt, r) { if (performance.now() - tCuenta > 14) { avanzar(r.s, 9); tCuenta = performance.now(); } if (this.n !== CUENTA.faltan.length) { this.n = CUENTA.faltan.length; this.g0.innerHTML = o.dib.call(this, r); } };
+    g.poner = function (r, modo, X) { preparar(r.s); if (reducido() || modo === 'entrar') avanzar(r.s, reducido() ? 5000 : 12); this.n = CUENTA.v; p0.call(this, r, modo, X); };
+    g.cuadro = function (dt, r) { if (performance.now() - tCuenta > 14) { avanzar(r.s, 9); tCuenta = performance.now(); } if (this.n !== CUENTA.v) { this.n = CUENTA.v; this.g0.innerHTML = o.dib.call(this, r); } };
     return g;
   }
   var PERDIDA_G = progresivo({
-    titulo: 'El linalol que se va', ancha: true, vista: [420, 400],
+    titulo: 'Pérdida de linalol', ancha: true, vista: [420, 400],
     alt: 'La pérdida de linalol en escala logarítmica contra la razón de reflujo, con una curva por número de etapas. Todas bajan con el reflujo, cada vez menos, y cada etapa más baja la curva entera. Una línea horizontal marca la pérdida que se acepta y un punto, el lote escogido. Debajo del reflujo va la duración del lote.',
     dib: function (r) {
-      var s = r.s, act = 100 * r.a.perd, h = '', yb = 100, ya = Math.min(0.01, Math.pow(10, Math.floor(Math.log10(act)))), yt = []; for (var k = Math.round(Math.log10(ya)); k <= 2; k++) yt.push(Math.pow(10, k));
-      var a = this.ax = ejes({ x0: 52, x1: 388, y0: 36, y1: 322, xa: 0.5, xb: 8, ya: ya, yb: yb, logX: true, logY: true, xt: [0.5, 1, 2, 4, 8], yt: yt, xl: '', fx: function (q) { return num(q, q < 1 ? 1 : 0); }, fy: function (q) { return num(q, q >= 1 ? 0 : q >= 0.1 ? 1 : q >= 0.01 ? 2 : 3); } });
-      h += TX(12, 20, 'linalol perdido, % del de la carga', 'f-t');
+      var s = r.s, act = 100 * r.a.perd, h = '', m = M.marcos.perdida(act), yb = 100, ya = Math.pow(10, m.e[0]), yt = []; for (var k = m.e[0]; k <= 2; k++) yt.push(Math.pow(10, k));
+      var a = this.ax = ejes({ x0: 52, x1: 388, y0: 36, y1: 322, xa: 0.5, xb: 8, ya: ya, yb: yb, logX: true, logY: true, xt: [0.5, 1, 2, 4, 8], yt: yt, xl: '', fx: function (q) { return num(q, q < 1 ? 1 : 0); }, fy: function (q) { return num(q, q >= 1 ? 0 : Math.round(-Math.log10(q))); } });
+      h += TX(12, 20, 'pérdida, % del linalol de la carga', 'f-t');
       h += RC(52, a.Y(100), 336, a.Y(s.lim) - a.Y(100), { fill: '#FBEFE9' }) + a.svg;
       [0.5, 1, 2, 4, 8].forEach(function (R) { h += TX(a.X(R), 357, num(hAc(s, R), hAc(s, R) < 9.95 ? 1 : 0) + ' h', 'f-ts', 'middle'); });
       h += TX(388, 384, 'razón de reflujo, ' + sb('R', 'D') + ', y duración del lote', 'f-t', 'end');
       h += LN(52, a.Y(s.lim), 388, a.Y(s.lim), { stroke: C.tinta, 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }) + TX(382, 54, 'más de lo que se acepta, ' + num(s.lim, 1) + ' %', 'f-ts', 'end');
       var g = '', et = [];
       N_AC.concat(N_AC.indexOf(s.aN) < 0 ? [s.aN] : []).sort().forEach(function (n) {
-        var P = curvaN(n), sel = n === s.aN; if (P.length < 2) return;
+        var P = curvaN(n), sel = n === s.aN, lista = P.length === M.R_AC.length; if (P.length < 2) return;
+        // la curva escogida pasa por el lote del recuadro, que sale de los mismos pasos
+        if (sel && s.aR < P[P.length - 1][0] && !P.some(function (q) { return Math.abs(q[0] / s.aR - 1) < 1e-6; })) P = P.concat([[s.aR, r.a.perd]]).sort(function (p, q) { return p[0] - q[0]; });
         g += PA(suave(P.map(function (q) { return [a.X(q[0]), a.Y(Math.max(1e-4, 100 * q[1]))]; })), { stroke: sel ? S1 : C.guia, 'stroke-width': sel ? 3 : 1.6 });
-        et.push({ n: n, y: a.Y(Math.max(ya, 100 * P[P.length - 1][1])) + 5, sel: sel, fin: P.length === M.R_AC.length });
+        et.push({ n: n, y: a.Y(Math.max(ya, 100 * P[P.length - 1][1])) + 5, sel: sel, fin: lista });
       });
       h += recorte(a, g);
       et.filter(function (q) { return q.fin; }).forEach(function (q) { h += TX(393, Math.min(q.y, 326), String(q.n), q.sel ? 'f-v' : 'f-ts', null, q.sel ? { style: 'fill:' + S1 } : null); });
@@ -2180,7 +2281,7 @@ return FStill;
         h += TX(12, y + 17, q.n + ' etapas', sel ? 'f-v' : 'f-ts');
         if (q.R === null) { h += TX(92, y + 17, '…', 'f-ts'); return; }
         if (!q.h) { h += TX(92, y + 17, 'no alcanza con reflujo 8', 'f-ts'); return; }
-        var w = q.h / m * 122; h += RC(92, y, w, 24, { fill: sel ? S1 : C.aguaM, stroke: sel ? C.tinta : 'none', 'stroke-width': 1.2 }) + TX(99 + w, y + 17, num(q.h, 1) + ' h con ' + sb('R', 'D') + (q.R <= 0.5 ? ' ≤ 0,5' : ' = ' + num(q.R, 1)), sel ? 'f-v' : 'f-ts');
+        var w = q.h / m * 122; h += RC(92, y, w, 24, { fill: sel ? S1 : C.aguaM, stroke: sel ? C.tinta : 'none', 'stroke-width': 1.2 }) + TX(99 + w, y + 17, num(q.h, 1) + ' h con ' + sb('R', 'D') + (q.R <= 0.5 ? ' ≤ 0,5' : ' = ' + num(q.R, 2)), sel ? 'f-v' : 'f-ts');
       });
       h += TX(12, 226, 'pérdida del lote escogido según la', 'f-t') + TX(12, 244, 'volatilidad relativa, %', 'f-t');
       var V = [1, 0.8, 0.6].map(function (f) { return 100 * M.perdida(s.af === f ? s : Object.assign({}, s, { af: f }), s.aN, s.aR); }), hi = Math.max(V[2], s.lim) * 1.02, X = function (v) { return 120 + v / hi * 176; };
@@ -2201,30 +2302,31 @@ return FStill;
         { etiqueta: 'Calor del lote', valor: num(A.MJ, 0), unidad: 'MJ', nota: num(s.aR, 1) + ' de cada ' + num(s.aR + 1, 1) + ' kg de vapor son reflujo' }];
     },
     veredicto: function (r) {
-      var A = r.a, s = r.s;
+      var A = r.a, s = r.s, sube = s.aP > 5 ? 'baje la presión' : 'pare antes o gaste menos presión en el empaque';
+      if (100 * A.perd > s.lim && A.Tf > LIM_T) return { alerta: true, html: 'Se pierde <b>' + perd(A.perd) + NB + '%</b> del linalol, más de lo que se acepta, y el residuo termina a <b>' + un(A.Tf, 1, '°C') + '</b>, por encima del límite de 90 °C: ' + sube + '.' };
+      if (A.Tf > LIM_T) return { alerta: true, html: 'Se pierde ' + perd(A.perd) + NB + '% del linalol, pero el residuo termina a <b>' + un(A.Tf, 1, '°C') + '</b>, por encima del límite de 90 °C: ' + sube + '.' };
       if (100 * A.perd > s.lim) return { alerta: true, html: 'Se pierde <b>' + perd(A.perd) + NB + '%</b> del linalol, más de lo que se acepta: suba el reflujo o agregue una etapa.' };
       return { alerta: false, html: 'Se pierde <b>' + perd(A.perd) + NB + '%</b> del linalol en ' + un(A.h, 1, 'h') + ', con ' + un((s.aN - 1) * M.HETP, 2, 'm') + ' de empaque para ' + (s.aN - 1) + ' etapas sobre el calderín.' };
     },
     prediccion: {
-      base: { aN: 6, aR: 2, akg: 50, af: 1, aP: 15 }, llevar: { aN: 6, aR: 2, akg: 50, af: 1, aP: 50 },
+      base: { aN: 6, aR: 2, akg: 50, adp: 0.24384, af: 1, aP: 15 }, llevar: { aN: 6, aR: 2, akg: 50, adp: 0.24384, af: 1, aP: 50 },
       pregunta: function (rb) { return 'Con la cima a 15 mbar, seis etapas y reflujo 2 se pierde ' + perd(rb.a.perd) + ' % del linalol. Si la bomba de vacío solo llega a 50 mbar, con la misma columna y el mismo reflujo, ¿cuánto se pierde?'; },
-      opciones: ['Lo mismo', 'Hasta el doble', 'Más del triple'],
+      opciones: ['Lo mismo', 'Hasta el doble', 'Más del doble'],
       instruccion: 'Suba la presión de la cima a 50 mbar y mire el linalol perdido.',
-      cumple: function (st) { return st.aN === 6 && Math.abs(st.aR - 2) < 0.05 && Math.abs(st.akg - 50) < 0.5 && st.af === 1 && Math.abs(st.aP - 50) < 0.5; },
-      correcta: function (rn, rb) { var q = rn.a.perd / rb.a.perd; return q < 1.1 ? 0 : q <= 2.5 ? 1 : 2; },
-      explica: function (rn, rb) { return 'Se pierde ' + perd(rn.a.perd) + ' %, ' + num(rn.a.perd / rb.a.perd, 1) + ' veces lo de antes. Con más presión la columna trabaja más caliente, y ahí las presiones de vapor del limoneno y del linalol se parecen más. El residuo, además, termina a ' + un(rn.a.Tf, 1, '°C') + ', por encima de los 90 °C que aguanta el aceite.'; }
+      cumple: function (st) { return st.aN === 6 && Math.abs(st.aR - 2) < 0.05 && Math.abs(st.akg - 50) < 0.5 && st.af === 1 && Math.abs(st.adp - 0.24384) < 0.006 && Math.abs(st.aP - 50) < 0.5; },
+      correcta: function (rn, rb) { var q = rn.a.perd / rb.a.perd; return q < 1.1 ? 0 : q <= 2 ? 1 : 2; },
+      explica: function (rn, rb) { return 'Se pierde ' + perd(rn.a.perd) + ' %, ' + num(rn.a.perd / rb.a.perd, 1) + ' veces lo de antes. Con más presión la columna trabaja más caliente, y ahí las presiones de vapor del limoneno y del linalol se parecen más. El residuo, además, termina a ' + un(rn.a.Tf, 1, '°C') + ', por encima del límite de diseño de 90 °C.'; }
     },
     figuras: [PERDIDA_G, ESCOGER],
     calculo: function (r) {
-      var A = r.a, s = r.s, P = pasosAceite(r).slice(1), ot = M.aceite(Object.assign({}, s, { aN: s.aN < 8 ? s.aN + 1 : s.aN - 1 })), R2 = M.aceite(Object.assign({}, s, { aR: Math.min(8, 2 * s.aR) })), rq = M.reflujoPara(s, s.lim / 100, s.aN);
-      P.push(pasoTiempoAceite(r));
+      var s = r.s, P = [], ot = M.aceite(Object.assign({}, s, { aN: s.aN < 8 ? s.aN + 1 : s.aN - 1 })), R2 = M.aceite(Object.assign({}, s, { aR: Math.min(8, 2 * s.aR) })), rq = M.reflujoPara(s, s.lim / 100, s.aN);
       P.push({ titulo: 'La etapa o el reflujo', texto: 'Las dos maneras de cuidar el linalol se comparan con el mismo lote: cambiar una etapa, que cuesta empaque y un poco de presión, o doblar el reflujo, que cuesta vapor y horas.',
         num: 'N = ' + ot.N + ',\\ R_D = ' + kn(s.aR, 1) + ':\\quad ' + kn(100 * ot.perd, 3) + '\\ \\%\\ \\text{en}\\ ' + kn(hAc(s, s.aR), 1) + '\\ \\mathrm{h} \\\\ N = ' + s.aN + ',\\ R_D = ' + kn(Math.min(8, 2 * s.aR), 1) + ':\\quad ' + kn(100 * R2.perd, 3) + '\\ \\%\\ \\text{en}\\ ' + kn(hAc(s, Math.min(8, 2 * s.aR)), 1) + '\\ \\mathrm{h}', libro: L35('tbl-ve-lote', 'Libro, tabla 35.4') });
       P.push({ titulo: 'El reflujo que hace falta', texto: 'Con las etapas fijas se tantea el menor reflujo que no pierde más de lo que se acepta.', num: isFinite(rq) ? 'R_D ' + (rq <= 0.3 ? '\\le ' : '= ') + kn(rq, 2) + ' \\qquad t = ' + kn(hAc(s, rq), 1) + '\\ \\mathrm{h}' : '\\text{ningún reflujo hasta 30 alcanza}', fuente: 'Este tanteo es del explorador, con el mismo modelo del lote.', libro: L35('sec-ve-lote', 'Libro, sección 35.5') });
-      P.push({ titulo: 'La altura del empaque', texto: 'Las etapas sobre el calderín las pone el empaque, con la altura equivalente a una etapa que da el fabricante.', ec: 'Z = (N-1)\\,\\mathrm{HETP}', num: 'Z = ' + (s.aN - 1) + '\\times ' + kn(M.HETP, 4) + ' = ' + kn((s.aN - 1) * M.HETP, 2) + '\\ \\mathrm{m}', libro: L35('eq-ve-altura', 'Libro, ecuación 35.4') });
+      P.push({ titulo: 'La altura del empaque', texto: 'Las etapas sobre el calderín las pone el empaque. Su altura se calcula con la altura equivalente a una etapa medida con decalina, 0,2032 m, porque para los terpenos no hay medidas.', ec: 'Z = (N-1)\\,\\mathrm{HETP}', num: 'Z = ' + (s.aN - 1) + '\\times ' + kn(M.HETP, 4) + ' = ' + kn((s.aN - 1) * M.HETP, 2) + '\\ \\mathrm{m}', libro: L35('eq-ve-altura', 'Libro, ecuación 35.4') });
       P.push({ titulo: 'El margen por el equilibrio', texto: 'La ley de Raoult trata igual a un hidrocarburo y a un alcohol. Las medidas que cita el libro, con mucho limoneno, dan una volatilidad relativa hasta 30 % menor, y con ella la pérdida sube. El explorador divide la presión de vapor del linalol por 0,8 o por 0,6 para ver cuánto aguanta la columna.',
         num: [1, 0.8, 0.6].map(function (f) { return '\\alpha\\times ' + kn(f, 1) + ':\\quad ' + kn(100 * M.perdida(Object.assign({}, s, { af: f }), s.aN, s.aR), 2) + '\\ \\%'; }).join(' \\\\ '), libro: L35('tbl-ve-sensibilidad', 'Libro, tabla 35.9') });
-      return { intro: 'La decisión es de dos números, las etapas y el reflujo. El cálculo repite el lote del aceite con cada pareja y compara lo que se pierde con lo que se tarda.', pasos: P,
+      return { intro: 'La decisión es de dos números, las etapas y el reflujo. El lote se calcula como en la escena 8, y la cuenta se repite con cada pareja para comparar lo que se pierde con lo que se tarda.', pasos: P,
         libro: [L35('tbl-ve-lote', 'Tabla 35.4, la pérdida con cada columna y cada reflujo'), L35('tbl-ve-sensibilidad', 'Tabla 35.9, la volatilidad relativa y el margen'), L35('fig-ve-politica', 'Figura 35.15, el reflujo a composición constante'), L35('sec-ve-diametro', 'Sección 35.4, El empaque y el diámetro')] };
     }
   };
@@ -2240,7 +2342,7 @@ return FStill;
     limpiar: ['pou-lotes:'],
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },
     libro: { pie: 'El modelo es el de los capítulos 31 y 35 del libro.', enlaces: [['destilacion-por-lotes.html', 'Abrir el 31'], ['vacio-azeotropos-y-destilacion-especial.html', 'Abrir el 35']] },
-    textos: { configuraciones: 'Las cuatro primeras tarjetas y la del nivel del mar son del alambique, las tres siguientes, de la columna, y las dos últimas, del aceite. Al cargar una, las otras dos partes conservan lo que usted tenía. Los resultados salen del mismo modelo.' },
+    textos: { configuraciones: 'Las cinco primeras tarjetas son del alambique; las tres siguientes, de la columna, y las dos últimas, del aceite. Al cargar una, las otras dos partes conservan lo que usted tenía. Los resultados salen del mismo modelo.' },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
     alCambiar: function (r, st) { sitioAntes = st.sitio; },
