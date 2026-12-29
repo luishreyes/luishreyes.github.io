@@ -584,7 +584,7 @@ explorador de 2026-20, que sigue en curso:
 | `filtro-prensa/splice.mjs` | `/*FPRESS_CSS_START*/`, `<!--FPRESS_SVG_START-->`, `/*FPRESS_JS_START*/` (y sus `_END`) | `iqya-2031-2026-20/simulaciones/Explorador_Filtracion.html` | sí | |
 | `filtro-tambor/splice.mjs` | `FDRUM_CSS`, `FDRUM_SVG`, `FDRUM_JS` | el mismo | sí | |
 | `flash/splice.mjs` | `FLASH_CSS`, `FLASH_SVG`, `FLASH_JS` | `iqya-2031-2026-20/simulaciones/Explorador_Equilibrio_Flash.html` | sí | |
-| `alambique/splice.mjs` | `STILL_CSS`, `STILL_SVG`, `STILL_JS` | `iqya-2031-2026-20/simulaciones/Explorador_Destilacion_por_Lotes.html` | sí | `fig/alambique/columna.svg`, junto a la página que recibe |
+| `alambique/splice.mjs` | `STILL_CSS`, `STILL_SVG`, `STILL_JS` | `Explorador_Destilacion_por_Lotes.html` de 2026-20 y de 2027-10 | sí, o `2026-20` o `2027-10` | `fig/alambique/columna.svg`, junto a la página que recibe |
 | `ecofiltro/splice.mjs` | `ECO_CSS`, `ECO_SVG`, `ECO_JS` | `iqya-2031-2026-20/simulaciones/Explorador_Ecofiltro.html` | sí | |
 | `bomba/splice.mjs` | `/*PBFIG_START*/`, `/*PBFIG_CSS_START*/` (y sus `_END`) | `iqya-2031-2026-20/simulaciones/Explorador_Bombas_Centrifugas.html` | sí, y la carpeta de los SVG | `fig/bomba/bomba-inundada.svg` y `bomba-elevacion.svg`, junto a la página que recibe |
 | `intercambiador/splice.mjs` | `HXFIG`, `HXFIG_CSS`, `PLFIG`, `PLFIG_CSS`, `DPFIG`, `DPFIG_CSS`, `ACFIG`, `ACFIG_CSS` | `iqya-2031-2026-20/simulaciones/Explorador_Intercambiadores.html` | sí, y la carpeta de los SVG | `fig/intercambiador/` junto a la página que recibe (`tc-*.svg`, `placas.svg`, `doble.svg`, `aero-par.svg`, `aero-impar.svg`) |
