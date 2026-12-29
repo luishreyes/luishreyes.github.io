@@ -47,6 +47,7 @@ const CON_FECHAS = [
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Condensacion_y_Decantacion/Presentacion_Condensacion_y_Decantacion.html'),
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Refrigeracion/Presentacion_Refrigeracion.html'),
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Filtracion_y_Winterizacion/Presentacion_Filtracion_y_Winterizacion.html'),
+  path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Servicios_e_Integracion_Energetica/Presentacion_Servicios_e_Integracion_Energetica.html'),
 ];
 const HOY = new Date().toISOString().slice(0, 10);
 

@@ -35,7 +35,7 @@ const PRESENTACIONES_PROPIAS = new Set([
   'propiedades-solidos-particulados', 'reduccion-de-tamano',
   'arrastre-de-vapor', 'bombas', 'valvulas-control-vacio',
   'agitacion-y-mezclado', 'condensacion-y-decantacion', 'refrigeracion',
-  'filtracion-y-winterizacion',
+  'filtracion-y-winterizacion', 'servicios-e-integracion-energetica',
 ]);
 const LECTURAS_PROPIAS = new Set([
   'lectura-01-operaciones-unitarias',
@@ -194,6 +194,8 @@ const DESCRIPCIONES: Record<string, string> = {
     'Cómo un refrigerante que hierve a baja presión enfría el aceite de la winterización, con el enfriador empacado de propano del capítulo 26 del libro y sus figuras: el frío en una planta de alimentos y la planta de frío de la juguera, los cuatro equipos del ciclo de compresión de vapor, el efecto refrigerante, la potencia y el COP, el ciclo en el diagrama presión-entalpía, la carga del lote y el ciclo del enfriador, el COP contra las dos temperaturas y el ciclo real; después los refrigerantes, con su clase de seguridad, su límite de concentración en Bogotá, su PCG y las reglas de cada país, el condensador en Bogotá con el evaporativo E-401 en isométrico, y los refrigerantes secundarios: el agua cerca de 0 °C, el propilenglicol y la diferencia de cada equipo. Con dos animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
   'filtracion-y-winterizacion':
     'Cómo se le quita al aceite frío el agua que trae, con la winterización del capítulo 18 del libro y sus figuras: la filtración de torta y la de profundidad, la ecuación de la filtración con la resistencia de la torta y la de la tela, la recta de Ruth y su ensayo, los ensayos de Ruth y el escalado, la torta compresible y el efecto de la presión, la resistencia de algunas tortas, y como contexto la prensa de cámaras en isométrico, su ciclo y el tambor rotatorio a vacío, con dos videos; después la torta de ayuda filtrante, su resistencia, la precapa, la alimentación al cuerpo y el polvo, y el aceite frío: cómo retiene un filtro de profundidad, los cartuchos, las bolsas y las placas, el agua del aceite, el reposo del lote, el área de placa y la seguridad del filtro. Con seis animaciones del capítulo; cierra con lo que pide la Bitácora 3.',
+  'servicios-e-integracion-energetica':
+    'De dónde sale el calor que gasta la planta de aceite esencial y cuánto se puede recuperar, con sus servicios de los capítulos 28 y 27 del libro y sus figuras: la temperatura de cada servicio y el manómetro en Bogotá, la casa de calderas en isométrico, el calor, el gas y el costo del vapor, el diámetro de la línea y su condensado, las trampas, la presión que las hace drenar y el estancamiento, la torre de enfriamiento con su purga, su reposición y sus ciclos; después las corrientes calientes y frías, las curvas compuestas, el pliegue y sus tres reglas, y el agua de la caldera calentada con el vapor del arrastre, con cuatro animaciones. Cierra con lo que pide la Bitácora 3.',
   'trabajo-en-equipo':
     'La sesión del quiz de práctica: qué distingue a un equipo que funciona, cuánto pesa el equipo en la nota, cómo la coevaluación convierte la nota del equipo en una nota individual para cada integrante, con un ejemplo que se mueve en vivo, y las ocho secciones del contrato que cada equipo firma en clase y sube a Bloque Neón.',
 };
@@ -582,6 +584,15 @@ export const pou202710Course: Course = {
         sessionNumber: 19,
         file: 'Refrigeracion/Presentacion_Refrigeracion.html',
       },
+      // La clase de servicios de planta tampoco tenía presentación en 2026-20.
+      {
+        id: 'servicios-e-integracion-energetica',
+        week: 11,
+        title: 'Servicios de planta e integración energética',
+        description: DESCRIPCIONES['servicios-e-integracion-energetica'],
+        sessionNumber: 22,
+        file: 'Servicios_e_Integracion_Energetica/Presentacion_Servicios_e_Integracion_Energetica.html',
+      },
     ]),
   // Los simuladores se sirven desde 2026-20, salvo los que ya tienen versión
   // 2027-10. El de molienda trae la cáscara húmeda y el molino de cuchillas;
@@ -840,6 +851,22 @@ export const pou202710Course: Course = {
       category: 'lectura',
       href: GUIA + 'Guia_Semana_10_Refrigeracion.html',
       bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/refrigeracion.jpg',
+    },
+    {
+      // La clase de servicios de planta tampoco tenía lectura en 2026-20. El banner es la caldera del
+      // capítulo 28 del libro, una figura propia, sin sus rótulos.
+      slug: 'guia-semana-11',
+      week: 11,
+      order: 12,
+      title: 'Guía de lectura · Semana 11: servicios de planta e integración energética',
+      summary:
+        'Qué leer de los capítulos 28 y 27 del libro: la temperatura de cada servicio, la caldera con su calor, su gas y su costo, la línea de vapor y su condensado, las trampas y el estancamiento, la torre de enfriamiento con su purga y sus ciclos, y después las corrientes calientes y frías, las curvas compuestas, el pliegue y el agua de la caldera calentada con el vapor del arrastre. Con las preguntas de la semana. De ahí sale el Quiz 10, y es la base de los servicios y de la recuperación de calor en la Bitácora 3.',
+      date: '2026-12-29',
+      readingMinutes: 60,
+      tags: ['guía de lectura', 'libro', 'servicios de planta', 'vapor', 'trampas', 'torre de enfriamiento', 'integración energética', 'curvas compuestas'],
+      category: 'lectura',
+      href: GUIA + 'Guia_Semana_11.html',
+      bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/servicios-de-planta.jpg',
     },
   ],
 };
