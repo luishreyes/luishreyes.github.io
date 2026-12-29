@@ -23,7 +23,7 @@ import { pou202620Course } from './pou-2026-20';
 //     scripts/pou-2027-10-cronograma.mjs, que también llena la tabla de sesiones
 //     del programa y el cronograma interactivo.
 //   · Evaluación rediseñada (21 nov 2026): quices con LockDown Browser, tres
-//     exámenes en papel (individuales y después en pareja), tres laboratorios
+//     exámenes en papel (un punto individual y uno adicional en pareja), tres laboratorios
 //     y cinco talleres dentro de la sesión. Lo que da Fenómenos de Transporte
 //     Macroscópicos (Bernoulli, LMTD, NTU, McCabe-Thiele) no se enseña de nuevo.
 //   · Falta el banner propio del semestre: mientras tanto usa el de 2026-20.
@@ -372,7 +372,7 @@ export const pou202710Course: Course = {
 
   evaluation: [
     { component: 'Quices', percentage: 10, description: 'Individual · Trece, al empezar la clase, con LockDown Browser.' },
-    { component: 'Exámenes', percentage: 25, description: 'Individual, con etapa en pareja · Tres, en papel y con calculadora.' },
+    { component: 'Exámenes', percentage: 25, description: 'Individual, con un punto adicional en pareja · Tres, en papel y con calculadora.' },
     { component: 'Laboratorios', percentage: 15, description: 'Equipo, con prelaboratorio y pregunta oral individuales · Tres prácticas con memorando.' },
     { component: 'Talleres en clase', percentage: 10, description: 'Parejas, con boleto de salida individual · Cinco, dentro de la sesión.' },
     { component: 'Bitácoras de cálculo', percentage: 15, description: 'Grupos · 4 entregas durante el semestre.' },

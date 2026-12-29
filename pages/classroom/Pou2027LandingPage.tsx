@@ -505,9 +505,9 @@ export const Pou2027LandingPage: React.FC<{ course: Course }> = ({ course }) => 
                     <h3>Exámenes</h3>
                     <span className="k">Individual y en pareja{peso('Exámenes') !== undefined && ` · ${peso('Exámenes')} %`}</span>
                     <p>
-                      En papel, con calculadora y sin apuntes. Usted responde solo durante 45 minutos y entrega su hoja;
-                      después, en parejas formadas al azar, responden las mismas preguntas en 25 minutos. Todo se entrega
-                      al final de la clase.
+                      En papel, con calculadora y sin apuntes. Usted resuelve solo un punto, en 45 minutos, y entrega su
+                      hoja; después, en parejas formadas al azar, un punto adicional en 30 minutos, que solo puede subirle
+                      la nota. Todo se entrega al final de la clase.
                     </p>
                   </Sube>
                 </div>
