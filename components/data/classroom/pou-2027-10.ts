@@ -736,7 +736,8 @@ export const pou202710Course: Course = {
           week: 15,
           sessionNumber: 29,
           bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-torre-de-platos.jpg',
-          description: 'PENDIENTE',
+          description:
+            'Hace trabajar una columna con platos y con empaque, con los modelos de los capítulos 35, 36 y 37 del libro. Las cinco primeras escenas son la columna de etanol y agua con platos perforados: qué límite aparece primero cuando cambia la carga (lloriqueo, arrastre, inundación o bajante), qué diámetro pide, cuánto calienta el rehervidor la caída de los 43 platos y cuántos platos reales hacen falta. Después le pone empaque a la misma columna, con la caída del lecho, el diámetro, el HETP y los lechos. Las dos últimas pasan al aceite esencial al vacío, donde la caída de presión decide si el calderín queda por debajo de los 90 °C, y comparan la columna con platos y con empaque, como el Taller 5. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
           tags: ['platos perforados', 'ventana de operación', 'inundación', 'lloriqueo', 'carta de Fair', 'eficiencia de Murphree', 'empaque', 'HETP', 'caída de presión', 'columna al vacío'],
         }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week },
