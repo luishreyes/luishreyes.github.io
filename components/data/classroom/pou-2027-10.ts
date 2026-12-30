@@ -49,19 +49,25 @@ const LECTURAS_PROPIAS = new Set([
 // Resúmenes de lecturas y talleres que cambiaron de caso para aceite esencial.
 const RESUMENES: Record<string, string> = {
   'programa-del-curso':
-    'El programa completo de IQYA-2031 para 2027-10: horarios y equipo, descripción y metodología (PO-PBL y aula invertida), el reto de la planta de aceite esencial, resultados ABET, los ocho módulos, el programa clase por clase, la distribución de la nota, cómo funcionan quices, exámenes, talleres y laboratorios, las fechas clave, la escala AIAS de uso de IA y las políticas del curso.',
+    'El programa completo de IQYA-2031 para 2027-10: horarios y equipo, descripción y metodología (PO-PBL y aula invertida), el reto de la planta de aceite esencial, resultados ABET, los ocho módulos, el programa clase por clase, la distribución de la nota, cómo funcionan quices, exámenes, talleres, laboratorios, sustentaciones y póster, las fechas clave, la escala AIAS de uso de IA y las políticas del curso.',
   'cronograma-interactivo':
     'El calendario de 2027-10, semana por semana. Arriba, qué sigue: el próximo quiz, taller, laboratorio, examen y entrega, con cuenta regresiva. Abajo, las 16 semanas con quices, talleres, laboratorios, exámenes, entregas de bitácora, coevaluaciones y retroalimentaciones. Se filtra por tipo y resalta la semana actual.',
   'bitacoras-de-calculo':
     'Qué va en cada una de las cuatro bitácoras de la planta de aceite esencial y cómo se califican: materia prima y diagrama de bloques; PFD, bombas, válvulas y agitación; arrastre de vapor con los datos del piloto y del Laboratorio 1, condensación, winterización y servicios; y la rectificación por lotes al vacío con el costo de la planta. Con la estructura de una bitácora, el formato, el manejo de fuentes, los errores comunes y las fechas de entrega.',
   'informe-final':
-    'Qué llevan el documento final (10 % de la nota) y el póster (5 %), y cómo se califican: las doce secciones del documento, con la bitácora y las partes del libro que corresponden a cada una, los anexos, el formato, la lista de revisión, la composición y los tamaños del póster, y la sesión de la semana de finales.',
+    'Qué llevan el documento final (10 % de la nota) y el póster (5 %), y cómo se califican: las doce secciones del documento, con la bitácora y las partes del libro que corresponden a cada una, los anexos, el formato, la lista de revisión, la composición y los tamaños del póster, y la sesión de la semana de finales con la rúbrica del póster por niveles.',
   'busqueda-bibliografica':
     'Once plataformas para encontrar, leer y sintetizar literatura científica: Google Scholar, Web of Science y Scopus, y ocho herramientas de IA (ChatGPT, Gemini, Gemini Notebook, Claude, Perplexity, SciSpace, Consensus y Connected Papers) con sus modelos y planes de noviembre de 2026. Trae estrategias de búsqueda con el caso del arrastre de vapor, un flujo de trabajo para el proyecto y la escala AIAS del curso: en las entregas se puede buscar y leer fuentes con IA, declarándolo.',
   'taller-01-analisis-de-pfd':
     'Se hace en papel, en la sesión del jueves 4 de febrero, en parejas que asigna el profesor. Cada pareja recibe su propio plano de una planta de ron a partir de melaza, con quince errores de dibujo y de ingeniería, una hoja de respuesta con el enunciado y la hoja de consulta con las reglas del capítulo 2 del libro. La pareja dibuja el diagrama de bloques, sigue la melaza hasta el ron, encuentra y corrige ocho errores, explica el reflujo de la columna y dibuja el fermentador como en un P&ID; al final, cada uno responde solo un boleto de salida sobre un plano limpio. La página trae un plano de práctica con su visor.',
   'taller-02-analisis-granulometrico':
     'Se resuelve en un cuaderno de Google Colab dentro de la sesión del jueves 11 de febrero, en parejas que asigna el profesor, y cada pareja trabaja con sus propios datos, que salen del número que recibe al comenzar. En la Parte A compara una arena para el lecho de un filtro rápido con tres criterios de la planta y, si no los cumple, dice qué operación la corrige; en la Parte B compara un molino de martillos y uno de rodillos para el maíz de un alimento balanceado, recomienda uno y dice qué concede. El cuaderno trae los símbolos, las funciones y un ejemplo resuelto con harina de trigo, que se corre antes de clase, y se sube a Bloque Neón en la sesión. Al final, cada uno responde solo un boleto de salida en papel.',
+};
+
+// Las guías permanentes en el orden en que se usan. La de las sustentaciones es de 2027-10.
+const ORDEN_GUIAS: Record<string, number> = {
+  'programa-del-curso': 1, 'trabajo-en-equipo': 3, 'contrato-de-equipo': 4,
+  'bitacoras-de-calculo': 5, 'informe-final': 7, 'busqueda-bibliografica': 8,
 };
 
 // Lecturas reescritas para 2027-10: su tiempo real de lectura y la fecha de la revisión.
@@ -475,9 +481,9 @@ export const pou202710Course: Course = {
     { component: 'Laboratorios', percentage: 15, description: 'Equipo, con prelaboratorio y pregunta oral individuales · Tres prácticas con memorando.' },
     { component: 'Talleres en clase', percentage: 10, description: 'Parejas, con boleto de salida individual · Cinco, dentro de la sesión.' },
     { component: 'Bitácoras de cálculo', percentage: 15, description: 'En equipo, con coevaluación · Cuatro entregas durante el semestre.' },
-    { component: 'Sustentaciones de seguimiento', percentage: 10, description: 'En equipo · Cuatro, una por bitácora.' },
+    { component: 'Sustentaciones de seguimiento', percentage: 10, description: 'En equipo, con 40 de los 100 puntos individuales · Cuatro, una por bitácora.' },
     { component: 'Documento final', percentage: 10, description: 'En equipo, con coevaluación · Hasta 25 páginas.' },
-    { component: 'Póster', percentage: 5, description: 'En equipo, con coevaluación · La sesión de pósters es en la semana de finales.' },
+    { component: 'Póster', percentage: 5, description: 'En equipo, con coevaluación y 30 de los 100 puntos individuales · La sesión de pósters es en la semana de finales.' },
   ],
 
   aias: {
@@ -529,7 +535,7 @@ export const pou202710Course: Course = {
     { date: '2027-02-09', day: 'Martes', week: 3, topic: 'Sólidos: caracterización, granulometría y reducción de tamaño', details: ['Distribuciones de tamaño', 'Desgarrado de la cáscara húmeda'], quiz: 'Quiz 2' },
     { date: '2027-02-11', day: 'Jueves', week: 3, topic: 'Taller 2: análisis granulométrico', details: ['En Colab, con datos por pareja'], taller: 'Taller 2', proyecto: 'Bitácora 1: domingo 14 de febrero · Coevaluación: lunes 15 de febrero' },
     { date: '2027-02-16', day: 'Martes', week: 4, topic: 'Arrastre de vapor', details: ['Equilibrio de líquidos inmiscibles', 'Relación de vapor e hidrodifusión', 'Diseño del extractor'], quiz: 'Quiz 3' },
-    { date: '2027-02-18', day: 'Jueves', week: 4, topic: 'Retroalimentación 1', details: ['Sustentación de la Bitácora 1 por equipos'] },
+    { date: '2027-02-18', day: 'Jueves', week: 4, topic: 'Retroalimentación 1', details: ['Sustentación de la Bitácora 1 por equipos, 20 minutos cada uno'] },
     { date: '2027-02-23', day: 'Martes', week: 5, topic: 'Laboratorio 1: arrastre de vapor', details: ['Primera mitad de los equipos', 'Clevenger con cáscara de naranja'], laboratorio: 'Laboratorio 1' },
     { date: '2027-02-25', day: 'Jueves', week: 5, topic: 'Laboratorio 1: arrastre de vapor', details: ['Segunda mitad de los equipos', 'Clevenger con cáscara de naranja'], laboratorio: 'Laboratorio 1' },
     { date: '2027-03-02', day: 'Martes', week: 6, topic: 'Bombas: tipos, mecanismos y selección', details: ['Centrífugas y de desplazamiento positivo', 'Leyes de afinidad, serie y paralelo', 'Corrección por viscosidad'], quiz: 'Quiz 4' },
@@ -538,14 +544,14 @@ export const pou202710Course: Course = {
     { date: '2027-03-11', day: 'Jueves', week: 7, topic: 'Laboratorio 2: agitación y emulsión', details: ['Todos los equipos', 'Tamaño de gota en el Mastersizer'], laboratorio: 'Laboratorio 2', proyecto: 'Bitácora 2: domingo 14 de marzo · Coevaluación: lunes 15 de marzo' },
     { date: '2027-03-16', day: 'Martes', week: 8, topic: 'Taller 3: hoja de datos de una bomba y su válvula de control', details: ['Con catálogos impresos'], taller: 'Taller 3' },
     { date: '2027-03-18', day: 'Jueves', week: 8, topic: 'Examen 1: arrastre de vapor, bombas, válvulas, control y vacío', details: ['En papel: primero individual y después en pareja'], examen: 'Examen 1', proyecto: 'Memorando del Laboratorio 2: domingo 21 de marzo' },
-    { date: '2027-03-30', day: 'Martes', week: 9, topic: 'Retroalimentación 2', details: ['Sustentación de la Bitácora 2 por equipos'] },
+    { date: '2027-03-30', day: 'Martes', week: 9, topic: 'Retroalimentación 2', details: ['Sustentación de la Bitácora 2 por equipos, 20 minutos cada uno'] },
     { date: '2027-04-01', day: 'Jueves', week: 9, topic: 'Condensación y decantación', details: ['El condensador del arrastre', 'Gases no condensables y venteo', 'El decantador florentino'], quiz: 'Quiz 7' },
     { date: '2027-04-06', day: 'Martes', week: 10, topic: 'Refrigeración', details: ['Ciclo de compresión de vapor', 'El enfriado de la winterización'], quiz: 'Quiz 8' },
     { date: '2027-04-08', day: 'Jueves', week: 10, topic: 'Filtración y winterización', details: ['La torta y el medio filtrante', 'Filtración de profundidad'], quiz: 'Quiz 9' },
     { date: '2027-04-13', day: 'Martes', week: 11, topic: 'Taller 4: el filtro de la winterización y el florentino', details: ['Con datos por pareja'], taller: 'Taller 4' },
     { date: '2027-04-15', day: 'Jueves', week: 11, topic: 'Servicios de planta e integración energética', details: ['Vapor, trampas y agua de enfriamiento', 'Recuperación de calor'], quiz: 'Quiz 10', proyecto: 'Bitácora 3: domingo 18 de abril · Coevaluación: lunes 19 de abril' },
     { date: '2027-04-20', day: 'Martes', week: 12, topic: 'Examen 2: condensación, refrigeración, separaciones mecánicas y servicios', details: ['En papel: primero individual y después en pareja'], examen: 'Examen 2' },
-    { date: '2027-04-22', day: 'Jueves', week: 12, topic: 'Retroalimentación 3', details: ['Sustentación de la Bitácora 3 por equipos'] },
+    { date: '2027-04-22', day: 'Jueves', week: 12, topic: 'Retroalimentación 3', details: ['Sustentación de la Bitácora 3 por equipos, 20 minutos cada uno'] },
     { date: '2027-04-27', day: 'Martes', week: 13, topic: 'Destilación por lotes', details: ['Ecuación de Rayleigh', 'Políticas de reflujo'], quiz: 'Quiz 11' },
     { date: '2027-04-29', day: 'Jueves', week: 13, topic: 'Laboratorio 3: destilación por lotes', details: ['Primera mitad de los equipos', 'Air Still Pro en modo de olla y en modo de reflujo'], laboratorio: 'Laboratorio 3' },
     { date: '2027-05-04', day: 'Martes', week: 14, topic: 'Laboratorio 3: destilación por lotes', details: ['Segunda mitad de los equipos', 'Air Still Pro en modo de olla y en modo de reflujo'], laboratorio: 'Laboratorio 3' },
@@ -553,8 +559,8 @@ export const pou202710Course: Course = {
     { date: '2027-05-11', day: 'Martes', week: 15, topic: 'Platos y empaques', details: ['Inundación y diámetro', 'Caída de presión', 'HETP'], quiz: 'Quiz 13' },
     { date: '2027-05-13', day: 'Jueves', week: 15, topic: 'Taller 5: ¿platos o empaque para la columna al vacío?', details: ['Con la carta de Fair'], taller: 'Taller 5', proyecto: 'Bitácora 4: domingo 16 de mayo · Coevaluación: lunes 17 de mayo' },
     { date: '2027-05-18', day: 'Martes', week: 16, topic: 'Examen 3: destilación por lotes, vacío y azeótropos, platos y empaques', details: ['En papel: primero individual y después en pareja'], examen: 'Examen 3' },
-    { date: '2027-05-20', day: 'Jueves', week: 16, topic: 'Retroalimentación 4', details: ['Sustentación de la Bitácora 4 por equipos'] },
-    { date: '2027-05-25', day: 'Martes', week: 17, topic: 'Sesión de pósters', details: ['Semana de finales: fecha y salón según la programación de finales'], proyecto: 'Documento final y póster · Coevaluación 5' },
+    { date: '2027-05-20', day: 'Jueves', week: 16, topic: 'Retroalimentación 4', details: ['Sustentación de la Bitácora 4 por equipos, 20 minutos cada uno'] },
+    { date: '2027-05-25', day: 'Martes', week: 17, topic: 'Sesión de pósters', details: ['Semana de finales: fecha y salón según la programación de finales', 'El PDF del póster se entrega la víspera'], proyecto: 'Documento final y póster · Coevaluación 5' },
   ],
   // CRONOGRAMA_END
 
@@ -759,7 +765,21 @@ export const pou202710Course: Course = {
         'Qué se diseña este semestre, el tren de proceso de la planta de aceite esencial, cómo se trabaja en clase y cómo se califica.',
       date: '2026-10-17',
       category: 'guia',
+      order: 9,
       href: '/classroom/iqya-2031-2027-10/pagina.html',
+    },
+    {
+      slug: 'sustentaciones-de-seguimiento',
+      order: 6,
+      title: 'Sustentaciones de seguimiento',
+      summary:
+        'El formato, las preguntas y la rúbrica de la conversación que sigue a cada bitácora (10 % de la nota): las cuatro fechas, los 20 minutos de cada equipo, qué se pregunta, cómo prepararse, los 60 puntos del equipo y los 40 de cada estudiante, y qué pasa si falta.',
+      date: '2026-12-30',
+      readingMinutes: 8,
+      tags: ['sustentación', 'retroalimentación', 'rúbrica', 'bitácoras'],
+      category: 'guia',
+      href: '/classroom/iqya-2031-2027-10/guias/Guia_Sustentaciones/Guia_Sustentaciones.html',
+      bannerImg: '/classroom/iqya-2031-2026-20/guias-banners/bitacoras.jpg',
     },
     ...pou202620Course.readings.filter((r) => !LECTURAS_RETIRADAS.has(r.slug)).map((r) =>
       GUIAS_LECTURA[r.slug]
@@ -784,6 +804,7 @@ export const pou202710Course: Course = {
             ...r,
             summary: RESUMENES[r.slug] ?? r.summary,
             ...REVISADAS[r.slug],
+            order: ORDEN_GUIAS[r.slug] ?? r.order,
             href: r.href?.replace('/iqya-2031-2026-20/', '/iqya-2031-2027-10/'),
           }
         : r.slug === 'reto-pectina'

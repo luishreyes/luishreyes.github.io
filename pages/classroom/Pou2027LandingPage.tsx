@@ -441,9 +441,9 @@ export const Pou2027LandingPage: React.FC<{ course: Course }> = ({ course }) => 
                 <Sube><h2>Cómo se construye la nota</h2></Sube>
                 <Sube delay={0.05}>
                   <p className="texto">
-                    Quices y exámenes suman 35 % de la nota y son de cada estudiante. En los talleres y en los
-                    laboratorios también hay una parte individual: el boleto de salida, el prelaboratorio y la pregunta
-                    oral.
+                    Quices y exámenes suman 35 % de la nota y son de cada estudiante. Lo demás también tiene una parte
+                    individual: el boleto de salida de los talleres, el prelaboratorio y la pregunta oral de los
+                    laboratorios, y las respuestas en las sustentaciones y en el póster.
                   </p>
                 </Sube>
                 <Sube delay={0.07} className="cifras">

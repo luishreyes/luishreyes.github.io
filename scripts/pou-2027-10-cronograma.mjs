@@ -12,7 +12,7 @@
 //     bitácoras: en la presentación, la línea de tiempo,
 //     entre <!-- CRONOGRAMA_DECK_START --> y <!-- CRONOGRAMA_DECK_END -->, y en los tres, cada fecha
 //     escrita como <span data-crono="clave">, con las claves sesion-N, quiz-N, taller-N,
-//     lab-N, examen-N, bitacora-N y memo-N (data-mayus pone la inicial en mayúscula,
+//     lab-N, examen-N, bitacora-N, memo-N y vispera-1, el PDF del póster (data-mayus pone la inicial en mayúscula,
 //     data-anio agrega el año y data-forma="semana" escribe el número de la semana).
 //
 // Calendario académico 2027-10: clases del 25 de enero al 22 de mayo de 2027,
@@ -53,6 +53,7 @@ const CON_FECHAS = [
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Platos_y_Empaques/Presentacion_Platos_y_Empaques.html'),
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/slides/Comunicacion_Visual/Presentacion_Comunicacion_Visual.html'),
   path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/guias/Guia_Informe_Final/Guia_Informe_Final.html'),
+  path.join(RAIZ, 'public/classroom/iqya-2031-2027-10/guias/Guia_Sustentaciones/Guia_Sustentaciones.html'),
 ];
 const HOY = new Date().toISOString().slice(0, 10);
 
@@ -66,7 +67,7 @@ const SESIONES = [
   { s: 3, f: '2027-02-09', tipo: 'clase', quiz: 'Quiz 2', tema: 'Sólidos: caracterización, granulometría y reducción de tamaño', det: ['Distribuciones de tamaño', 'Desgarrado de la cáscara húmeda'] },
   { s: 3, f: '2027-02-11', tipo: 'taller', taller: 'Taller 2', tema: 'Taller 2: análisis granulométrico', det: ['En Colab, con datos por pareja'], proyecto: 'Bitácora 1: domingo 14 de febrero · Coevaluación: lunes 15 de febrero' },
   { s: 4, f: '2027-02-16', tipo: 'clase', quiz: 'Quiz 3', tema: 'Arrastre de vapor', det: ['Equilibrio de líquidos inmiscibles', 'Relación de vapor e hidrodifusión', 'Diseño del extractor'] },
-  { s: 4, f: '2027-02-18', tipo: 'retro', tema: 'Retroalimentación 1', det: ['Sustentación de la Bitácora 1 por equipos'] },
+  { s: 4, f: '2027-02-18', tipo: 'retro', tema: 'Retroalimentación 1', det: ['Sustentación de la Bitácora 1 por equipos, 20 minutos cada uno'] },
   { s: 5, f: '2027-02-23', tipo: 'lab', lab: 'Laboratorio 1', tema: 'Laboratorio 1: arrastre de vapor', det: ['Primera mitad de los equipos', 'Clevenger con cáscara de naranja'] },
   { s: 5, f: '2027-02-25', tipo: 'lab', lab: 'Laboratorio 1', tema: 'Laboratorio 1: arrastre de vapor', det: ['Segunda mitad de los equipos', 'Clevenger con cáscara de naranja'] },
   { s: 6, f: '2027-03-02', tipo: 'clase', quiz: 'Quiz 4', tema: 'Bombas: tipos, mecanismos y selección', det: ['Centrífugas y de desplazamiento positivo', 'Leyes de afinidad, serie y paralelo', 'Corrección por viscosidad'] },
@@ -75,14 +76,14 @@ const SESIONES = [
   { s: 7, f: '2027-03-11', tipo: 'lab', lab: 'Laboratorio 2', tema: 'Laboratorio 2: agitación y emulsión', det: ['Todos los equipos', 'Tamaño de gota en el Mastersizer'], proyecto: 'Bitácora 2: domingo 14 de marzo · Coevaluación: lunes 15 de marzo' },
   { s: 8, f: '2027-03-16', tipo: 'taller', taller: 'Taller 3', tema: 'Taller 3: hoja de datos de una bomba y su válvula de control', det: ['Con catálogos impresos'] },
   { s: 8, f: '2027-03-18', tipo: 'examen', examen: 'Examen 1', tema: 'Examen 1: arrastre de vapor, bombas, válvulas, control y vacío', det: ['En papel: primero individual y después en pareja'], proyecto: 'Memorando del Laboratorio 2: domingo 21 de marzo' },
-  { s: 9, f: '2027-03-30', tipo: 'retro', tema: 'Retroalimentación 2', det: ['Sustentación de la Bitácora 2 por equipos'] },
+  { s: 9, f: '2027-03-30', tipo: 'retro', tema: 'Retroalimentación 2', det: ['Sustentación de la Bitácora 2 por equipos, 20 minutos cada uno'] },
   { s: 9, f: '2027-04-01', tipo: 'clase', quiz: 'Quiz 7', tema: 'Condensación y decantación', det: ['El condensador del arrastre', 'Gases no condensables y venteo', 'El decantador florentino'] },
   { s: 10, f: '2027-04-06', tipo: 'clase', quiz: 'Quiz 8', tema: 'Refrigeración', det: ['Ciclo de compresión de vapor', 'El enfriado de la winterización'] },
   { s: 10, f: '2027-04-08', tipo: 'clase', quiz: 'Quiz 9', tema: 'Filtración y winterización', det: ['La torta y el medio filtrante', 'Filtración de profundidad'] },
   { s: 11, f: '2027-04-13', tipo: 'taller', taller: 'Taller 4', tema: 'Taller 4: el filtro de la winterización y el florentino', det: ['Con datos por pareja'] },
   { s: 11, f: '2027-04-15', tipo: 'clase', quiz: 'Quiz 10', tema: 'Servicios de planta e integración energética', det: ['Vapor, trampas y agua de enfriamiento', 'Recuperación de calor'], proyecto: 'Bitácora 3: domingo 18 de abril · Coevaluación: lunes 19 de abril' },
   { s: 12, f: '2027-04-20', tipo: 'examen', examen: 'Examen 2', tema: 'Examen 2: condensación, refrigeración, separaciones mecánicas y servicios', det: ['En papel: primero individual y después en pareja'] },
-  { s: 12, f: '2027-04-22', tipo: 'retro', tema: 'Retroalimentación 3', det: ['Sustentación de la Bitácora 3 por equipos'] },
+  { s: 12, f: '2027-04-22', tipo: 'retro', tema: 'Retroalimentación 3', det: ['Sustentación de la Bitácora 3 por equipos, 20 minutos cada uno'] },
   { s: 13, f: '2027-04-27', tipo: 'clase', quiz: 'Quiz 11', tema: 'Destilación por lotes', det: ['Ecuación de Rayleigh', 'Políticas de reflujo'] },
   { s: 13, f: '2027-04-29', tipo: 'lab', lab: 'Laboratorio 3', tema: 'Laboratorio 3: destilación por lotes', det: ['Primera mitad de los equipos', 'Air Still Pro en modo de olla y en modo de reflujo'] },
   { s: 14, f: '2027-05-04', tipo: 'lab', lab: 'Laboratorio 3', tema: 'Laboratorio 3: destilación por lotes', det: ['Segunda mitad de los equipos', 'Air Still Pro en modo de olla y en modo de reflujo'] },
@@ -90,8 +91,8 @@ const SESIONES = [
   { s: 15, f: '2027-05-11', tipo: 'clase', quiz: 'Quiz 13', tema: 'Platos y empaques', det: ['Inundación y diámetro', 'Caída de presión', 'HETP'] },
   { s: 15, f: '2027-05-13', tipo: 'taller', taller: 'Taller 5', tema: 'Taller 5: ¿platos o empaque para la columna al vacío?', det: ['Con la carta de Fair'], proyecto: 'Bitácora 4: domingo 16 de mayo · Coevaluación: lunes 17 de mayo' },
   { s: 16, f: '2027-05-18', tipo: 'examen', examen: 'Examen 3', tema: 'Examen 3: destilación por lotes, vacío y azeótropos, platos y empaques', det: ['En papel: primero individual y después en pareja'] },
-  { s: 16, f: '2027-05-20', tipo: 'retro', tema: 'Retroalimentación 4', det: ['Sustentación de la Bitácora 4 por equipos'] },
-  { s: 17, f: '2027-05-25', tipo: 'posters', tema: 'Sesión de pósters', det: ['Semana de finales: fecha y salón según la programación de finales'], proyecto: 'Documento final y póster · Coevaluación 5' },
+  { s: 16, f: '2027-05-20', tipo: 'retro', tema: 'Retroalimentación 4', det: ['Sustentación de la Bitácora 4 por equipos, 20 minutos cada uno'] },
+  { s: 17, f: '2027-05-25', tipo: 'posters', tema: 'Sesión de pósters', det: ['Semana de finales: fecha y salón según la programación de finales', 'El PDF del póster se entrega la víspera'], proyecto: 'Documento final y póster · Coevaluación 5' },
 ];
 
 const RECESO = { s: 8, desde: '2027-03-22', texto: 'Receso de Semana Santa, del 22 al 27 de marzo' };
@@ -109,6 +110,7 @@ const ENTREGAS = [
   { s: 14, f: '2027-05-09', k: 'entrega', t: 'Memorando del Laboratorio 3' },
   { s: 15, f: '2027-05-16', k: 'entrega', t: 'Entrega de la Bitácora 4' },
   { s: 16, f: '2027-05-17', k: 'coevaluacion', t: 'Coevaluación de la Bitácora 4' },
+  { s: 17, f: '2027-05-24', k: 'entrega', t: 'PDF del póster (la víspera, a las 6:00 p.m.)' },
   { s: 17, f: '2027-05-25', k: 'entrega', t: 'Documento final y póster (semana de finales)' },
   { s: 17, f: '2027-05-25', k: 'coevaluacion', t: 'Coevaluación 5: documento final y póster' },
 ];
@@ -243,7 +245,7 @@ for (const x of SESIONES) {
   if (x.examen) svg.push(`  <rect x="${px - 15}" y="${fy['Exámenes'] - 13}" width="30" height="26" fill="#19222F"/><text class="cr-mk" x="${px}" y="${fy['Exámenes'] + 5}">E${x.examen.replace(/\D/g, '')}</text>`);
   if (x.tipo === 'retro') svg.push(`  <circle cx="${px}" cy="${fy.Entregas - 4}" r="9" fill="none" stroke="#6E6A00" stroke-width="3"/>`);
 }
-for (const e of ENTREGAS.filter((y) => y.k === 'entrega')) {
+for (const e of ENTREGAS.filter((y) => y.k === 'entrega' && !/^PDF/.test(y.t))) {
   const bit = e.t.match(/Bitácora (\d)/), memo = e.t.match(/Laboratorio (\d)/);
   const px = e.s >= 17 ? colX(17) + 39 : diaX(e.f, e.s), y = fy.Entregas - 4;
   if (memo) svg.push(`  <path d="M${px} ${y - 11} l11 11 -11 11 -11 -11 z" fill="#525C64"/><text class="cr-fe" x="${px}" y="${y + 27}">M${memo[1]}</text>`);
@@ -284,6 +286,7 @@ function claveCrono(clave) {
     const t = tipo === 'bitacora' ? `Entrega de la Bitácora ${n}` : `Memorando del Laboratorio ${n}`;
     const e = ENTREGAS.find((y) => y.t === t); isos = e ? [e.f] : []; semana = e?.s;
   }
+  else if (tipo === 'vispera') { const e = ENTREGAS.find((y) => /^PDF del póster/.test(y.t)); isos = [e.f]; semana = e.s; }
   if (!isos?.length || !isos[0]) throw new Error(`Clave de fecha desconocida en la presentación: ${clave}`);
   return { texto: varias(isos), semana };
 }
@@ -296,7 +299,7 @@ for (let s = 1; s <= 17; s++) {
   const mar = ses.filter((x) => fecha(x.f).getDay() === 2).map(corto).join('<br>');
   const jue = ses.filter((x) => fecha(x.f).getDay() === 4).map(corto).join('<br>');
   const ent = ENTREGAS.filter((e) => e.s === s && e.k === 'entrega').map((e) => (s >= 17 ? e.t : `${e.t} (${corta(e.f).toLowerCase()})`)).join('<br>');
-  if (s >= 17) tabla.push(`      <tr><td class="sem">Fin.</td><td class="lun">24 may</td><td colspan="2">${esc(ses.map((x) => x.tema).join(' · '))}</td><td>${esc(ent)}</td></tr>`);
+  if (s >= 17) tabla.push(`      <tr><td class="sem">Fin.</td><td class="lun">24 may</td><td colspan="2">${esc(ses.map((x) => x.tema).join(' · '))}</td><td>${esc(ent).replace(/&lt;br&gt;/g, '<br>')}</td></tr>`);
   else tabla.push(`      <tr><td class="sem">${s}</td><td class="lun">${lunes(s)}</td><td>${esc(mar).replace(/&lt;br&gt;/g, '<br>')}</td><td>${esc(jue).replace(/&lt;br&gt;/g, '<br>')}</td><td>${esc(ent).replace(/&lt;br&gt;/g, '<br>')}</td></tr>`);
 }
 tabla.push('    </tbody>', '  </table>');
