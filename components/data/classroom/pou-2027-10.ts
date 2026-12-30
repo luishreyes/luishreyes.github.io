@@ -187,6 +187,14 @@ const SEMANA_2027: Record<string, number> = {
   'explorador-filtracion': 10, 'explorador-mccabe-thiele': 13,
   'explorador-graficos': 16,
 };
+// La sesión de 2027-10 de lo que conserva la entrada de 2026-20. El Explorador de gráficos
+// es de la semana 16, sin sesión: se estudia por cuenta propia.
+const SESION_2027: Record<string, number | undefined> = {
+  'diagramas-ingenieria': 3, 'pid-instrumentacion': 3, 'manual-diagramas': 3,
+  'propiedades-solidos-particulados': 5, 'reduccion-de-tamano': 5, 'explorador-molienda': 5,
+  'explorador-mccabe-thiele': 25, 'explorador-graficos': undefined,
+};
+const sesion2027 = (id: string, heredada?: number) => (id in SESION_2027 ? SESION_2027[id] : heredada);
 
 // Descripciones que en 2026-20 hablaban de la planta de pectina.
 const DESCRIPCIONES: Record<string, string> = {
@@ -611,7 +619,7 @@ export const pou202710Course: Course = {
       REEMPLAZOS[p.id]
         ? REEMPLAZOS[p.id]
         : PRESENTACIONES_PROPIAS.has(p.id)
-        ? { ...p, description: DESCRIPCIONES[p.id] ?? p.description }
+        ? { ...p, description: DESCRIPCIONES[p.id] ?? p.description, sessionNumber: sesion2027(p.id, p.sessionNumber) }
         : { ...p, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[p.id] ?? p.week,
             sessionNumber: p.sessionNumber },
     )
@@ -668,10 +676,11 @@ export const pou202710Course: Course = {
   // la unidad HDS o al proyecto de cada equipo.
   simulations: (pou202620Course.simulations ?? []).filter((sim) => !SIMULADORES_RETIRADOS.has(sim.id)).map((sim) =>
     sim.id === 'manual-diagramas'
-      ? sim
+      ? { ...sim, sessionNumber: sesion2027(sim.id, sim.sessionNumber) }
       : sim.id === 'explorador-molienda'
       ? {
           ...sim,
+          sessionNumber: sesion2027(sim.id, sim.sessionNumber),
           bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-molienda.jpg',
           description:
             'Seleccione un equipo de reducción de tamaño y véalo operar, con su animación de física de partículas. Arranca con la cáscara cítrica húmeda de la planta de aceite esencial en un molino de cuchillas: el rotor corta contra las cuchillas fijas de la carcasa y la criba fija el tamaño. Esa cáscara no tiene índice de Bond, así que su energía se fija por consumo específico, entre 5 y 20 kWh/t, y se pasa a sólido seco con su agua; si la pone en un molino de impacto o de compresión, el simulador la marca inviable. Con los demás materiales (caliza, carbón, maíz, azúcar, arcilla y cáscara seca) calcula la energía con la Ley de Bond y los factores de Rowland, compara Bond, Kick y Rittinger, lleva la energía hasta el motor estándar IEC y resuelve el balance térmico. La granulometría usa Rosin-Rammler con tamizado ASTM E11 o Tyler y una tamizadora animada.',
@@ -740,7 +749,7 @@ export const pou202710Course: Course = {
             'Hace trabajar una columna con platos y con empaque, con los modelos de los capítulos 35, 36 y 37 del libro. Las cinco primeras escenas son la columna de etanol y agua con platos perforados: qué límite aparece primero cuando cambia la carga (lloriqueo, arrastre, inundación o bajante), qué diámetro pide, cuánto calienta el rehervidor la caída de los 43 platos y cuántos platos reales hacen falta. Después le pone empaque a la misma columna, con la caída del lecho, el diámetro, el HETP y los lechos. Las dos últimas pasan al aceite esencial al vacío, donde la caída de presión decide si el calderín queda por debajo de los 90 °C, y comparan la columna con platos y con empaque, como el Taller 5. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
           tags: ['platos perforados', 'ventana de operación', 'inundación', 'lloriqueo', 'carta de Fair', 'eficiencia de Murphree', 'empaque', 'HETP', 'caída de presión', 'columna al vacío'],
         }
-      : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week },
+      : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week, sessionNumber: sesion2027(sim.id, sim.sessionNumber) },
   ),
   // Los que ya tienen versión nueva con el armazón pero no van en el aula de 2027-10, porque los da
   // Fenómenos: solo los lee la página pública de simuladores, que muestra esta versión y no la de 2026-20.
