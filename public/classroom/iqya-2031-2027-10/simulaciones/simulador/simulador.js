@@ -61,7 +61,6 @@ async function abrir(id, escena) {
   }
   document.querySelectorAll('link[data-op]').forEach(l => { l.disabled = l.dataset.op !== id; });
   const g = cargadas[id]; ({ st, activa, preds, fijo } = g); R = M.calcular(st); ie = g.ie; eq = null; foco = null; p = g.p == null ? 0 : g.p; anda = false; modo = modo === 'comparar' ? '3d' : modo;
-  $('capitulo').textContent = 'Capítulo ' + def.capitulo + ' del libro'; $('capitulo').href = XL.LIBRO + (def.libro && def.libro.capitulo || '');
   document.title = m.nombre + ' · Simulador de operaciones unitarias';
   $('cuerpo').classList.remove('cargando'); pintarPrefs();
   const i = escena ? indice(escena) : ie; irEscena(i >= 0 ? i : 0, true);
@@ -128,7 +127,7 @@ $('volver').addEventListener('click', volverAlCaso);
 /* ════ La escena ════ */
 function irEscena(i, fuerza) {
   if (i < 0 || i >= ESC.length || (i === ie && !fuerza && eq)) return;
-  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); tm = tiempoDe(); par = 0; anda = false; RF = null;
+  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); tm = tiempoDe(); cr = corDe(); par = 0; { const c = eq.capitulo || [def.capitulo, def.libro && def.libro.capitulo || '']; $('capitulo').textContent = 'Capítulo ' + c[0] + ' del libro'; $('capitulo').href = XL.LIBRO + c[1]; } anda = cr ? cr.anda(st) : false; RF = null;
   if (antes !== eq) { p = pInicial(); foco = null; }
   $('titulo').textContent = e.titulo; $('sub').textContent = e.pregunta || '';
   pintarEquipos(); pintarCasos(); pintarPartes(); armarInstante(); armarControles(); armarPred();
@@ -194,35 +193,45 @@ function cambiar(k, v) { if (igual(st[k], v)) return; st[k] = v; if (M.ajustar) 
 function ponerVarios(c) { let hay = false; for (const k in c) if (!igual(st[k], c[k])) { st[k] = c[k]; hay = true; if (M.ajustar) M.ajustar(st, k); } if (hay) recalcular('cambio'); return hay; }
 function recalcular(m) { R = M.calcular(st); if (op.equipoDe && equipoDe(ie) !== eq) { irEscena(ie, true); return; } despues(m); }
 function despues(m) {
+  if (cr && def.alCambiar) { def.alCambiar(R, st); anda = cr.anda(st); }   // la corrida toma el cambio antes de que la planta se pinte
   vivos.forEach(v => v.refrescar()); visibles(); if (!tm && rk !== clave()) { armarInstante(); armarControles(); }
   const s = preds[ie]; if (s.P && s.elegida !== null && !s.revelada && s.P.cumple(st)) s.revelada = true;
   armarPred(); pintarCasos(); planta(); pintarTodo(m); if ($('capa').open) pintarDoc();
-  if (def.alCambiar) def.alCambiar(R, st);
+  if (!cr && def.alCambiar) def.alCambiar(R, st);
 }
 function repintar() { pintarCifras(); if ($('capa').open) pintarDoc(); }
 
 /* ════ El recorrido: el avance de un lote en el tiempo, o un control de extremo a extremo ════ */
 // el avance propio del equipo, si lo tiene en esta escena; y el control que recorre la escena, con sus opciones si es un objeto
 const tiempoDe = () => { const t = eq.tiempo; return t && (!t.escenas || t.escenas.includes(ESC[ie].id)) ? t : null; };
+// una simulación en el tiempo que corre con su propio reloj: el equipo la lleva y aquí van sus mandos
+const corDe = () => { const c = eq.corrida; return c && (!c.escenas || c.escenas.includes(ESC[ie].id)) ? c : null; };
+let cr = null, tc = 0;
 const recDe = () => { const r = eq.recorre && eq.recorre[ESC[ie].id]; return r && typeof r === 'object' ? r : null; };
 const clave = () => {
-  if (tm) return null; const e = ESC[ie], r = eq.recorre && e.id in eq.recorre ? eq.recorre[e.id] : undefined;
+  if (tm || cr) return null; const e = ESC[ie], r = eq.recorre && e.id in eq.recorre ? eq.recorre[e.id] : undefined;
   if (r !== undefined) return r && r.clave || r; return (e.controles || []).find(k => CTRL[k] && !CTRL[k].tipo && (!CTRL[k].ver || CTRL[k].ver(st))) || null;
 };
 const pInicial = () => { const z = eq || op.equipos[0]; return z.tiempo ? z.tiempo.inicial == null ? .6 : z.tiempo.inicial : 0; };
 let rk = null;
 function armarInstante() {
-  rk = clave(); const c = rk && CTRL[rk]; $('instante').hidden = !tm && !rk;
-  $('avance').setAttribute('aria-label', tm ? tm.etiqueta || 'Avance' : c ? c.etiqueta.replace(/<[^>]*>/g, '') : ''); boton();
+  rk = clave(); const c = rk && CTRL[rk]; $('instante').hidden = !tm && !rk && !cr; $('avance').classList.toggle('solo', !!cr); $('atras').hidden = !!cr;
+  $('avance').setAttribute('aria-label', tm || cr ? (tm || cr).etiqueta || 'Avance' : c ? c.etiqueta.replace(/<[^>]*>/g, '') : ''); boton();
 }
 // un control que se recorre una sola vez (el avance de un lote): va del comienzo al fin y se detiene
 const alFin = z => { const [a, b] = rango(); return z.inverso ? st[rk] <= a + 1e-9 : st[rk] >= b - 1e-9; };
 function boton() {
+  if (cr) { const z = cr.terminada(); $('play').textContent = anda ? 'Pausar' : z ? cr.repetirTexto || 'Volver a correr' : 'Correr'; ['play', 'avance'].forEach(k => { $(k).disabled = false; }); $('adelante').disabled = z; return; }
   const t = tm, z = rk && recDe(); $('play').textContent = anda ? 'Pausar' : t ? (p >= 1 && !t.vuelve ? t.repetir || 'Repetir' : t.boton || 'Correr') : z && z.una ? (alFin(z) ? z.repetir || 'Repetir' : z.boton || 'Correr') : 'Recorrer';
   const no = t && t.puede && !t.puede(R, st); ['play', 'avance', 'atras', 'adelante'].forEach(k => { $(k).disabled = !!no; });
 }
 function rango() { const c = CTRL[rk], z = recDe(); return [lim(c, 'min'), lim(c, 'max'), z && z.paso || c.paso]; }
 function pintarInstante() {
+  if (cr) {
+    const [a, b] = cr.reloj(st), v = cr.vel(), i = $('avance'), f = 1000 * cr.fraccion(); $('reloj').innerHTML = a; $('relojde').innerHTML = ' ' + b;
+    const h = `<span class="marcha"><span class="seg vel" role="group" aria-label="Velocidad de la corrida">${cr.velocidades.map(z => `<button type="button" data-vel="${z.valor}" aria-pressed="${z.valor === v}">${z.texto}</button>`).join('')}</span><button type="button" class="caso" id="recorrer">Reiniciar</button></span>`;
+    if ($('momento')._h !== h || !$('recorrer')) $('momento').innerHTML = $('momento')._h = h; i.min = 0; i.max = 1000; i.step = 'any'; i.value = f; i.style.setProperty('--f', f / 10 + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent); return;
+  }
   if (tm) {
     const t = tm, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b || ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
     if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').min = 0; $('avance').max = 1000; $('avance').step = 1; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
@@ -233,16 +242,24 @@ function pintarInstante() {
     if (+i.min !== a) i.min = a; if (+i.max !== b) i.max = b; i.step = z && z.paso ? z.paso : 'any'; if (document.activeElement !== i || anda) i.value = y; i.style.setProperty('--f', 100 * (y - a) / (b - a || 1) + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent);
   }
 }
-$('momento').addEventListener('click', e => { if (e.target.id === 'recaso') { anda = false; cambiar(rk, refDe(rk)); boton(); } });
-$('avance').addEventListener('input', e => { anda = false; boton(); if (tm) { p = e.target.value / 1000; instante(); } else { const [a, b, s] = rango(), z = recDe(), v = z && z.inverso ? a + b - e.target.value : +e.target.value; pendiente(rk, +entre(a + Math.round((v - a) / s) * s, a, b).toFixed(10)); } });
+$('momento').addEventListener('click', e => {
+  if (cr) { const b = e.target.closest('[data-vel]'); if (b) { cr.ponerVel(+b.dataset.vel); pintarInstante(); } else if (e.target.id === 'recorrer') empezarCorrida(); return; }
+  if (e.target.id === 'recaso') { anda = false; cambiar(rk, refDe(rk)); boton(); } });
+// la corrida se adelanta arrastrando la barra; atrás no vuelve, porque lo que pasó ya pasó
+$('avance').addEventListener('input', e => { if (cr) { cr.irA(e.target.value / 1000); tickCorrida(); return; } anda = false; boton(); if (tm) { p = e.target.value / 1000; instante(); } else { const [a, b, s] = rango(), z = recDe(), v = z && z.inverso ? a + b - e.target.value : +e.target.value; pendiente(rk, +entre(a + Math.round((v - a) / s) * s, a, b).toFixed(10)); } });
 $('play').addEventListener('click', () => {
+  if (cr) { if (cr.terminada()) { empezarCorrida(); return; } anda = !anda; cr.poner(anda); boton(); pintarInstante(); figuras('fijo'); return; }
   if (tm && p >= 1) p = 0; anda = !anda;
   if (anda && rk) { const [a, b] = rango(), z = recDe(); if (z && z.una) { sentido = z.inverso ? -1 : 1; if (alFin(z)) cambiar(rk, z.inverso ? b : a); vx = st[rk]; } else { vx = st[rk]; if (st[rk] >= b - 1e-9) sentido = -1; else if (st[rk] <= a + 1e-9) sentido = 1; } } boton();
 });
-const salto = d => { anda = false; if (tm) { p = entre(Math.round(p * 10 + d) / 10, 0, 1); instante(); } else { const [a, b, s] = rango(), z = recDe(), n = Math.max(1, Math.round((b - a) / s / 10)); cambiar(rk, +entre(st[rk] + (z && z.inverso ? -d : d) * n * s, a, b).toFixed(10)); } boton(); };
+const salto = d => { if (cr) { cr.irA(entre(cr.fraccion() + d * .1, 0, 1)); tickCorrida(); return; } anda = false; if (tm) { p = entre(Math.round(p * 10 + d) / 10, 0, 1); instante(); } else { const [a, b, s] = rango(), z = recDe(), n = Math.max(1, Math.round((b - a) / s / 10)); cambiar(rk, +entre(st[rk] + (z && z.inverso ? -d : d) * n * s, a, b).toFixed(10)); } boton(); };
 $('atras').addEventListener('click', () => salto(-1)); $('adelante').addEventListener('click', () => salto(1));
+function empezarCorrida() { cr.poner(true); cr.repetir(); anda = cr.anda(st); tickCorrida(); }
+// lo que cambia mientras corre: los números, el reloj y la planta, unas cuatro veces por segundo
+function tickCorrida() { rotK = ''; if (cr.terminada()) anda = false; boton(); if (A) ponerPlanta(); repintar(); pintarResultados(); pintarInstante(); }
 let vx = 0;
 function andar(dt) {
+  if (cr) { if ($('capa').open) return; cr.avanzar(dt); if ((tc += dt) > .24 || cr.terminada()) { tc = 0; tickCorrida(); } return; }
   if (tm) {
     p += dt / (tm.seg || 18); if (p >= 1) { if (tm.vuelve) p -= 1; else { p = 1; anda = false; } }
     instante(); if (!anda) boton(); return;
@@ -287,9 +304,10 @@ $('todo').addEventListener('click', () => { foco = foco === 'todo' && focoDe() !
    una línea lo une con lo que nombra. Conserva su sitio mientras le sirva, para no saltar al girar la planta. */
 const SITIOS = { d: [['d', 0], ['d', -1], ['d', 1], ['a', 0], ['b', 0], ['i', 0], ['d', -2], ['d', 2], ['i', -1], ['i', 1], ['a', -1], ['b', 1]], a: [['a', 0], ['a', -1], ['b', 0], ['d', -1], ['i', -1], ['a', -2], ['b', 1], ['d', 0], ['i', 0], ['a', -3]], b: [['b', 0], ['b', 1], ['a', 0], ['d', 1], ['i', 1], ['a', -1], ['b', 2]] };
 SITIOS.i = SITIOS.d.map(([l, k]) => [l === 'd' ? 'i' : l === 'i' ? 'd' : l, k]);
+let rotK = '', rotL = [];   // mientras una corrida anda, los rótulos cambian con los números, no en cada cuadro
 function rotulos() {
-  const L = $('rotulos'), P0 = eq.planta, L0 = P0.rotulos ? P0.rotulos(foco, R, st, q, A, ESC[ie].id).filter(Boolean) : [], w = $('visor').clientWidth, h = $('visor').clientHeight;
-  let gu = L._g; if (!gu) { gu = L._g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); L.appendChild(gu); L._r = []; }
+  const L = $('rotulos'), P0 = eq.planta, kr = cr && anda ? eq.id + ie + foco : '', L0 = kr && kr === rotK ? rotL : P0.rotulos ? P0.rotulos(foco, R, st, q, A, ESC[ie].id).filter(Boolean) : [], w = $('visor').clientWidth, h = $('visor').clientHeight;
+  rotK = kr; rotL = L0; let gu = L._g; if (!gu) { gu = L._g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); L.appendChild(gu); L._r = []; }
   while (L._r.length < L0.length) { const e = document.createElement('div'); L.appendChild(e); L._r.push(e); } while (L._r.length > L0.length) L._r.pop().remove();
   // un rótulo con lado 'v' va hacia afuera de la planta: cambia de lado cuando se mira desde atrás
   const X = L0.filter(r => r.lado === 'v').map(r => visor.pixel(...r.en).x), m = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : w / 2, puestos = [], fijos = [[w - 66, 0, 66, 158]]; if (!$('ley').hidden) fijos.push([w - $('ley').offsetWidth - 16, h - 42, $('ley').offsetWidth + 16, 42]); let lin = '';

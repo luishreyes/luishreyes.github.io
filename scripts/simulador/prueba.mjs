@@ -15,7 +15,8 @@ const p = await nav.pagina(1440, 900); await p.goto(url + '#' + id); await p.wai
 const cfgs = await p.evaluate(() => SIM.op.def.configuraciones.map(c => c.id)), esc = await p.evaluate(() => SIM.api.escenas.map(e => e.id)); await p.evaluate(c => { window.__cfgs = c; }, cfgs);
 const v = await nav.pagina(1440, 900); await v.emulateMedia({ reducedMotion: 'reduce' });   // sin movimiento, el explorador anterior no echa a andar solo sus corridas
 const hay = await v.goto(base + SIMS + 'Explorador_' + VIEJO[id] + '.html'); let n = 0;
-if (await v.evaluate(() => !!window.Explorador).catch(() => false)) { await v.evaluate(c => { window.__cfgs = c; }, cfgs); const A = await numeros(p), B = await numeros(v); for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   hoy:   ' + B[k].slice(0, 260) + '\n   nuevo: ' + (A[k] || '').slice(0, 260)); } } else console.log('(el explorador anterior ya no está: no se comparan los números)');
+if (await v.evaluate(() => !!window.Explorador).catch(() => false)) { await v.evaluate(c => { window.__cfgs = c; }, cfgs); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
+  const A = await numeros(p), B = await numeros(v); await p.emulateMedia({ reducedMotion: null }); for (const k in B) { n++; if (B[k]) B[k] = B[k].replace('en la vista Lecturas', 'en «Lo que leería la planta»'); if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   hoy:   ' + B[k].slice(0, 260) + '\n   nuevo: ' + (A[k] || '').slice(0, 260)); } } else console.log('(el explorador anterior ya no está: no se comparan los números)');
 console.log(id + ': ' + n + ' combinaciones de caso y escena comparadas');
 const espera = ms => p.waitForTimeout(ms);
 /* cada escena en cada caso: que la planta se arme sin errores y con algo a la vista */

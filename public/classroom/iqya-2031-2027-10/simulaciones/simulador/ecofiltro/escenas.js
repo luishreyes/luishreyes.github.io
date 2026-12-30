@@ -1,5 +1,5 @@
 import Modelo from './modelo.js';
-let def;
+let def, viva;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 /* El Explorador del ecofiltro: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las diez escenas. Las cinco primeras son la planta en el tiempo, la actividad de clase de la versión
@@ -118,12 +118,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
      el tiempo: cada corrida se calcula entera y se muestra terminada. */
   var SCEN = M.SCEN;
   var VELS = [{ valor: 600, texto: '10 min/s' }, { valor: 3600, texto: '1 h/s' }, { valor: 21600, texto: '6 h/s' }];
-  var RUN = { A: null, terminada: false, corridas: [], fig: null, pausada: false, vel: 3600, pintado: 0, rehacer: 0, vis: { ang: 0, gas: 0, bf: 0, water: 0, t: 0, els: null } };
+  var RUN = { A: null, terminada: false, corridas: [], fig: null, pausada: false, vel: 3600, pintado: 0, rehacer: 0, n: 0 };
   function corrida(e) { if (!RUN.A) nuevaCorrida(e || (XL._app ? XL._app.estado() : M.CASO)); return RUN.A; }
   function nuevaCorrida(e) {
     var A = M.plantNew({ f: e.af, K: PLANT.K[e.ductos], mode: e.modo, sp: e.sp, lim: e.lim, scen: e.carga });
     A.tags = {}; A.spSet = {}; A.fMin = null; A.fMax = null; A.yMax2 = 0;
-    RUN.A = A; RUN.terminada = false; etiquetar();
+    RUN.A = A; RUN.n++; RUN.terminada = false; etiquetar();
     if (XL.reducido()) correrToda();
   }
   // lo que se cambia en los dos primeros minutos de la corrida cuenta como el punto de partida
@@ -165,6 +165,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     if (A.lim !== e.lim) { A.lim = e.lim; if (A.mode === 'auto') { A.IH = A.f; A.IP = A.f; } hubo = true; }
     if (A.K !== K) { A.K = K; hubo = true; }
     if (!hubo) return;
+    // un cambio después de terminar empieza una corrida nueva; en pausa, la planta se acomoda enseguida
+    if (RUN.terminada && !XL.reducido()) { RUN.pausada = false; nuevaCorrida(e); return; }
+    if (RUN.pausada && A.mode === 'man') A.h = M.plantHyd(A.f, A.K, A.h.Q);
     etiquetar();
     // con movimiento reducido la corrida se vuelve a calcular entera con lo nuevo (después de que el estudiante suelte el control)
     if (XL.reducido()) { clearTimeout(RUN.rehacer); RUN.rehacer = setTimeout(function () { nuevaCorrida(e); if (XL._app) XL._app.repintar(); figurasAct('fijo'); }, 350); }
@@ -183,43 +186,15 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     var end = A.days * 86400, n = Math.max(1, Math.ceil(dt / 10)), h = dt / n;
     for (var i = 0; i < n; i++) { M.plantStep(A, Math.min(h, end - A.t)); if (A.t >= end - 1e-6) { terminar(); break; } }
   }
-  /* La pausa y la velocidad de la corrida van en la cabecera de la figura principal de La planta y de La corrida, como la
-     barra de la corrida de 2026-20 iba solo en el diagrama; las otras escenas de la actividad la siguen moviendo con la
-     pausa y la velocidad que el estudiante dejó. Al entrar a una de las dos, su cabecera toma las de la corrida. */
-  function adoptar(X) {
-    var f = X.figura;
-    if (RUN.fig !== f && (f.pausada !== RUN.pausada || f.vel !== RUN.vel)) {
-      f.pausada = RUN.pausada;
-      if (f.ponerVel) f.ponerVel(RUN.vel); else f.vel = RUN.vel;
-      if (f.ranura && f.ranura.pintarCab) f.ranura.pintarCab();
-    }
-    RUN.fig = f;
-  }
-  // dt llega en segundos reales (las velocidades { valor, texto } no lo multiplican; en pausa llega en cero): la corrida
-  // avanza dt por los segundos de planta de cada segundo de la velocidad escogida
-  function conducir(dt, X, mandos) {
-    if (mandos) { if (RUN.fig !== X.figura) adoptar(X); RUN.pausada = X.pausada(); RUN.vel = X.velocidad(); }
-    if (!RUN.pausada) avanzar(dt * (typeof RUN.vel === 'number' ? RUN.vel : 3600));
-    var ahora = performance.now();
-    if (ahora - RUN.pintado > 250) { RUN.pintado = ahora; X.app.repintar(); return true; }
-    return false;
-  }
   var ACT_FIGS = [];
   function figurasAct(modo) { ACT_FIGS.forEach(function (s) { if (s._X && s._X.figura && s._X.figura.estado === 'lista' && s._X.figura.activa) s._X.figura.poner(s._X.R(), modo); }); }
-  function repetir() { nuevaCorrida(XL._app.estado()); RUN.pintado = 0; XL._app.repintar(); figurasAct('fijo'); }
-  // las figuras de la actividad: la principal de cada escena mueve la corrida (papel 'mandos', con la pausa y la velocidad en
-  // su cabecera, o 'motor', sin ellas); todas se redibujan cuatro veces por segundo
-  function deActividad(spec, papel) {
-    var poner = spec.poner, montar = spec.montar, mandos = papel === 'mandos';
+  function repetir() { nuevaCorrida(XL._app.estado()); figurasAct('fijo'); }
+  // las figuras de la actividad se redibujan cuatro veces por segundo; la corrida la mueve la página, con sus mandos
+  function deActividad(spec) {
+    var poner = spec.poner, montar = spec.montar;
     spec.montar = function (c, X) { spec._X = X; if (montar) montar.call(this, c, X); };
-    spec.poner = function (r, modo, X) { spec._X = X; if (mandos && modo === 'entrar') adoptar(X); corrida(r.e); poner.call(this, r, modo, X); };
-    var cuadro = spec.cuadro;
-    spec.cuadro = function (dt, r, X) {
-      var toca = papel ? conducir(dt, X, mandos) : (performance.now() - (this._t || 0) > 250);
-      if (cuadro) cuadro.call(this, dt, r, X);
-      if (toca) { this._t = performance.now(); poner.call(this, r, 'fijo', X); }
-    };
-    if (mandos) { spec.pausa = true; spec.velocidades = VELS; spec.velocidad = 3600; spec.repetir = repetir; spec.repetirTexto = 'Volver a correr'; spec.repetirReducido = true; }
+    spec.poner = function (r, modo, X) { spec._X = X; corrida(r.e); poner.call(this, r, modo, X); };
+    spec.cuadro = function (dt, r, X) { if (RUN.terminada === this._f && (RUN.pausada || RUN.terminada)) return; if (performance.now() - (this._t || 0) > 250) { this._t = performance.now(); this._f = RUN.terminada; poner.call(this, r, 'fijo', X); } };
     ACT_FIGS.push(spec);
     return spec;
   }
@@ -238,186 +213,15 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     if (A.cmd === 'min') return 'El AIC-102 frenó el ventilador hasta el mínimo, <b>20 Hz</b>, y salen ' + un(A.yOut, 1, 'ppm') + '.' + (fuga ? ' El tanque bota ' + un(A.leakGh, 0, 'g/h') + ' de H₂S.' : '');
     return 'Manda el <b>AIC-102</b>: mueve la frecuencia para que salgan ' + un(A.sp, 0, 'ppm') + '.' + (fuga ? ' Sin el límite de presión, el tanque bota ' + un(A.leakGh, 0, 'g/h') + ' de H₂S.' : '');
   }
+  var CARGA_CORTA = { semana: 'Casi siempre llegan entre 40 y 150 ppm, con dos episodios, de unos 400 y 250.', seca: 'La carga de fondo se duplica y un episodio llega a unos 700 ppm.', escalon: 'Seis horas a 60 ppm y después 200.' };
   function infoActividad(r) {
     var e = r.e, A = corrida(e), sc = M.byId(SCEN, e.carga), h = '';
-    if (RUN.pausada && !XL.reducido()) h += '<p>La corrida está en <b>pausa</b>: sígala desde la escena 1 o la 2.</p>';
+    if (RUN.pausada && !XL.reducido()) h += '<p>La corrida está en <b>pausa</b>: sígala con el botón Correr.</p>';
     if (e.modo === 'auto') h += '<p>' + quienManda(A) + '</p>';
-    else h += '<p>Usted fija la velocidad: N = ' + num(e.af / FAN.fnom, 2) + ' de la nominal, ' + un(UNOM * e.af / FAN.fnom, 0, 'r/min') + '. Con estos ductos el tanque queda en succión desde <b>' + hz(r.act.piso) + '</b>.</p>';
-    h += '<p>' + sc.name + ': ' + min(sc.desc) + '</p>';
-    h += '<p>' + (e.ductos === 'clean' ? 'Ductos y separadores con K = 900 Pa·s²/m⁶.' : 'Los separadores cargados de humedad y biomasa doblan la resistencia: K = ' + num(1800, 0) + ' Pa·s²/m⁶.') + '</p>';
+    else h += '<p>El motor va a ' + un(UNOM * e.af / FAN.fnom, 0, 'r/min') + '. Con los ductos ' + (e.ductos === 'clean' ? 'limpios' : 'sucios') + ' (K = ' + num(r.act.K, 0) + ' Pa·s²/m⁶) el tanque queda en succión desde <b>' + hz(r.act.piso) + '</b>.</p>';
+    if (!XL._app || XL._app.escena() < 2) h += '<p>' + (CARGA_CORTA[sc.id] || sc.desc) + '</p>';
     return h.replace(/<\/p><p>/g, '<br>').replace(/^<p>|<\/p>$/g, '');
   }
-
-  /* ================= La planta en el tiempo: el diagrama ================= */
-  /* El diagrama de la versión de 2026-20, con el mismo dibujo: arriba las casas vecinas, el tanque de aquietamiento con el
-     biofiltro en su lazo, el D-101, el V-101 con su variador, el ecofiltro, el D-102, el carbón activado y la chimenea; abajo,
-     alineada con cada equipo, la presión manométrica a lo largo del tren de gas. Es una isométrica para el armazón: se
-     acerca con su acercamiento, que acepta el origen del viewBox. */
-  var MUT = 'var(--muted-ink)';
-  function TX(x, y, s, o) { o = o || {}; return E('text', { x: r1(x), y: r1(y), 'text-anchor': o.a, 'font-size': r1((o.fs || 11) * 1.3), 'font-weight': o.fw ? Math.min(o.fw, 650) : null, style: o.c ? 'fill:' + o.c : null }, esc(s)); }
-  var A_HOUSES = [[214, 98, 22], [241, 101, 17], [266, 96, 24], [295, 100, 19], [321, 97, 22], [348, 102, 17]];
-  var A_PZX = [232, 470, 556, 620, 670, 941], A_PZN = ['tanque', 'succión', 'descarga', 'base', 'tope', 'chimenea'];
-  var A_Y0 = -4, A_H = 616;
-  function plantaSvg() {
-    var s = '', i, Mu = MUT;
-    var duct = function (d, id, cls) { return '<path class="duct" d="' + d + '"/><path class="duct-in" d="' + d + '"/><path class="' + (cls || 'gasflow') + '"' + (id ? ' id="' + id + '"' : '') + ' d="' + d + '"/>'; };
-    var inst = function (x, y, a, b, panel) { return '<circle class="inst" cx="' + x + '" cy="' + y + '" r="14"/>' + (panel ? '<line x1="' + (x - 14) + '" y1="' + y + '" x2="' + (x + 14) + '" y2="' + y + '" style="stroke:var(--ink);stroke-width:1"/>' : '') + '<text class="inst-t" x="' + x + '" y="' + (y - 3) + '">' + a + '</text><text class="inst-t" x="' + x + '" y="' + (y + 10) + '">' + b + '</text>'; };
-    s += '<defs><linearGradient id="aBedG" x1="0" y1="1" x2="0" y2="0"><stop id="aBedG0" offset="0" stop-color="' + H2S + '" stop-opacity=".4"/><stop id="aBedG1" offset="1" stop-color="' + H2S + '" stop-opacity=".1"/></linearGradient>' +
-      '<clipPath id="aBedC"><rect x="603" y="116" width="84" height="134"/></clipPath><clipPath id="aCarbC"><rect x="832" y="112" width="58" height="136"/></clipPath>' +
-      '<marker id="aArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker>' +
-      '<marker id="aArrG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ok)"/></marker></defs>';
-    s += '<rect class="chart-bg" x="0" y="' + A_Y0 + '" width="1000" height="' + A_H + '"/>';
-    /* las casas vecinas */
-    s += '<path class="hill" d="M150 106C196 76 250 70 296 86S372 96 404 82"/>';
-    A_HOUSES.forEach(function (q) { var x = q[0], y = q[1], w = q[2], h = w * 0.78; s += '<path class="house" d="M' + (x - w / 2) + ' ' + y + 'V' + r1(y - h) + 'L' + x + ' ' + r1(y - h - w * 0.45) + 'L' + (x + w / 2) + ' ' + r1(y - h) + 'V' + y + 'Z"/><rect x="' + (x - 3) + '" y="' + (y - 8) + '" width="6" height="8" style="fill:var(--ink)"/>'; });
-    s += TX(204, 40, 'Casas vecinas', { fs: 14, fw: 750 });
-    s += '<g class="apuffs">'; for (i = 0; i < 10; i++) s += '<circle class="puff" r="4" cx="323" cy="160" opacity="0"/>'; s += '</g>';
-    /* el biofiltro, en su lazo */
-    s += duct('M120 196H95', null, 'bfflow') + duct('M95 254H120', null, 'bfflow');
-    s += '<rect class="wall" x="22" y="186" width="73" height="110" rx="4" style="stroke-width:1.8"/>';
-    for (i = 0; i < 26; i++) s += '<circle cx="' + (30 + (i * 37) % 58) + '" cy="' + (232 + (i * 23) % 26) + '" r="1.6" style="fill:var(--n400)"/>';
-    s += TX(58.5, 206, 'B-101', { a: 'middle', fs: 11.5, fw: 750 }) + TX(58.5, 221, 'biofiltro', { a: 'middle', fs: 10.5, c: Mu });
-    s += TX(58.5, 276, 'lazo', { a: 'middle', fs: 10.5, c: Mu }) + TX(58.5, 289, 'interno', { a: 'middle', fs: 10.5, c: Mu });
-    /* el tanque de aquietamiento */
-    s += '<rect class="wall" x="120" y="175" width="225" height="170"/>';
-    s += '<rect id="aTankGas" x="121.2" y="176.2" width="222.6" height="93.6" style="fill:' + H2S + ';fill-opacity:.2"/>';
-    s += '<rect class="water" x="121.2" y="270" width="222.6" height="73.8"/>';
-    s += '<path class="wflow" d="M126 294H340"/><path class="wflow" d="M126 322H340"/>';
-    s += '<g class="abubs">'; for (i = 0; i < 7; i++) s += '<circle class="bub" r="2.2" cx="' + (140 + i * 29) + '" cy="330"/>'; s += '</g>';
-    s += '<rect class="wall" x="310" y="166" width="26" height="9" style="stroke-width:1.6"/>';
-    s += TX(132, 195, 'TA-101', { fs: 12, fw: 750 }) + TX(132, 210, 'tanque de aquietamiento', { fs: 11, c: Mu });
-    s += '<path d="M97 318H117" style="stroke:var(--ink);stroke-width:1.6;fill:none" marker-end="url(#aArr)"/><path d="M345 318H364" style="stroke:var(--ink);stroke-width:1.6;fill:none" marker-end="url(#aArr)"/>';
-    s += '<g id="aAir"><path class="air" d="M317 136V158" marker-end="url(#aArrG)"/><path class="air" d="M329 136V158" marker-end="url(#aArrG)"/><text class="air-t" x="323" y="129" text-anchor="middle">entra aire</text></g>';
-    /* instrumentos del tanque */
-    s += '<path d="M170 175V154" style="stroke:var(--ink);stroke-width:1.3"/>' + inst(170, 140, 'AIT', '101') + '<text class="rd" id="aRdIn" x="190" y="145"></text>';
-    s += '<path d="M345 186H372V164" style="stroke:var(--ink);stroke-width:1.3;fill:none"/>' + inst(372, 150, 'PIT', '101') + '<text class="rd" id="aRdP" x="392" y="155"></text>';
-    /* D-101, V-101 y el variador */
-    s += duct('M345 205H392') + duct('M426 240H462V290H486') + duct('M556 270H600');
-    s += '<rect class="wall" x="392" y="182" width="34" height="80" rx="10"/>';
-    for (i = 0; i < 4; i++) s += '<path d="M' + (397 + i * 7) + ' 196L' + (400 + i * 7) + ' 204L' + (397 + i * 7) + ' 212L' + (400 + i * 7) + ' 220L' + (397 + i * 7) + ' 228L' + (400 + i * 7) + ' 236L' + (397 + i * 7) + ' 244L' + (400 + i * 7) + ' 252" style="stroke:var(--n500);stroke-width:1;fill:none"/>';
-    s += TX(409, 278, 'D-101', { a: 'middle', fs: 11.5, fw: 750 }) + TX(409, 292, 'separador', { a: 'middle', fs: 10.5, c: Mu });
-    s += '<rect class="wall" x="516" y="256" width="40" height="28"/>';
-    s += '<circle class="wall" cx="520" cy="290" r="34"/>';
-    s += '<g id="aRot">';
-    for (i = 0; i < 7; i++) { var a = i * 2 * Math.PI / 7, c = Math.cos(a), si = Math.sin(a), c2 = Math.cos(a + 0.55), s2 = Math.sin(a + 0.55); s += '<path d="M' + r1(520 + 8 * c) + ' ' + r1(290 + 8 * si) + 'Q' + r1(520 + 20 * c2) + ' ' + r1(290 + 20 * s2) + ' ' + r1(520 + 28 * Math.cos(a + 0.9)) + ' ' + r1(290 + 28 * Math.sin(a + 0.9)) + '" style="stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round"/>'; }
-    s += '<circle cx="520" cy="290" r="7" style="fill:var(--ink)"/></g>';
-    s += '<path d="M520 324V328" style="stroke:var(--ink);stroke-width:3"/><rect class="wall" x="503" y="328" width="34" height="20" rx="2" style="stroke-width:1.8"/>' + TX(520, 343, 'M', { a: 'middle', fs: 12, fw: 800 });
-    s += '<text class="rd" id="aRdkW" x="545" y="343"></text>';
-    s += '<text class="rd" id="aRdDp" x="520" y="224" text-anchor="middle"></text><text class="rd" id="aRdQ" x="520" y="243" text-anchor="middle"></text>';
-    s += '<path d="M472 338H503" style="stroke:var(--ink);stroke-width:1.3"/><rect class="wall" x="398" y="316" width="74" height="32" rx="2" style="stroke-width:1.6"/>';
-    s += TX(435, 328, 'SIC-101', { a: 'middle', fs: 10, fw: 700 }) + '<text class="rd" id="aRdF" x="435" y="344" text-anchor="middle"></text>';
-    /* el ecofiltro */
-    s += duct('M645 72V50H783V58') + duct('M783 128V150H830') + duct('M892 130H930');
-    s += '<rect class="wall" x="600" y="72" width="90" height="273" rx="10"/>';
-    s += '<rect x="603" y="116" width="84" height="134" style="fill:url(#aBedG)"/>';
-    s += '<g clip-path="url(#aBedC)">'; for (i = -8; i < 12; i++) s += '<path d="M' + (603 + i * 12) + ' 250L' + (603 + i * 12 + 134) + ' 116" style="stroke:var(--n400);stroke-width:.8"/><path d="M' + (603 + i * 12) + ' 116L' + (603 + i * 12 + 134) + ' 250" style="stroke:var(--n400);stroke-width:.8"/>'; s += '</g>';
-    s += '<rect x="603" y="116" width="84" height="134" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>';
-    s += '<path d="M612 100H678" style="stroke:var(--ink);stroke-width:2"/>';
-    for (i = 0; i < 5; i++) s += '<path d="M' + (618 + i * 13.5) + ' 100L' + (613 + i * 13.5) + ' 110M' + (618 + i * 13.5) + ' 100L' + (623 + i * 13.5) + ' 110" style="stroke:' + AGUA + ';stroke-width:1.4"/>';
-    s += '<rect class="water" x="601.2" y="312" width="87.6" height="31.8"/>';
-    s += TX(645, 92, 'riego', { a: 'middle', fs: 10.5, c: Mu }) + TX(645, 186, 'lecho', { a: 'middle', fs: 11, fw: 650 });
-    /* D-102, carbón activado y chimenea */
-    s += '<rect class="wall" x="768" y="58" width="30" height="70" rx="9"/>';
-    for (i = 0; i < 3; i++) s += '<path d="M' + (774 + i * 7) + ' 68L' + (777 + i * 7) + ' 76L' + (774 + i * 7) + ' 84L' + (777 + i * 7) + ' 92L' + (774 + i * 7) + ' 100L' + (777 + i * 7) + ' 108L' + (774 + i * 7) + ' 116" style="stroke:var(--n500);stroke-width:1;fill:none"/>';
-    s += TX(806, 80, 'D-102', { fs: 11.5, fw: 750 }) + TX(806, 94, 'separador', { fs: 10.5, c: Mu });
-    s += '<rect class="wall" x="830" y="110" width="62" height="140" rx="6"/>';
-    s += '<g clip-path="url(#aCarbC)">'; for (i = 0; i < 90; i++) s += '<circle cx="' + (834 + (i * 13) % 56) + '" cy="' + (200 + (i * 7) % 46) + '" r="2" style="fill:var(--n500)"/>'; s += '</g>';
-    s += TX(861, 150, 'carbón', { a: 'middle', fs: 10.5, fw: 650 }) + TX(861, 164, 'activado', { a: 'middle', fs: 10.5, fw: 650 });
-    s += '<rect class="wall" x="930" y="26" width="22" height="319"/>';
-    s += '<g class="asmoke">'; for (i = 0; i < 4; i++) s += '<circle class="smoke" r="5" cx="941" cy="20" opacity="0"/>'; s += '</g>';
-    /* instrumentos y control: el lazo automático solo se dibuja cuando existe */
-    s += '<path d="M735 78V50" style="stroke:var(--ink);stroke-width:1.3"/>' + inst(735, 92, 'AIT', '102') + '<text class="rd" id="aRdOut" x="735" y="126" text-anchor="middle"></text>';
-    s += '<g id="aCtlH"><path class="sig" d="M735 106V266"/><path class="sig" d="M735 294V412H452"/>' + inst(735, 280, 'AIC', '102', true) + '<text class="rd" id="aRdSP" x="753" y="285" style="font-size:14px"></text></g>';
-    s += '<g id="aCtlP"><path class="sig" d="M372 186V398"/><path class="sig" d="M386 412H428"/>' + inst(372, 412, 'PIC', '101', true) + '<text class="rd" x="352" y="417" text-anchor="end" style="font-size:14px">−50 Pa</text></g>';
-    s += '<g id="aCtlS"><path class="sig" d="M440 400V348"/><rect class="inst" x="428" y="400" width="24" height="24" rx="1"/><text class="inst-t" x="440" y="416" style="font-size:13px">&gt;</text></g>';
-    /* suelo y rótulos */
-    s += '<path d="M0 349H1000" style="stroke:var(--n400);stroke-width:1.2"/>';
-    s += TX(122, 368, 'agua de un río contaminado,', { fs: 11, c: Mu }) + TX(122, 383, 'después de las turbinas', { fs: 11, c: Mu });
-    s += TX(520, 368, 'V-101', { a: 'middle', fs: 11.5, fw: 750 }) + TX(520, 383, 'ventilador', { a: 'middle', fs: 10.5, c: Mu });
-    s += TX(645, 368, 'E-101', { a: 'middle', fs: 11.5, fw: 750 }) + TX(645, 383, 'ecofiltro', { a: 'middle', fs: 10.5, c: Mu });
-    s += TX(861, 368, 'adsorción', { a: 'middle', fs: 10.5, c: Mu }) + TX(941, 368, 'chimenea', { a: 'middle', fs: 10.5, c: Mu });
-    /* la presión a lo largo del tren, alineada con cada equipo */
-    s += '<rect class="pz-band" x="0" y="436" width="1000" height="172"/>';
-    s += TX(14, 460, 'Presión manométrica a lo largo del tren de gas', { fs: 12.5, fw: 750 });
-    s += '<path class="pz-zero" id="aPzZero" d="M0 520H1000"/><text class="rd" id="aPzZeroL" x="14" y="515" style="font-size:13px;font-weight:400;fill:var(--muted-ink)">atmosférica</text>';
-    s += '<path class="pz-line" id="aPzLine" d=""/><path class="pz-fan" id="aPzFan" d=""/>';
-    for (i = 0; i < 6; i++) s += '<circle id="aPzD' + i + '" r="4.5" cx="' + A_PZX[i] + '" cy="520" style="fill:var(--ink);stroke:var(--paper);stroke-width:2"/><text class="rd" id="aPzL' + i + '" x="' + A_PZX[i] + '" y="510" text-anchor="middle" style="font-size:14px"></text>' + TX(A_PZX[i], 603, A_PZN[i], { a: 'middle', fs: 10.5, c: Mu });
-    return s;
-  }
-  function aEls(id) { var a = document.getElementById(id); return a ? [a] : []; }
-  function aTxt(id, v) { aEls(id).forEach(function (el) { if (el.textContent !== v) el.textContent = v; }); }
-  function aCls(id, c, on) { aEls(id).forEach(function (el) { el.classList.toggle(c, !!on); }); }
-  function aAttr(id, k, v) { aEls(id).forEach(function (el) { el.setAttribute(k, v); }); }
-  /* lo que se mueve: el rodete, el gas por los ductos, el agua, las burbujas, las fugas y la chimenea */
-  function plantaAnima(svg, dt) {
-    var A = RUN.A, aVis = RUN.vis; if (!A) return;
-    var h = A.h, k = dt;
-    aVis.t += k; aVis.ang = (aVis.ang + k * A.f / 60 * 330) % 360; aVis.gas -= k * h.Q * 30; aVis.bf -= k * 30; aVis.water -= k * 26;
-    aAttr('aRot', 'transform', 'rotate(' + r1(aVis.ang) + ' 520 290)');
-    if (!aVis.els) { var q = function (s) { return Array.prototype.slice.call(svg.querySelectorAll(s)); }; aVis.els = { gas: q('.gasflow'), bf: q('.bfflow'), w: q('.wflow'), bub: q('.abubs circle'), puff: q('.apuffs circle'), smoke: q('.asmoke circle') }; }
-    var V = aVis.els, nb = V.bub.length, np = V.puff.length, ns = V.smoke.length;
-    V.gas.forEach(function (p) { p.style.strokeDashoffset = r1(aVis.gas); });
-    V.bf.forEach(function (p) { p.style.strokeDashoffset = r1(aVis.bf); });
-    V.w.forEach(function (p) { p.style.strokeDashoffset = r1(aVis.water); });
-    V.bub.forEach(function (c, j) { var i = j % nb, u = ((aVis.t * 0.5 + i * 0.37) % 1); c.setAttribute('cy', r1(340 - u * 68)); c.setAttribute('opacity', r1(0.85 * (1 - u))); });
-    var lk = entre(A.leakGh / 150, 0, 1);
-    V.puff.forEach(function (c, j) {
-      var i = j % np, u = ((aVis.t * 0.32 + i / 10) % 1), x = 323 - u * 40 + Math.sin(u * 7 + i) * 9 * u, y = 162 - u * 72;
-      c.setAttribute('cx', r1(x)); c.setAttribute('cy', r1(y)); c.setAttribute('r', r1(3 + u * 6)); c.setAttribute('opacity', r1(lk * 0.75 * (1 - u * 0.7)));
-    });
-    var sm = entre(A.carbonGh / 60, 0.15, 0.6);
-    V.smoke.forEach(function (c, j) { var i = j % ns, u = ((aVis.t * 0.25 + i / 4) % 1); c.setAttribute('cy', r1(22 - u * 18)); c.setAttribute('cx', r1(941 + u * 10)); c.setAttribute('r', r1(4 + u * 5)); c.setAttribute('opacity', r1(sm * (1 - u))); });
-  }
-  function aTint(ppmv) { return entre(Math.log10(Math.max(ppmv, 1)) / Math.log10(700), 0, 1) * 0.55 + 0.04; }
-  function plantaVive() {
-    var A = RUN.A, h = A.h, auto = A.mode === 'auto';
-    aEls('aTankGas').forEach(function (el) { el.style.fillOpacity = r1(aTint(A.cin) * 100) / 100; });
-    aAttr('aBedG0', 'stop-opacity', r1(aTint(A.cin) * 100) / 100); aAttr('aBedG1', 'stop-opacity', r1(aTint(A.cout) * 100) / 100);
-    aTxt('aRdIn', ppm(A.yIn) + NB + 'ppm'); aTxt('aRdOut', ppm(A.yOut) + NB + 'ppm'); aCls('aRdOut', 'bad', A.yOut > CRIT);
-    aTxt('aRdP', sgn(h.dP) + NB + 'Pa'); aCls('aRdP', 'bad', h.dP > 0.5); aCls('aRdP', 'good', h.dP <= 0.5);
-    aTxt('aRdF', hz(A.f)); aTxt('aRdkW', un(h.kW, 1, 'kW'));
-    aTxt('aRdDp', 'Δp ' + un(h.dPfan, 0, 'Pa')); aTxt('aRdQ', un(h.Q, 2, 'm³/s'));
-    aTxt('aRdSP', 'consigna ' + un(A.sp, 0, 'ppm'));
-    aEls('aAir').forEach(function (el) { el.style.display = h.dP < -5 ? '' : 'none'; });
-    var on = function (id, st) { aEls(id).forEach(function (g) { g.style.display = st === 0 ? 'none' : ''; g.classList.toggle('ctl-on', st === 2); }); };
-    on('aCtlH', !auto ? 0 : (A.cmd === 'H' || A.cmd === 'max' || A.cmd === 'min' ? 2 : 1));
-    on('aCtlP', !auto || !A.lim ? 0 : (A.cmd === 'P' ? 2 : 1));
-    on('aCtlS', !auto || !A.lim ? 0 : 1);
-    /* la presión a lo largo del tren */
-    var n = h.nodes, mn = Math.min.apply(null, n), mx = Math.max.apply(null, n);
-    var lo = -Math.max(600, bonito(Math.max(1, -mn) * 1.2)), hi = Math.max(1500, bonito(Math.max(1, mx) * 1.15));
-    var Y = function (p) { return 586 - (p - lo) / (hi - lo) * 100; };
-    aAttr('aPzZero', 'd', 'M0 ' + r1(Y(0)) + 'H1000'); aAttr('aPzZeroL', 'y', r1(Y(0) - 5));
-    aAttr('aPzLine', 'd', n.map(function (p, i) { return (i ? 'L' : 'M') + A_PZX[i] + ' ' + r1(Y(p)); }).join(''));
-    aAttr('aPzFan', 'd', 'M' + A_PZX[1] + ' ' + r1(Y(n[1])) + 'L' + A_PZX[2] + ' ' + r1(Y(n[2])));
-    n.forEach(function (p, i) {
-      aAttr('aPzD' + i, 'cy', r1(Y(p)));
-      aEls('aPzD' + i).forEach(function (el) { el.style.fill = i === 0 ? (p > 0.5 ? 'var(--redline)' : 'var(--ok)') : (i === 1 || i === 2 ? 'var(--hl)' : 'var(--ink)'); });
-      var below = i === 1, y = below ? Y(p) + 18 : Y(p) - 9;
-      aAttr('aPzL' + i, 'y', r1(entre(y, 474, 592)));
-      aTxt('aPzL' + i, sgn(p) + (i === 0 ? NB + 'Pa' : ''));
-      aCls('aPzL' + i, 'bad', i === 0 && p > 0.5); aCls('aPzL' + i, 'good', i === 0 && p <= 0.5);
-    });
-  }
-  // la plantilla del diagrama, para que el armazón lo ponga como una isométrica con su acercamiento
-  (function () {
-    var t = document.createElement('template');
-    t.id = 'fig-planta';
-    t.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ' + A_Y0 + ' 1000 ' + A_H + '">' + plantaSvg() + '</svg>';
-    document.body.appendChild(t);
-  })();
-  var PLANTA = deActividad({
-    etiqueta: 'Diagrama', titulo: 'La planta', tipo: 'iso', plantilla: 'fig-planta', clase: 'ec-planta', vista: [1000, A_H], origen: [0, A_Y0],
-    // en el celular el recuadro es más alto que el dibujo: arriba queda el lugar de los botones del acercamiento
-    proporcionCel: [1000, 860],
-    alt: 'Diagrama de la planta: las casas vecinas, el tanque de aquietamiento con el biofiltro en su lazo, el separador de gotas D-101, el ventilador V-101 con su variador, el ecofiltro E-101, el separador de gotas D-102, el carbón activado y la chimenea, con sus instrumentos y el lazo de control; abajo, la presión manométrica a lo largo del tren de gas. Las lecturas cambian con la corrida.',
-    montar: function (slot, X) { RUN.vis.els = null; this.svg = X.svg; },
-    poner: function (r, modo, X) {
-      plantaVive();
-      if (modo !== 'fijo' || !this.anim) plantaAnima(this.svg, 0);
-    },
-    cuadro: function (dt, r, X) { this.anim = true; plantaAnima(this.svg, RUN.terminada || X.reducido() ? 0 : dt); }
-  }, 'mandos');
 
   /* La actividad, como otra vista de la misma ranura: lo que cuenta la planta, lo que se pide en clase y de dónde sale el modelo */
   var ACTIVIDAD = {
@@ -427,13 +231,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var d = document.createElement('div'); d.className = 'ec-html ec-act'; div.appendChild(d);
       d.innerHTML = '<h4>La planta</h4><p>Una central hidroeléctrica colombiana genera energía con el agua de un río contaminado. Al frenarse en el tanque de aquietamiento, esa agua suelta sulfuro de hidrógeno (H₂S), un gas tóxico con olor a huevo podrido, y la planta lo trata antes de botarlo. El ventilador V-101 saca el gas del tanque y lo empuja por el ecofiltro, donde una biopelícula de bacterias oxida el H₂S, y por el carbón activado antes de la chimenea. Si el tanque se presuriza, el gas sale sin tratar por sus rendijas hacia las casas vecinas. Usted opera la planta con el modelo dinámico que construyó Jesús Rafael Acevedo Mastrogiacomo en su maestría, a partir de los datos de una planta real.</p>' +
         '<h4>Para la actividad</h4><ol>' + [
-          'Con los ductos limpios y en manual, busque la frecuencia más baja con la que el tanque no bota gas. Compruébela con el balance de energía mecánica y con la curva del ventilador (escena 3, Las presiones).',
+          'Con los ductos limpios y en manual, busque la frecuencia más baja con la que el tanque no bota gas. Compruébela con el balance de energía mecánica y con la curva del ventilador (en «Presiones»).',
           'Ensucie los ductos y los separadores. ¿Qué les pasa al caudal, a la presión del tanque y a la potencia? ¿Hasta dónde tiene que subir la frecuencia para que el tanque vuelva a quedar en succión?',
-          'Corra la semana típica en manual y después en automático, con la consigna en 20 ppm. Compare en la escena 5, El balance, las fugas, las horas por encima de 20 ppm, el H₂S que llega al carbón y la energía. ¿Por qué el control acelera el ventilador en las madrugadas?',
-          'Mire la escena 4, La remoción y la carga, mientras corre la temporada seca. ¿Por qué la remoción cae cuando llega más H₂S, y por qué no cae en la misma proporción?',
+          'Corra la semana típica en manual y después en automático, con la consigna en 20 ppm. Compare en «Balance» las fugas, las horas por encima de 20 ppm, el H₂S que llega al carbón y la energía. ¿Por qué el control acelera el ventilador en las madrugadas?',
+          'Mire «Remoción» mientras corre la temporada seca. ¿Por qué la remoción cae cuando llega más H₂S, y por qué no cae en la misma proporción?',
           'Apague el límite de presión y corra la temporada seca. ¿A dónde va el H₂S que deja de pasar por el ecofiltro?',
-          'Con la frecuencia fija, ajuste una recta a la salida contra la entrada de la semana típica (escena 4). ¿Qué tan bien ajusta? Compare en la escena 2, La corrida, la remoción cuando llegan unos 50 ppm y cuando llegan más de 300: ¿la relación es lineal?',
-          'En «¿Cómo se calcula?» de la escena 2 están los tiempos de la planta. ¿Por qué el H₂S que llega al ecofiltro se demora en seguir a la carga, y por qué la salida responde casi al instante? ¿En qué casos dejaría de valer esa aproximación, por ejemplo después de días sin carga?'
+          'Con la frecuencia fija, ajuste una recta a la salida contra la entrada de la semana típica (en «Remoción»). ¿Qué tan bien ajusta? Compare en «Corrida» la remoción cuando llegan unos 50 ppm y cuando llegan más de 300: ¿la relación es lineal?',
+          'En «¿Cómo se calcula?» de «Corrida» están los tiempos de la planta. ¿Por qué el H₂S que llega al ecofiltro se demora en seguir a la carga, y por qué la salida responde casi al instante? ¿En qué casos dejaría de valer esa aproximación, por ejemplo después de días sin carga?'
         ].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
         '<h4>De dónde sale el modelo</h4><p class="ec-supuestos">' + SUPUESTOS_ACT + '</p>';
     }
@@ -442,11 +246,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ================= La planta en el tiempo: las tendencias ================= */
   var VT = CEL ? [400, 730] : [820, 410];
-  var TENDENCIAS = deActividad(grafica({
+  function tendencias() { return deActividad(grafica({
     titulo: 'Lo que va pasando', ancha: true, vista: VT,
     alt: 'Tendencias de la corrida, una debajo de la otra contra el tiempo: el H₂S que llega al ecofiltro, el H₂S a la salida con el criterio de 20 ppm, la remoción, la frecuencia del ventilador con el piso de la succión y la presión del tanque con la atmosférica.',
     dibujar: function () {
       var A = RUN.A, W = VT[0], H = VT[1], narrow = CEL, out = '';
+      // en pantalla grande la figura toma la forma del recuadro que le tocó, al lado de la planta o sola
+      var svg = this.g.ownerSVGElement, q0 = CEL ? null : svg.getBoundingClientRect();
+      if (q0 && q0.width > 80 && q0.height > 80) { var es = Math.max(1, 440 / q0.width); W = Math.round(q0.width * es); H = Math.round(q0.height * es); narrow = W < 620; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); }
       var x0 = narrow ? 52 : 62, x1 = W - 12, top = 28, gap = narrow ? 40 : 30, nP = 5;
       var ph = (H - top - (nP - 1) * gap - (narrow ? 60 : 30)) / nP;
       var Hh = A.days * 24, X = function (t) { return x0 + t / Hh * (x1 - x0); }, log = A.log;
@@ -496,7 +303,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       out += LN(xn, top - 2, xn, yb, 'stroke:' + C.tinta + ';stroke-width:1;opacity:.45');
       return out;
     }
-  }), 'mandos');
+  })); }
 
   /* ================= La planta en el tiempo: las presiones ================= */
   var A_NODES = [['tanque', 'TA-101'], ['succión', 'V-101'], ['descarga', 'V-101'], ['base', 'E-101'], ['tope', 'E-101'], ['salida', 'chimenea']];
@@ -528,7 +335,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       out += E('text', { x: 18, y: r1((y0 + y1) / 2), class: 'f-t', 'text-anchor': 'middle', transform: 'rotate(-90 18 ' + r1((y0 + y1) / 2) + ')' }, 'Presión manométrica, Pa');
       return out;
     }
-  }), 'motor');
+  }));
   var VENT_ACT = deActividad(grafica({
     titulo: 'El ventilador contra el sistema', vista: [400, 400],
     alt: 'La curva del V-101 a la frecuencia de ahora y a 30, 40, 50 y 60 Hz contra la curva del sistema, que se empina donde el ventilador saca más gas del que suelta el agua; el punto de operación y la línea del gas que suelta el agua.',
@@ -560,7 +367,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       out += leyenda(x0 + 6, y1 + 62, [[AZUL, 'V-101 ahora'], [TINTA, 'sistema']]);
       return out;
     }
-  }), null);
+  }));
 
   /* ================= La planta en el tiempo: la remoción contra la carga ================= */
   function curvasRemocion() {
@@ -584,7 +391,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       out += leyenda(a.o.x0, 16, [[AZUL, 'ahora'], [TRAZO, 'a 60 Hz'], ['stroke:' + C.tinta + ';stroke-width:1.8;stroke-dasharray:2 3', 'en el piso']]);
       return out;
     }
-  }), 'motor');
+  }));
   function cin20(Qn, cmax) { var c20 = 0; for (var i = 1; i <= 400; i++) { var c0 = i / 400 * cmax; if (c0 * (1 - M.etaOf(Qn, c0)) <= CRIT) c20 = c0; } return c20; }
   function xmaxIO() { var A = RUN.A; return bonito(Math.max(400, Math.max.apply(null, A.ser) * 1.1, A.cin * 1.1)); }
   var IO_FIG = deActividad(grafica({
@@ -603,7 +410,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       o += leyenda(b.o.x0, 16, [['punto', 'ahora'], ['cuadro', 'las muestras', H2S]]);
       return o;
     }
-  }), null);
+  }));
 
   /* ================= La planta en el tiempo: el balance de la corrida ================= */
   var AC = { bf: C.aguaO, btf: VERDE, carbon: C.sec, leak: C.alerta };
@@ -626,7 +433,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         tarjeta('Frecuencia media', hz(fm), 'en lo que va de la corrida', false) + '</div>';
       return h;
     }
-  }), 'motor');
+  }));
   var CORRIDAS = deActividad(html({
     titulo: 'Corridas terminadas',
     alt: 'Las ocho últimas corridas terminadas, para comparar estrategias: la manera de operar, la carga, las fugas, las horas por encima de 20 ppm, el H₂S que llegó al carbón y la energía.',
@@ -635,12 +442,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       return '<h4>Las ocho últimas</h4><table class="ec-tabla"><thead><tr><th>Corrida</th><th>Fugas</th><th>&gt; ' + CRIT + NB + 'ppm</th><th>Carbón</th><th>Energía</th></tr></thead><tbody>' +
         RUN.corridas.map(function (q) { return '<tr><td>' + esc(q.name) + '<small>' + esc(q.scen) + '</small></td><td>' + kg(q.leak) + '</td><td>' + un(q.hOver, 0, 'h') + '</td><td>' + kg(q.carbon) + '</td><td>' + un(q.kWh, 0, 'kWh') + '</td></tr>'; }).join('') + '</tbody></table>';
     }
-  }), null);
+  }));
 
-  /* ================= El ecofiltro: la isométrica, el esquema y la hoja ================= */
+  /* ================= El ecofiltro: lo que la planta en 3D toma del modelo, y la hoja ================= */
   var REFRX = null;
   function capas(P) { var out = [], N = P.N; for (var i = 0; i < 12; i++) { var a = Math.floor(i * N / 12), b = Math.floor((i + 1) * N / 12), s = 0; for (var j = a; j < b; j++) s += P.rx[j]; out.push(s / (b - a)); } return out; }
-  // lo que la isométrica necesita del modelo: el perfil de H₂S en 24 tramos, el consumo de cada capa, el riego, el pH, el caudal y la frecuencia
+  // lo que la planta en 3D necesita del modelo: el perfil de H₂S en 24 tramos, el consumo de cada capa, el riego, el pH, el caudal y la frecuencia
   function estadoFig(r) {
     var P = r.P, N = P.N, prof = [], i, j;
     if (REFRX === null) { var rr = capas(M.compute(Object.assign({}, M.BASE)).P); REFRX = Math.max.apply(null, rr) || 1; }
@@ -648,190 +455,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     var bio = capas(P).map(function (x) { return Math.min(1.4, x / REFRX); });
     return { f: Math.min(60, r.f), Q: r.Q, cin: r.cin, cout: r.cout, prof: prof, bio: bio, wet: r.s.wet / 100, qrec: r.s.qrec, qmu: r.s.qmu, pH: r.S.pH };
   }
-  var eco = null, sel = { encima: null, fijo: null };
-  var ISO = {
-    etiqueta: 'Equipo', tipo: 'iso', plantilla: 'fig-eco', clase: 'ec-fig', vista: [EC_DATA.W, EC_DATA.H], pausa: true, velocidades: [0.25, 1, 4],
-    alt: 'El ecofiltro en isométrico: la torre E-101 abierta por el plano de su eje, con la entrada de gas, la rejilla de soporte, el lecho de empaque estructurado en capas, la rejilla de sujeción, los aspersores y el eliminador de niebla; a la izquierda el separador de gotas D-101 y los ventiladores V-101 A y B; a la derecha el tanque TK-103 con la bomba sumergible PS-101, el rotámetro y la válvula de la reposición; arriba el separador de gotas D-102. Las moléculas de H₂S suben por el lecho y las que pasan a la película se apagan.',
-    montar: function (slot, X) {
-      eco = new FEco(slot, EC_DATA); sel = { encima: null, fijo: null };
-      var svg = X.svg, abajo = null;
-      var clave = function (ev) { var g = ev.target && ev.target.closest ? ev.target.closest('[data-pick]') : null; return g ? g.getAttribute('data-pick') : null; };
-      var pintar = function () { if (eco) eco.highlight(sel.encima || sel.fijo); };
-      svg.addEventListener('pointerdown', function (ev) { abajo = { x: ev.clientX, y: ev.clientY }; });
-      svg.addEventListener('mousemove', function (ev) { var k = clave(ev); if (k !== sel.encima) { sel.encima = k; pintar(); } });
-      svg.addEventListener('mouseleave', function () { if (sel.encima) { sel.encima = null; pintar(); } });
-      svg.addEventListener('click', function (ev) { if (abajo && Math.hypot(ev.clientX - abajo.x, ev.clientY - abajo.y) > 5) return; var k = clave(ev); sel.fijo = sel.fijo === k ? null : k; pintar(); });
-    },
-    poner: function (r, modo, X) {
-      this.o = estadoFig(r); this.o.dt = 0; this.o.snap = true; eco.update(this.o);
-      X.leyenda('<em>E-101 · remoción ' + un(r.eff * 100, 1, '%') + '</em><em>entra ' + un(r.cin, 0, 'ppm') + '</em><em>sale ' + ppm(r.cout) + NB + 'ppm</em><em>Δp lecho ' + un(r.dPbed, 0, 'Pa') + '</em>' + (isFinite(r.S.pH) ? '<em>pH ' + num(r.S.pH, 1) + '</em>' : ''));
-    },
-    cuadro: function (dt, r, X) { if (!this.o) return; this.o.dt = X.reducido() ? 0 : dt; this.o.snap = X.reducido(); eco.update(this.o); },
-    desmontar: function () { eco = null; }
-  };
-
-  /* El esquema animado de la versión de 2026-20: el ecofiltro en corte con las moléculas de H₂S, el riego y el perfil junto
-     a la torre. Dibuja en las unidades lógicas de siempre (1000 × 590); el armazón pone el lienzo y el reloj. */
-  var G = { cx0: 430, cx1: 570, dome: 80, shTop: 104, shBot: 500, botCap: 516, outY: 114, mist0: 128, mist1: 140, spray: 156, bedTop: 172, bedBot: 420, grid: 424, inY: 446, sump0: 470, prof0: 612, prof1: 760 };
-  var P_IN = [[14, 446], [430, 446]], P_OUT = [[570, 114], [796, 114], [796, 66], [992, 66]];
-  function polyLen(p) { var L = 0; for (var i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
-  function polyAt(p, s) { for (var i = 1; i < p.length; i++) { var dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy); if (s <= l) return [p[i - 1][0] + dx * s / l, p[i - 1][1] + dy * s / l]; s -= l; } return p[p.length - 1]; }
-  var LIN = polyLen(P_IN), LOUT = polyLen(P_OUT);
-  function lerp(a, b, t) { return a + (b - a) * t; }
-  function hexRGB(hex) { var h = hex.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
-  function rgba(hex, a) { var c = hexRGB(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
-  function mixHex(h1, h2, t) { var a = hexRGB(h1), b = hexRGB(h2); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(lerp(a[i], b[i], entre(t, 0, 1))); }).join(',') + ')'; }
-  function Esquema() { this.t = 0; this.rot = 0; this.mol = []; this.spark = []; this.air = []; this.drop = []; this.acc = 0; this.accD = 0; this.seed(); }
-  Esquema.prototype.seed = function () { this.air = []; for (var i = 0; i < 70; i++) this.air.push({ x: lerp(G.cx0 + 8, G.cx1 - 8, Math.random()), y: lerp(G.outY, G.inY, Math.random()) }); };
-  Esquema.prototype.reset = function () { this.mol = []; this.spark = []; this.drop = []; this.seed(); };
-  Esquema.prototype.cgAt = function (y) {
-    var P = this.R.P, N = P.N, fr = entre((G.bedBot - y) / (G.bedBot - G.bedTop), 0, 1);
-    if (y >= G.bedBot) return this.R.m.Cin; if (y <= G.bedTop) return P.Cout;
-    var x = fr * N - 0.5, i = Math.floor(x); if (i < 0) return lerp(this.R.m.Cin, P.CG[0], fr * N * 2); if (i >= N - 1) return P.CG[N - 1];
-    return lerp(P.CG[i], P.CG[i + 1], x - i);
-  };
-  Esquema.prototype.step = function (dt) {
-    var R = this.R; if (!R) return;
-    this.t += dt;
-    var m = R.m, s = R.s, uRel = entre((m.QG / m.A) / 0.166, 0.15, 4);
-    var vCol = 42 * uRel, vDuct = 150 * entre(m.QG / 1.21, 0.2, 3);
-    this.rot += dt * 2 * Math.PI * (R.f / 60) * 0.9;
-    this.air.forEach(function (a) { a.y -= vCol * dt; if (a.y < G.outY + 6) { a.y = G.inY; a.x = lerp(G.cx0 + 8, G.cx1 - 8, Math.random()); } });
-    /* moléculas de H₂S: entran en proporción a la carga (C_in · Q) */
-    if (R.e.mol) {
-      var rate = entre(26 * (s.cin / 450) * (m.QG / 1.21), 0, 120);
-      this.acc += rate * dt;
-      while (this.acc >= 1 && this.mol.length < 420) { this.acc -= 1; this.mol.push({ st: 0, s: Math.random() * 6, x: 0, y: 0, tx: lerp(G.cx0 + 10, G.cx1 - 10, Math.random()) }); }
-      if (this.acc >= 1) this.acc = 0;
-    } else { this.mol = []; this.acc = 0; }
-    var self = this, keep = [];
-    this.mol.forEach(function (o) {
-      if (o.st === 0) { o.s += vDuct * dt; var p = polyAt(P_IN, o.s); o.x = p[0]; o.y = p[1] + Math.sin(o.s * 0.21 + o.tx) * 3; if (o.s >= LIN) { o.st = 1; o.x = G.cx0 + 4; o.y = G.inY; } }
-      else if (o.st === 1) {
-        var y0 = o.y; o.y -= vCol * dt * (0.85 + 0.3 * ((o.tx * 7) % 1)); o.x += (o.tx - o.x) * Math.min(1, dt * 1.6) + Math.sin(self.t * 3 + o.tx) * 0.25;
-        if (o.y < G.bedBot && y0 > G.bedTop) { var c0 = self.cgAt(y0), c1 = self.cgAt(o.y), pS = c0 > 0 ? c1 / c0 : 0; if (Math.random() > pS) { self.spark.push({ x: o.x, y: o.y, a: 1, dx: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5) }); return; } }
-        if (o.y <= G.outY + 2) { o.st = 2; o.s = 0; }
-      } else { o.s += vDuct * dt; var q = polyAt(P_OUT, o.s); o.x = q[0]; o.y = q[1] + Math.sin(o.s * 0.21 + o.tx) * 3; if (o.s >= LOUT) return; }
-      keep.push(o);
-    });
-    this.mol = keep;
-    this.spark = this.spark.filter(function (sp) { sp.a -= dt * 1.4; sp.x += sp.dx * dt * 1.4; return sp.a > 0; });
-    /* gotas del riego, solo en la parte del lecho que moja el aspersor */
-    var qL = m.QL * 60000, wetW = (G.cx1 - G.cx0 - 16) * m.wet;
-    if (qL > 0) { this.accD += dt * entre(10 * Math.sqrt(qL / 170), 1.5, 36); while (this.accD >= 1) { this.accD -= 1; this.drop.push({ x: G.cx0 + 8 + Math.random() * wetW, y: G.spray + 6, ph: Math.random() * 6 }); } }
-    this.drop = this.drop.filter(function (d) { d.y += 70 * dt; d.ph += dt * 5; return d.y < G.sump0; });
-  };
-  Esquema.prototype.draw = function (Xc) {
-    var R = this.R; if (!R) return;
-    var c = Xc.ctx, s = R.s, m = R.m, self = this;
-    var col = { ink: C.tinta, paper: '#fff', muted: C.sec, hl: C.azul, red: C.alerta, ok: VERDE };
-    var water = AGUA, h2s = H2S;
-    // en pantallas chicas las letras no bajan de 13 px y se quitan los rótulos de menos peso (en el celular, casi todos)
-    var kpx = 13 / Xc.letra(1e-6, 13), small = kpx < 0.62, diminuto = kpx < 0.45;
-    var X = function (x) { return x; }, Y = function (y) { return y; }, k = 1;
-    Xc.limpiar();
-    c.fillStyle = col.paper; c.fillRect(-20, -20, 1040, 640);
-    function txt(t, x, y, o) { o = o || {}; c.font = Xc.fuente(o.fs || 11, o.fw >= 700 ? 600 : (o.fw || 400)); c.textAlign = o.a || 'left'; c.textBaseline = o.b || 'alphabetic'; c.fillStyle = o.c || col.ink; c.fillText(t, X(x), Y(y)); }
-    function line(pts, w, st, dash, off) { c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.lineWidth = w * k; c.strokeStyle = st; c.setLineDash(dash ? dash.map(function (d) { return d * k; }) : []); c.lineDashOffset = off || 0; c.stroke(); c.setLineDash([]); }
-    function rect(x, y, w, h, fill, st, lw) { if (fill) { c.fillStyle = fill; c.fillRect(X(x), Y(y), w * k, h * k); } if (st) { c.lineWidth = (lw || 1.5) * k; c.strokeStyle = st; c.strokeRect(X(x), Y(y), w * k, h * k); } }
-    function duct(pts, w) { line(pts, w + 3, col.ink); line(pts, w, col.paper); }
-    function arrowHead(x, y, dx, dy, st) { var a = 6 * k; c.beginPath(); c.moveTo(X(x), Y(y)); c.lineTo(X(x) - dx * a - dy * a * 0.6, Y(y) - dy * a + dx * a * 0.6); c.lineTo(X(x) - dx * a + dy * a * 0.6, Y(y) - dy * a - dx * a * 0.6); c.closePath(); c.fillStyle = st; c.fill(); }
-    var liqOn = m.QL > 0, flowOff = -this.t * 40, i;
-    duct(P_IN, 12); duct(P_OUT, 12);
-    line([[205, 446], [205, 366], [262, 366]], 1.4, col.muted, [5, 4]); line([[318, 366], [372, 366], [372, 446]], 1.4, col.muted, [5, 4]);
-    var pipeW = 4, wc = liqOn ? water : col.muted;
-    [[[500, G.botCap], [500, 530], [620, 530]], [[690, 520], [762, 520]], [[790, 520], [884, 520], [884, G.spray], [G.cx1, G.spray]]].forEach(function (p) { line(p, pipeW + 2, col.ink); line(p, pipeW, col.paper); if (liqOn) line(p, pipeW - 1.5, wc, [7, 7], flowOff); });
-    var mu = [[985, 300], [884, 300]], pg = [[655, 536], [655, 560], [592, 560]];
-    [mu, pg].forEach(function (p) { line(p, pipeW + 2, col.ink); line(p, pipeW, col.paper); if (m.Qmu > 0) line(p, pipeW - 1.5, wc, [5, 7], flowOff * 0.5); });
-    c.fillStyle = col.paper; c.strokeStyle = col.ink; c.lineWidth = 1.4 * k;
-    c.beginPath(); c.moveTo(X(925), Y(292)); c.lineTo(X(941), Y(308)); c.lineTo(X(941), Y(292)); c.lineTo(X(925), Y(308)); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.arc(X(933), Y(278), 8 * k, 0, 2 * Math.PI); c.fill(); c.stroke(); if (!diminuto) txt('FC', 921, 284, { a: 'right', fs: 8, fw: 700 });
-    if (!small) { txt('Reposición', 990, 260, { a: 'right', fs: 10.5, c: col.muted }); txt(num(s.qmu, 0) + ' L/h', 990, 326, { a: 'right', fs: 10.5, c: col.muted }); }
-    arrowHead(592, 560, -1, 0, wc); if (!small) txt('Purga · ' + num(s.qmu, 0) + ' L/h', 584, 564, { a: 'right', fs: 10.5, c: col.muted });
-    /* columna */
-    var x0 = G.cx0, x1 = G.cx1, w = x1 - x0;
-    c.fillStyle = rgba(C.azul, 0.04); c.fillRect(X(x0), Y(G.shTop), w * k, (G.shBot - G.shTop) * k);
-    var P = R.P, rmax = 0; for (i = 0; i < P.N; i++) rmax = Math.max(rmax, P.rx[i]);
-    var wetX = x0 + 4 + (w - 8) * m.wet;
-    if (rmax > 0 && liqOn) { var gr = c.createLinearGradient(0, Y(G.bedBot), 0, Y(G.bedTop)); for (i = 0; i < P.N; i += 6) gr.addColorStop(i / (P.N - 1), rgba(col.ok, 0.05 + 0.32 * P.rx[i] / rmax)); gr.addColorStop(1, rgba(col.ok, 0.05 + 0.32 * P.rx[P.N - 1] / rmax)); c.fillStyle = gr; c.fillRect(X(x0 + 4), Y(G.bedTop), (wetX - x0 - 4) * k, (G.bedBot - G.bedTop) * k); }
-    var nLay = 6, lh = (G.bedBot - G.bedTop) / nLay;
-    c.save(); c.beginPath(); c.rect(X(x0 + 2), Y(G.bedTop), (w - 4) * k, (G.bedBot - G.bedTop) * k); c.clip();
-    for (var l = 0; l < nLay; l++) {
-      var ya = G.bedTop + l * lh, yb = ya + lh, dir = l % 2 ? 1 : -1;
-      for (var xx = x0 - lh; xx < x1 + lh; xx += 9) { c.beginPath(); c.moveTo(X(xx), Y(yb)); c.lineTo(X(xx + dir * lh), Y(ya)); c.strokeStyle = rgba(C.tinta, xx > wetX && m.wet < 1 ? 0.12 : 0.28); c.lineWidth = 1 * k; c.stroke(); }
-      line([[x0, yb], [x1, yb]], 0.8, rgba(C.tinta, 0.35));
-    }
-    c.restore();
-    if (m.wet < 0.999 && liqOn && !small) txt('seco', (wetX + x1) / 2, (G.bedTop + G.bedBot) / 2, { a: 'center', fs: 10, c: col.muted });
-    line([[x0, G.grid], [x1, G.grid]], 2.4, col.ink);
-    for (var gxx = x0 + 10; gxx < x1; gxx += 14) line([[gxx, G.grid], [gxx, G.grid + 6]], 1, col.ink);
-    rect(x0 + 2, G.mist0, w - 4, G.mist1 - G.mist0, rgba(C.tinta, 0.08), col.ink, 1);
-    for (var mx = x0 + 6; mx < x1 - 4; mx += 6) line([[mx, G.mist0 + 1], [mx + 4, G.mist1 - 1]], 0.7, col.muted);
-    line([[x0 + 8, G.spray], [x1, G.spray]], 3, col.ink);
-    for (var n = 0; n < 5; n++) { var nx = x0 + 16 + n * (w - 32) / 4, on = liqOn && (nx - x0) / w <= m.wet + 0.08; line([[nx, G.spray], [nx, G.spray + 6]], 2, col.ink); if (on) { c.beginPath(); c.moveTo(X(nx), Y(G.spray + 6)); c.lineTo(X(nx - 12), Y(G.bedTop - 1)); c.lineTo(X(nx + 12), Y(G.bedTop - 1)); c.closePath(); c.fillStyle = rgba(water, 0.18); c.fill(); } }
-    var ph = R.S.pH, phc = !isFinite(ph) ? col.muted : (ph < 2 ? mixHex('#FF8A6B', '#B7791F', (ph - 0.5) / 1.5) : mixHex('#B7791F', '#90B9E1', (ph - 2) / 4));
-    if (liqOn) { c.fillStyle = rgba(water, 0.12); c.fillRect(X(x0), Y(G.sump0), w * k, (G.shBot - G.sump0) * k); c.fillStyle = phc; c.globalAlpha = 0.55; c.fillRect(X(x0), Y(G.sump0), w * k, (G.shBot - G.sump0) * k); c.globalAlpha = 1; line([[x0, G.sump0], [x1, G.sump0]], 1, phc); }
-    c.fillStyle = water; this.drop.forEach(function (d) { var dx = Math.sin(d.ph) * 2; c.beginPath(); c.ellipse(X(d.x + dx), Y(d.y), 1.6 * k, 2.6 * k, 0, 0, 2 * Math.PI); c.fill(); });
-    c.strokeStyle = rgba(C.tinta, 0.16); c.lineWidth = 1 * k; this.air.forEach(function (a) { c.beginPath(); c.moveTo(X(a.x), Y(a.y)); c.lineTo(X(a.x), Y(a.y + 7)); c.stroke(); });
-    c.lineWidth = 2.4 * k; c.strokeStyle = col.ink;
-    c.beginPath(); c.moveTo(X(x0), Y(G.shBot)); c.lineTo(X(x0), Y(G.shTop)); c.quadraticCurveTo(X(x0), Y(G.dome), X((x0 + x1) / 2), Y(G.dome)); c.quadraticCurveTo(X(x1), Y(G.dome), X(x1), Y(G.shTop)); c.lineTo(X(x1), Y(G.shBot)); c.quadraticCurveTo(X(x1), Y(G.botCap), X((x0 + x1) / 2), Y(G.botCap)); c.quadraticCurveTo(X(x0), Y(G.botCap), X(x0), Y(G.shBot)); c.stroke();
-    if (!small) {
-      line([[x0 - 16, G.bedTop], [x0 - 16, G.bedBot]], 1, col.muted); line([[x0 - 20, G.bedTop], [x0 - 12, G.bedTop]], 1, col.muted); line([[x0 - 20, G.bedBot], [x0 - 12, G.bedBot]], 1, col.muted);
-      c.save(); c.translate(X(x0 - 24), Y((G.bedTop + G.bedBot) / 2)); c.rotate(-Math.PI / 2); c.font = Xc.fuente(10.5, 600); c.textAlign = 'center'; c.fillStyle = col.muted; c.fillText('L = ' + un(m.L, 1, 'm'), 0, 0); c.restore();
-    }
-    txt('E-101', (x0 + x1) / 2, G.dome - 8, { a: 'center', fs: 11.5, fw: 700 });
-    if (!small) txt('ecofiltro · A = ' + un(m.A, 1, 'm²'), (x0 + x1) / 2, G.botCap + 30, { a: 'center', fs: 10.5, c: col.muted });
-    function demister(xc, yc, tag, side) {
-      var ww = 30, hh = 74; c.fillStyle = col.paper; c.fillRect(X(xc - ww / 2), Y(yc - hh / 2), ww * k, hh * k); c.lineWidth = 1.8 * k; c.strokeStyle = col.ink; c.strokeRect(X(xc - ww / 2), Y(yc - hh / 2), ww * k, hh * k);
-      for (var yy = yc - 14; yy <= yc + 14; yy += 5) line([[xc - ww / 2 + 3, yy], [xc + ww / 2 - 3, yy + 3]], 0.8, col.muted);
-      if (diminuto) return;
-      if (side) txt(tag, xc - ww / 2 - 6, yc + 4, { a: 'right', fs: 10, fw: 700 }); else txt(tag, xc, yc + hh / 2 + 16, { a: 'center', fs: 10, fw: 700 });
-    }
-    demister(126, 446, 'D-101'); demister(796, 100, 'D-102', true);
-    rect(620, 462, 70, 74, col.paper, col.ink, 1.8);
-    if (liqOn) { c.fillStyle = phc; c.globalAlpha = 0.4; c.fillRect(X(622), Y(484), 66 * k, 50 * k); c.globalAlpha = 1; }
-    if (!diminuto) txt('TK-103', 655, 454, { a: 'center', fs: 10, fw: 700 });
-    if (s.neut) { line([[655, 420], [655, 460]], 1.4, col.ink); arrowHead(655, 460, 0, 1, col.ink); txt('NaOH', 662, 428, { fs: 10, fw: 700 }); }
-    (function pump(xc, yc, tag) { c.beginPath(); c.arc(X(xc), Y(yc), 14 * k, 0, 2 * Math.PI); c.fillStyle = col.paper; c.fill(); c.lineWidth = 1.8 * k; c.strokeStyle = col.ink; c.stroke(); c.beginPath(); c.moveTo(X(xc - 6), Y(yc - 9)); c.lineTo(X(xc + 10), Y(yc)); c.lineTo(X(xc - 6), Y(yc + 9)); c.closePath(); c.stroke(); if (!diminuto) txt(tag, xc, yc + 32, { a: 'center', fs: 10, fw: 700 }); })(776, 520, 'PS-101');
-    function fan(xc, yc, tag, run) {
-      var r = 26, cc = run ? col.ink : col.muted;
-      c.beginPath(); c.arc(X(xc), Y(yc), r * k, 0, 2 * Math.PI); c.fillStyle = col.paper; c.fill(); c.lineWidth = 2 * k; c.strokeStyle = cc; c.stroke();
-      var a0 = run ? self.rot : 0.3;
-      for (var b = 0; b < 8; b++) { var a = a0 + b * Math.PI / 4; c.beginPath(); c.moveTo(X(xc + Math.cos(a) * 6), Y(yc + Math.sin(a) * 6)); c.quadraticCurveTo(X(xc + Math.cos(a + 0.5) * 16), Y(yc + Math.sin(a + 0.5) * 16), X(xc + Math.cos(a + 0.35) * (r - 4)), Y(yc + Math.sin(a + 0.35) * (r - 4))); c.lineWidth = 1.6 * k; c.strokeStyle = cc; c.stroke(); }
-      c.beginPath(); c.arc(X(xc), Y(yc), 5 * k, 0, 2 * Math.PI); c.fillStyle = cc; c.fill();
-      if (run || !diminuto) txt(tag, xc, yc - r - 8, { a: 'center', fs: 10, fw: 700, c: run ? col.ink : col.muted });
-      if (run && !diminuto) txt(hz(R.f), xc, yc + r + 17, { a: 'center', fs: 10, c: col.muted });
-    }
-    fan(290, 446, 'V-101 A', true); fan(290, 366, 'V-101 B · respaldo', false);
-    c.fillStyle = h2s; this.mol.forEach(function (o) { c.beginPath(); c.arc(X(o.x), Y(o.y), 2.6, 0, 2 * Math.PI); c.fill(); });
-    this.spark.forEach(function (sp) { c.fillStyle = rgba(col.ok, sp.a); c.beginPath(); c.arc(X(sp.x), Y(sp.y), 2.4, 0, 2 * Math.PI); c.fill(); });
-    arrowHead(14, 446, 1, 0, col.ink);
-    if (!small) { txt('Gas del tanque', 16, 380, { fs: 10.5, c: col.muted }); txt('de aquietamiento', 16, 398, { fs: 10.5, c: col.muted }); }
-    txt(ppm(s.cin) + ' ppm', 16, 478, { fs: 11, fw: 700 });
-    arrowHead(992, 66, 1, 0, col.ink);
-    if (!small) txt('Al tanque de adsorción', 990, 88, { a: 'right', fs: 10.5, c: col.muted });
-    txt(ppm(R.cout) + ' ppm', 990, 108, { a: 'right', fs: 11, fw: 700, c: R.cout > CRIT ? col.red : col.ink });
-    if (!diminuto) txt(un(m.QG, 2, 'm³/s'), 360, 474, { a: 'center', fs: 10.5, fw: 600, c: col.muted });
-    if (R.e.prof) {
-      var p0 = G.prof0, p1 = G.prof1, cmax = m.Cin > 0 ? m.Cin : 1;
-      line([[p0, G.bedTop], [p0, G.bedBot], [p1, G.bedBot]], 1.2, col.ink);
-      var crit = M.ppm2C(CRIT); if (crit < cmax) line([[p0 + (p1 - p0) * crit / cmax, G.bedTop], [p0 + (p1 - p0) * crit / cmax, G.bedBot]], 1, col.red, [4, 4]);
-      var pts = [[p1, G.bedBot]], eq = [];
-      for (i = 0; i < P.N; i++) { var yy2 = G.bedBot - (i + 0.5) / P.N * (G.bedBot - G.bedTop); pts.push([p0 + (p1 - p0) * P.CG[i] / cmax, yy2]); eq.push([p0 + (p1 - p0) * Math.min(P.CL[i] / HENRY / cmax, 1.05), yy2]); }
-      line(eq, 1.4, col.muted, [4, 3]); line(pts, 2.4, col.hl);
-      if (!diminuto) { txt('H₂S en el gas, ppm', p1, G.bedBot + 18, { a: 'right', fs: 10, c: col.muted }); txt('0', p0, G.bedBot + 18, { a: 'center', fs: 10, c: col.muted }); }
-      txt(ppm(s.cin), p1, G.bedBot - 6, { a: 'right', fs: 10, fw: 700 });
-      txt(ppm(R.cout), p0 + (p1 - p0) * P.Cout / cmax + 4, G.bedTop + 14, { fs: 10, fw: 700, c: R.cout > CRIT ? col.red : col.ink });
-      if (!small) txt('20 ppm', p0 + (p1 - p0) * Math.min(crit / cmax, 1) + 3, G.bedTop - 5, { fs: 9.5, c: col.red });
-    }
-  };
-  var ESQUEMA = {
-    etiqueta: 'Esquema', tipo: 'canvas', vista: [1000, 590], pausa: true, velocidades: [0.25, 1, 4], repetir: function () { if (this.esq) this.esq.reset(); }, repetirTexto: 'Vaciar el lecho',
-    alt: 'Esquema animado del ecofiltro en corte: el gas entra abajo y sube por el lecho mojado, el riego cae desde los aspersores y la bomba lo devuelve arriba; los puntos ocres son moléculas de H₂S y las que pasan a la película se vuelven verdes. Junto a la torre va el perfil de H₂S contra la altura.',
-    montar: function (cv, X) { this.esq = new Esquema(); },
-    poner: function (r, modo, X) { this.esq.R = r; this.esq.draw(X); },
-    cuadro: function (dt, r, X) { this.esq.R = r; if (!X.reducido()) this.esq.step(dt); this.esq.draw(X); }
-  };
   var HOJA = html({
     etiqueta: 'Lecturas', titulo: 'Lo que leería la planta',
     alt: 'Lo que leería la planta en el caso en pantalla, en una lista, y el diagnóstico: los problemas, que impiden que el ecofiltro trabaje, y las advertencias.',
@@ -1004,7 +627,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var S = r.S, s = r.s, m = r.m;
       var inG = m.QG * m.Cin * MW * 60, outG = m.QG * r.P.Cout * MW * 60, so4G = S.toSO4 * MW * 60, s0G = S.toS0 * MW * 60, disG = S.dis * MW * 60;
       so4G = Math.max(so4G - disG * (s.fso4 / 100), 0); s0G = Math.max(s0G - disG * (1 - s.fso4 / 100), 0);
-      var parts = [['Sale con el gas', outG, C.guia], ['Sulfato en la purga', so4G, '#B7791F'], ['Azufre elemental en el lecho', s0G, C.azul], ['H₂S disuelto en la purga', disG, AGUA]];
+      var parts = [['Sale con el gas', outG, C.guia], ['Sulfato en la purga', so4G, '#B7791F'], ['Azufre elemental en el lecho', s0G, '#E6D34E'], ['H₂S disuelto en la purga', disG, AGUA]];
       var h = '<h4>Entran ' + un(inG, 1, 'g/min') + ' de H₂S</h4><div class="ec-pila">' + parts.map(function (p) { var fr = inG > 0 ? p[1] / inG : 0; return '<div style="flex:0 0 ' + (fr * 100).toFixed(2) + '%;background:' + p[2] + '">' + (fr > 0.12 ? '<span>' + un(fr * 100, 0, '%') + '</span>' : '') + '</div>'; }).join('') + '</div>';
       h += '<div class="ec-ley">' + parts.map(function (p) { return '<i style="background:' + p[2] + '"></i><span>' + p[0] + '</span><b>' + un(p[1], p[1] < 1 ? 2 : 1, 'g/min') + '</b>'; }).join('') + '</div>';
       h += '<div class="ec-tarjetas">' + tarjeta('Sulfato en la purga', isFinite(S.ST) ? so4(S.so4) : 'sin purga', un(S.Qp * 3600, 0, 'L/h') + ' de purga', false) +
@@ -1149,7 +772,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     lab: { etiqueta: 'Lo que midió el laboratorio', tipo: 'opciones', columnas: 2, opciones: [{ valor: 'no', texto: 'Nada' }, { valor: 'so4', texto: 'Sulfato' }, { valor: 'ph', texto: 'pH' }, { valor: 'los', texto: 'Los dos' }] },
     lso4: { etiqueta: 'Sulfato medido en la purga', min: -2, max: 4, paso: 0.01, nota: 'escala logarítmica', formato: function (v) { return so4(Math.pow(10, v)); }, ver: function (e) { return e.lab === 'so4' || e.lab === 'los'; } },
     labPH: { etiqueta: 'pH medido en la purga', min: 0, max: 14, paso: 0.1, decimales: 1, ver: function (e) { return e.lab === 'ph' || e.lab === 'los'; } },
-    mol: { etiqueta: 'Moléculas de H₂S en el esquema', tipo: 'opciones', opciones: [{ valor: true, texto: 'Con' }, { valor: false, texto: 'Sin' }] },
+    mol: { etiqueta: 'Moléculas de H₂S en la planta', tipo: 'opciones', opciones: [{ valor: true, texto: 'Con' }, { valor: false, texto: 'Sin' }] },
     prof: { etiqueta: 'Perfil junto a la torre', tipo: 'opciones', opciones: [{ valor: true, texto: 'Con' }, { valor: false, texto: 'Sin' }] },
     grid: { etiqueta: 'Cuadrícula en las gráficas', tipo: 'opciones', opciones: [{ valor: true, texto: 'Con' }, { valor: false, texto: 'Sin' }] }
   };
@@ -1256,7 +879,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var A = corrida(r.e), h = A.h;
       if (RUN.terminada) return { alerta: A.acc.leak > 1, html: resumenFin(A) };
       var c1 = h.dP > 0.5 ? 'El V-101 saca menos gas del que suelta el agua: el tanque está en <b>' + sgn(h.dP) + NB + 'Pa</b> y bota ' + un(A.leakGh, A.leakGh >= 100 ? 0 : 1, 'g/h') + ' de H₂S sin tratar.' : 'El tanque está en succión, ' + sgn(h.dP) + NB + 'Pa: entra aire y no se escapa gas.';
-      return { alerta: h.dP > 0.5 || A.cout > CRIT, html: may(reloj(A.t)) + '. ' + c1 + ' Al ecofiltro llegan ' + ppm(A.cin) + ' y salen <b>' + ppm(A.cout) + NB + 'ppm</b>' + (A.cout > CRIT ? ', más que el criterio de 20.' : '.') };
+      return { alerta: h.dP > 0.5 || A.yOut > CRIT, html: may(reloj(A.t)) + '. ' + c1 + ' Al ecofiltro llegan ' + ppm(A.yIn) + ' y salen <b>' + ppm(A.yOut) + NB + 'ppm</b>' + (A.yOut > CRIT ? ', más que el criterio de 20.' : '.') };
     },
     prediccion: {
       base: { modo: 'man', af: 45 }, llevar: { modo: 'man', af: 35 },
@@ -1267,7 +890,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       correcta: function (rn, rb) { var a = rn.act.hyd.dP, b = rb.act.hyd.dP; return a > 0.5 ? 1 : (Math.abs(a - b) < 1 ? 2 : 0); },
       explica: function (rn, rb) { return 'A 35 Hz el tanque queda en ' + un(rn.act.hyd.dP, 0, 'Pa') + ' y bota ' + un(rn.act.hyd.leak * 3600, 0, 'm³/h') + ' de gas por las rendijas. El ventilador da ' + un(rn.act.hyd.Q, 2, 'm³/s') + ', menos que el gas que suelta el agua; el tanque queda en succión desde ' + hz(rn.act.piso) + '.'; }
     },
-    figuras: [{ titulo: 'La planta', ancha: true, alt: 'La planta en el tiempo.', vistas: [PLANTA, ACTIVIDAD] }],
+    figuras: [tendencias(), ACTIVIDAD],
     calculo: function (r) {
       var A = corrida(r.e), h = hidr(r, A).h, Pt = h.PT;
       return {
@@ -1309,7 +932,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       if (RUN.terminada) return { alerta: A.acc.leak > 1, html: resumenFin(A) };
       return { alerta: A.yOut > CRIT || A.h.dP > 0.5, html: may(reloj(A.t)) + ', ' + modoTxt(A) + ': el ecofiltro retira el <b>' + un(A.eta * 100, 0, '%') + '</b> y salen ' + ppm(A.yOut) + NB + 'ppm' + (A.h.dP > 0.5 ? ', con el tanque botando gas.' : '.') };
     },
-    figuras: [TENDENCIAS],
+    figuras: [tendencias()],
     calculo: function (r) {
       var A = corrida(r.e), h = A.h, tauT = PLANT.VT / (PLANT.QE + h.Q + h.leak), ebrt = REF.A * REF.L / h.Q, liq = M.aLiq(), tauL = liq.hL * REF.A * REF.L / liq.QL;
       var eH = A.sp - A.yOut, eP = h.dP - PLANT.pSP;
@@ -1483,7 +1106,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'La energía del V-101 es la potencia al eje integrada en el tiempo. Las horas con fugas cuentan el tiempo con el tanque por encima de la atmosférica, y las horas con más de 20 ppm, el tiempo con la salida del ecofiltro por encima del criterio interno.',
             ec: 'E = \\int W\\,dt',
             num: 'E = ' + kn(a.kWh, 0) + '\\ \\mathrm{kWh},\\quad t_{fugas} = ' + kn(a.hLeak, 1) + '\\ \\mathrm{h},\\quad t_{>20\\ ppm} = ' + kn(a.hOver, 1) + '\\ \\mathrm{h}',
-            fuente: 'La potencia con la eficiencia supuesta de 65 % (escena 3).',
+            fuente: 'La potencia con la eficiencia supuesta de 65 % (en «Presiones»).',
             libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           { titulo: 'Las corridas terminadas',
             texto: 'Cada corrida que termina queda en la tabla con su nombre: la manera de operar que tuvo después de sus dos primeros minutos, y si en algún momento se ensuciaron los ductos. Si se cambió la manera de operar por el camino, la corrida es mixta.' }
@@ -1510,8 +1133,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var EQUIPO_ESC = {
     id: 'equipo', titulo: 'El ecofiltro por dentro', corto: 'Por dentro',
     pregunta: '¿Cuánto H₂S retira el lecho con la carga y el ventilador de hoy?',
-    controles: ['cin', 'fanMode', 'f', 'qset'], mas: masDe(['cin', 'fanMode', 'f', 'qset'], ['mol', 'prof']), datos: ['cin', 'f', 'qrec'],
-    info: function (r) { return 'El gas llega a ' + un(r.m.Cin, 4, 'mol/m³') + ': aire húmedo a 25 °C y 82,6 kPa, la presión de la central a 1780 m de altitud; el H₂S es traza. El ventilador lo empuja por debajo del lecho, el gas sube por el empaque mojado y el riego cae desde los aspersores; la bomba PS-101 lo devuelve arriba.'; },
+    controles: ['cin', 'fanMode', 'f', 'qset'], mas: masDe(['cin', 'fanMode', 'f', 'qset'], ['mol']), datos: ['cin', 'f', 'qrec'],
+    info: function (r) { return 'El gas llega con ' + un(r.m.Cin, 4, 'mol/m³') + ' de H₂S en aire húmedo a 25 °C y 82,6 kPa, la presión a 1780 m de altitud.'; },
     kpis: function (r) { return [kpiSalidaEco(r), kpiRemocion(r), { etiqueta: 'H₂S retirado', valor: gh(r.Jgh), unidad: 'g/h', nota: un(r.Jgh / 60, 1, 'g/min') }]; },
     veredicto: function (r) {
       var orden = { c: 0, w: 1, ok: 2 }, ws = r.warn.slice().sort(function (a, b) { return orden[a.sev] - orden[b.sev]; }), sv = sev(r), html, dicho = 1;
@@ -1520,7 +1143,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       else if (sv === 'w') html = esc(nb(ws[0].t));
       else html = 'Salen <b>' + ppm(r.cout) + NB + 'ppm</b>: cumple el criterio interno de 20 ppm sin depender del carbón activado.';
       var n = ws.filter(function (w) { return w.sev !== 'ok'; }).length - (sv === 'ok' ? 0 : dicho);
-      if (n > 0) html += ' ' + (n === 1 ? 'Hay un aviso más' : 'Hay ' + n + ' avisos más') + ' en la vista Lecturas.';
+      if (n > 0) html += ' ' + (n === 1 ? 'Hay un aviso más' : 'Hay ' + n + ' avisos más') + ' en «Lo que leería la planta».';
       return { alerta: sv === 'c' || r.cout > CRIT, html: html };
     },
     prediccion: {
@@ -1532,7 +1155,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       correcta: function (rn, rb) { return rn.eff < rb.eff ? (rn.Jgh > rb.Jgh ? 0 : 2) : 1; },
       explica: function (rn, rb) { return 'Con 1000 ppm retira el ' + un(rn.eff * 100, 1, '%') + ', pero ' + un(rn.Jgh, 0, 'g/h') + ' contra ' + un(rb.Jgh, 0, 'g/h') + '. El consumo en la biopelícula crece con la raíz de la concentración, no con la concentración.'; }
     },
-    figuras: [{ titulo: 'El ecofiltro', ancha: true, alt: 'El ecofiltro.', vistas: [ISO, ESQUEMA, HOJA] }],
+    figuras: [HOJA],
     calculo: function (r) {
       return {
         intro: 'El ventilador saca el gas del tanque de aquietamiento y lo empuja por debajo del lecho; el gas sube por el empaque mojado y sale arriba hacia el carbón activado. El H₂S se disuelve en la película de líquido y la biopelícula lo oxida: lo que llega arriba sale con el gas.',
@@ -1542,7 +1165,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'La remoción es la fracción del H₂S que entra y no sale; lo retirado, los gramos por hora que el gas deja en el lecho.',
             ec: '\\eta = 1 - \\frac{C_{\\text{sale}}}{C_{\\text{entra}}},\\qquad J = Q_G\\,(C_{\\text{entra}} - C_{\\text{sale}})\\,M',
             num: '\\eta = 1 - \\frac{' + kn(r.cout, 1) + '}{' + kn(r.s.cin, 0) + '} = ' + kn(r.eff * 100, 1) + '\\ \\% \\\\ J = ' + kn(r.Q, 3) + '\\times(' + kn(r.m.Cin, 4) + ' - ' + kn(r.P.Cout, 4) + ')\\times 34{,}08\\times 3600 = ' + kn(r.Jgh, 0) + '\\ \\mathrm{g/h}',
-            res: 'Los perfiles a lo largo del lecho, que dan C<sub>sale</sub>, están en la escena 7.',
+            res: 'Los perfiles a lo largo del lecho, que dan C<sub>sale</sub>, están en «Perfiles».',
             fuente: 'Masa molar del H₂S, 34,08 g/mol. Cálculo del explorador.' },
           { titulo: 'El diagnóstico',
             texto: 'El explorador revisa el caso contra lo que pide un biopercolador: riego, biopelícula viva, que el ventilador alcance, el criterio interno de 20 ppm a la salida del ecofiltro, el techo de la transferencia, el aspersor, el rango de velocidad de la planta, la purga y su pH, y el tiempo de contacto.',
@@ -1558,7 +1181,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     id: 'perfiles', titulo: 'Los perfiles', corto: 'Perfiles',
     pregunta: '¿Qué frena la remoción: la transferencia de masa o la biopelícula?',
     controles: ['qrec', 'act', 'wet'], mas: masDe(['qrec', 'act', 'wet'], ['grid']), datos: ['qrec', 'act', 'wet', 'cin'],
-    info: function (r) { return 'Riego total de ' + un(r.irr, 2, 'm³/(m²·h)') + '. ' + (r.s.wet < 60 ? 'Buena parte del lecho queda seca. ' : '') + 'Empaque estructurado de referencia tipo Mellapak 250Y: 250 m²/m³, corrugación de 17 mm inclinada 45° y porosidad efectiva de 0,63, la que reproduce los 378 Pa medidos en el lecho. Pruebe a llevar la actividad a 3 y compare la remoción con el techo de la transferencia.'; },
+    info: function (r) { return 'Riego total de ' + un(r.irr, 2, 'm³/(m²·h)') + '. ' + (r.s.wet < 60 ? 'Buena parte del lecho queda seca. ' : '') + 'El empaque es estructurado, de 250 m²/m³. Pruebe a llevar la actividad a 3 y compare la remoción con el techo de la transferencia.'; },
     kpis: function (r) {
       return [{ etiqueta: 'Líquido frente al equilibrio', valor: num(r.P.sat * 100, 0), unidad: '%', nota: regimen(r) },
         { etiqueta: 'Resistencia en el líquido', valor: num(r.k.fLiq * 100, 0), unidad: '%', nota: 'del total de la transferencia' }, kpiRemocion(r)];
@@ -1694,7 +1317,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     id: 'azufre', titulo: 'El azufre', corto: 'Azufre',
     pregunta: '¿A dónde va el azufre que el lecho le quita al gas, y cuadra con el laboratorio?',
     controles: ['fso4', 'lab', 'lso4', 'labPH'], mas: masDe(['fso4'], []), datos: ['fso4', 'qmu', 'alk', 'neut'],
-    info: function (r) { return 'Todo el H₂S que deja el gas aparece en alguna parte: como sulfato en la purga, que acidifica el agua, como azufre elemental que se queda en el lecho o disuelto en la purga. Pruebe a encender la neutralización en Más ajustes y mire cuánta soda cáustica pide al día.'; },
+    info: function (r) { return 'El azufre que deja el gas sale como sulfato en la purga, se queda en el lecho como azufre elemental o sale disuelto. En Más ajustes puede neutralizar con soda cáustica.'; },
     kpis: function (r) {
       var S = r.S;
       return [{ etiqueta: 'pH de la purga', valor: isFinite(S.pH) ? num(S.pH, 1) : 'sin dato', unidad: '', nota: r.s.neut ? 'con NaOH en el TK-103' : 'sin neutralizar', alerta: isFinite(S.pH) && S.pH < 2 },
@@ -1776,7 +1399,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'El ' + un(r.k.fLiq * 100, 0, '%') + ' de la resistencia a la transferencia está en la película de líquido: el H₂S es poco soluble y la película es delgada. Aunque las bacterias consumieran al instante, este lecho con este caudal no pasa del ' + un(r.ceil * 100, 1, '%') + ' de remoción. Para ir más allá hay que darle al gas más contacto (más altura, menos caudal, otro equipo en serie) o engrosar la película con más riego.',
             ec: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{K_La_w\\,H\\,L}{u_G}\\right)',
             num: '\\eta_{\\text{máx}} = ' + kn(r.ceil * 100, 1) + '\\ \\%',
-            fuente: 'El techo de la escena 7.' }
+            fuente: 'El techo de «Perfiles».' }
         ],
         libro: [[LIBRO12 + '#sec-gas-explorar', 'Sección 12.11, Para explorar']]
       };
@@ -1801,5 +1424,22 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     ],
     alCambiar: function (r, e) { aplicar(e); }
   });
+  viva = {
+    RUN: RUN, corrida: corrida, estadoFig: estadoFig, reloj: reloj, ppm: ppm, kg: kg, gh: gh, sgn: sgn, hz: hz, so4: so4,
+    // los mandos de la corrida, para la página
+    mandos: {
+      escenas: ['planta', 'corrida', 'presiones', 'remocion', 'balance'], etiqueta: 'Avance de la corrida', repetirTexto: 'Volver a correr', velocidades: VELS,
+      anda: function (e) { corrida(e); return !RUN.pausada && !RUN.terminada; },
+      poner: function (b) { RUN.pausada = !b; },
+      terminada: function () { return RUN.terminada; },
+      avanzar: function (dt) { avanzar(dt * RUN.vel); return RUN.terminada; },
+      fraccion: function () { var A = RUN.A; return A ? entre(A.t / (A.days * 86400), 0, 1) : 0; },
+      irA: function (f) { var A = RUN.A, t = f * A.days * 86400; if (!RUN.terminada && t > A.t) avanzar(t - A.t); },
+      reloj: function (e) { var A = corrida(e); return [may(reloj(A.t)), A.days > 1 ? 'de ' + un(A.days, 0, 'días') : 'de 24 h']; },
+      vel: function () { return RUN.vel; }, ponerVel: function (v) { RUN.vel = v; },
+      repetir: repetir
+    }
+  };
 })();
+export { viva };
 export default def;

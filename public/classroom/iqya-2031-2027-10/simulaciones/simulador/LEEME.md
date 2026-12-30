@@ -43,6 +43,8 @@ export default {
 - `parche` devuelve los cambios del estado con los que se dibujan las gráficas de ese instante.
 - `escenas: ['politicas', 'costo']` (opcional) limita el avance a esas escenas; en las demás del mismo equipo el botón mueve un control.
 
+Una simulación en el tiempo que corre con su propio reloj (la planta del ecofiltro) va en `corrida`, y la página pone sus mandos (Correr, Pausar, la velocidad, el avance y Reiniciar) y la hace avanzar: `corrida: { escenas, etiqueta, repetirTexto, velocidades: [{ valor, texto }], anda(st), poner(anda), terminada(), avanzar(dt), fraccion(), irA(f), reloj(st) → [hora, 'de 7 días'], vel(), ponerVel(v), repetir() }`. Los números, el reloj y la planta se repintan unas cuatro veces por segundo; `def.alCambiar` se llama antes de pintar la planta. Con movimiento reducido, la operación calcula la corrida entera.
+Si el capítulo del libro cambia con el equipo, va en `capitulo: ['39', 'archivo-del-capitulo.html']` del equipo; sin él, se usa el de la declaración.
 Un control que se recorre una sola vez (el avance de un lote, el calderín que se agota) va en `recorre` como objeto: `recorre: { lote: { clave: 'av', una: true, paso, seg, inverso?, boton?, repetir?, reloj?(R, st), momento?(R, st) } }`. Va del comienzo al fin y se detiene; con `inverso` baja, y el deslizador se dibuja al revés. `reloj` devuelve dos textos y `momento`, una frase.
 
 Una gráfica que quiera marcar el instante que muestra la planta lo pide con `window.Explorador.instante()`, que devuelve el `q` de `en` o `null` si no hay avance.

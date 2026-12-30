@@ -11,21 +11,7 @@ const RA = [[0, [64, 128, 214]], [18, [122, 176, 232]], [40, [234, 216, 146]], [
 export const color = x => ram(100 * x * 58.4 / (x * 58.4 + (1 - x) * 18.05)), leyEtanol = `agua <i style="background:${degradado(RA)}"></i> etanol`;
 export const claro = (c, f) => c.map(q => q + (255 - q) * f), gris = (c, f) => c.map((q, k) => q + ([176, 188, 198][k] - q) * f);
 
-/* Una sección de empaque estructurado: láminas corrugadas a 45°, con el pliegue cruzado de una a la siguiente.
-   R, el radio; h, la altura; per, el período de la corrugación; alto, el del pliegue. */
-export function laminas(R, h, per, alto) {
-  const P = [], N = [], n = Math.floor(2 * R / alto), corta = (Q, u0, dir, s) => { const o = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], da = dir * (a[0] + s * a[1] - u0), db = dir * (b[0] + s * b[1] - u0); if (da >= 0) o.push(a); if (da * db < 0) { const f = da / (da - db); o.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); } } return o; };
-  for (let k = 0; k < n; k++) {
-    const z0 = -R + alto * (k + .5), w = Math.sqrt(Math.max(0, R * R - z0 * z0)); if (w < per * .6) continue; const s = k % 2 ? 1 : -1, d = per / 2, u0 = -w - (s < 0 ? h : 0), u1 = w + (s > 0 ? h : 0), i0 = Math.floor(u0 / d), i1 = Math.ceil(u1 / d), am = alto * .46;
-    for (let i = i0; i < i1; i++) {
-      let Q = [[-w, 0], [w, 0], [w, h], [-w, h]]; Q = corta(Q, i * d, 1, s); if (Q.length > 2) Q = corta(Q, (i + 1) * d, -1, s); if (Q.length < 3) continue;
-      const sg = i & 1 ? 1 : -1, z = q => z0 + sg * am * (1 - 2 * ((q[0] + s * q[1]) / d - i)), g = sg * am * 2 / d, m = Math.hypot(g, s * g, 1), nn = [g / m, s * g / m, 1 / m];
-      for (let j = 1; j < Q.length - 1; j++) [Q[0], Q[j], Q[j + 1]].forEach(q => { P.push(q[0], q[1], z(q)); N.push(...nn); });
-    }
-  }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); return g;
-}
-export const matLamina = () => new T.MeshStandardMaterial({ color: 0xb9c3cc, metalness: .35, roughness: .42, side: T.DoubleSide, envMapIntensity: .7 });
+export { laminas, matLamina } from '../piezas3d.js';
 // el ancho del canal que corresponde al área del empaque, en metros
 export const canal = a => 4 / a * 1.25;
 
