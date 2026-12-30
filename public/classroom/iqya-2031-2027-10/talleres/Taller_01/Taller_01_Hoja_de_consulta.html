@@ -5,10 +5,10 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Taller 1 · Hoja de consulta · Proyecto de Operaciones Unitarias</title>
-<meta name="description" content="La hoja que cada pareja tiene a la mano en el Taller 1 de POU 2027-10: los códigos de equipo, las reglas de las corrientes, los servicios, los lazos y alivios, y las letras ISA-5.1.">
+<meta name="description" content="La hoja que cada pareja tiene a la mano en el Taller 1 de POU 2027-10: los códigos de equipo, las reglas de las corrientes, los servicios, las bombas y columnas, los lazos y alivios, y las letras ISA-5.1.">
 <style>
-/* La hoja se imprime en carta y se reparte en la sesión, una por pareja, junto con el plano.
-   Las reglas son las de la Lectura 02, que cita a Turton et al. (2018) y a ANSI/ISA-5.1. */
+/* La hoja se imprime en carta, por las dos caras, y se reparte en la sesión, una por integrante, con el plano.
+   Las reglas son las de los capítulos 2 y 28 del libro del curso, que citan a Turton et al. (2009) y a ANSI/ISA-5.1. */
 @font-face { font-family: "Archivo Variable"; font-style: normal; font-display: swap; font-weight: 100 900;
   src: url(/classroom/estilo-libro/fuentes/archivo-latin-ext-wght-normal.woff2) format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -61,21 +61,21 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
 <header>
   <p>Proyecto de Operaciones Unitarias · IQYA-2031 · Taller 1</p>
   <h1>Hoja de consulta</h1>
-  <p class="entrada">Las reglas con que se juzga el PFD. Es la misma para todas las parejas y, con el plano, es lo único que se tiene a la mano en el taller. El cuadro de convenciones del plano es su leyenda de símbolos.</p>
+  <p class="entrada">Las reglas con que se revisa el PFD, las mismas para todas las parejas. El cuadro de convenciones del plano es su leyenda de símbolos.</p>
 </header>
 
 <a class="pdf" href="Taller_01_Hoja_de_consulta.pdf" download>Descargar el PDF para imprimir</a>
 
 <section>
   <h2><span>1</span>El código de cada equipo</h2>
-  <p>Cada equipo lleva una etiqueta única con el formato <b>XX-YZZ A/B</b>: las letras XX dicen la clase de equipo; Y, el área de la planta; ZZ, el consecutivo del equipo dentro de su clase en esa área; A/B señala unidades en paralelo o de respaldo, que el PFD no dibuja. El plano de ron tiene tres áreas: 100, 200 y 300.</p>
+  <p>Todo equipo lleva un código, y ningún código se repite. Su formato es <b>XX-YZZ A/B</b>: XX, las letras de la clase de equipo; Y, el área de la planta; ZZ, el número del equipo dentro de su clase en esa área; A/B, dos unidades iguales, una en operación y otra de reserva, que el PFD dibuja como una sola. El área es la de la sección donde trabaja el equipo, la misma de los equipos con los que está conectado. El plano de ron tiene tres: 100, 200 y 300. Las únicas letras que se usan son estas:</p>
   <table class="letras">
     <thead><tr><th>Letra</th><th>Clase de equipo</th><th>Letra</th><th>Clase de equipo</th></tr></thead>
     <tbody>
-      <tr><td>C</td><td>Compresor o turbina</td><td>R</td><td>Reactor</td></tr>
-      <tr><td>E</td><td>Intercambiador de calor</td><td>T</td><td>Torre (destilación, absorción, desorción)</td></tr>
+      <tr><td>C</td><td>Compresor o turbina</td><td>R</td><td>Reactor, también el fermentador</td></tr>
+      <tr><td>E</td><td>Intercambiador de calor, condensador o rehervidor</td><td>T</td><td>Torre (destilación, absorción, desorción)</td></tr>
       <tr><td>H</td><td>Calentador de fuego directo (horno)</td><td>TK</td><td>Tanque de almacenamiento</td></tr>
-      <tr><td>P</td><td>Bomba</td><td>V</td><td>Recipiente (<i>vessel</i>)</td></tr>
+      <tr><td>P</td><td>Bomba</td><td>V</td><td>Recipiente de proceso: tambor, separador, clarificador o tanque de mezcla, abierto o cerrado</td></tr>
     </tbody>
   </table>
 </section>
@@ -83,56 +83,60 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
 <section>
   <h2><span>2</span>Las corrientes de proceso</h2>
   <ul>
-    <li>El número va dentro de un rombo sobre la línea, cada número identifica una sola corriente y el sentido del flujo lo dan las flechas sobre las líneas.</li>
-    <li>Se numera en el sentido del flujo, empezando por las alimentaciones.</li>
-    <li>Cada tramo entre dos equipos es una corriente nueva: al pasar por un intercambiador, un compresor o un reactor cambian la temperatura, la presión, la fase o la composición, y por eso cambia el número.</li>
-    <li>Una mezcla o una división también genera corrientes nuevas.</li>
-    <li>La corriente que atraviesa un compresor entra y sale por la carcasa, nunca por el eje.</li>
-    <li>Las entradas y salidas del plano se marcan con un círculo medio relleno, con la mitad negra hacia afuera del diagrama.</li>
+    <li>Cada corriente lleva su número en un rombo sobre la línea. Se numera en el sentido del flujo, empezando por las alimentaciones, sin saltos ni repetidos.</li>
+    <li>Cada tramo entre dos equipos es una corriente distinta, con su número. Una mezcla o una división también dan corrientes nuevas; una válvula sobre la línea no cambia el número.</li>
+    <li>Toda corriente va de un equipo a otro, o a una entrada o salida del proceso, y ninguna termina en el aire. La punta de flecha va al final de la línea, donde llega.</li>
+    <li>Las entradas y salidas del proceso se marcan con un círculo medio relleno, con la mitad negra hacia afuera del diagrama.</li>
+    <li>Un punto negro marca una unión o una división. Donde dos líneas solo se cruzan no hay punto, y una de las dos se interrumpe.</li>
     <li>Las corrientes de servicio se dibujan, pero no se numeran: se identifican con su código.</li>
   </ul>
 </section>
 
 <section>
   <h2><span>3</span>Los servicios</h2>
-  <p>El servicio entra al equipo que lo usa y sale de él, con su código en la entrada y en la salida. Los códigos van en mayúscula. El vapor sale como condensado y se rotula <b>COND</b>; el agua de enfriamiento se rotula <b>CW</b> a la entrada y al retorno.</p>
   <table>
     <thead><tr><th>Código</th><th>Servicio</th><th>Condiciones típicas</th></tr></thead>
     <tbody>
       <tr><td>LPS</td><td>Vapor de baja presión</td><td>3 a 5 barg, saturado; condensa entre 144 y 159&nbsp;°C</td></tr>
       <tr><td>MPS</td><td>Vapor de media presión</td><td>10 a 15 barg, saturado; condensa entre 184 y 201&nbsp;°C</td></tr>
       <tr><td>HPS</td><td>Vapor de alta presión</td><td>40 a 50 barg, saturado; condensa entre 252 y 265&nbsp;°C</td></tr>
-      <tr><td>CW</td><td>Agua de enfriamiento</td><td>De la torre a 30&nbsp;°C; retorna a menos de 45&nbsp;°C</td></tr>
+      <tr><td>CW</td><td>Agua de enfriamiento</td><td>La torre la entrega a 30&nbsp;°C en un clima cálido y a unos 22&nbsp;°C en Bogotá; retorna a menos de 45&nbsp;°C</td></tr>
       <tr><td>RW</td><td>Agua refrigerada</td><td>Entra a 5&nbsp;°C y retorna a menos de 15&nbsp;°C</td></tr>
       <tr><td>RB</td><td>Salmuera refrigerada</td><td>Entra a −45&nbsp;°C y retorna a menos de 0&nbsp;°C</td></tr>
     </tbody>
   </table>
   <ul>
-    <li>El servicio se elige por temperatura, con un acercamiento mínimo de unos&nbsp;10&nbsp;°C: el vapor debe condensar por lo menos&nbsp;10&nbsp;°C por encima de la temperatura que se quiere alcanzar. Con agua de la torre, que llega a 30&nbsp;°C, se enfría hasta unos&nbsp;40&nbsp;°C; para enfriar más hace falta agua refrigerada o salmuera.</li>
-    <li>Las temperaturas de condensación de la tabla son a nivel del mar. En Bogotá son hasta 3&nbsp;°C menores.</li>
-    <li>El calentamiento va de arriba hacia abajo: el vapor entra por la cima y el condensado sale por el fondo. El enfriamiento va de abajo hacia arriba: el agua entra por el fondo y retorna por la cima.</li>
+    <li>Todo equipo que calienta o enfría con un servicio lo muestra a la entrada y a la salida, con su código en mayúscula. Lo que calienta lleva vapor, que sale como condensado y se rotula <b>COND</b>; lo que enfría o condensa lleva agua, que se rotula <b>CW</b> a la entrada y al retorno.</li>
+    <li>El servicio se escoge por temperatura, con un acercamiento mínimo de unos&nbsp;10&nbsp;°C. El vapor debe condensar por lo menos&nbsp;10&nbsp;°C por encima de la temperatura que se quiere alcanzar. Con agua de la torre se enfría hasta unos&nbsp;40&nbsp;°C si llega a 30&nbsp;°C, y hasta unos&nbsp;32&nbsp;°C si llega a 22&nbsp;°C; para enfriar más hace falta agua refrigerada o salmuera.</li>
+    <li>El vapor entra por arriba y el condensado sale por abajo, para que drene. El agua entra por abajo y retorna por arriba.</li>
   </ul>
 </section>
 
 <section class="salto">
-  <h2><span>4</span>Lazos de control, alivios y líneas</h2>
+  <h2><span>4</span>Las columnas y las bombas</h2>
   <ul>
-    <li>Un lazo tiene tres partes: la variable controlada (lo que se mide), el controlador (lo que decide) y la variable manipulada (lo que se mueve, casi siempre un flujo a través de una válvula de control).</li>
-    <li>En un recipiente con gas, la presión se controla con la salida de gas; en uno con líquido, el nivel se controla con la salida de líquido.</li>
-    <li>Un controlador de presión (PC) trabaja todo el tiempo y depende de un transmisor, una señal, un actuador y una válvula que responda. Una válvula de seguridad o de alivio (PSV) es mecánica: un resorte la mantiene cerrada hasta que la presión llega a su valor de ajuste, y entonces descarga a un lugar seguro. Uno no reemplaza al otro.</li>
-    <li>Toda unidad cerrada que pueda presurizarse lleva su PSV: recipientes, separadores, columnas, reactores y compresores. El PFD no suele mostrarla; el P&amp;ID sí, con su código, su presión de ajuste y su destino.</li>
-    <li>La PSV se ajusta a la presión de diseño del equipo, que deja espacio sobre la de operación. La presión máxima de operación se toma 1,7 bar por encima de la normal, y la de diseño le suma el 10 % o 1,7 bar, lo que sea mayor. Todas son manométricas (barg):</li>
-  </ul>
-  <p class="formula">P<sub>máx</sub> = P<sub>operación</sub> + 1,7 &nbsp;·&nbsp; P<sub>ajuste</sub> = P<sub>diseño</sub> = el mayor entre 1,1 × P<sub>máx</sub> y P<sub>máx</sub> + 1,7</p>
-  <ul>
-    <li>La línea de proceso es continua y gruesa: por ahí circula la materia. Las de servicio son más delgadas y llevan su rótulo.</li>
-    <li>Las líneas de señal nunca llevan materia: una señal eléctrica se dibuja como una línea discontinua, una neumática como una línea cruzada por trazos diagonales dobles.</li>
+    <li>Una columna de destilación lleva un condensador, del que una parte del líquido vuelve a la cima como reflujo, y un rehervidor, que le devuelve vapor al fondo. Cada uno lleva su servicio. Si falta el reflujo, el rehervidor o un servicio, el diagrama tiene un error.</li>
+    <li>Toda bomba tiene una línea de succión, que le llega de un equipo, y una de descarga.</li>
+    <li>La válvula de control de una bomba centrífuga va en la descarga, nunca en la succión: ahí baja la presión del líquido que entra a la bomba, que puede cavitar.</li>
+    <li>La descarga de una bomba de desplazamiento positivo no se estrangula: si la válvula cierra, la presión sube hasta que algo se rompe. Su caudal se cambia con la velocidad o con un retorno a la succión.</li>
   </ul>
 </section>
 
 <section>
-  <h2><span>5</span>Letras de instrumentos (ANSI/ISA-5.1)</h2>
-  <p>Para el boceto P&amp;ID de la pregunta 2.4. Un instrumento se dibuja como un globo con un código de letras y un número de lazo: la primera letra nombra la variable que se mide; las siguientes, la función. Un círculo simple es un instrumento en campo; con una línea horizontal, está en el tablero o la sala de control.</p>
+  <h2><span>5</span>Los lazos de control, los alivios y las líneas</h2>
+  <ul>
+    <li>Un lazo mide una variable, la compara con el valor que se quiere y mueve algo para corregirla, casi siempre un flujo con una válvula de control. En el PFD se dibuja como un globo unido a lo que mide, con una señal que llega hasta el actuador de la válvula.</li>
+    <li>La presión de un recipiente se controla con la salida de gas. El nivel se controla con la salida de líquido, o con la entrada si la salida ya lleva su control de caudal.</li>
+    <li>El PFD muestra los lazos principales; los demás instrumentos, las válvulas manuales y los alivios van en el P&amp;ID.</li>
+    <li>La línea de proceso es continua y gruesa: por ahí circula la materia. Las de servicio son más delgadas y llevan su código. Una señal nunca lleva materia: si es eléctrica se dibuja discontinua, y si es neumática, cruzada por trazos diagonales dobles.</li>
+    <li>Un controlador de presión (PC) trabaja todo el tiempo y depende de un transmisor, una señal y una válvula que respondan. Una válvula de seguridad o de alivio (PSV) es mecánica: un resorte la mantiene cerrada hasta que la presión llega a su valor de ajuste, y entonces descarga a un lugar seguro. Uno no reemplaza al otro.</li>
+    <li>Toda unidad cerrada que pueda presurizarse lleva su PSV, conectada donde está el gas y ajustada a la presión de diseño del equipo.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span>6</span>Las letras de los instrumentos (ANSI/ISA-5.1)</h2>
+  <p>Son para el P&amp;ID de la pregunta 2.3. Un instrumento se dibuja como un globo con un código de letras y un número de lazo, el mismo para todos los instrumentos del lazo. La primera letra nombra la variable que se mide y las siguientes, la función. Un círculo simple es un instrumento en campo; con una línea horizontal, está en el tablero o en la sala de control. El globo del PFD, como un FC, resume el lazo completo.</p>
   <table>
     <thead><tr><th>Primera letra (variable)</th><th>Letras sucesivas (función)</th><th>Ejemplos</th></tr></thead>
     <tbody>
@@ -147,7 +151,7 @@ td:first-child, table.letras td:nth-child(3) { font-weight: 650; white-space: no
   </table>
 </section>
 
-<p class="pie">Resume el capítulo 2 del libro del curso, «Los diagramas de ingeniería», secciones 2.4, 2.5 y 2.11, que siguen a Turton, R., Bailie, R. C., Whiting, W. B. y Shaeiwitz, J. A. (2009), <i>Analysis, Synthesis, and Design of Chemical Processes</i>, 3.ª ed., capítulos 1 y 11, y a la norma ANSI/ISA-5.1-2009.</p>
+<p class="pie">Resume el capítulo 2 del libro del curso, «Los diagramas de ingeniería», secciones 2.4, 2.5 y 2.11, que siguen a Turton, R., Bailie, R. C., Whiting, W. B. y Shaeiwitz, J. A. (2009), <i>Analysis, Synthesis, and Design of Chemical Processes</i>, 3.ª ed., capítulos 1 y 11, y a la norma ANSI/ISA-5.1-2009. Las temperaturas de condensación son a nivel del mar; en Bogotá son hasta 3&nbsp;°C menores. La del agua de torre en Bogotá es la del capítulo 28, «Servicios de planta».</p>
 
 </body>
 </html>
