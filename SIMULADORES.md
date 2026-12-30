@@ -101,8 +101,9 @@ del cálculo son los mismos; cambió la página que los muestra.
   `ecofiltro`, cada una en su carpeta de `simulaciones/simulador/`, que se carga solo al escogerla.
 - **Las direcciones de antes siguen vivas:** los nueve `Explorador_*.html` de 2027-10 son páginas de unas líneas que llevan
   a su operación (`data-lleva="bombas"`), porque el libro, las guías y las presentaciones enlazan a ellas.
-- **Lo que no entró:** McCabe-Thiele, equilibrio y flash y el de gráficos siguen en su versión de 2026-20. Un explorador
-  pasa solo cuando su tema ya tiene capítulo en el libro (decisión del profesor, 28 nov 2026).
+- **Lo que falta por pasar:** McCabe-Thiele (capítulo 33 del libro) y equilibrio y flash (29 y 30) siguen en su versión de
+  2026-20. Sus capítulos ya están escritos, así que pueden pasar cuando el profesor lo pida. El de gráficos no es una
+  operación y se queda aparte. Una operación pasa solo cuando su tema ya tiene capítulo (decisión del profesor, 28 nov 2026).
 
 Cómo se arma una operación (`operacion.js`, `planta.js`, los rótulos, el avance en el tiempo) está en
 [`simulador/LEEME.md`](public/classroom/iqya-2031-2027-10/simulaciones/simulador/LEEME.md). Aquí va la declaración de
