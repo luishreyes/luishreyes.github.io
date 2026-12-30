@@ -714,7 +714,7 @@ export const pou202710Course: Course = {
       : sim.id === 'manual-diagramas'
       ? { ...sim, sessionNumber: sesion2027(sim.id, sim.sessionNumber) }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week, sessionNumber: sesion2027(sim.id, sim.sessionNumber) },
-  ),
+  ).sort((a, b) => (a.week ?? 99) - (b.week ?? 99)),
   // Las dos operaciones del simulador que no tienen sesión en 2027-10, porque las da Fenómenos: solo las lee la
   // página pública de simuladores, que muestra esta versión y no la de 2026-20.
   simulacionesFueraDelAula: (pou202620Course.simulations ?? [])
