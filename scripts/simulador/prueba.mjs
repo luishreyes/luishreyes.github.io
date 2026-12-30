@@ -1,7 +1,8 @@
 // La prueba de una operación del simulador único contra su explorador anterior: en cada caso y en cada escena, los mismos
 // números y el mismo dictamen; sin errores; la planta en 3D se arma; nada se desborda a 1440 × 900, 1366 × 768 y en un
 // celular; los textos de las gráficas y de las tablas se leen sobre el azul (contraste de al menos 3,5) y no hay fondos claros.
-//   node scripts/simulador/prueba.mjs bombas [--rapida 1 (solo números y errores)]
+//   node scripts/simulador/prueba.mjs bombas [--rapida 1 (solo números y errores)] [--guardar (escribe la referencia desde el explorador anterior)]
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { abrir, SIMS } from './comun.mjs';
 const id = process.argv[2], rapida = process.argv.includes('--rapida');
 const VIEJO = { tuberia: 'Bernoulli', bombas: 'Bombas_Centrifugas', agitacion: 'Agitacion', molienda: 'Molienda', filtracion: 'Filtracion', intercambiadores: 'Intercambiadores', lotes: 'Destilacion_por_Lotes', platos: 'Torre_de_Platos', ecofiltro: 'Ecofiltro' };
@@ -13,10 +14,15 @@ const numeros = async p => p.evaluate(() => {
 });
 const p = await nav.pagina(1440, 900); await p.goto(url + '#' + id); await p.waitForFunction(i => document.body.dataset.op === i, id, { timeout: 40000 }).catch(() => mal('no cargó'));
 const cfgs = await p.evaluate(() => SIM.op.def.configuraciones.map(c => c.id)), esc = await p.evaluate(() => SIM.api.escenas.map(e => e.id)); await p.evaluate(c => { window.__cfgs = c; }, cfgs);
-const v = await nav.pagina(1440, 900); await v.emulateMedia({ reducedMotion: 'reduce' });   // sin movimiento, el explorador anterior no echa a andar solo sus corridas
-const hay = await v.goto(base + SIMS + 'Explorador_' + VIEJO[id] + '.html'); let n = 0;
-if (await v.evaluate(() => !!window.Explorador).catch(() => false)) { await v.evaluate(c => { window.__cfgs = c; }, cfgs); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
-  const A = await numeros(p), B = await numeros(v); await p.emulateMedia({ reducedMotion: null }); for (const k in B) { n++; if (B[k]) B[k] = B[k].replace('en la vista Lecturas', 'en «Lo que leería la planta»'); if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   hoy:   ' + B[k].slice(0, 260) + '\n   nuevo: ' + (A[k] || '').slice(0, 260)); } } else console.log('(el explorador anterior ya no está: no se comparan los números)');
+// los números de referencia: los del explorador anterior, guardados en numeros/{operación}.json con --guardar antes de retirarlo
+const REF = new URL('./numeros/' + id + '.json', import.meta.url); let n = 0, B = null;
+if (process.argv.includes('--guardar') || !existsSync(REF)) {
+  const v = await nav.pagina(1440, 900); await v.emulateMedia({ reducedMotion: 'reduce' });   // sin movimiento, el explorador anterior no echa a andar solo sus corridas
+  await v.goto(base + SIMS + 'Explorador_' + VIEJO[id] + '.html'); if (await v.evaluate(() => !!window.Explorador && !window.SIM).catch(() => false)) { await v.evaluate(c => { window.__cfgs = c; }, cfgs); B = await numeros(v); for (const k in B) B[k] = B[k].replace('en la vista Lecturas', 'en «Lo que leería la planta»'); }
+  if (B && process.argv.includes('--guardar')) { mkdirSync(new URL('./numeros/', import.meta.url), { recursive: true }); writeFileSync(REF, JSON.stringify(B, null, 1) + '\n'); console.log('referencia guardada'); }
+} else B = JSON.parse(readFileSync(REF, 'utf8'));
+if (B) { await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
+  const A = await numeros(p); await p.emulateMedia({ reducedMotion: null }); for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   referencia: ' + B[k].slice(0, 260) + '\n   hoy:        ' + (A[k] || '').slice(0, 260)); } } else console.log('(no hay referencia: no se comparan los números)');
 console.log(id + ': ' + n + ' combinaciones de caso y escena comparadas');
 const espera = ms => p.waitForTimeout(ms);
 /* cada escena en cada caso: que la planta se arme sin errores y con algo a la vista */

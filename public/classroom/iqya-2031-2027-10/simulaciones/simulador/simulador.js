@@ -304,9 +304,11 @@ $('todo').addEventListener('click', () => { foco = foco === 'todo' && focoDe() !
    una línea lo une con lo que nombra. Conserva su sitio mientras le sirva, para no saltar al girar la planta. */
 const SITIOS = { d: [['d', 0], ['d', -1], ['d', 1], ['a', 0], ['b', 0], ['i', 0], ['d', -2], ['d', 2], ['i', -1], ['i', 1], ['a', -1], ['b', 1]], a: [['a', 0], ['a', -1], ['b', 0], ['d', -1], ['i', -1], ['a', -2], ['b', 1], ['d', 0], ['i', 0], ['a', -3]], b: [['b', 0], ['b', 1], ['a', 0], ['d', 1], ['i', 1], ['a', -1], ['b', 2]] };
 SITIOS.i = SITIOS.d.map(([l, k]) => [l === 'd' ? 'i' : l === 'i' ? 'd' : l, k]);
+// al lado de una gráfica y en el celular van los primeros rótulos de la lista y los de alerta; por eso cada planta los da en orden de importancia
+const caben = () => { let n = modo === 'ambas' ? 4 : cel() ? 5 : 99; return r => r.clase === 'mal' || n-- > 0; };
 let rotK = '', rotL = [];   // mientras una corrida anda, los rótulos cambian con los números, no en cada cuadro
 function rotulos() {
-  const L = $('rotulos'), P0 = eq.planta, kr = cr && anda ? eq.id + ie + foco : '', L0 = kr && kr === rotK ? rotL : P0.rotulos ? P0.rotulos(foco, R, st, q, A, ESC[ie].id).filter(Boolean) : [], w = $('visor').clientWidth, h = $('visor').clientHeight;
+  const L = $('rotulos'), P0 = eq.planta, kr = cr && anda ? eq.id + ie + foco : '', L0 = kr && kr === rotK ? rotL : P0.rotulos ? P0.rotulos(foco, R, st, q, A, ESC[ie].id).filter(Boolean).filter(caben()) : [], w = $('visor').clientWidth, h = $('visor').clientHeight;
   rotK = kr; rotL = L0; let gu = L._g; if (!gu) { gu = L._g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); L.appendChild(gu); L._r = []; }
   while (L._r.length < L0.length) { const e = document.createElement('div'); L.appendChild(e); L._r.push(e); } while (L._r.length > L0.length) L._r.pop().remove();
   // un rótulo con lado 'v' va hacia afuera de la planta: cambia de lado cuando se mira desde atrás

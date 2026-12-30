@@ -432,7 +432,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         if (isFinite(dcu) && dcu <= 30) {
           set(S.corte, { x1: xd(dcu), x2: xd(dcu), opacity: 1 });
           var izq = xd(dcu) > X1 - 120;
-          set(S.lbCorte, { x: izq ? xd(dcu) - 8 : xd(dcu) + 8, 'text-anchor': izq ? 'end' : 'start', y: GY1 - 30 });
+          set(S.lbCorte, { x: izq ? xd(dcu) - 8 : xd(dcu) + 8, 'text-anchor': izq ? 'end' : 'start', y: Math.abs(yf(r.eta) - GY1 + 35) < 16 ? GY1 - 8 : GY1 - 30 });
           S.lbCorte.textContent = 'corte: ' + un(dcu, 2, 'µm');
         } else {
           set(S.corte, { opacity: 0 });
@@ -542,7 +542,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       set(S.cargaBar, { width: W * fc, fill: lleno ? C.alerta : C.aguaO });
       var xl = BX0 + W * fc, dentro = W * fc > 70;
       set(S.cargaLb, { x: dentro ? xl - 8 : xl + 6, 'text-anchor': dentro ? 'end' : 'start' });
-      S.cargaLb.style.fill = dentro && lleno ? C.blanco : C.tinta;
+      S.cargaLb.style.fill = dentro && !lleno ? '#17212E' : C.tinta;
       S.cargaLb.textContent = pct(cg);
     }
 
@@ -752,7 +752,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= La torta: lo común de sus cuatro escenas ================= */
   var hc = XL.hc;
   // la torta y la suspensión con los colores de la paleta del libro (sólido y suspensión)
-  var TORTA = '#A89464', TORTA_C = '#64593F', SUSP = '#5E502F', SUSP_M = '#CDBB92';
+  var TORTA = '#A89464', TORTA_C = '#64593F', SUSP_M = '#CDBB92';
   function kpa(v) { return un(v, Math.abs(v - Math.round(v)) > 0.01 ? 1 : 0, 'kPa'); }
   function horas(h) { return un(h, h < 1 ? 2 : h < 20 ? 1 : 0, 'h'); }
   function rpmTxt(rpm) { return un(rpm, rpm >= 0.1 ? 2 : rpm >= 0.01 ? 3 : 4, 'r/min'); }
@@ -874,16 +874,16 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         var CX0 = 34, CX1 = 154;
         tx(g, (CX0 + CX1) / 2, 26, 'Δp', 'f-v', 'middle');
         D.flecha(g, (CX0 + CX1) / 2, 32, (CX0 + CX1) / 2, 50, C.tinta, 1.6);
-        s('rect', { x: CX0, y: 56, width: CX1 - CX0, height: 190, fill: SUSP }, g);
-        S.torta = s('rect', { x: CX0, y: 246, width: CX1 - CX0, height: 0, fill: TORTA }, g);
+        s('rect', { x: CX0, y: 56, width: CX1 - CX0, height: 190, fill: '#8FA6A6' }, g);
+        S.torta = s('rect', { x: CX0, y: 246, width: CX1 - CX0, height: 0, fill: '#D0BA8A' }, g);
         s('rect', { x: CX0, y: 246, width: CX1 - CX0, height: 10, fill: C.metalC, stroke: C.metalO, 'stroke-width': 1 }, g);
         s('path', { d: 'M' + CX0 + ' 46V260L' + (CX0 + CX1) / 2 + ' 290M' + CX1 + ' 46V260L' + (CX0 + CX1) / 2 + ' 290', class: 'f-pared' }, g);
         s('line', { x1: (CX0 + CX1) / 2, y1: 290, x2: (CX0 + CX1) / 2, y2: 304, stroke: C.tinta, 'stroke-width': 2.2 }, g);
-        tx(g, (CX0 + CX1) / 2, 74, 'suspensión', 'f-ts', 'middle');
-        S.lbTorta = tx(g, (CX0 + CX1) / 2, 230, 'torta', 'f-ts f-halo', 'middle');
+        tx(g, (CX0 + CX1) / 2, 74, 'suspensión', 'f-ts', 'middle').style.fill = '#17212E';
+        S.lbTorta = tx(g, (CX0 + CX1) / 2, 230, 'torta', 'f-ts', 'middle'); S.lbTorta.style.fill = '#17212E';
         tx(g, CX0 - 4, 256, 'tela', 'f-ts', 'end');
         // la probeta
-        S.filt = s('rect', { x: 70, y: 384, width: 48, height: 0, fill: C.aguaM }, g);
+        S.filt = s('rect', { x: 70, y: 384, width: 48, height: 0, fill: '#78BEF0' }, g);
         s('path', { d: 'M70 310V384H118V310', class: 'f-pared' }, g);
         tx(g, 126, 380, 'filtrado', 'f-ts');
         // los perfiles a través de la torta y la tela
@@ -898,7 +898,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         S.pLiq = s('path', { fill: 'none', stroke: C.tinta, 'stroke-width': 2.4 }, g);
         // la caída de presión, repartida
         tx(g, 214, 318, 'la caída de presión', 'f-t');
-        S.barT = s('rect', { x: 214, y: 326, height: 20, fill: TORTA, stroke: C.tinta, 'stroke-width': 1 }, g);
+        S.barT = s('rect', { x: 214, y: 326, height: 20, fill: '#D0BA8A', stroke: C.tinta, 'stroke-width': 1 }, g);
         S.barM = s('rect', { y: 326, height: 20, fill: C.metal, stroke: C.tinta, 'stroke-width': 1 }, g);
         S.lbBarT = tx(g, 214, 364, '', 'f-v');
         S.lbBarM = tx(g, 370, 364, '', 'f-v', 'end');
@@ -1273,6 +1273,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         F.pts.forEach(function (q, i) { if (i % 6 && i !== F.pts.length - 1) return; dP.push(S.xg(q[0]).toFixed(1) + ' ' + S.yp(q[2]).toFixed(1)); dQ.push(S.xg(q[0]).toFixed(1) + ' ' + S.yq(q[3]).toFixed(1)); });
         S.cuP.setAttribute('d', 'M' + dP.join('L'));
         S.cuQ.setAttribute('d', 'M' + dQ.join('L'));
+        // la línea amarilla sigue al instante de la prensa en 3D
+        var I = window.SIM && window.SIM.q; if (I && I.fase) S.st = { t: I.t, P: I.P, q: I.q, phase: I.fase === 'descarga' ? 'd' : 'f' };
         cursor(r);
       }
     };
