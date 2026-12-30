@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las once escenas de la línea de los capítulos 10 y 11 del libro, con sus figuras: la línea en
    operación en un lienzo (el del explorador anterior) y las gráficas en SVG con la paleta de las figuras del libro. */
 (function () {
@@ -46,7 +46,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var FSHORT = { codoB: 'codo de radio largo', codoR: 'codo estándar', codoM: 'codo a inglete', codo45: 'codo de 45°', teL: 'te de paso directo', teR: 'te por la rama',
     compuerta: 'compuerta', bola: 'válvula de bola', globo: 'válvula de globo', diafragma: 'válvula de diafragma', check: 'retención', pie: 'válvula de pie' };
   var NOM_CORR = { colebrook: 'Colebrook', haaland: 'Haaland', churchill: 'Churchill', swamee: 'Swamee y Jain' };
-  // la bomba que se usa: la 2×3-8 del capítulo 11 o la genérica del explorador
+  // la bomba que se usa: la 2×3-8 del capítulo 11 o la genérica del simulador
   function carta(e) { return e.mode === 'operacion' && e.bomba === 'carta'; }
   /* ================= Los controles: cada uno cambia solo su clave ================= */
   var CONTROLES = {
@@ -63,7 +63,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     bomba: { etiqueta: 'La bomba dada', tipo: 'opciones', opciones: [{ valor: 'carta', texto: 'La 2×3‑8 del libro' }, { valor: 'generica', texto: 'Una genérica' }], ver: function (e) { return e.mode === 'operacion'; } },
     D: { etiqueta: 'Diámetro del impulsor', min: 152, max: 203, paso: 1, decimales: 0, unidad: 'mm', nota: '2×3‑8 a 1750 r/min; el caso, 190 mm', ver: carta },
     pArr: { etiqueta: 'Arreglo', tipo: 'opciones', columnas: 3, opciones: [{ valor: '1', texto: 'Una' }, { valor: 'serie', texto: 'En serie' }, { valor: 'paralelo', texto: 'En paralelo' }], ver: function (e) { return e.mode === 'operacion'; } },
-    qB: { etiqueta: 'Caudal de máxima eficiencia', min: 0.5, max: 400, paso: 0.5, decimales: 1, unidad: 'm³/h', nota: 'de cada bomba · genérica, del explorador', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
+    qB: { etiqueta: 'Caudal de máxima eficiencia', min: 0.5, max: 400, paso: 0.5, decimales: 1, unidad: 'm³/h', nota: 'de cada bomba · genérica, del simulador', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
     hB: { etiqueta: 'Cabeza con máxima eficiencia', min: 2, max: 150, paso: 0.5, decimales: 1, unidad: 'm', nota: 'de cada bomba', ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
     eB: { etiqueta: 'Eficiencia máxima', min: 0.35, max: 0.9, paso: 0.01, formato: function (v) { return pct(v); }, ver: function (e) { return e.mode === 'operacion' && e.bomba !== 'carta'; } },
     N: { etiqueta: 'Velocidad con el variador', min: 40, max: 110, paso: 1, decimales: 0, unidad: '%', nota: 'leyes de afinidad', ver: function (e) { return e.mode === 'operacion'; } },
@@ -80,7 +80,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       { valor: 'oxidoG', texto: 'Óxido general' }, { valor: 'concretoA', texto: 'Concreto alisado' }, { valor: 'concretoR', texto: 'Concreto rugoso' }] },
     sch: { etiqueta: 'Cédula', tipo: 'opciones', opciones: [{ valor: 40, texto: 'Cédula 40' }, { valor: 80, texto: 'Cédula 80' }] },
     ent: { etiqueta: 'Salida del tanque al tubo', tipo: 'opciones', columnas: 2, opciones: ENTR.map(function (e) { return { valor: e.id, texto: { reentrante: 'Reentrante', aguda: 'Canto vivo', ligera: 'Redondeada', redonda: 'Bien redondeada' }[e.id] }; }),
-      nota: 'K de 0,8, 0,5, 0,12 y 0,05; la reentrante y la redondeada, del explorador' },
+      nota: 'K de 0,8, 0,5, 0,12 y 0,05; la reentrante y la redondeada, del simulador' },
     z1: { etiqueta: 'Nivel del tanque de succión', min: -6, max: 15, paso: 0.1, decimales: 1, unidad: 'm', nota: 'sobre el eje de la bomba' },
     P1: { etiqueta: 'Presión sobre ese tanque', min: -60, max: 400, paso: 5, decimales: 0, unidad: 'kPa', nota: 'manométrica; 0 es abierto' },
     alt: { etiqueta: 'Altitud del sitio', min: 0, max: 3500, paso: 50, formato: function (v) { return un(v, 0, 'm') + ' · ' + un(M.patmKPa(v), 1, 'kPa'); }, nota: 'Bogotá: 2600 m' },
@@ -90,7 +90,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     brida: { etiqueta: 'Bridas de la bomba', tipo: 'opciones', opciones: [{ valor: 'si', texto: 'Las de la 2×3‑8' }, { valor: 'no', texto: 'Sin bridas' }], nota: 'succión de 3 in y descarga de 2 in', ver: function (e) { return e.mode === 'diseno' || carta(e); } },
     z2: { etiqueta: 'Nivel de llegada', min: -5, max: 40, paso: 0.1, decimales: 1, unidad: 'm', nota: 'el tanque, o la boquilla del chorro' },
     P2: { etiqueta: 'Presión sobre el tanque de llegada', min: -60, max: 600, paso: 5, decimales: 0, unidad: 'kPa', nota: 'manométrica', ver: function (e) { return e.dest !== 'chorro'; } },
-    corr: { etiqueta: 'Factor de fricción', tipo: 'opciones', columnas: 2, nota: 'Swamee y Jain, del explorador', opciones: [{ valor: 'colebrook', texto: 'Colebrook' }, { valor: 'haaland', texto: 'Haaland' }, { valor: 'churchill', texto: 'Churchill' }, { valor: 'swamee', texto: 'Swamee y Jain' }] },
+    corr: { etiqueta: 'Factor de fricción', tipo: 'opciones', columnas: 2, nota: 'Swamee y Jain, del simulador', opciones: [{ valor: 'colebrook', texto: 'Colebrook' }, { valor: 'haaland', texto: 'Haaland' }, { valor: 'churchill', texto: 'Churchill' }, { valor: 'swamee', texto: 'Swamee y Jain' }] },
     minor: { etiqueta: 'Pérdidas en los accesorios', tipo: 'opciones', opciones: [{ valor: 'K', texto: 'Con K' }, { valor: 'Le', texto: 'Con longitud equivalente' }] }
   };
   // un contador por accesorio y por tramo, y la apertura de las válvulas que la tienen, visible si hay alguna
@@ -98,7 +98,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     teR: 'Tes por la rama', compuerta: 'Válvulas de compuerta', bola: 'Válvulas de bola', globo: 'Válvulas de globo', diafragma: 'Válvulas de diafragma', check: 'Retenciones de bisagra', pie: 'Válvulas de pie con colador' };
   function nK(k) { return num(k, k < 0.1 ? 3 : (k < 1 ? 2 : (k < 10 ? 1 : 0))); }
   FIT.forEach(function (f) {
-    var nota = (f.expl ? 'del explorador · ' : '') + 'K = ' + nK(f.K) + (f.Klam != null ? ' (' + nK(f.Klam) + ' en laminar)' : '');
+    var nota = (f.expl ? 'del simulador · ' : '') + 'K = ' + nK(f.K) + (f.Klam != null ? ' (' + nK(f.Klam) + ' en laminar)' : '');
     [['s', 'succión'], ['d', 'descarga']].forEach(function (w) {
       if (f.only && f.only !== w[0]) return;
       CONTROLES['f' + w[0] + '_' + f.id] = { etiqueta: NOM_ACC[f.id], tipo: 'contador', min: 0, max: 12, nota: w[1] + ' · ' + nota,
@@ -111,9 +111,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 75, texto: '¾' }, { valor: 50, texto: '½' }, { valor: 25, texto: '¼' }] };
     CONTROLES['o' + w[0] + '_diafragma'] = { etiqueta: 'Apertura de la diafragma', tipo: 'opciones', nota: w[1] + ' · tabla 13.3', ver: hay('diafragma'),
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 75, texto: '¾' }, { valor: 50, texto: '½' }, { valor: 25, texto: '¼' }] };
-    CONTROLES['o' + w[0] + '_bola'] = { etiqueta: 'Apertura de la bola', tipo: 'opciones', nota: w[1] + ' · a medio abrir, del explorador', ver: hay('bola'),
+    CONTROLES['o' + w[0] + '_bola'] = { etiqueta: 'Apertura de la bola', tipo: 'opciones', nota: w[1] + ' · a medio abrir, del simulador', ver: hay('bola'),
       opciones: [{ valor: 100, texto: 'Abierta' }, { valor: 67, texto: '67 %' }, { valor: 33, texto: '33 %' }] };
-    CONTROLES['o' + w[0] + '_globo'] = { etiqueta: 'Apertura de la globo', min: 10, max: 100, paso: 1, decimales: 0, unidad: '%', nota: w[1] + ' · K = 6/x², del explorador', ver: hay('globo') };
+    CONTROLES['o' + w[0] + '_globo'] = { etiqueta: 'Apertura de la globo', min: 10, max: 100, paso: 1, decimales: 0, unidad: '%', nota: w[1] + ' · K = 6/x², del simulador', ver: hay('globo') };
   });
   var ACC_S = FIT.filter(function (f) { return f.only !== 'd'; }).map(function (f) { return 'fs_' + f.id; });
   var ACC_D = FIT.filter(function (f) { return f.only !== 's'; }).map(function (f) { return 'fd_' + f.id; });
@@ -169,13 +169,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       fija: 'La línea del caso con aceite ISO VG 32 a 20 °C, de ' + un(R_ACEITE.P.nu * 1e6, 0, 'cSt') + ': la descarga pasa a laminar, con Re = ' + fRe(R_ACEITE.sc.td.Re) + ', y pierde ' + hm(hfd(R_ACEITE)) + ' con los K laminares del libro, contra ' + hm(hfd(R_CASO) - R_CASO.sc.hbD) + ' con agua. Como el ejemplo, sin la ampliación de la brida.' },
     { id: 'rebose', ceja: 'Capítulo 10 · ejemplo 10.3', titulo: 'Un rebose por gravedad', cambios: C_REBOSE, conserva: PROPIO, resultado: resCfg, alerta: critico,
       fija: '30 m de tubo de acero de 2 in entre dos niveles con 10 m de diferencia, con entrada viva, cuatro codos estándar, una compuerta y la salida, que suman K = 4,67, como el ejemplo. Bajan ' + Qu(R_REBOSE.Q) + '.' },
-    { id: 'tanque', ceja: 'Ejemplo del explorador · Swamee y Jain', titulo: 'Bombeo a un tanque elevado', cambios: C_VIEJO, conserva: PROPIO, resultado: resCfg, alerta: critico,
+    { id: 'tanque', ceja: 'Ejemplo del simulador · Swamee y Jain', titulo: 'Bombeo a un tanque elevado', cambios: C_VIEJO, conserva: PROPIO, resultado: resCfg, alerta: critico,
       fija: 'De un tanque abierto a otro 18 m más arriba, 36 m³/h de agua a 25 °C por 120 m de tubo de acero de 2 in con seis codos de radio largo y dos compuertas. Pide ' + hm(R_VIEJO.hA) + ' y ' + kW(R_VIEJO.Pshaft) + ' al eje con 70 % de eficiencia, con un motor de ' + kWm(R_VIEJO.motor.kW) + '; la descarga va a ' + un(R_VIEJO.sc.td.v, 1, 'm/s') + ', muy por encima de la tabla 10.9.' },
     { id: 'filtro', ceja: 'Datos supuestos', titulo: 'Bombeo a un filtro prensa', cambios: C_FILTRO, resultado: resCfg, alerta: critico,
       fija: 'De un tanque de proceso al filtro prensa, presurizado a 150 kPa, por inoxidable con retención, globo y una te, con una bomba genérica que tiene su punto de máxima eficiencia en 6 m³/h y 21 m. Con la solución acuosa a 85 °C entrega ' + Qu(R_FILTRO.Q) + ' con ' + hm(R_FILTRO.npsha) + ' de NPSH disponible; con agua a 25 °C, ' + Qu(R_FILTRO_A.Q) + '.' },
-    { id: 'gravedad', ceja: 'Ejemplo del explorador', titulo: 'Trasiego entre tanques por gravedad', cambios: C_GRAV, resultado: resCfg, alerta: critico,
+    { id: 'gravedad', ceja: 'Ejemplo del simulador', titulo: 'Trasiego entre tanques por gravedad', cambios: C_GRAV, resultado: resCfg, alerta: critico,
       fija: 'El tanque de origen está 7 m más alto que el de llegada y la línea no tiene bomba: corre el caudal que gasta todo el desnivel en pérdidas, por 50 m de PVC de 2 in. Con agua a 25 °C bajan ' + Qu(R_GRAV.Q) + '.' },
-    { id: 'cavita', ceja: 'Ejemplo del explorador', titulo: 'Bomba por encima del tanque', cambios: C_CAVITA, resultado: resCfg, alerta: critico, escena: 'npsh',
+    { id: 'cavita', ceja: 'Ejemplo del simulador', titulo: 'Bomba por encima del tanque', cambios: C_CAVITA, resultado: resCfg, alerta: critico, escena: 'npsh',
       fija: 'El líquido está 3 m por debajo del eje de la bomba y la succión lleva válvula de pie con colador y codos estándar, a 12 m³/h. Con agua a 25 °C quedan ' + npshTxt(R_CAV[0]) + ' de NPSH disponible; a 50 °C, ' + npshTxt(R_CAV[1]) + ', y a 60 °C, ' + npshTxt(R_CAV[2]) + ', cerca del piso de 0,6 m bajo el que ninguna bomba cumple la regla del margen.' }
   ];
 
@@ -909,7 +909,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       fila('Colebrook', c.col, 'Implícita; convergió en ' + c.it + ' sustituciones desde f = 0,02.', 'colebrook') +
       fila('Haaland', c.ha, 'Explícita; se aparta de Colebrook menos de 2 %.', 'haaland') +
       fila('Churchill', c.ch, 'Explícita; vale en laminar, en la transición y en turbulento.', 'churchill') +
-      fila('Swamee y Jain', c.sj, 'Explícita; vale con 10⁴ < Re < 10⁸ y 10⁻⁶ < ε/D < 10⁻². Es del explorador: el libro no la trae.', 'swamee') +
+      fila('Swamee y Jain', c.sj, 'Explícita; vale con 10⁴ < Re < 10⁸ y 10⁻⁶ < ε/D < 10⁻². Es del simulador: el libro no la trae.', 'swamee') +
       (c.bl ? fila('Blasius', c.bl, 'Solo tubo liso y Re < 10⁵: no tiene rugosidad.', 'blasius') : '') + '</tbody></table>' +
       '<p class="br-nota">' + (td.reg === 'transición' ? 'Re cae en la transición: Colebrook, Haaland y Swamee y Jain dan el valor turbulento, que es el del lado seguro; Churchill lo interpola.' : 'La pérdida del tubo es proporcional a f, así que se aparta lo mismo que f.') + '</p></div>';
   }
@@ -947,7 +947,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     h += '<tr class="tot"><th>Total, h<sub>f</sub></th><td></td><td></td><td>' + num(tK, 2) + '</td><td>' + num(tL, 2) + '</td><td>100</td></tr></tbody></table>';
     var nS = r.geo.cornersS.length, nD = r.geo.cornersD.length;
     var lam = r.sc.ts.reg === 'laminar' || r.sc.td.reg === 'laminar';
-    return h + '<p class="br-nota">Pérdidas en metros de líquido. K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3' + (lam ? '; en laminar, los K que da el libro a Re = 1000' : '') + '. La brida, con Borda sobre su propia velocidad (ecuación 10.12). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x² y las L<sub>e</sub>/D, de Crane TP‑410. El dibujo usa ' + nS + ' codos de la succión y ' + nD + ' de la descarga para los cambios de dirección; los demás van en planta.</p></div>';
+    return h + '<p class="br-nota">Pérdidas en metros de líquido. K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3' + (lam ? '; en laminar, los K que da el libro a Re = 1000' : '') + '. La brida, con Borda sobre su propia velocidad (ecuación 10.12). Del simulador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x² y las L<sub>e</sub>/D, de Crane TP‑410. El dibujo usa ' + nS + ' codos de la succión y ' + nD + ' de la descarga para los cambios de dirección; los demás van en planta.</p></div>';
   }
   var DESGLOSE = figHtml({ titulo: 'El desglose', vista: [400, 400], alt: 'Cada elemento de la línea con su número, su K, su pérdida con K y con longitud equivalente y su parte de las pérdidas.' }, htmlPerdidas);
   function dibAporte(r) {
@@ -1223,16 +1223,16 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     var ic = { c: 'alerta', w: 'info', ok: 'ok' };
     return '<div class="br-html"><ul class="br-lista">' + r.warn.map(function (w) { return '<li class="' + w.sev + '"><span class="ic">' + XL.ico(ic[w.sev]) + '</span><span>' + esc(w.t) + '</span></li>'; }).join('') + '</ul></div>';
   }
-  var DIAG = figHtml({ titulo: 'Lo que se revisa', ancha: true, vista: [400, 400], alt: 'La lista de lo que el explorador revisa en la línea: vaporización, NPSH, velocidades, régimen, la ventana de la bomba y los codos del trazado.' }, htmlDiag);
-  var SUPUESTOS = figHtml({ titulo: 'Los supuestos', vista: [400, 400], alt: 'Los supuestos y las fuentes del modelo, con lo que es del explorador.' }, function () {
+  var DIAG = figHtml({ titulo: 'Lo que se revisa', ancha: true, vista: [400, 400], alt: 'La lista de lo que el simulador revisa en la línea: vaporización, NPSH, velocidades, régimen, la ventana de la bomba y los codos del trazado.' }, htmlDiag);
+  var SUPUESTOS = figHtml({ titulo: 'Los supuestos', vista: [400, 400], alt: 'Los supuestos y las fuentes del modelo, con lo que es del simulador.' }, function () {
     return '<div class="br-html"><ul class="br-sup">' +
       '<li>Estado estacionario, líquido incompresible y temperatura constante; tanques grandes, con la superficie casi quieta; g = 9,80665 m/s².</li>' +
-      '<li>Laminar hasta Re = 2100 y turbulento desde 4000. f = 64/Re en laminar; en turbulento, Colebrook, Haaland o Churchill, del libro, o Swamee y Jain, del explorador. En la transición las tres primeras dan el valor turbulento, el lado seguro; Churchill vale en los tres regímenes. α vale 2 en laminar y 1 en turbulento.</li>' +
-      '<li>K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3; en laminar, los K que da el libro a Re = 1000. La ampliación de la brida, con Borda (ecuación 10.12). Del explorador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x², la entrada reentrante y la ligeramente redondeada, y las L<sub>e</sub>/D de Crane TP‑410.</li>' +
+      '<li>Laminar hasta Re = 2100 y turbulento desde 4000. f = 64/Re en laminar; en turbulento, Colebrook, Haaland o Churchill, del libro, o Swamee y Jain, del simulador. En la transición las tres primeras dan el valor turbulento, el lado seguro; Churchill vale en los tres regímenes. α vale 2 en laminar y 1 en turbulento.</li>' +
+      '<li>K de la tabla 10.2 del libro y, a medio abrir, de la tabla 13.3; en laminar, los K que da el libro a Re = 1000. La ampliación de la brida, con Borda (ecuación 10.12). Del simulador: el codo a inglete, la bola a medio abrir, la válvula de pie, la globo con K = 6/x², la entrada reentrante y la ligeramente redondeada, y las L<sub>e</sub>/D de Crane TP‑410.</li>' +
       '<li>Diámetros internos de ASME B36.10M en cédulas 40 y 80; el PVC con las mismas medidas (ASTM D1785). Rugosidades de la tabla 10.6 y velocidades de partida de la tabla 10.9.</li>' +
       '<li>Agua: IAPWS‑95 y, la viscosidad, IAPWS 2008, en las tablas del libro. Etanol: Andrade y Antoine; glicerina: Segur y Oberstar; aceite ISO VG 32: Walther (ASTM D341). Presión atmosférica de la atmósfera estándar.</li>' +
-      '<li>La bomba dada: la 2×3‑8 del capítulo 11, con el modelo del Explorador de bombas centrífugas, o una genérica del explorador, con H = H₀n² − aQ², H₀ = 1,25 H<sub>BEP</sub>, y η = η<sub>BEP</sub>(2x − x²).</li>' +
-      '<li>El motor y el NPSH con las reglas del capítulo 11: el mínimo es el menor motor IEC que, reducido por la altitud, cubre la mayor potencia al eje de la curva, con el factor de servicio de reserva; el instalado es un dato del sistema (el caso lleva el de 3,0 kW, como el libro) y de él salen la eficiencia del motor y la potencia eléctrica. El NPSH disponible de la ecuación 11.16, por lo menos el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m. Sin curva, el mínimo cubre la potencia del punto, regla del explorador.</li></ul></div>';
+      '<li>La bomba dada: la 2×3‑8 del capítulo 11, con el modelo del Simulador de bombas centrífugas, o una genérica del simulador, con H = H₀n² − aQ², H₀ = 1,25 H<sub>BEP</sub>, y η = η<sub>BEP</sub>(2x − x²).</li>' +
+      '<li>El motor y el NPSH con las reglas del capítulo 11: el mínimo es el menor motor IEC que, reducido por la altitud, cubre la mayor potencia al eje de la curva, con el factor de servicio de reserva; el instalado es un dato del sistema (el caso lleva el de 3,0 kW, como el libro) y de él salen la eficiencia del motor y la potencia eléctrica. El NPSH disponible de la ecuación 11.16, por lo menos el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m. Sin curva, el mínimo cubre la potencia del punto, regla del simulador.</li></ul></div>';
   });
 
   /* ================= Las escenas ================= */
@@ -1276,20 +1276,20 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   function pasoPunto(r) {
     var pm = r.pm, x = r.x;
     if (r.s.bomba === 'carta') return { titulo: 'El punto de operación',
-      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La bomba es la del caso, la 2×3‑8 a 1750 r/min con su impulsor, con el modelo del Explorador de bombas centrífugas, que da la carta del capítulo 11; el variador la lleva a otra velocidad con el mismo modelo.',
+      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La bomba es la del caso, la 2×3‑8 a 1750 r/min con su impulsor, con el modelo del Simulador de bombas centrífugas, que da la carta del capítulo 11; el variador la lleva a otra velocidad con el mismo modelo.',
       ec: 'H_{bomba}(Q) = H_{sis}(Q)',
       num: 'D = ' + kn(r.s.D, 0) + '\\ \\mathrm{mm},\\quad N = ' + kn(1750 * pm.n, 0) + '\\ \\mathrm{r/min} \\\\ Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H = ' + kn(r.hA, 2) + '\\ \\mathrm{m},\\quad \\eta = ' + kn(100 * r.eta, 1) + '\\ \\%,\\quad Q/Q_{BEP} = ' + kn(100 * x, 0) + '\\ \\%',
       fuente: 'El libro da para el caso 27,3 m³/h y 16,6 m, con 71,6 % de eficiencia, al 108 % de su caudal de máxima eficiencia.',
       libro: L(BOM + 'exm-punto', 'Libro, ejemplo 11.4') };
     return { titulo: 'El punto de operación',
-      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La curva es la genérica del explorador, escalada con su punto de máxima eficiencia y con la velocidad del variador.',
+      texto: 'Con una bomba dada, el caudal no se escoge: es el único en que la cabeza que da la bomba es la que pide la línea. La curva es la genérica del simulador, escalada con su punto de máxima eficiencia y con la velocidad del variador.',
       ec: 'H_{bomba}(Q) = n_s\\left[H_0\\,n^2 - a\\left(\\frac{Q}{n_p}\\right)^2\\right] = H_{sis}(Q)',
       num: 'H_0 = 1{,}25 \\times ' + kn(pm.hB, 1) + ' = ' + kn(pm.H0, 2) + '\\ \\mathrm{m},\\quad n = ' + kn(pm.n, 2) + ',\\quad n_s = ' + pm.ns + ',\\quad n_p = ' + pm.np + ' \\\\ Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H = ' + kn(r.hA, 2) + '\\ \\mathrm{m}',
-      fuente: 'La forma de la curva es del explorador; el capítulo 11 trabaja con la carta de la 2×3‑8, que se escoge en el control de la bomba.',
+      fuente: 'La forma de la curva es del simulador; el capítulo 11 trabaja con la carta de la 2×3‑8, que se escoge en el control de la bomba.',
       libro: L(BOM + 'sec-bombas-curva-sistema', 'Libro, sección 11.6') };
   }
   // el motor y la potencia eléctrica, con las reglas del capítulo 11: el mínimo de la regla y el motor instalado, como
-  // el paso «El motor» del Explorador de bombas centrífugas
+  // el paso «El motor» del Simulador de bombas centrífugas
   function pasosMotor(r) {
     var m = r.motor, s = r.s, fa = m.fAlt, curva = m.cubre === 'curva', dm = function (v) { return kn(v, v < 1 ? 2 : 1); }, out = [];
     var pm = curva ? 'P_{eje,\\text{máx}}' : 'P_{eje}';
@@ -1298,17 +1298,17 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       '\\text{instalado: } ' + kn(fa, 2) + '\\times ' + dm(m.kW) + ' = ' + kn(m.sitio, 2) + '\\ \\mathrm{kW}\\ ' + (m.ok ? '\\ge' : '<') + '\\ ' + kn(m.Pmax, 3) + '\\ \\mathrm{kW}';
     out.push({ titulo: 'El motor',
       texto: (curva ? 'El motor tiene que cubrir la mayor potencia al freno que la bomba pueda pedir en su curva publicada, con la densidad real' + (r.nP > 1 ? ', la de cada bomba' : '') + ', y no solo la del punto de operación, porque el punto puede correrse.'
-        : 'Sin curva de bomba no hay potencia máxima que cubrir: el explorador aplica la regla a la potencia al freno del punto de diseño. Con la bomba escogida, la regla del libro pide cubrir la mayor potencia de toda su curva.') +
-        ' Por encima de 1000 m el aire enfría menos y el motor da solo una parte de su potencia de placa. Con esa regla sale el motor más pequeño de la serie IEC que sirve; el instalado, que es un dato del sistema, puede ser ese o uno mayor, y el explorador revisa que cumpla. El factor de servicio no entra en la cuenta: queda de reserva para las sobrecargas ocasionales.',
+        : 'Sin curva de bomba no hay potencia máxima que cubrir: el simulador aplica la regla a la potencia al freno del punto de diseño. Con la bomba escogida, la regla del libro pide cubrir la mayor potencia de toda su curva.') +
+        ' Por encima de 1000 m el aire enfría menos y el motor da solo una parte de su potencia de placa. Con esa regla sale el motor más pequeño de la serie IEC que sirve; el instalado, que es un dato del sistema, puede ser ese o uno mayor, y el simulador revisa que cumpla. El factor de servicio no entra en la cuenta: queda de reserva para las sobrecargas ocasionales.',
       ec: 'f_{alt}\\,P_{mot} \\ge ' + pm,
       num: nm,
       res: !m.min ? 'Ningún motor de la tabla alcanza: hace falta otra bomba u otra velocidad.' :
         m.ok ? (m.kW > m.min ? 'El instalado, de ' + kWm(m.kW) + ', cumple con holgura: la regla aceptaba desde el de ' + kWm(m.min) + '.' : 'El instalado es el mínimo que pide la regla.') + ' Su factor de servicio de ' + num(m.FS, 2) + ' queda de reserva: hasta ' + kW(m.reserva) + ' en sobrecargas ocasionales.' :
         'El instalado, de ' + kWm(m.kW) + ', se queda corto' + (curva ? (m.punto ? ' si el punto se corre' : ' ya en el punto') : '') + ': hace falta por lo menos el de ' + kWm(m.min) + '.',
-      fuente: 'La regla y la reducción por altitud son las del libro: la potencia de placa vale hasta 1000 m y 40 °C, y a 2600 m el libro toma el 95 % con aire de menos de 30 °C y el 89 % entre 30 y 40 °C, de la tabla de un fabricante que el explorador interpola para las demás altitudes. El caso del libro lleva un motor de 3,0 kW, que da 2,67 kW en Bogotá; la regla aceptaba desde el de 2,2 kW.' + (curva ? '' : ' Cubrir el punto de diseño, y no la curva, es regla del explorador.'),
+      fuente: 'La regla y la reducción por altitud son las del libro: la potencia de placa vale hasta 1000 m y 40 °C, y a 2600 m el libro toma el 95 % con aire de menos de 30 °C y el 89 % entre 30 y 40 °C, de la tabla de un fabricante que el simulador interpola para las demás altitudes. El caso del libro lleva un motor de 3,0 kW, que da 2,67 kW en Bogotá; la regla aceptaba desde el de 2,2 kW.' + (curva ? '' : ' Cubrir el punto de diseño, y no la curva, es regla del simulador.'),
       libro: L(BOM + 'sec-bombas-motor', 'Libro, sección 11.16.1, El motor') });
     out.push({ titulo: 'La potencia eléctrica',
-      texto: 'La red entrega más que el eje, porque el motor también pierde. La eficiencia es la del motor instalado: crece con el tamaño, y el explorador la interpola en línea recta entre los valores de la tabla del libro.',
+      texto: 'La red entrega más que el eje, porque el motor también pierde. La eficiencia es la del motor instalado: crece con el tamaño, y el simulador la interpola en línea recta entre los valores de la tabla del libro.',
       ec: 'P_{el} = \\frac{P_{eje}}{\\eta_m}',
       num: '\\eta_m(' + dm(m.kW) + '\\ \\mathrm{kW}) = ' + kn(100 * m.etaM, 1) + '\\ \\% \\qquad P_{el} = \\frac{' + kn(r.Pshaft, 3) + '}{' + kn(m.etaM, 3) + '} = ' + kn(r.Pelec, 3) + '\\ \\mathrm{kW}',
       fuente: 'El ejemplo 11.2 del libro da 83 % para el motor de 3,0 kW del caso y 1,72/0,83 = 2,07 kW.',
@@ -1530,12 +1530,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         texto: 'El factor de fricción turbulento depende de Reynolds y de la rugosidad del tubo dividida por su diámetro.',
         ec: '\\frac{\\varepsilon}{D}',
         num: '\\frac{\\varepsilon}{D_d} = \\frac{' + kn(m.eps, 4) + '}{' + kn(r.pD.D * 1000, 2) + '} = ' + kc(r.pD.rr, 3) + ' \\qquad \\frac{\\varepsilon}{D_s} = ' + kc(r.pS.rr, 3),
-        fuente: 'La rugosidad del material, ' + m.name.toLowerCase() + ', ' + un(m.eps, 4, 'mm') + ', es la de la tabla 10.6 del libro; para el plástico, el vidrio y el inoxidable estirados, que la tabla da entre 0,0015 y 0,002 mm, el explorador usa el extremo bajo.',
+        fuente: 'La rugosidad del material, ' + m.name.toLowerCase() + ', ' + un(m.eps, 4, 'mm') + ', es la de la tabla 10.6 del libro; para el plástico, el vidrio y el inoxidable estirados, que la tabla da entre 0,0015 y 0,002 mm, el simulador usa el extremo bajo.',
         libro: L(TUB + 'tbl-tub-rugosidad', 'Libro, tabla 10.6') });
       pasos.push({ titulo: td.reg === 'laminar' ? 'El factor de fricción laminar' : 'El factor de fricción con ' + NOM_CORR[r.s.corr],
-        texto: r.s.corr === 'churchill' ? 'Churchill es explícita y vale en los tres regímenes: en laminar tiende a 64/Re y en turbulento a Colebrook.' : (td.reg === 'laminar' ? 'En laminar el factor sale de la ecuación de Hagen y Poiseuille y no depende de la rugosidad.' : (r.s.corr === 'colebrook' ? 'Colebrook es implícita: el explorador la itera desde f = 0,02 hasta que dos sustituciones seguidas se apartan menos de una millonésima.' : 'Es una correlación explícita: da f sin iterar.')),
+        texto: r.s.corr === 'churchill' ? 'Churchill es explícita y vale en los tres regímenes: en laminar tiende a 64/Re y en turbulento a Colebrook.' : (td.reg === 'laminar' ? 'En laminar el factor sale de la ecuación de Hagen y Poiseuille y no depende de la rugosidad.' : (r.s.corr === 'colebrook' ? 'Colebrook es implícita: el simulador la itera desde f = 0,02 hasta que dos sustituciones seguidas se apartan menos de una millonésima.' : 'Es una correlación explícita: da f sin iterar.')),
         ec: ef.ec, num: ef.num,
-        fuente: td.reg !== 'laminar' && r.s.corr === 'swamee' ? 'Swamee y Jain (1976) es del explorador: el libro trae Colebrook, Haaland, Churchill y Blasius.' : 'El f es el de Darcy, cuatro veces el de Fanning.',
+        fuente: td.reg !== 'laminar' && r.s.corr === 'swamee' ? 'Swamee y Jain (1976) es del simulador: el libro trae Colebrook, Haaland, Churchill y Blasius.' : 'El f es el de Darcy, cuatro veces el de Fanning.',
         libro: ef.libro });
       pasos.push({ titulo: 'La pérdida en el tubo',
         texto: 'Con el factor de fricción, la ecuación de Darcy y Weisbach da la pérdida del tramo recto.',
@@ -1598,14 +1598,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         texto: 'La otra manera de contar un accesorio es el largo de tubo recto que perdería lo mismo. Como lleva el factor de fricción, cambia con Reynolds; los K no.',
         ec: 'h_m = f\\,\\frac{L_e}{D}\\,\\frac{v^2}{2g}',
         num: 'h_{m,s} = ' + kn(ts.f, 4) + ' \\times ' + kn(ts.sumLeD, 0) + ' \\times ' + kn(ts.vh, 3) + ' = ' + kn(ts.hmLe, 3) + '\\ \\mathrm{m} \\\\ h_{m,d} = ' + kn(td.f, 4) + ' \\times ' + kn(td.sumLeD, 0) + ' \\times ' + kn(td.vh, 3) + ' = ' + kn(td.hmLe, 3) + '\\ \\mathrm{m}',
-        res: 'La entrada y la salida van con K en los dos métodos. El explorador usa ' + (r.s.minor === 'Le' ? 'la longitud equivalente.' : 'los K.'),
-        fuente: 'Las L<sub>e</sub>/D son de Crane TP‑410 y son del explorador: el libro cuenta los accesorios con K.',
+        res: 'La entrada y la salida van con K en los dos métodos. El simulador usa ' + (r.s.minor === 'Le' ? 'la longitud equivalente.' : 'los K.'),
+        fuente: 'Las L<sub>e</sub>/D son de Crane TP‑410 y son del simulador: el libro cuenta los accesorios con K.',
         libro: L(TUB + 'sec-tub-accesorios', 'Libro, sección 10.4') });
       pasos.push({ titulo: 'Las válvulas a medio abrir',
         texto: 'La pérdida de una válvula crece mucho más rápido de lo que se cierra. La compuerta y la diafragma tienen un K por apertura; la globo de regulación sigue una característica lineal, con K = 6,0 abierta.',
         ec: 'K_{globo} = \\frac{6{,}0}{x^2}',
         num: 'K_{compuerta} = 0{,}17,\\ 0{,}9,\\ 4{,}5\\ \\text{y}\\ 24\\ \\text{abierta, a } \\tfrac34,\\ \\tfrac12\\ \\text{y } \\tfrac14' + (r.s.fit.d.globo > 0 ? ' \\\\ K_{globo} = \\frac{6{,}0}{' + kn(r.s.op.d.globo / 100, 2) + '^2} = ' + kn(6 / Math.pow(Math.max(0.05, r.s.op.d.globo / 100), 2), 1) : ''),
-        fuente: 'Los K de la compuerta y de la diafragma por apertura son los de la tabla 13.3 del libro, de los ensayos de Lansford. La característica de la globo es del explorador.',
+        fuente: 'Los K de la compuerta y de la diafragma por apertura son los de la tabla 13.3 del libro, de los ensayos de Lansford. La característica de la globo es del simulador.',
         libro: L(VAL + 'tbl-val-k', 'Libro, tabla 13.3') });
       pasos.push({ titulo: 'La entrada y la salida',
         texto: 'En la salida a un tanque se pierde toda la energía cinética del chorro: α cabezas de velocidad, 1 en turbulento y 2 en laminar. La entrada pierde según su forma: 0,5 con el canto vivo y 0,05 bien redondeada.',
@@ -1658,7 +1658,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         texto: 'El diámetro empieza por una velocidad razonable: muy alta gasta energía y hace ruido; muy baja cuesta tubo y deja asentar los sólidos.',
         ec: 'v = \\frac{4\\,Q}{\\pi D^2}',
         num: 'v_d = \\frac{4 \\times ' + kn(r.Qd, 5) + '}{\\pi \\times ' + kn(cur.D, 4) + '^2} = ' + kn(cur.v, 2) + '\\ \\mathrm{m/s}',
-        fuente: 'Para los líquidos ' + (g.visc ? 'viscosos' : 'poco viscosos') + ', la tabla 10.9 del libro empieza entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + ' en la descarga y entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + ' en la succión. Llamar viscoso a lo que pasa de 10 mPa·s es del explorador.',
+        fuente: 'Para los líquidos ' + (g.visc ? 'viscosos' : 'poco viscosos') + ', la tabla 10.9 del libro empieza entre ' + num(g.lo, g.lo < 1 ? 2 : 1) + ' y ' + un(g.hi, 1, 'm/s') + ' en la descarga y entre ' + num(g.sLo, g.sLo < 1 ? 2 : 1) + ' y ' + un(g.sMax, 1, 'm/s') + ' en la succión. Llamar viscoso a lo que pasa de 10 mPa·s es del simulador.',
         libro: L(TUB + 'tbl-tub-velocidades', 'Libro, tabla 10.9') });
       pasos.push({ titulo: 'La cabeza con cada diámetro',
         texto: 'Con el mismo caudal, cada diámetro de la descarga da otra velocidad, otro Reynolds, otro f y otra pérdida; la cabeza estática no cambia. La gráfica repite la cuenta para los catorce tamaños.',
@@ -1716,7 +1716,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var m = modo(r), pm = r.pm, sc = r.sc, pasos = [];
       pasos.push({ titulo: 'La curva del sistema',
-        texto: 'La línea pide una parte fija, la cabeza estática, y otra que crece con el caudal, las pérdidas. El explorador recalcula Re, f y las pérdidas en cada caudal, así que la curva no es exactamente una parábola.',
+        texto: 'La línea pide una parte fija, la cabeza estática, y otra que crece con el caudal, las pérdidas. El simulador recalcula Re, f y las pérdidas en cada caudal, así que la curva no es exactamente una parábola.',
         ec: 'H_{sis}(Q) = (z_2 - z_1) + \\frac{p_2 - p_1}{\\rho g} + h_f(Q)',
         num: 'H_{est} = ' + kp(sc.dz, 2) + ' + ' + kp(sc.dp, 2) + ' = ' + kn(sc.stat, 2) + '\\ \\mathrm{m} \\\\ H_{sis}(' + kn(r.Qd * 3600, 1) + '\\ \\mathrm{m^3/h}) = ' + kn(r.Hs(r.Qd), 2) + '\\ \\mathrm{m}',
         fuente: 'El libro escribe la parte dinámica como una parábola que pasa por un caudal de referencia, y muestra que en la línea del caso casi coincide con la curva que recalcula f.',
@@ -1725,18 +1725,18 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         if (r.s.bomba === 'carta') {
           var q0 = [10, 20, 25].map(function (q) { return q / 3600; });
           pasos.push({ titulo: 'La curva de la bomba',
-            texto: 'La bomba es la 2×3‑8 del capítulo 11 a 1750 r/min, con el modelo del Explorador de bombas centrífugas: el triángulo de velocidades de Euler con el deslizamiento de Wiesner, menos la fricción y el choque en el impulsor y la voluta. Ese modelo da la carta del libro. Si el líquido es viscoso, la curva se corrige con ANSI/HI 9.6.7.',
+            texto: 'La bomba es la 2×3‑8 del capítulo 11 a 1750 r/min, con el modelo del Simulador de bombas centrífugas: el triángulo de velocidades de Euler con el deslizamiento de Wiesner, menos la fricción y el choque en el impulsor y la voluta. Ese modelo da la carta del libro. Si el líquido es viscoso, la curva se corrige con ANSI/HI 9.6.7.',
             num: 'D = ' + kn(r.s.D, 0) + '\\ \\mathrm{mm}:\\quad ' + q0.map(function (q) { return 'H(' + kn(q * 3600, 0) + ') = ' + kn(pm.H1(q, 1), 1); }).join(',\\ ') + '\\ \\mathrm{m} \\\\ Q_{BEP} = ' + kn(pm.qBn(1) * 3600, 1) + '\\ \\mathrm{m^3/h},\\quad H_{BEP} = ' + kn(pm.H1(pm.qBn(1), 1), 1) + '\\ \\mathrm{m},\\quad \\eta_{BEP} = ' + kn(100 * pm.eta(pm.qBn(1) * pm.np, 1), 1) + '\\ \\%',
             fuente: 'Con el impulsor de 190 mm, la tabla del ejemplo 11.4 da 19,8, 18,6 y 17,4 m a 10, 20 y 25 m³/h.',
             libro: L(BOM + 'exm-punto', 'Libro, ejemplo 11.4, y figura de la carta') });
         } else pasos.push({ titulo: 'La curva de la bomba',
-          texto: 'La bomba es la genérica del explorador: una parábola que a caudal cero da 1,25 veces la cabeza del punto de máxima eficiencia, con la eficiencia como otra parábola que tiene su máximo en ese punto.',
+          texto: 'La bomba es la genérica del simulador: una parábola que a caudal cero da 1,25 veces la cabeza del punto de máxima eficiencia, con la eficiencia como otra parábola que tiene su máximo en ese punto.',
           ec: '\\begin{gathered} H = H_0\\,n^2 - a\\,Q^2,\\quad H_0 = 1{,}25\\,H_{BEP},\\quad a = \\frac{H_0 - H_{BEP}}{Q_{BEP}^2} \\\\ \\eta = \\eta_{BEP}\\,(2x - x^2),\\quad x = \\frac{Q}{n\\,Q_{BEP}} \\end{gathered}',
           num: 'H_0 = ' + kn(pm.H0, 2) + '\\ \\mathrm{m},\\quad a = ' + kc(pm.a, 3) + '\\ \\mathrm{m/(m^3/s)^2},\\quad n = ' + kn(pm.n, 2),
-          fuente: 'La forma es del explorador; el capítulo 11 lee la curva y la eficiencia en la carta de la 2×3‑8, que se escoge en el control de la bomba.',
+          fuente: 'La forma es del simulador; el capítulo 11 lee la curva y la eficiencia en la carta de la 2×3‑8, que se escoge en el control de la bomba.',
           libro: L(BOM + 'sec-bombas-curvas', 'Libro, sección 11.5') });
         if (!r.noFlow) pasos.push({ titulo: 'El punto de operación',
-          texto: 'En estado estacionario la bomba y la línea trabajan en el mismo punto: el cruce de las dos curvas. El explorador lo busca por bisección.' + (r.drop > 0.005 ? ' La bomba cavita y pierde parte de su cabeza, como en el Explorador de bombas centrífugas.' : ''),
+          texto: 'En estado estacionario la bomba y la línea trabajan en el mismo punto: el cruce de las dos curvas. El simulador lo busca por bisección.' + (r.drop > 0.005 ? ' La bomba cavita y pierde parte de su cabeza, como en el Simulador de bombas centrífugas.' : ''),
           ec: 'H_{bomba}(Q) = H_{sis}(Q)',
           num: 'Q = ' + kn(r.Q * 3600, 2) + '\\ \\mathrm{m^3/h},\\quad H = ' + kn(r.hA, 2) + '\\ \\mathrm{m},\\quad \\eta = ' + kn(100 * r.eta, 1) + '\\ \\%',
           fuente: r.s.bomba === 'carta' ? 'El libro da 27,3 m³/h y 16,6 m con el impulsor de 190 mm.' : '',
@@ -1923,12 +1923,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             fuente: sc.hbS > 0 ? 'Incluye la reducción a la brida de succión, ' + un(sc.hbS, 3, 'm') + '.' : '',
             libro: L(TUB + 'eq-tub-k', 'Libro, ecuación 10.11') },
           { titulo: 'La presión de vapor',
-            texto: 'La presión de vapor crece casi en forma exponencial con la temperatura.' + (r.fl.id === 'agua' || r.fl.id === 'acuoso' ? ' Para el agua, el explorador la lee en las tablas de IAPWS‑95 del libro, cada grado, e interpola su logaritmo.' : ''),
+            texto: 'La presión de vapor crece casi en forma exponencial con la temperatura.' + (r.fl.id === 'agua' || r.fl.id === 'acuoso' ? ' Para el agua, el simulador la lee en las tablas de IAPWS‑95 del libro, cada grado, e interpola su logaritmo.' : ''),
             num: 'p_v(' + kn(r.T, 0) + '\\ \\mathrm{°C}) = ' + kn(r.P.Pv, 3) + '\\ \\mathrm{kPa} \\Rightarrow \\frac{p_v}{\\rho g} = ' + kn(pv, 3) + '\\ \\mathrm{m}',
             fuente: r.fl.id === 'agua' ? 'Son los valores de la tabla 11.19 del libro: 3,17 kPa a 25 °C, 19,9 a 60 °C y 70,2 a 90 °C.' : 'La de este líquido: ' + esc(r.fl.src) + '.',
             libro: L(BOM + 'tbl-pvapor', 'Libro, tabla 11.19') },
           { titulo: 'La regla del margen',
-            texto: 'El NPSH disponible tiene que ser por lo menos el mayor entre 1,25 veces el NPSH3 de la bomba y NPSH3 + 0,6 m. ' + (r.npsh3 != null ? 'El NPSH3 es el de la 2×3‑8 en el caudal de operación.' : 'Sin la curva de una bomba no hay NPSH3: el explorador solo puede decir qué NPSH3 admite la línea, y marca crítico lo que baja de 0,6 m, donde ninguna bomba cumple.'),
+            texto: 'El NPSH disponible tiene que ser por lo menos el mayor entre 1,25 veces el NPSH3 de la bomba y NPSH3 + 0,6 m. ' + (r.npsh3 != null ? 'El NPSH3 es el de la 2×3‑8 en el caudal de operación.' : 'Sin la curva de una bomba no hay NPSH3: el simulador solo puede decir qué NPSH3 admite la línea, y marca crítico lo que baja de 0,6 m, donde ninguna bomba cumple.'),
             ec: '\\mathrm{NPSH_a} \\ge \\max\\left(1{,}25\\,\\mathrm{NPSH_3},\\ \\mathrm{NPSH_3} + 0{,}6\\ \\mathrm{m}\\right)',
             num: r.npsh3 != null ? '\\max(1{,}25 \\times ' + kn(r.npsh3, 2) + ',\\ ' + kn(r.npsh3, 2) + ' + 0{,}6) = ' + kn(r.npshReq, 2) + '\\ \\mathrm{m} \\;' + (r.npsha >= r.npshReq ? '\\le' : '>') + '\\; ' + kn(r.npsha, 2) + '\\ \\mathrm{m}'
               : '\\mathrm{NPSH_3} \\le \\min\\left(' + kn(r.npsha, 2) + ' - 0{,}6,\\ \\frac{' + kn(r.npsha, 2) + '}{1{,}25}\\right) = ' + kn(Math.min(r.npsha - 0.6, r.npsha / 1.25), 2) + '\\ \\mathrm{m}',
@@ -1961,7 +1961,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     figuras: [DIAG, SUPUESTOS],
     calculo: function (r) {
       var g = vRango(r);
-      return { intro: 'La revisión junta lo que las otras escenas miden y lo compara con un criterio. Cada criterio tiene su fuente; los que no vienen del libro van marcados como del explorador.',
+      return { intro: 'La revisión junta lo que las otras escenas miden y lo compara con un criterio. Cada criterio tiene su fuente; los que no vienen del libro van marcados como del simulador.',
         pasos: [
           { titulo: 'Que el líquido no hierva', texto: 'En ningún punto la presión absoluta puede bajar de la de vapor: el líquido hierve, la columna se rompe y el caudal calculado no se alcanza.',
             ec: 'p_{abs} \\ge p_v', num: 'p_{\\text{abs, mín}} = ' + kn(r.minP ? r.minP.pabs : NaN, 1) + '\\ \\mathrm{kPa} \\qquad p_v = ' + kn(r.P.Pv, 2) + '\\ \\mathrm{kPa}', libro: L(TUB + 'sec-tub-energia', 'Libro, sección 10.1') },
@@ -1971,7 +1971,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           { titulo: 'La retención', texto: 'Una retención de bisagra abre del todo con más de 35 ρ<sup>−1/2</sup> pies por segundo, con ρ en libras por pie cúbico: con agua, ' + un(r.vmin, 2, 'm/s') + '. Más despacio, pierde más de lo que dice su K.', libro: L(TUB + 'sec-tub-valvulas', 'Libro, sección 10.12.7') },
           { titulo: 'La ventana de la bomba', texto: 'Con una bomba dada, el punto de operación debe caer entre el 70 y el 110 % de su caudal de máxima eficiencia.', libro: L(BOM + 'tbl-ventana', 'Libro, tabla 11.8') },
           { titulo: 'El motor', texto: 'El motor instalado, reducido por la altitud, tiene que cubrir la mayor potencia al eje de la curva de la bomba: crítico si no cubre ni el punto, aviso si no cubre la curva. La regla da el mínimo de la serie IEC; el factor de servicio queda de reserva.' + (r.motor ? ' Aquí: instalado ' + kWm(r.motor.kW) + ', mínimo ' + (r.motor.min ? kWm(r.motor.min) : 'ninguno de la tabla') + '.' : ''), libro: L(BOM + 'sec-bombas-motor', 'Libro, sección 11.16.1, El motor') },
-          { titulo: 'Los codos del trazado', texto: 'El dibujo necesita un codo de 90° en cada cambio de dirección; si la línea declara menos, el explorador avisa. Es una regla del explorador.' }
+          { titulo: 'Los codos del trazado', texto: 'El dibujo necesita un codo de 90° en cada cambio de dirección; si la línea declara menos, el simulador avisa. Es una regla del simulador.' }
         ],
         libro: [L(TUB + 'sec-tub-planta', 'Sección 10.10, Fallas en planta'), L(BOM + 'sec-bombas-seleccion', 'Sección 11.13, La selección de una bomba')] };
     }
@@ -1980,7 +1980,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'bernoulli',
-    nombre: 'Explorador de Bernoulli',
+    nombre: 'Simulador de Bernoulli',
     capitulo: '10',
     curso: 'POU · 2027-10',
     limpiar: ['pou-bernoulli:'],

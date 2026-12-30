@@ -14,7 +14,7 @@ import { pou202620Course } from './pou-2026-20';
 // PENDIENTE antes de abrirlo a estudiantes:
 //   · El material de las 16 semanas ya es propio de 2027-10 (30 dic 2026): guías
 //     de lectura que remiten al libro, presentaciones, talleres, laboratorios,
-//     exploradores y la guía del documento final y el póster. Faltan el horario
+//     simuladores y la guía del documento final y el póster. Faltan el horario
 //     de taller y la lista de equipos de la presentación de equipos.
 //   · El equipo docente ya está (21 nov 2026): Andrés F. Infante sigue de
 //     asistente y Eduardo Perea Castillo es el monitor. Las fechas
@@ -156,7 +156,7 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
 // (Lectura 07) entran en la guía de la semana 7, con el capítulo 15 del libro.
 // Lo demás que sale lo decidió el profesor el 22 nov 2026: el equilibrio, el
 // flash y McCabe-Thiele los da Fenómenos de Transporte Macroscópicos; los
-// intercambiadores no tienen sesión propia (de ellos se queda el explorador, en
+// intercambiadores no tienen sesión propia (de ellos se queda el simulador, en
 // la semana 9, para el condensador), y los talleres de pectina dan paso a los
 // cinco de 2027-10.
 const LECTURAS_RETIRADAS = new Set([
@@ -175,23 +175,58 @@ const PRESENTACIONES_RETIRADAS = new Set([
   // La de platos y empaques junta el diseño de platos, las eficiencias y el empaque.
   'eficiencias-en-destilacion',
 ]);
-// El Explorador del ecofiltro es una actividad de flujo de fluidos. Siguen en
+// El simulador del ecofiltro es una actividad de flujo de fluidos. Siguen en
 // la página pública de estrategias de docencia, que junta los de todos los
 // semestres.
 const SIMULADORES_RETIRADOS = new Set([
   'explorador-bernoulli', 'explorador-equilibrio-flash', 'explorador-ecofiltro',
 ]);
+// El simulador de operaciones unitarias (simulaciones/Simulador.html): una sola página con el selector de la operación.
+// Cada operación conserva su entrada, su semana y su llave de publicación, y abre la página en lo suyo.
+const SIMULADOR: Record<string, { title: string; file: string; bannerImg: string; week?: number; sessionNumber?: number; description: string; tags: string[] }> = Object.fromEntries(
+  ([
+    ['explorador-bernoulli', 'tuberia', 'Simulador de flujo en tuberías', undefined, undefined,
+      'La línea de agua de servicios del capítulo 10 del libro, en tres dimensiones: los dos tanques, la bomba, la tubería con sus codos y sus válvulas y el líquido que la recorre. Muestra en qué se va la cabeza de la bomba, el régimen y el factor de fricción de cada tramo, el diámetro que deja la velocidad en su intervalo, el cruce de las dos curvas, dos bombas en serie o en paralelo, la válvula contra el variador y el NPSH de la succión.',
+      ['Bernoulli', 'pérdidas', 'factor de fricción', 'diámetro', 'curva del sistema', 'serie y paralelo', 'variador', 'NPSH']],
+    ['explorador-bombas-centrifugas', 'bombas', 'Simulador de bombas', 6, 11,
+      'La línea de agua de servicios del capítulo 11 del libro con su bomba centrífuga abierta: el impulsor gira, el líquido lleva el color de su presión y las burbujas salen cuando falta NPSH. Tiene la carta del fabricante, la válvula, el variador y el recorte con la potencia que pide cada uno, dos bombas en serie o en paralelo, la cavitación, la corrección por viscosidad y la selección con su motor.',
+      ['bombas', 'curva característica', 'punto de operación', 'NPSH', 'cavitación', 'leyes de afinidad', 'variador', 'serie y paralelo', 'viscosidad']],
+    ['explorador-agitacion', 'agitacion', 'Simulador de agitación', 7, 13,
+      'Abre en el tanque de lavado de la planta de aceite esencial, donde la cáscara flota: súbale la velocidad hasta hundirla y mire la potencia que cuesta. En el mismo tanque se cambian el impulsor, los bafles, la velocidad y el líquido, y se agregan sólidos, gotas o gas. Calcula la potencia y el motor, el tiempo de mezcla, la suspensión, el tamaño de las gotas, el régimen del gas, el escalado y el calentamiento por la camisa, con las correlaciones de los capítulos 14 y 15 del libro. Entre los casos están el vaso del Laboratorio 2 con sus dos impulsores, el reactor y la marmita de puré de esos capítulos.',
+      ['agitación', 'número de potencia', 'tiempo de mezcla', 'Zwietering', 'Joosten', 'emulsiones', 'kLa', 'escalado', 'camisa de vapor']],
+    ['explorador-molienda', 'molienda', 'Simulador de molienda y tamizado', 5, 5,
+      'Seis máquinas de reducción de tamaño abiertas para verlas trabajar, movidas por la misma simulación de partículas: mandíbulas, rodillos, martillos, bolas, discos y cuchillas. Arranca con la cáscara cítrica húmeda en el molino de cuchillas, que no tiene índice de Bond y se calcula por consumo específico. Con los demás materiales calcula la energía con la ley de Bond, el motor y el calor que se queda en el producto, y dice qué máquinas aceptan la alimentación. Al final van la distribución de tamaños y la tamizadora de golpeteo.',
+      ['molienda', 'ley de Bond', 'consumo específico', 'velocidad crítica', 'motor', 'balance térmico', 'Rosin-Rammler', 'tamizado']],
+    ['explorador-filtracion', 'filtracion', 'Simulador de filtración', 10, 20,
+      'Abre en la winterización del aceite del capítulo 18 del libro: el enfriado, el reposo del lote en TK-201 y el filtro de placas F-201, con el agua que sale de solución, las gotas que alcanzan a caer y el área de placa por los tres criterios. Siguen la torta y la recta de Ruth en una celda de ensayo, la prensa de cámaras con el lodo de alumbre, que se llena a caudal y después a presión constante, y el tambor rotatorio al vacío.',
+      ['filtración', 'winterización', 'filtro de placas', 'reposo', 'ley de Stokes', 'agua disuelta', 'recta de Ruth', 'torta compresible', 'filtro prensa', 'tambor rotatorio']],
+    ['explorador-intercambiadores', 'intercambiadores', 'Simulador de intercambiadores y condensación', 9, 18,
+      'Abre en el tren de condensación del arrastre, E-201 y E-202, con el modelo del capítulo 23 del libro: la curva de condensación, las dos zonas de E-201, el subenfriador, los coeficientes con sus caídas de presión y el venteo del aire con lo que se lleva de aceite. Las salidas las da el equipo instalado, y lo que pide el proceso va aparte. Trae también los otros cuatro equipos del capítulo 22, abiertos para ver por dónde va cada fluido: tubos y coraza, placas, doble tubo y aeroenfriador.',
+      ['condensador', 'E-201', 'E-202', 'arrastre de vapor', 'curva de condensación', 'incondensables', 'ε-NTU', 'Bell-Delaware', 'tubos y coraza', 'placas', 'doble tubo', 'aeroenfriador']],
+    ['explorador-destilacion-lotes', 'lotes', 'Simulador de destilación por lotes', 13, 25,
+      'Abre en el alambique de 10 L del capítulo 31 del libro y corre el lote: lo que queda en el calderín, lo que gotea y lo que se junta en cada recibo, la integral de Rayleigh con trapecios, el calor, el tiempo y los cortes. Después le pone una columna a la misma carga, con los escalones de cada instante y las dos maneras de manejar el reflujo. Termina en el lote del aceite esencial al vacío del capítulo 35: cuánto linalol se va con el limoneno según el reflujo y las etapas. Los dos modos del Laboratorio 3 están entre los casos.',
+      ['destilación por lotes', 'ecuación de Rayleigh', 'alambique', 'cortes', 'reflujo constante', 'composición constante', 'McCabe-Thiele', 'aceite esencial al vacío']],
+    ['explorador-torre-de-platos', 'platos', 'Simulador de platos y empaques', 15, 29,
+      'La columna de etanol y agua de los capítulos 36 y 37 del libro, primero con platos perforados y después con empaque: qué límite aparece cuando cambia la carga (lloriqueo, arrastre, inundación o bajante), qué diámetro pide, cuánto calienta el rehervidor la caída de los 43 platos, cuántos platos reales hacen falta y cuántos metros de lecho hacen lo mismo. Las dos últimas escenas pasan a la columna del aceite esencial al vacío, donde la caída de presión decide si el calderín queda por debajo de los 90 °C, como en el Taller 5.',
+      ['platos perforados', 'ventana de operación', 'inundación', 'lloriqueo', 'carta de Fair', 'eficiencia de Murphree', 'empaque', 'HETP', 'caída de presión', 'columna al vacío']],
+    ['explorador-ecofiltro', 'ecofiltro', 'Simulador del ecofiltro', undefined, undefined,
+      'El biopercolador de una central hidroeléctrica colombiana, que retira el sulfuro de hidrógeno (H₂S) que suelta el agua de un río contaminado. En la primera parte usted opera el ventilador durante una semana en la que la carga cambia hora por hora, a mano o con un control automático, y ve si el tanque queda en succión o bota gas, qué presiones hay a lo largo del tren y a dónde fue el H₂S. En la segunda se abre la torre: los perfiles del lecho, lo que frena la remoción, el ventilador, el balance de azufre y lo que haría falta para llegar a 20 ppm. El modelo es el de la tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo.',
+      ['actividad de clase', 'biopercolador', 'H₂S', 'ventiladores', 'curva del sistema', 'control automático', 'transferencia de masa', 'biopelícula', 'balance de azufre']],
+  ] as [string, string, string, number | undefined, number | undefined, string, string[]][]).map(([id, op, title, week, sessionNumber, texto, tags]) => [
+    id,
+    { title, file: `Simulador.html#${op}`, bannerImg: `/classroom/iqya-2031-2027-10/simuladores-banners/${id}.jpg`, week, sessionNumber, description: texto, tags },
+  ]),
+);
 // La semana de 2027-10 de lo heredado que se queda, según su cronograma.
 const SEMANA_2027: Record<string, number> = {
-  'explorador-intercambiadores': 9,
-  'explorador-filtracion': 10, 'explorador-mccabe-thiele': 13,
+  'explorador-mccabe-thiele': 13,
   'explorador-graficos': 16,
 };
 // La sesión de 2027-10 de lo que conserva la entrada de 2026-20. El Explorador de gráficos
 // es de la semana 16, sin sesión: se estudia por cuenta propia.
 const SESION_2027: Record<string, number | undefined> = {
   'diagramas-ingenieria': 3, 'pid-instrumentacion': 3, 'manual-diagramas': 3,
-  'propiedades-solidos-particulados': 5, 'reduccion-de-tamano': 5, 'explorador-molienda': 5,
+  'propiedades-solidos-particulados': 5, 'reduccion-de-tamano': 5,
   'explorador-mccabe-thiele': 25, 'explorador-graficos': undefined,
 };
 const sesion2027 = (id: string, heredada?: number) => (id in SESION_2027 ? SESION_2027[id] : heredada);
@@ -670,92 +705,21 @@ export const pou202710Course: Course = {
         file: 'Vacio_y_Azeotropos/Presentacion_Vacio_y_Azeotropos.html',
       },
     ]),
-  // Los simuladores se sirven desde 2026-20, salvo los que ya tienen versión
-  // 2027-10. El de molienda trae la cáscara húmeda y el molino de cuchillas;
-  // el Manual de diagramas es el mismo, con sus ejemplos de pectina pasados a
-  // la unidad HDS o al proyecto de cada equipo.
+  // Las nueve operaciones con capítulo en el libro van en el simulador de una sola página (SIMULADOR, arriba), cada una
+  // en su semana. Los demás se sirven desde 2026-20; el Manual de diagramas es el de 2027-10, con sus ejemplos en la
+  // unidad HDS o en el proyecto de cada equipo.
   simulations: (pou202620Course.simulations ?? []).filter((sim) => !SIMULADORES_RETIRADOS.has(sim.id)).map((sim) =>
-    sim.id === 'manual-diagramas'
+    sim.id in SIMULADOR
+      ? { ...sim, ...SIMULADOR[sim.id] }
+      : sim.id === 'manual-diagramas'
       ? { ...sim, sessionNumber: sesion2027(sim.id, sim.sessionNumber) }
-      : sim.id === 'explorador-molienda'
-      ? {
-          ...sim,
-          sessionNumber: sesion2027(sim.id, sim.sessionNumber),
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-molienda.jpg',
-          description:
-            'Seleccione un equipo de reducción de tamaño y véalo operar, con su animación de física de partículas. Arranca con la cáscara cítrica húmeda de la planta de aceite esencial en un molino de cuchillas: el rotor corta contra las cuchillas fijas de la carcasa y la criba fija el tamaño. Esa cáscara no tiene índice de Bond, así que su energía se fija por consumo específico, entre 5 y 20 kWh/t, y se pasa a sólido seco con su agua; si la pone en un molino de impacto o de compresión, el simulador la marca inviable. Con los demás materiales (caliza, carbón, maíz, azúcar, arcilla y cáscara seca) calcula la energía con la Ley de Bond y los factores de Rowland, compara Bond, Kick y Rittinger, lleva la energía hasta el motor estándar IEC y resuelve el balance térmico. La granulometría usa Rosin-Rammler con tamizado ASTM E11 o Tyler y una tamizadora animada.',
-        }
-      : sim.id === 'explorador-agitacion'
-      ? {
-          // La versión de 2027-10, con el tanque de lavado y el modelo del libro, en la semana de agitación.
-          ...sim,
-          week: 7,
-          sessionNumber: 13,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-agitacion.jpg',
-          description:
-            'Mire el tanque por dentro: una vista lateral en perspectiva y una vista en planta donde cientos de partículas siguen la circulación que se calcula para cada geometría (el chorro radial de la Rushton que se parte en dos lazos, el lazo único de la turbina de palas inclinadas, la cinta que sube por la pared), con el giro alrededor del eje, la turbulencia y el vórtice cuando faltan los bafles. Arranca con el tanque de lavado de la planta de aceite esencial, con números supuestos, donde la cáscara flota: súbale la velocidad hasta la que pide Joosten para hundirla y mire lo que cuesta. Inyecte un trazador y vea cómo se mezcla mientras tres sondas miden t₉₅, comparado con Grenville como en el capítulo 15 del libro. Escoja entre seis impulsores, la geometría, la velocidad y el fluido, y agregue sólidos que se hunden (Zwietering) o que flotan (Joosten), gotas de una emulsión o gas por un anillo distribuidor. Todo sale de las correlaciones de los capítulos 14 y 15 del libro: las curvas Nₚ-Re con y sin bafles, la potencia y el motor con la altitud, la potencia por volumen, t₉₅ contra N, la velocidad que pide el sólido según su densidad, el tamaño de las gotas, el mapa de régimen del gas con kLa, el escalado según lo que haya que conservar con lo que le pasa a todo lo demás y el calentamiento con vapor por la camisa. En su pestaña de configuraciones trae también el vaso del Laboratorio 2 con sus dos impulsores, el reactor y la marmita de puré de manzana de los capítulos 14 y 15 y ejemplos propios.',
-        }
-      : sim.id === 'explorador-intercambiadores'
-      ? {
-          // La versión de 2027-10, sin la pectina y con el condensador del arrastre del capítulo 23, en la semana de condensación.
-          ...sim,
-          week: 9,
-          sessionNumber: 18,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-intercambiadores.jpg',
-          description:
-            'Abre en el condensador del arrastre del capítulo 23 del libro: E-201 y E-202 de la planta de aceite esencial, con el vapor que llega del extractor, el agua de torre y el agua de servicios. El modelo es el del libro y reproduce su ejemplo: la curva de condensación con el agua de IAPWS-95 y el limoneno, el rocío y la meseta, las dos zonas de E-201 con su ΔTml, la película de gravedad y Boyko y Kruzhilin dentro de los tubos, el condensado que sigue bajando por la pared o el charco como cota baja, Bell-Delaware y Kern en la coraza, Silver, Bell y Ghaly, la caída de presión del vapor y la pierna hasta el florentino, E-202 por ε-NTU con los tres pares de tubos del libro y el venteo por la ley de Dalton, con el limoneno en el espacio de cabeza del florentino. Cambie el vapor, el aceite, el sitio, el agua de torre, los tubos y su largo, el subenfriador y su agua: las salidas las da el equipo instalado, y lo que pide el proceso va aparte, con el diseño del capítulo 23 para los mismos tubos. El corte de E-201 muestra cuánto tubo ocupa cada zona y qué pasa cuando no alcanza a condensar: el aceite es lo primero que se va por el venteo. Trae también los otros cuatro equipos (tubos y coraza, placas, doble tubo y aeroenfriador) con sus figuras en isométrico.',
-          tags: ['condensador', 'E-201', 'E-202', 'arrastre de vapor', 'curva de condensación', 'incondensables', 'venteo', 'ΔTml por zonas', 'Bell-Delaware', 'ε-NTU', 'tubos y coraza', 'placas', 'doble tubo', 'aeroenfriador'],
-        }
-      : sim.id === 'explorador-bombas-centrifugas'
-      ? {
-          // La versión de 2027-10, sin la pectina, en la semana de bombas.
-          ...sim,
-          week: 6,
-          sessionNumber: 11,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-bombas-centrifugas.jpg',
-          description: sim.description.replace('o el extracto de pectina del proyecto', 'o un extracto acuoso caliente'),
-        }
-      : sim.id === 'explorador-filtracion'
-      ? {
-          // La versión de 2027-10, con el armazón y la imagen del libro: la winterización y la torta del capítulo 18.
-          ...sim,
-          week: 10,
-          sessionNumber: 20,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-filtracion.jpg',
-          description:
-            'Abre en la winterización del aceite del capítulo 18 del libro: el enfriado, el reposo del lote en TK-201 y el filtro de placas F-201, con el agua que sale de solución al enfriar, las gotas que alcanzan a caer al fondo y el área de placa por los tres criterios. La segunda parte es la torta: la recta de Ruth con los ensayos de McCabe, la torta compresible, la prensa del lodo de alumbre en isométrico, que se llena a caudal y después a presión constante, y el tambor rotatorio con el perfil de su torta. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
-          tags: ['filtración', 'winterización', 'filtro de placas', 'reposo', 'ley de Stokes', 'agua disuelta', 'recta de Ruth', 'torta compresible', 'filtro prensa', 'tambor rotatorio'],
-        }
-      : sim.id === 'explorador-destilacion-lotes'
-      ? {
-          // La versión de 2027-10, con el armazón y la imagen del libro: el alambique y la columna del capítulo 31 y el lote del aceite del 35.
-          ...sim,
-          week: 13,
-          sessionNumber: 25,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-destilacion-lotes.jpg',
-          description:
-            'Abre en el alambique de 10 L del capítulo 31 del libro y sigue el lote: lo que queda en el calderín, lo que gotea y lo que se junta, la integral de Rayleigh con trapecios, el calor y el tiempo, y los cortes. Después le pone una columna a la misma carga, con los escalones de cada instante, el reflujo mínimo y las dos maneras de manejar el reflujo, comparadas por destilado, tiempo y calor. La última parte es el lote del aceite esencial al vacío del capítulo 35: cuánto linalol se va con el limoneno según el reflujo y las etapas. Los dos modos del Laboratorio 3 están entre las configuraciones. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
-          tags: ['destilación por lotes', 'ecuación de Rayleigh', 'alambique', 'cortes', 'reflujo constante', 'composición constante', 'McCabe-Thiele', 'aceite esencial al vacío'],
-        }
-      : sim.id === 'explorador-torre-de-platos'
-      ? {
-          // La versión de 2027-10, con el armazón y la imagen del libro: los platos del capítulo 36, el empaque del 37 y la columna al vacío del 35.
-          ...sim,
-          title: 'Explorador de platos y empaques',
-          week: 15,
-          sessionNumber: 29,
-          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-torre-de-platos.jpg',
-          description:
-            'Hace trabajar una columna con platos y con empaque, con los modelos de los capítulos 35, 36 y 37 del libro. Las cinco primeras escenas son la columna de etanol y agua con platos perforados: qué límite aparece primero cuando cambia la carga (lloriqueo, arrastre, inundación o bajante), qué diámetro pide, cuánto calienta el rehervidor la caída de los 43 platos y cuántos platos reales hacen falta. Después le pone empaque a la misma columna, con la caída del lecho, el diámetro, el HETP y los lechos. Las dos últimas pasan al aceite esencial al vacío, donde la caída de presión decide si el calderín queda por debajo de los 90 °C, y comparan la columna con platos y con empaque, como el Taller 5. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
-          tags: ['platos perforados', 'ventana de operación', 'inundación', 'lloriqueo', 'carta de Fair', 'eficiencia de Murphree', 'empaque', 'HETP', 'caída de presión', 'columna al vacío'],
-        }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week, sessionNumber: sesion2027(sim.id, sim.sessionNumber) },
   ),
-  // Los que ya tienen versión nueva con el armazón pero no van en el aula de 2027-10, porque los da
-  // Fenómenos: solo los lee la página pública de simuladores, que muestra esta versión y no la de 2026-20.
+  // Las dos operaciones del simulador que no tienen sesión en 2027-10, porque las da Fenómenos: solo las lee la
+  // página pública de simuladores, que muestra esta versión y no la de 2026-20.
   simulacionesFueraDelAula: (pou202620Course.simulations ?? [])
     .filter((sim) => ['explorador-bernoulli', 'explorador-ecofiltro'].includes(sim.id))
-    .map((sim) => ({ ...sim, bannerImg: `/classroom/iqya-2031-2027-10/simuladores-banners/${sim.id}.jpg` })),
+    .map((sim) => ({ ...sim, ...SIMULADOR[sim.id] })),
 
   // La metodología es la misma; solo cambia de qué planta se habla.
   methodology: {

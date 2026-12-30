@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
    y las nueve escenas, con sus figuras: el alambique y la columna en isométrico y las gráficas con la paleta del libro. */
 (function () {
   'use strict';
@@ -839,7 +839,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     figuras: [POLITICAS_G, COMPARA],
     calculo: function (r) {
       var p = r.pol, b = p.b, n0 = b.c.n0, c = p.comp, k = p.cte, e = p.eq, P = [pasoGrado(b.xDo, r.s.xDo)];
-      P.push({ titulo: 'El vapor que sube', texto: 'El calderín recibe un calor constante, y el explorador, como el capítulo, supone constante también el vapor que da. Se calcula con el primer vapor.', ec: '\\dot n_V = \\frac{\\dot Q}{\\Delta H_v}', num: '\\dot n_V = \\frac{' + kn(r.s.cQ, 3) + '\\times 3600}{' + kn(b.lam0, 2) + '} = ' + kn(b.V, 1) + '\\ \\mathrm{mol/h}', libro: L31('exm-dl-tiempo', 'Libro, ejemplo 31.3') });
+      P.push({ titulo: 'El vapor que sube', texto: 'El calderín recibe un calor constante, y el simulador, como el capítulo, supone constante también el vapor que da. Se calcula con el primer vapor.', ec: '\\dot n_V = \\frac{\\dot Q}{\\Delta H_v}', num: '\\dot n_V = \\frac{' + kn(r.s.cQ, 3) + '\\times 3600}{' + kn(b.lam0, 2) + '} = ' + kn(b.V, 1) + '\\ \\mathrm{mol/h}', libro: L31('exm-dl-tiempo', 'Libro, ejemplo 31.3') });
       if (k.cumple) P.push({ titulo: 'El lote a reflujo constante', texto: 'La ecuación de Rayleigh vale con el destilado de los escalones en lugar del vapor. El lote se para cuando todo lo juntado baja al grado que se pide, y cada mol de destilado pide R<sub>D</sub> + 1 moles de vapor.',
         ec: '\\ln\\frac{n_0}{n_W} = \\int_{x_W}^{x_0}\\frac{dx_W}{x_D(x_W)-x_W} \\qquad t = \\frac{(R_D+1)(n_0-n_W)}{\\dot n_V}',
         num: 'x_W = ' + kn(k.xWf, 5) + ' \\qquad n_0 - n_W = ' + kn(k.nD, 2) + '\\ \\mathrm{mol} \\\\ t = \\frac{(' + kn(k.R, 1) + ' + 1)\\times ' + kn(k.nD, 2) + '}{' + kn(b.V, 1) + '} = ' + kn(k.t, 3) + '\\ \\mathrm{h}', res: 'La última gota sale con ' + gv(vx(k.xDf)) + '; la primera salió con ' + gv(vx(k.xD0)) + '.', libro: L31('eq-dl-block', 'Libro, ecuación 31.11') });
@@ -944,7 +944,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         ec: 't = \\frac{(R_D+1)\\,n_D}{\\dot n_V}', num: 't = \\frac{' + kn(s.R + 1, 1) + '\\times ' + kn(c.nD, 2) + '}{' + kn(b.V, 1) + '} = ' + kn(c.t, 3) + '\\ \\mathrm{h}', libro: L31('eq-dl-block', 'Libro, ecuación 31.11') });
       P.push({ titulo: 'El calor', texto: 'El calor del lote suma el que vaporiza el producto, el que vaporiza el reflujo y el que calienta el líquido que queda. Para comparar por litro de etanol recogido hay que sumarle el precalentamiento, que es el mismo con cualquier reflujo.',
         num: 'Q = ' + kn(c.QP / 1000, 2) + ' + ' + kn(c.QR / 1000, 2) + ' + ' + kn((c.Q - c.QP - c.QR) / 1000, 2) + ' = ' + kn(c.Q / 1000, 2) + '\\ \\mathrm{MJ} \\\\ V_E = ' + kn(b.c.L, 1) + '\\times ' + kn(b.c.vol / 100, 3) + '\\times ' + kn(c.rec, 4) + ' = ' + kn(M.litrosE(c.rec, b.c), 3) + '\\ \\mathrm{L} \\\\ \\frac{Q + Q_{\\text{pre}}}{V_E} = \\frac{' + kn(c.Q / 1000, 2) + ' + ' + kn(b.Qpre / 1000, 2) + '}{' + kn(M.litrosE(c.rec, b.c), 3) + '} = ' + kn(mjL(c, b), 1) + '\\ \\mathrm{MJ/L}',
-        res: 'De todo ese calor, ' + pct(c.QR / (c.Q + b.Qpre)) + ' es del reflujo.', fuente: 'El calor por litro, con el precalentamiento adentro, es una cuenta del explorador: el capítulo compara los lotes desde que hierven.', libro: L31('eq-dl-calor-reflujo', 'Libro, ecuación 31.13') });
+        res: 'De todo ese calor, ' + pct(c.QR / (c.Q + b.Qpre)) + ' es del reflujo.', fuente: 'El calor por litro, con el precalentamiento adentro, es una cuenta del simulador: el capítulo compara los lotes desde que hierven.', libro: L31('eq-dl-calor-reflujo', 'Libro, ecuación 31.13') });
       var mas = M.loteR(b, s.R, s.N + 1, 250);
       P.push({ titulo: 'Una etapa más', texto: 'La otra manera de recoger más es alargar la columna. Con el mismo reflujo, una etapa más da esto:', num: 'N = ' + (s.N + 1) + ':\\quad ' + kn(100 * mas.rec, 1) + '\\ \\%\\ \\text{en}\\ ' + kn(mas.t, 3) + '\\ \\mathrm{h}', res: 'La ganancia se acaba cuando la columna ya casi alcanza lo que permite el reflujo.', libro: L31('tbl-dl-reflujo', 'Libro, tabla 31.9') });
       return { intro: 'El reflujo se paga en vapor, que es tiempo y calor. El cálculo da lo que recoge un lote a reflujo constante y lo que cuesta cada litro de etanol.', pasos: P,
@@ -1170,9 +1170,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var s = r.s, P = [], ot = M.aceite(Object.assign({}, s, { aN: s.aN < 8 ? s.aN + 1 : s.aN - 1 })), R2 = M.aceite(Object.assign({}, s, { aR: Math.min(8, 2 * s.aR) })), rq = M.reflujoPara(s, s.lim / 100, s.aN);
       P.push({ titulo: 'La etapa o el reflujo', texto: 'Las dos maneras de cuidar el linalol se comparan con el mismo lote: cambiar una etapa, que cuesta empaque y un poco de presión, o doblar el reflujo, que cuesta vapor y horas.',
         num: 'N = ' + ot.N + ',\\ R_D = ' + kn(s.aR, 1) + ':\\quad ' + kn(100 * ot.perd, 3) + '\\ \\%\\ \\text{en}\\ ' + kn(hAc(s, s.aR), 1) + '\\ \\mathrm{h} \\\\ N = ' + s.aN + ',\\ R_D = ' + kn(Math.min(8, 2 * s.aR), 1) + ':\\quad ' + kn(100 * R2.perd, 3) + '\\ \\%\\ \\text{en}\\ ' + kn(hAc(s, Math.min(8, 2 * s.aR)), 1) + '\\ \\mathrm{h}', libro: L35('tbl-ve-lote', 'Libro, tabla 35.4') });
-      P.push({ titulo: 'El reflujo que hace falta', texto: 'Con las etapas fijas se tantea el menor reflujo que no pierde más de lo que se acepta.', num: isFinite(rq) ? 'R_D ' + (rq <= 0.3 ? '\\le ' : '= ') + kn(rq, 2) + ' \\qquad t = ' + kn(hAc(s, rq), 1) + '\\ \\mathrm{h}' : '\\text{ningún reflujo hasta 30 alcanza}', fuente: 'Este tanteo es del explorador, con el mismo modelo del lote.', libro: L35('sec-ve-lote', 'Libro, sección 35.5') });
+      P.push({ titulo: 'El reflujo que hace falta', texto: 'Con las etapas fijas se tantea el menor reflujo que no pierde más de lo que se acepta.', num: isFinite(rq) ? 'R_D ' + (rq <= 0.3 ? '\\le ' : '= ') + kn(rq, 2) + ' \\qquad t = ' + kn(hAc(s, rq), 1) + '\\ \\mathrm{h}' : '\\text{ningún reflujo hasta 30 alcanza}', fuente: 'Este tanteo es del simulador, con el mismo modelo del lote.', libro: L35('sec-ve-lote', 'Libro, sección 35.5') });
       P.push({ titulo: 'La altura del empaque', texto: 'Las etapas sobre el calderín las pone el empaque. Su altura se calcula con la altura equivalente a una etapa medida con decalina, 0,2032 m, porque para los terpenos no hay medidas.', ec: 'Z = (N-1)\\,\\mathrm{HETP}', num: 'Z = ' + (s.aN - 1) + '\\times ' + kn(M.HETP, 4) + ' = ' + kn((s.aN - 1) * M.HETP, 2) + '\\ \\mathrm{m}', libro: L35('eq-ve-altura', 'Libro, ecuación 35.4') });
-      P.push({ titulo: 'El margen por el equilibrio', texto: 'La ley de Raoult trata igual a un hidrocarburo y a un alcohol. Las medidas que cita el libro, con mucho limoneno, dan una volatilidad relativa hasta 30 % menor, y con ella la pérdida sube. El explorador divide la presión de vapor del linalol por 0,8 o por 0,6 para ver cuánto aguanta la columna.',
+      P.push({ titulo: 'El margen por el equilibrio', texto: 'La ley de Raoult trata igual a un hidrocarburo y a un alcohol. Las medidas que cita el libro, con mucho limoneno, dan una volatilidad relativa hasta 30 % menor, y con ella la pérdida sube. El simulador divide la presión de vapor del linalol por 0,8 o por 0,6 para ver cuánto aguanta la columna.',
         num: [1, 0.8, 0.6].map(function (f) { return '\\alpha\\times ' + kn(f, 1) + ':\\quad ' + kn(100 * M.perdida(Object.assign({}, s, { af: f }), s.aN, s.aR), 2) + '\\ \\%'; }).join(' \\\\ '), libro: L35('tbl-ve-sensibilidad', 'Libro, tabla 35.9') });
       return { intro: 'La decisión es de dos números, las etapas y el reflujo. El lote se calcula como en la escena 8, y la cuenta se repite con cada pareja para comparar lo que se pierde con lo que se tarda.', pasos: P,
         libro: [L35('tbl-ve-lote', 'Tabla 35.4, la pérdida con cada columna y cada reflujo'), L35('tbl-ve-sensibilidad', 'Tabla 35.9, la volatilidad relativa y el margen'), L35('fig-ve-politica', 'Figura 35.15, el reflujo a composición constante'), L35('sec-ve-diametro', 'Sección 35.4, El empaque y el diámetro')] };
@@ -1184,7 +1184,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var ST_VISTA = [10, 62, 645, 545], COL_VISTA = [18, 30, 330, 440];
   XL.explorador({
     id: 'lotes',
-    nombre: 'Explorador de destilación por lotes',
+    nombre: 'Simulador de destilación por lotes',
     capitulo: '31',
     curso: 'POU · 2027-10',
     limpiar: ['pou-lotes:'],

@@ -89,9 +89,9 @@ const PouSimulations: React.FC<{ course: Course }> = ({ course }) => {
           </p>
           <h1 style={{ fontSize: 'clamp(44px, 6vw, 84px)' }}>Simuladores</h1>
           <p className="pou-lede">
-            Los exploradores interactivos del curso, en un solo lugar y en el orden del semestre. Cada uno
-            acompaña una semana y aparece cuando se publica su material: mueva los controles, compare con sus
-            cálculos y vuelva cuando lo necesite para el proyecto.
+            {course.identidad === 'uniandes'
+              ? 'Las operaciones del curso en una sola página, con su planta en tres dimensiones y el selector arriba para pasar de una a otra. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre el cálculo paso a paso, con las ecuaciones del libro y los números que hay en pantalla.'
+              : 'Los exploradores interactivos del curso, en un solo lugar y en el orden del semestre. Cada uno acompaña una semana y aparece cuando se publica su material: mueva los controles, compare con sus cálculos y vuelva cuando lo necesite para el proyecto.'}
           </p>
           <p className="pou-meta">
             {gated

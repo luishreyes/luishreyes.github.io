@@ -1,13 +1,13 @@
 const salida = {};
 (function () {
 /* ====================================================================
-   Explorador de Bernoulli · el modelo, alineado con los capítulos 10 y 11 del libro
+   Simulador de Bernoulli · el modelo, alineado con los capítulos 10 y 11 del libro
    El balance de energía mecánica entre la superficie del tanque de succión y la llegada, con un tramo de succión y
    uno de descarga en serie: el agua de IAPWS-95 en tablas, los factores de fricción del libro (Colebrook, Haaland y
-   Churchill; Swamee y Jain queda como del explorador), los K de la tabla 10.2 y de la tabla 13.3, la ampliación de
-   la brida por Borda, el trazado del caso con su tramo alto, la bomba 2×3-8 del capítulo 11 (la del Explorador de
+   Churchill; Swamee y Jain queda como del simulador), los K de la tabla 10.2 y de la tabla 13.3, la ampliación de
+   la brida por Borda, el trazado del caso con su tramo alto, la bomba 2×3-8 del capítulo 11 (la del Simulador de
    bombas centrífugas), el motor y el NPSH con las reglas del capítulo 11. Lo que el libro no trae va marcado como del
-   explorador. Funciones puras, en SI; no toca la página.
+   simulador. Funciones puras, en SI; no toca la página.
    ==================================================================== */
 // la gravedad normal, 9,80665 m/s², la de las tablas del capítulo 10 (herramientas/linea-agua.py del libro)
 var G = 9.80665;
@@ -18,7 +18,7 @@ var HT_S = 1.5, HT_D = 1.0;
 /* ---------- propiedades de los fluidos ---------- */
 function antoineKPa(A, B, C, T) { return Math.pow(10, A - B / (C + T)) * 0.133322; }
 /* El agua del libro: IAPWS-95 (líquido saturado; la viscosidad, de IAPWS 2008), cada grado de 0 a 100 °C:
-   [T (°C), pᵥ (kPa), ρ (kg/m³), μ (mPa·s)]. Es la tabla del Explorador de bombas centrífugas, que sale del archivo de
+   [T (°C), pᵥ (kPa), ρ (kg/m³), μ (mPa·s)]. Es la tabla del Simulador de bombas centrífugas, que sale del archivo de
    tablas que el libro escribe con iapws 1.5.4 (herramientas/explorador-condensador/tablas.json). Se interpola ln pᵥ,
    ρ y ln μ con la temperatura. */
 var AGUA = [[0,0.6112,999.98,1.7605],[1,0.6571,1000.0,1.7306],[2,0.706,1000.04,1.6731],[3,0.7581,1000.07,1.6187],[4,0.8135,1000.07,1.567],[5,0.8726,999.92,1.5183],[6,0.9354,999.89,1.4716],[7,1.0021,999.86,1.4272],[8,1.073,999.8,1.3848],[9,1.1483,999.74,1.3445],[10,1.2282,999.65,1.306],[11,1.313,999.56,1.2692],[12,1.4028,999.45,1.2341],[13,1.4981,999.33,1.2005],[14,1.599,999.2,1.1684],[15,1.7058,999.06,1.1376],[16,1.8188,998.9,1.1081],[17,1.9384,998.73,1.0798],[18,2.0647,998.55,1.0527],[19,2.1983,998.36,1.0267],[20,2.3393,998.16,1.0016],[21,2.4882,997.95,0.9776],[22,2.6453,997.73,0.9544],[23,2.8111,997.5,0.9321],[24,2.9858,997.25,0.9107],[25,3.1699,997.0,0.89],[26,3.3639,996.74,0.8701],[27,3.5681,996.47,0.8509],[28,3.783,996.19,0.8324],[29,4.0092,995.9,0.8145],[30,4.247,995.61,0.7972],[31,4.4969,995.3,0.7805],[32,4.7596,994.99,0.7644],[33,5.0354,994.66,0.7488],[34,5.3251,994.33,0.7337],[35,5.629,993.99,0.7191],[36,5.9479,993.64,0.705],[37,6.2823,993.29,0.6913],[38,6.6328,992.92,0.678],[39,7.0002,992.55,0.6652],[40,7.3849,992.17,0.6527],[41,7.7878,991.79,0.6406],[42,8.2096,991.4,0.6289],[43,8.6508,991.0,0.6175],[44,9.1124,990.59,0.6065],[45,9.595,990.17,0.5958],[46,10.0994,989.75,0.5853],[47,10.6265,989.32,0.5752],[48,11.177,988.89,0.5654],[49,11.7519,988.45,0.5558],[50,12.352,988.0,0.5465],[51,12.9781,987.54,0.5374],[52,13.6312,987.08,0.5286],[53,14.3123,986.61,0.5201],[54,15.0222,986.14,0.5117],[55,15.7621,985.66,0.5036],[56,16.5329,985.17,0.4957],[57,17.3356,984.68,0.488],[58,18.1714,984.18,0.4805],[59,19.0413,983.67,0.4732],[60,19.9464,983.16,0.466],[61,20.8879,982.64,0.4591],[62,21.867,982.12,0.4523],[63,22.8848,981.59,0.4456],[64,23.9426,981.06,0.4392],[65,25.0416,980.52,0.4329],[66,26.1831,979.97,0.4267],[67,27.3685,979.42,0.4207],[68,28.599,978.86,0.4149],[69,29.876,978.3,0.4091],[70,31.2009,977.73,0.4035],[71,32.5752,977.16,0.3981],[72,34.0003,976.58,0.3927],[73,35.4777,976.0,0.3875],[74,37.0089,975.41,0.3824],[75,38.5954,974.82,0.3774],[76,40.2388,974.22,0.3725],[77,41.9408,973.61,0.3677],[78,43.703,973.0,0.3631],[79,45.5269,972.39,0.3585],[80,47.4145,971.77,0.354],[81,49.3673,971.14,0.3497],[82,51.3871,970.51,0.3454],[83,53.4758,969.88,0.3412],[84,55.6351,969.24,0.3371],[85,57.867,968.59,0.3331],[86,60.1733,967.94,0.3291],[87,62.5559,967.29,0.3253],[88,65.0169,966.63,0.3215],[89,67.5581,965.96,0.3178],[90,70.1818,965.29,0.3142],[91,72.8898,964.62,0.3106],[92,75.6843,963.94,0.3071],[93,78.5675,963.26,0.3037],[94,81.5415,962.57,0.3004],[95,84.6085,961.88,0.2971],[96,87.7707,961.18,0.2939],[97,91.0304,960.48,0.2907],[98,94.39,959.77,0.2876],[99,97.8517,959.06,0.2846],[100,101.418,958.35,0.2816]];
@@ -46,13 +46,13 @@ var FLUIDS = [
   { id: 'agua', name: 'Agua', color: '#3F86D1', T: [1, 100], src: 'ρ y pᵥ: IAPWS-95, como el libro · μ: IAPWS 2008',
     props: function (T) { return { rho: waterRho(T), mu: waterMu(T), Pv: waterPv(T) }; },
     note: 'Agua de servicios y de proceso. La viscosidad cae a la tercera parte entre 20 y 80 °C; la presión de vapor sube de 2,3 a 47 kPa.' },
-  { id: 'etanol', name: 'Etanol', color: '#8DB9E4', T: [0, 70], src: 'del explorador: ρ lineal · μ: Andrade · pᵥ: Antoine',
+  { id: 'etanol', name: 'Etanol', color: '#8DB9E4', T: [0, 70], src: 'del simulador: ρ lineal · μ: Andrade · pᵥ: Antoine',
     props: function (T) { return { rho: 806.4 - 0.85 * T, mu: Math.exp(-5.702 + 1725 / (T + 273.15)) / 1000, Pv: antoineKPa(8.20417, 1642.89, 230.3, T) }; },
     note: 'Solvente de proceso de uso común. Muy volátil: a 40 °C su presión de vapor ya es 18 kPa, así que la succión se vuelve el punto crítico.' },
-  { id: 'glicerina', name: 'Glicerina', color: '#D9B54E', T: [10, 100], src: 'del explorador: μ de Segur y Oberstar (1951)',
+  { id: 'glicerina', name: 'Glicerina', color: '#D9B54E', T: [10, 100], src: 'del simulador: μ de Segur y Oberstar (1951)',
     props: function (T) { return { rho: 1261 - 0.62 * (T - 20), mu: glyMu(T), Pv: 0.0001 }; },
     note: 'Líquido newtoniano muy viscoso: a 20 °C es 1400 veces más viscoso que el agua. Útil para ver el flujo laminar y su perfil parabólico.' },
-  { id: 'aceite', name: 'Aceite ISO VG 32', color: '#BF8F2A', T: [0, 100], src: 'ν: Walther (ASTM D341) por 32 cSt a 40 °C y los 86 cSt a 20 °C del ejemplo 10.7 · ρ: 857 kg/m³ a 20 °C, lineal, del explorador',
+  { id: 'aceite', name: 'Aceite ISO VG 32', color: '#BF8F2A', T: [0, 100], src: 'ν: Walther (ASTM D341) por 32 cSt a 40 °C y los 86 cSt a 20 °C del ejemplo 10.7 · ρ: 857 kg/m³ a 20 °C, lineal, del simulador',
     props: function (T) { var rho = 857 - 0.63 * (T - 20); return { rho: rho, mu: oilNu(T) * rho / 1e6, Pv: 0.0001 }; },
     note: 'Aceite mineral ligero (grado ISO VG 32, típico de lubricación e hidráulica). Cae en flujo laminar o de transición en casi toda la escala de diseño.' },
   { id: 'acuoso', name: 'Solución acuosa caliente', color: '#D0913A', T: [20, 90], custom: 'mu', project: true, src: 'ρ y pᵥ del agua (IAPWS-95); μ a medir',
@@ -92,7 +92,7 @@ var MATS = [
 /* ---------- accesorios ----------
    K: la columna de un K por accesorio de la tabla 10.2 del libro (Perry, tabla 6-4); la bola abierta, de
    Darby (tabla 7.3). La compuerta y la diafragma a medio abrir, de la tabla 13.3. Klam: los K laminares que da el libro a
-   Re = 1000 (sección 10.12.6, Kittredge y Rowley), que el explorador usa en todo el laminar. Del explorador (expl): el codo
+   Re = 1000 (sección 10.12.6, Kittredge y Rowley), que el simulador usa en todo el laminar. Del simulador (expl): el codo
    a inglete, la bola a medio abrir (Munson), la válvula de pie con colador (Perry), la característica de la globo,
    K = K_abierta/x², y las Lₑ/D de Crane TP-410 para el método de la longitud equivalente. */
 var FIT = [
@@ -110,7 +110,7 @@ var FIT = [
   { id: 'pie', name: 'Válvula de pie con colador', K: 15, LeD: 420, kind: 'foot', only: 's', expl: true }
 ];
 // entradas desde el tanque: canto vivo 0,5 y bien redondeada 0,05, del libro (sección 10.4, Darby); la reentrante y la
-// ligeramente redondeada son del explorador
+// ligeramente redondeada son del simulador
 var ENTR = [
   { id: 'reentrante', name: 'Reentrante', K: 0.8, expl: true },
   { id: 'aguda', name: 'Canto vivo', K: 0.5 },
@@ -120,7 +120,7 @@ var ENTR = [
 // las bridas de la 2×3-8 del capítulo 11: succión de 3 in (77,9 mm) y descarga de 2 in (52,5 mm)
 var BRIDA = { s: 0.0779, d: 0.0525 };
 // las velocidades de partida de la tabla 10.9 del libro (la regla de la sección 10.6 para los líquidos poco viscosos; la fila
-// de los viscosos); el umbral de viscosidad, 10 mPa·s, es del explorador
+// de los viscosos); el umbral de viscosidad, 10 mPa·s, es del simulador
 var V_REC = { s: [1, 2], d: [1.5, 2.5], sVisc: [0.06, 0.25], dVisc: [0.15, 0.6], muVisc: 0.01 };
 var IEC_MOTORS = [0.18, 0.25, 0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000];
 var MODES = { diseno: 'Bomba por calcular', operacion: 'Bomba dada', gravedad: 'Sin bomba · por gravedad' };
@@ -140,7 +140,7 @@ function Kde(o, t) { return t && t.reg === 'laminar' && o.ft.Klam != null && !(o
 
 /* ---------- factor de fricción (sección 10.3 del libro) ---------- */
 var RE_LAM = 2100, RE_TURB = 4000;
-function fSwamee(Re, rr) { var d = Math.log10(rr / 3.7 + 5.74 / Math.pow(Re, 0.9)); return 0.25 / (d * d); }   // del explorador
+function fSwamee(Re, rr) { var d = Math.log10(rr / 3.7 + 5.74 / Math.pow(Re, 0.9)); return 0.25 / (d * d); }   // del simulador
 function fHaaland(Re, rr) { var x = -1.8 * Math.log10(Math.pow(rr / 3.7, 1.11) + 6.9 / Re); return 1 / (x * x); } // ec. 10.9
 function fColebrook(Re, rr) {                                                                                       // ec. 10.8
   var f = 0.02, it = 0;
@@ -282,9 +282,9 @@ function sysCalc(C, Q, opt) {
 }
 function bisect(fn, lo, hi, it) { var flo = fn(lo); for (var i = 0; i < (it || 80); i++) { var m = 0.5 * (lo + hi), fm = fn(m); if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m; } return 0.5 * (lo + hi); }
 
-/* ---------- la bomba 2×3-8 del capítulo 11: el modelo del Explorador de bombas centrífugas, copiado tal cual ---------- */
+/* ---------- la bomba 2×3-8 del capítulo 11: el modelo del Simulador de bombas centrífugas, copiado tal cual ---------- */
 var RHO_W = 998;
-// la bomba lleva su propia g, 9,81 m/s², como el Explorador de bombas y la carta del capítulo 11
+// la bomba lleva su propia g, 9,81 m/s², como el Simulador de bombas y la carta del capítulo 11
 var BOMBA = (function () {
 var G = 9.81;
 // carcasa de referencia 2×3-8 (impulsor máximo de 8 pulgadas)
@@ -366,7 +366,7 @@ function motorPick(Pmax, fAlt) { for (var i = 0; i < IEC_MOTORS.length; i++) if 
    eta(Q, nn); P1(q1, nn), la potencia al eje de una en kW; npsh3(q1, nn) si la bomba lo trae; qBn(nn), el caudal del
    punto de máxima eficiencia de una; qEnd(nn), el final de su curva publicada; Qmax(nn), el caudal del arreglo con cabeza cero;
    nFor(Q, H), la velocidad relativa que da H con Q. */
-/* la genérica del explorador: H = H0·n² − a·Q², H0 = 1,25·H_BEP; η = η_BEP·(2x − x²), x = (Q/n)/Q_BEP. Dos bombas
+/* la genérica del simulador: H = H0·n² − a·Q², H0 = 1,25·H_BEP; η = η_BEP·(2x − x²), x = (Q/n)/Q_BEP. Dos bombas
    iguales (sección 11.8 del libro): en serie se suman las cabezas al mismo caudal; en paralelo, los caudales a la
    misma cabeza */
 function pumpModel(s, P) {
@@ -384,7 +384,7 @@ function pumpModel(s, P) {
     nFor: function (Q, H) { return Math.sqrt((H / ns + a * Math.pow(Q / np, 2)) / H0); } };
 }
 /* la 2×3-8 del caso a 1750 r/min con su impulsor (152 a 203 mm), con el líquido del proceso (la corrección de ANSI/HI
-   9.6.7 si es viscoso); el variador la lleva a otra velocidad con el mismo modelo, como el Explorador de bombas */
+   9.6.7 si es viscoso); el variador la lleva a otra velocidad con el mismo modelo, como el Simulador de bombas */
 function bombaCarta(s, P) {
   var D = Math.max(0.152, Math.min(0.203, s.D / 1000)), n = s.N / 100, ns = s.pArr === 'serie' ? 2 : 1, np = s.pArr === 'paralelo' ? 2 : 1, cache = {};
   function at(nn) {
@@ -507,9 +507,9 @@ function compute(s) {
   // dada y la supuesta sin ella
   var nP = mode === 'operacion' ? pm.count : 1, Phyd = rg * Q * hA / 1000, Pshaft = 0;
   if (mode !== 'gravedad' && !noFlow && eta > 0) Pshaft = Phyd / eta;
-  /* el motor con las reglas del capítulo 11 (sección 11.16.1 y tabla 11.20), como el Explorador de bombas centrífugas: el
+  /* el motor con las reglas del capítulo 11 (sección 11.16.1 y tabla 11.20), como el Simulador de bombas centrífugas: el
      mínimo es el menor tamaño IEC que, con el factor de la altitud, cubre la mayor potencia al eje de la curva de cada
-     bomba; el factor de servicio queda de reserva. Sin curva (la bomba por calcular), el explorador cubre la potencia del
+     bomba; el factor de servicio queda de reserva. Sin curva (la bomba por calcular), el simulador cubre la potencia del
      punto de diseño. El motor instalado es un dato del sistema (s.imotor, su lugar en la serie IEC; el caso lleva el de
      3,0 kW, como el libro): la potencia eléctrica y la eficiencia del motor salen de él */
   var motor = null;
@@ -626,7 +626,7 @@ function diagnose(R) {
   var needS = R.geo.cornersS.length, needD = R.geo.cornersD.length;
   var hasS = R.C.fitS.filter(function (o) { return o.corner; }).length, hasD = R.C.fitD.filter(function (o) { return o.corner; }).length;
   if (hasS < needS || hasD < needD) add('w', 'El trazado necesita ' + (needS + needD) + ' codos de 90° para los cambios de dirección (' + needS + ' en succión y ' + needD + ' en descarga) y usted declaró menos. Agréguelos en los accesorios de cada tramo.');
-  if (s.alto === 'si' && s.dest !== 'chorro' && R.geo.zA == null) add('w', 'El tramo alto queda por debajo de la salida: el explorador lo quita y la descarga sube derecho a la cota de la salida.');
+  if (s.alto === 'si' && s.dest !== 'chorro' && R.geo.zA == null) add('w', 'El tramo alto queda por debajo de la salida: el simulador lo quita y la descarga sube derecho a la cota de la salida.');
   if (!w.length) add('ok', 'Sistema coherente: régimen definido, velocidades dentro de las de partida y sin riesgo de vaporización.');
   return w;
 }

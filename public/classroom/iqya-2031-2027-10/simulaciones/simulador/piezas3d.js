@@ -187,6 +187,15 @@ export class Visor {
     this.vuelo = { t: 0, p0: this.cam.position.clone(), c0: this.K.target.clone(), p1: pos, c1: c };
   }
   acercar(k) { const v = this.cam.position.clone().sub(this.K.target), d = Math.max(this.K.minDistance, Math.min(this.K.maxDistance, v.length() * k)); this.vuelo = { t: .35, p0: this.cam.position.clone(), c0: this.K.target.clone(), p1: this.K.target.clone().add(v.setLength(d)), c1: this.K.target.clone() }; }
+  // un retrato quieto de la planta: acomodar() la deja en el estado que se quiere y grupo, si llega, la reemplaza
+  retrato(w, h, vista, acomodar, grupo) {
+    const { cam, K, R } = this, a = [cam.position.clone(), K.target.clone(), cam.aspect, this.vista, this.vuelo, this.listo, K.maxDistance, K.minDistance], suyos = this.raiz.children.slice();
+    if (grupo) { suyos.forEach(g => this.raiz.remove(g)); this.raiz.add(grupo); } acomodar();
+    R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); this.ver(vista, true, true); R.render(this.escena, cam);
+    const c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height; c.getContext('2d').drawImage(this.cv, 0, 0);
+    if (grupo) { this.raiz.remove(grupo); grupo.traverse(m => { if (m.geometry) m.geometry.dispose(); }); suyos.forEach(g => this.raiz.add(g)); }
+    [, , cam.aspect, this.vista, this.vuelo, this.listo, K.maxDistance, K.minDistance] = a; cam.position.copy(a[0]); K.target.copy(a[1]); R.setSize(this.w || w, this.h || h, false); cam.updateProjectionMatrix(); K.update(); this.sucio = true; return c;
+  }
   // un punto de la planta en pixeles del recuadro; r lo corre hacia la derecha de quien mira, para salir del equipo
   pixel(x, y, z, r = 0) { const v = new T.Vector3(x, y, z).addScaledVector(new T.Vector3().setFromMatrixColumn(this.cam.matrixWorld, 0), r).project(this.cam), p = this.cv.parentElement; return { x: (v.x + 1) / 2 * p.clientWidth, y: (1 - v.y) / 2 * p.clientHeight, v: v.z < 1 }; }
   cuadro(dt) {

@@ -14,7 +14,7 @@ const salida = {};
      con la capacidad calorífica de la tabla de datos 7.3, a 55 °C.
    · Producto: Rosin-Rammler (capítulo 5, ecuación 5.3) anclada en el P80; los tamices, las series ASTM E11 e ISO 3310
      y la Tyler (capítulo 6).
-   Del explorador, sin fuente en el libro: el consumo de corte de la cáscara húmeda, los índices de la cáscara seca, el
+   Del simulador, sin fuente en el libro: el consumo de corte de la cáscara húmeda, los índices de la cáscara seca, el
    calor específico de los materiales que no son la calcita y el del agua que los acompaña, la eficiencia de la
    transmisión (0,95), los intervalos de las máquinas que la tabla 7.2 no da, el n de Rosin-Rammler de cada máquina y
    los nombres de los regímenes del molino. calcular(s) es compute(s) con el estado de entrada guardado en r.s. */
@@ -25,24 +25,24 @@ var CORTA = 0.90718474; // t por tonelada corta
 function cpCalcita(T) { return (19.68 + 0.01189 * T - 307600 / (T * T)) * 4.184 / 100.09; }
 /* Wi en kWh por tonelada métrica, del índice de la tabla de Bond por tonelada corta (WiC; tabla 7.4 del libro):
    caliza 11,61, carbón 11,37 y arcilla 7,10. El maíz y el azúcar no tienen índice de Bond: el libro da 40 000 a
-   80 000 J/kg para los alimentos duros (Fellows), y el explorador toma el extremo bajo. Sg es la gravedad específica
+   80 000 J/kg para los alimentos duros (Fellows), y el simulador toma el extremo bajo. Sg es la gravedad específica
    del material, que pide la bola de reposición (la de la tabla 7.4 donde la hay). */
 var MATERIALS = [
-  { id: 'cascarah', name: 'Cáscara cítrica húmeda', noBond: true, Wi: null, WiC: null, Sg: null, WiSrc: 'no tiene · se corta, no se fractura', mohs: 'no aplica', cp: 1.40, cpSrc: 'del explorador', hum: 300, tmax: null, fib: true, sol: false, higro: false, abr: false, atex: false, color: '#f2a33a', note: 'Materia prima de la planta de aceite esencial: sale de la juguera con 70 a 90 % de humedad, como los desechos de fruta, y se desgarra en trozos que miden entre 5 y 10 mm, sin secarla, porque el aceite es volátil. No tiene índice de Bond: su energía se estima por consumo específico.' },
+  { id: 'cascarah', name: 'Cáscara cítrica húmeda', noBond: true, Wi: null, WiC: null, Sg: null, WiSrc: 'no tiene · se corta, no se fractura', mohs: 'no aplica', cp: 1.40, cpSrc: 'del simulador', hum: 300, tmax: null, fib: true, sol: false, higro: false, abr: false, atex: false, color: '#f2a33a', note: 'Materia prima de la planta de aceite esencial: sale de la juguera con 70 a 90 % de humedad, como los desechos de fruta, y se desgarra en trozos que miden entre 5 y 10 mm, sin secarla, porque el aceite es volátil. No tiene índice de Bond: su energía se estima por consumo específico.' },
   { id: 'caliza', name: 'Caliza', WiC: 11.61, Wi: 11.61 / CORTA, Sg: 2.69, WiSrc: 'Bond (1961): 11,61 kWh/t corta, 119 ensayos', mohs: '3', cp: cpCalcita(328.15), cpSrc: 'la calcita a 55 °C, como en el libro', hum: 2, tmax: null, fib: false, sol: false, higro: false, abr: false, atex: false, color: '#b9b1a3', note: 'Mineral de dureza media y poco abrasivo: su índice de abrasión es 0,0256, contra 0,1831 del cuarzo. Es el uso más común de los molinos de impacto en roca. No tiene límite térmico del producto.' },
-  { id: 'carbon', name: 'Carbón bituminoso', WiC: 11.37, Wi: 11.37 / CORTA, Sg: 1.63, WiSrc: 'Bond (1961): 11,37 kWh/t corta, 10 ensayos', mohs: '2 a 2,5', cp: 1.30, cpSrc: 'del explorador', hum: 8, tmax: null, fib: false, sol: false, higro: false, abr: false, atex: true, color: '#2d2c2b', note: 'Friable, fácil de moler · el polvo fino seco forma atmósferas explosivas (ATEX).' },
-  { id: 'maiz', name: 'Maíz (grano)', Wi: 40000 / 3600, WiC: 40000 / 3600 * CORTA, Sg: 1.3, WiSrc: 'alimento duro: 40 000 a 80 000 J/kg según Fellows, en el libro; el explorador toma el extremo bajo', mohs: 'no aplica', cp: 1.80, cpSrc: 'del explorador', hum: 14, tmax: 60, fib: true, sol: false, higro: false, abr: false, atex: false, color: '#e3b23c', note: 'Orgánico fibroso y elástico · por encima de unos 60 °C el almidón se gelatiniza y se daña.' },
-  { id: 'azucar', name: 'Azúcar cristal', Wi: 40000 / 3600, WiC: 40000 / 3600 * CORTA, Sg: 1.59, WiSrc: 'alimento duro: 40 000 a 80 000 J/kg según Fellows, en el libro; el explorador toma el extremo bajo', mohs: 'no aplica', cp: 1.24, cpSrc: 'del explorador', hum: 0.5, tmax: 50, fib: false, sol: true, higro: true, abr: false, atex: false, color: '#f2efe8', note: 'Higroscópico y termosensible: se apelmaza y carameliza · soluble en agua.' },
-  { id: 'arcilla', name: 'Arcilla húmeda', WiC: 7.10, Wi: 7.10 / CORTA, Sg: 2.23, WiSrc: 'Bond (1961): 7,10 kWh/t corta, 9 ensayos', mohs: '1 a 2', cp: 1.10, cpSrc: 'del explorador', hum: 20, tmax: null, fib: false, sol: false, higro: false, abr: false, atex: false, color: '#9c6b4a', note: 'Blanda pero plástica y pegajosa · en seco ciega y atasca la mayoría de los equipos.' },
+  { id: 'carbon', name: 'Carbón bituminoso', WiC: 11.37, Wi: 11.37 / CORTA, Sg: 1.63, WiSrc: 'Bond (1961): 11,37 kWh/t corta, 10 ensayos', mohs: '2 a 2,5', cp: 1.30, cpSrc: 'del simulador', hum: 8, tmax: null, fib: false, sol: false, higro: false, abr: false, atex: true, color: '#2d2c2b', note: 'Friable, fácil de moler · el polvo fino seco forma atmósferas explosivas (ATEX).' },
+  { id: 'maiz', name: 'Maíz (grano)', Wi: 40000 / 3600, WiC: 40000 / 3600 * CORTA, Sg: 1.3, WiSrc: 'alimento duro: 40 000 a 80 000 J/kg según Fellows, en el libro; el simulador toma el extremo bajo', mohs: 'no aplica', cp: 1.80, cpSrc: 'del simulador', hum: 14, tmax: 60, fib: true, sol: false, higro: false, abr: false, atex: false, color: '#e3b23c', note: 'Orgánico fibroso y elástico · por encima de unos 60 °C el almidón se gelatiniza y se daña.' },
+  { id: 'azucar', name: 'Azúcar cristal', Wi: 40000 / 3600, WiC: 40000 / 3600 * CORTA, Sg: 1.59, WiSrc: 'alimento duro: 40 000 a 80 000 J/kg según Fellows, en el libro; el simulador toma el extremo bajo', mohs: 'no aplica', cp: 1.24, cpSrc: 'del simulador', hum: 0.5, tmax: 50, fib: false, sol: true, higro: true, abr: false, atex: false, color: '#f2efe8', note: 'Higroscópico y termosensible: se apelmaza y carameliza · soluble en agua.' },
+  { id: 'arcilla', name: 'Arcilla húmeda', WiC: 7.10, Wi: 7.10 / CORTA, Sg: 2.23, WiSrc: 'Bond (1961): 7,10 kWh/t corta, 9 ensayos', mohs: '1 a 2', cp: 1.10, cpSrc: 'del simulador', hum: 20, tmax: null, fib: false, sol: false, higro: false, abr: false, atex: false, color: '#9c6b4a', note: 'Blanda pero plástica y pegajosa · en seco ciega y atasca la mayoría de los equipos.' },
   { id: 'cascara', name: 'Cáscara cítrica seca', Wi: 14.0, WiC: 14.0 * CORTA, Sg: 1.4, WiSrc: 'sin índice publicado · use el de su ensayo o una fuente citada', mohs: 'no aplica', cp: 1.40, cpSrc: 'el que usted fije', hum: 10, tmax: 60, fib: true, sol: false, higro: true, abr: false, atex: false, custom: true, color: '#e88a2d', note: 'Cáscara ya secada, fibrosa y algo higroscópica; se degrada con el calor. Bond describe mal los fibrosos: Wi, cp y límite son editables. No es la de la planta de aceite esencial, que se desgarra húmeda.' }
 ];
 /* Los intervalos de cada máquina (tabla 7.2 del libro): la boca fmax y el producto pmin a pmax, en mm, y la razón de
-   reducción máxima rrMax. Donde la tabla no da un valor, el del explorador: la trituradora de mandíbulas baja a 12 mm
+   reducción máxima rrMax. Donde la tabla no da un valor, el del simulador: la trituradora de mandíbulas baja a 12 mm
    con una razón de hasta 6, la de cada etapa de trituración en el texto del libro (la tabla da productos entre 10
    y 25 cm para la primaria, y el caso del libro la lleva a 40 mm); la boca del molino de martillos, el producto más
    fino del molino de discos y la boca y la razón del molino de cuchillas y del de discos. Las capacidades capMin a
    capMax (t/h; la trituradora baja a 1 t/h porque la planta del libro la usa con 5 t/h), la
-   humedad máxima en seco humMax (%) y el n de Rosin-Rammler son del explorador. eMed es la energía que el libro da
+   humedad máxima en seco humMax (%) y el n de Rosin-Rammler son del simulador. eMed es la energía que el libro da
    como medida para la máquina, kWh/t, cuando Bond la estima mal. */
 var MILLS = [
   { id: 'mand', name: 'Trituradora de mandíbulas', short: 'Mandíbulas', mech: 'Compresión', fmax: 1500, pmin: 12, pmax: 300, rrMax: 6, capMin: 1, capMax: 800, humMax: 12, wet: false, n: 1.5, note: 'Trituración primaria de material grueso y duro; no produce finos. La abertura del lado abierto fija el producto.' },
@@ -50,7 +50,7 @@ var MILLS = [
   { id: 'mart', rrExpl: true, name: 'Molino de martillos', short: 'Martillos', mech: 'Impacto', fmax: 80, pmin: 0.075, pmax: 25, rrMax: 40, capMin: 0.5, capMax: 80, humMax: 12, wet: false, n: 0.9, eMed: [4, 17], note: 'Versátil, gran razón de reducción y distribución amplia. En roca se limita a la caliza y a las piedras más blandas: con más de 5 % de cuarzo los martillos se gastan demasiado.' },
   { id: 'bolas', name: 'Molino de bolas', short: 'Bolas', mech: 'Impacto y frotación', fmax: 15, pmin: 0.015, pmax: 2, rrMax: 200, capMin: 1, capMax: 200, humMax: 4, wet: true, n: 1.1, note: 'Molienda fina, seca o húmeda, con razones de reducción entre 20 y 200; en seco exige alimentación casi seca.' },
   { id: 'cuch', rrExpl: true, name: 'Molino de cuchillas', short: 'Cuchillas', mech: 'Corte', fmax: 120, pmin: 2, pmax: 10, rrMax: 15, capMin: 0.3, capMax: 20, humMax: 400, wet: false, n: 1.8, note: 'Corta en vez de fracturar: es el equipo de los materiales blandos, húmedos y fibrosos, como la cáscara fresca. La criba fija el tamaño de salida, entre 2 y 10 mm, y la energía se estima por consumo específico.' },
-  { id: 'disc', rrExpl: true, name: 'Molino de discos', short: 'Discos', mech: 'Frotación y cizalla', fmax: 12, pmin: 0.02, pmax: 0.074, rrMax: 600, capMin: 0.2, capMax: 15, humMax: 10, wet: true, n: 1.2, eMed: [8, 80], note: 'Molienda fina de blandos y fibrosos, casi todo por la malla 200, de 74 µm; gran generación de calor por fricción. La razón máxima de 600 : 1 es del explorador: la tabla 7.2 no la da.' }
+  { id: 'disc', rrExpl: true, name: 'Molino de discos', short: 'Discos', mech: 'Frotación y cizalla', fmax: 12, pmin: 0.02, pmax: 0.074, rrMax: 600, capMin: 0.2, capMax: 15, humMax: 10, wet: true, n: 1.2, eMed: [8, 80], note: 'Molienda fina de blandos y fibrosos, casi todo por la malla 200, de 74 µm; gran generación de calor por fricción. La razón máxima de 600 : 1 es del simulador: la tabla 7.2 no la da.' }
 ];
 /* Series de tamices. ASTM E11 (= ISO 3310-1, la de la lectura del curso) y
    Tyler (razón √2, aberturas propias). */
@@ -105,12 +105,12 @@ function compute(s) {
   var E = noBond ? s.cEsp * (1 + w0) : Ebond * EF;   // kWh/t de sólido seco
   var Eeq = E;  // la energía del equipo: el ejemplo 7.1 lleva la trituradora y el molino de martillos con Bond sin corregir
   /* La potencia de Bond es la del eje del motor (sección 7.3). La eficiencia de la transmisión, 0,95, es un supuesto
-     del explorador: deja el margen con que se escoge el motor de la serie IEC. */
+     del simulador: deja el margen con que se escoge el motor de la serie IEC. */
   var Peje = Eeq * cap, eta = 0.95, Pmot = Peje / eta;
   var motor = null; for (var i = 0; i < IEC_MOTORS.length; i++) if (IEC_MOTORS[i] >= Pmot) { motor = IEC_MOTORS[i]; break; }
   /* Calor (sección 7.7): casi toda la energía se vuelve calor; la superficie nueva guarda del orden de una milésima
      (Bond) y el libro la desprecia. Si todo se queda en el producto, ΔT = 3,6·E/cp, con 1 kWh/t = 3,6 kJ/kg. El agua
-     que acompaña al sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él (del explorador). */
+     que acompaña al sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él (del simulador). */
   var Qsurf = 0.001 * Peje, Q = Peje, Ploss = Pmot - Peje;
   var w = wet ? (100 / s.sol - 1) : s.hum / 100;  // kg agua / kg sólido seco
   var cpmix = mat.cp + w * 4.18;                  // kJ/(kg sólido·K)
@@ -125,9 +125,9 @@ function compute(s) {
 
   /* Molino de bolas (sección 7.5 y ejemplo 7.2): la velocidad crítica de diseño Nc = 42,3/√D r/min con D en metros
      (ecuación 7.4); la potencia por tonelada corta de bolas Kwb (ecuación 7.6, D en pies), × 1,08 en seco con descarga
-     por parrilla (el explorador supone parrilla en seco y rebose en húmedo); las toneladas cortas de bolas que pide la
+     por parrilla (el simulador supone parrilla en seco y rebose en húmedo); las toneladas cortas de bolas que pide la
      potencia en el eje y el largo del molino con mb = J·D²·L/8,4 (ecuación 7.7), y la bola de reposición
-     (ecuación 7.8), con KB = 335 en seco y 350 en húmedo. Los nombres de los regímenes son del explorador. */
+     (ecuación 7.8), con KB = 335 en seco y 350 en húmedo. Los nombres de los regímenes son del simulador. */
   var ball = null;
   if (mill.id === 'bolas') {
     var D = s.D, Dft = D / 0.3048, Jf = s.J / 100, cs = s.phi / 100, Nc = 42.3 / Math.sqrt(D), N = cs * Nc;
@@ -158,7 +158,7 @@ function compute(s) {
   var P50 = x63 * Math.pow(Math.log(2), 1 / n);
 
   /* Advertencias: los límites de cada máquina y lo que el material no tolera (tabla 7.6 del libro), con los textos
-     del explorador. */
+     del simulador. */
   var warns = [], crit = false;
   var W = function (t, c) { warns.push({ t: t, c: !!c }); if (c) crit = true; };
   if (F80 > mill.fmax * 1000) W('La alimentación F₈₀ = ' + fmtSize(F80) + ' supera la boca de entrada del equipo (' + mill.fmax + ' mm): el material no entra. Se requiere trituración previa.', true);

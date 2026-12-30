@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las siete escenas: las tres de la winterización y las cuatro de la torta, cada una con sus dos
    figuras (en SVG; la prensa y el tambor, las isométricas del skill anatomy). */
 (function () {
@@ -265,7 +265,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         ];
       },
       veredicto: function (r) {
-        if (r.s.T < 3) return { alerta: true, html: 'A ' + un(r.s.T, 1, '°C') + ' el agua libre puede congelarse en las placas del filtro y taparlas; el explorador avisa por debajo de 3 °C.' };
+        if (r.s.T < 3) return { alerta: true, html: 'A ' + un(r.s.T, 1, '°C') + ' el agua libre puede congelarse en las placas del filtro y taparlas; el simulador avisa por debajo de 3 °C.' };
         if (r.sale <= 0) return { alerta: false, html: 'El aceite llega a ' + un(r.s.Tllega, 1, '°C') + ': si no se enfría por debajo de esa temperatura, no sale agua de solución.' };
         return { alerta: false, html: 'Enfriado a ' + un(r.s.T, 1, '°C') + ', el aceite suelta <b>' + un(r.sale, 0, 'mg/kg') + '</b> de agua en gotas finas; los ' + un(r.queda, 0, 'mg/kg') + ' que siguen disueltos no los quita ningún filtro.' };
       },
@@ -285,12 +285,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           intro: 'El lote llega al tanque con la temperatura del florentino y la camisa lo enfría. El cálculo responde cuánta agua deja de caber disuelta en el aceite frío, y qué pasa con ella.',
           pasos: [
             { titulo: 'El aceite como limoneno',
-              texto: 'El explorador trata el aceite como d‑limoneno puro, su componente principal. La densidad y la viscosidad salen de un ajuste a medidas entre 10 y 80 °C, con la temperatura en kelvin; por debajo de 10 °C las dos fórmulas se usan fuera del intervalo medido.',
+              texto: 'El simulador trata el aceite como d‑limoneno puro, su componente principal. La densidad y la viscosidad salen de un ajuste a medidas entre 10 y 80 °C, con la temperatura en kelvin; por debajo de 10 °C las dos fórmulas se usan fuera del intervalo medido.',
               ec: '\\rho = 1077{,}4 - 0{,}793\\,T \\qquad \\mu = 0{,}017\\,e^{1173/T}\\ \\ (\\mathrm{mPa\\cdot s})',
               num: 'T = ' + kn(r.s.T, 1) + ' + 273{,}15 = ' + kn(r.s.T + 273.15, 2) + '\\ \\mathrm{K} \\\\ \\rho = 1077{,}4 - 0{,}793 \\times ' + kn(r.s.T + 273.15, 2) + ' = ' + kn(r.o.rho, 1) + '\\ \\mathrm{kg/m^3} \\\\ \\mu = 0{,}017\\,e^{1173/' + kn(r.s.T + 273.15, 2) + '} = ' + kn(r.o.mu * 1000, 3) + '\\ \\mathrm{mPa\\cdot s}',
               fuente: 'Clará y coautores (2009), en las referencias del capítulo 18.', libro: ['filtracion.html#eq-fil-limoneno', 'Libro, ecuación 18.11'] },
             { titulo: 'El agua que cabe disuelta',
-              texto: 'La solubilidad del agua en el limoneno baja con la temperatura. El explorador la toma de cinco valores del modelo de Li y Tamura, a 5, 10, 20, 25 y 35 °C, e interpola el logaritmo de la solubilidad contra el inverso de la temperatura absoluta. Por fuera de esos cinco puntos prolonga el tramo más cercano.',
+              texto: 'La solubilidad del agua en el limoneno baja con la temperatura. El simulador la toma de cinco valores del modelo de Li y Tamura, a 5, 10, 20, 25 y 35 °C, e interpola el logaritmo de la solubilidad contra el inverso de la temperatura absoluta. Por fuera de esos cinco puntos prolonga el tramo más cercano.',
               ec: '\\ln w = \\ln w_i + \\frac{1/T - 1/T_i}{1/T_{i+1} - 1/T_i}\\,\\ln\\frac{w_{i+1}}{w_i}',
               num: 'f = \\frac{1/' + kn(r.s.T + 273.15, 2) + ' - 1/' + kn(tr.T1 + 273.15, 2) + '}{1/' + kn(tr.T2 + 273.15, 2) + ' - 1/' + kn(tr.T1 + 273.15, 2) + '} = ' + kn(tr.f, 3) + ' \\\\ w = ' + tr.w1 + '\\left(\\frac{' + tr.w2 + '}{' + tr.w1 + '}\\right)^{' + kn(tr.f, 3) + '} = ' + kn(r.wT, 0) + '\\ \\mathrm{mg/kg}',
               res: 'Con la misma cuenta, el aceite que llega a ' + un(r.s.Tllega, 1, '°C') + ' puede tener disueltos ' + un(r.wLl, 0, 'mg/kg') + '.',
@@ -302,7 +302,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
               res: 'Se queda disuelto ' + pct(r.fracQueda) + ' del agua que traía el aceite. Ningún filtro lo quita; para secarlo más haría falta un secante, como el sulfato de sodio anhidro.',
               fuente: 'El aceite que sale del florentino, ' + un(M.CASO.kgh, 2, 'kg/h') + ', es el del capítulo 17 del libro.', libro: ['filtracion.html#exm-fil-winter', 'Libro, ejemplo 18.5'] },
             { titulo: 'El límite del frío',
-              texto: 'Más frío saca más agua de solución, pero el aceite se vuelve más viscoso y, cerca de 0 °C, el agua libre puede congelarse en las placas y taparlas. El explorador avisa por debajo de 3 °C. Las fuentes que cita el libro no dan una temperatura para un aceite destilado; el caso escoge 5 °C.',
+              texto: 'Más frío saca más agua de solución, pero el aceite se vuelve más viscoso y, cerca de 0 °C, el agua libre puede congelarse en las placas y taparlas. El simulador avisa por debajo de 3 °C. Las fuentes que cita el libro no dan una temperatura para un aceite destilado; el caso escoge 5 °C.',
               res: (function () { var c = M.calcular(Object.assign({}, r.s, { T: 0 })); return 'A 0 °C saldrían ' + un(c.sale, 0, 'mg/kg') + ', ' + num(c.sale - r.sale, 0) + ' más que con su temperatura de ' + un(r.s.T, 1, '°C') + ', y el aceite tendría ' + un(c.o.mu * 1000, 2, 'mPa·s') + '.'; })() }
           ],
           libro: [['filtracion.html#sec-fil-profundidad', 'Sección 18.7, El aceite frío'], ['filtracion.html#exm-fil-winter', 'Ejemplo 18.5, la winterización del aceite'], ['filtracion.html#eq-fil-limoneno', 'Ecuación 18.11, el limoneno']]
@@ -726,7 +726,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
               num: 'R_m = \\frac{10^5}{' + kc(M.MU_W20, 3) + ' \\times ' + kn(J, 0) + '/60\\,000} = ' + kc(r.Rm, 2) + '\\ \\mathrm{m^{-1}} \\\\ A_1 = \\frac{' + kc(r.o.mu, 3) + ' \\times ' + kc(r.Rm, 2) + ' \\times ' + kc(r.Q, 2) + '}{' + kc(r.s.dpAdm * 1e5, 1) + '} = ' + kn(r.A1, 3) + '\\ \\mathrm{m^2}',
               fuente: 'Agua que deja pasar cada placa Seitz K de Pall a 20 °C con 1 bar: 1700 L/(m²·min) la K 900, 510 la K 250, 146 la K 100 y 29 la EKS. La hoja de las placas ZD, de celulosa pura, no trae ese dato; el caso supone que la K 250 ZD deja pasar el agua como la K 250.', libro: ['filtracion.html#eq-fil-torta', 'Libro, ecuación 18.1'] },
             { titulo: 'Segundo criterio: el flujo recomendado',
-              texto: 'Pall pide no pasar de 525 L/(m²·h) en sus grados finos ni de 850 en los de pulido. El explorador compara con el área mayor, la del grado fino, que es el lado seguro.',
+              texto: 'Pall pide no pasar de 525 L/(m²·h) en sus grados finos ni de 850 en los de pulido. El simulador compara con el área mayor, la del grado fino, que es el lado seguro.',
               ec: 'A_2 = \\frac{Q}{J_{\\text{rec}}}',
               num: 'A_2 = \\frac{' + kn(r.Q * 3.6e6, 1) + '}{850} = ' + kn(r.A2[0], 3) + '\\ \\mathrm{m^2} \\qquad A_2 = \\frac{' + kn(r.Q * 3.6e6, 1) + '}{525} = ' + kn(r.A2[1], 3) + '\\ \\mathrm{m^2}',
               fuente: 'Hojas técnicas Seitz K y Seitz ZD de Pall, en las referencias del capítulo 18.' },
@@ -1334,7 +1334,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
               res: 'Cada ciclo deja ' + un(p.kgCiclo, 1, 'kg') + ' de sólido seco en ' + un(p.Vcam * r.s.nC * 1000, 0, 'L') + ' de torta.',
               libro: ['filtracion.html#exm-fil-prensa', 'Libro, ejemplo 18.3'] },
             { titulo: 'La bomba a caudal constante',
-              texto: 'Mientras la torta es delgada, la bomba da su caudal y la presión sube con la torta, más rápido cuanto más compresible es. El explorador integra el llenado paso a paso, con la resistencia a la presión de cada instante, y la ecuación del caudal constante da casi el mismo tiempo para llegar a la presión de trabajo.',
+              texto: 'Mientras la torta es delgada, la bomba da su caudal y la presión sube con la torta, más rápido cuanto más compresible es. El simulador integra el llenado paso a paso, con la resistencia a la presión de cada instante, y la ecuación del caudal constante da casi el mismo tiempo para llegar a la presión de trabajo.',
               ec: '(\\Delta p - \\Delta p_m)^{1-s} = K_r\\,t, \\qquad K_r = \\mu\\,v_f^2\\,c\\,\\alpha_0',
               num: 'v_f = \\frac{' + kn(r.s.qB, 1) + '/3600}{' + kn(p.A, 2) + '} = ' + kc(f1.vf, 3) + '\\ \\mathrm{m/s} \\qquad \\alpha_0 = \\frac{' + kc(ref, 1) + '}{(5\\times10^4)^{' + kn(sl, 2) + '}} = ' + kc(p.alfa0, 3) + ' \\\\ \\Delta p_m = \\mu\\,v_f\\,R_m = ' + kn(f1.dpm, 0) + '\\ \\mathrm{Pa} \\qquad K_r = ' + kn(f1.Kr, 3) + ' \\\\ t_1 = \\frac{(' + kc(p.dp, 1) + ' - ' + kn(f1.dpm, 0) + ')^{' + kn(1 - sl, 2) + '}}{' + kn(f1.Kr, 3) + '} = ' + kn(f1.t1, 0) + '\\ \\mathrm{s} = ' + kn(f1.t1 / 3600, 2) + '\\ \\mathrm{h}',
               res: llega ? 'La cuenta paso a paso llega a ' + un(r.s.pT, 1, 'barg') + ' a las ' + horas(F.tc) + ', con ' + un(f1.V1, 2, 'm³') + ' de filtrado según la ecuación.' : 'La bomba llena las cámaras antes de llegar a ' + un(r.s.pT, 1, 'barg') + ': toda la filtración va a caudal constante.',
@@ -1344,7 +1344,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
               texto: 'A la presión de trabajo la prensa sigue a presión constante, con la torta que ya tiene, y el caudal baja a medida que la torta crece.',
               ec: 't - t_1 = \\frac{K_p}{2}\\left(V^2 - V_1^2\\right) + B\\,(V - V_1), \\qquad \\frac{K_p}{2} = \\frac{\\mu\\,\\alpha\\,c}{2\\,A^2\\,\\Delta p}',
               num: '\\frac{K_p}{2} = \\frac{' + kc(T.mu, 2) + ' \\times ' + kc(p.alfa, 2) + ' \\times ' + kn(T.c, 1) + '}{2 \\times ' + kn(p.A, 1) + '^2 \\times ' + kc(p.dp, 1) + '} \\\\ = ' + kn(f2.Kp2, 0) + '\\ \\mathrm{s/m^6} \\\\ t = ' + kn(f1.t1, 0) + ' + ' + kn(f2.Kp2, 0) + '\\,(' + kn(F.V, 2) + '^2 - ' + kn(f1.V1, 2) + '^2) \\\\ \\quad + ' + kn(f2.B, 1) + '\\,(' + kn(F.V, 2) + ' - ' + kn(f1.V1, 2) + ') \\\\ = ' + kn(f2.t, 0) + '\\ \\mathrm{s} = ' + kn(f2.t / 3600, 2) + '\\ \\mathrm{h}',
-              res: 'La tela suma ' + un(f2.tela, 0, 's') + '. La cuenta paso a paso del explorador da ' + un(F.t, 2, 'h') + ', y al final el caudal baja a ' + un(F.qFin, 2, 'm³/h') + '.',
+              res: 'La tela suma ' + un(f2.tela, 0, 's') + '. La cuenta paso a paso del simulador da ' + un(F.t, 2, 'h') + ', y al final el caudal baja a ' + un(F.qFin, 2, 'm³/h') + '.',
               libro: ['filtracion.html#eq-fil-desde', 'Libro, ecuación 18.6'] } : { titulo: 'La presión constante hasta llenar',
               texto: 'Con esta bomba y esta presión de trabajo, las cámaras se llenan antes de que la torta suba la presión hasta ahí: no hay fase a presión constante. La cuenta paso a paso da ' + un(F.t, 2, 'h') + ', y al final la presión llega a ' + un(F.pFin, 2, 'barg') + '.',
               libro: ['filtracion.html#eq-fil-desde', 'Libro, ecuación 18.6'] },
@@ -1515,7 +1515,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
               texto: 'Cada vuelta deja en la tela la producción entre la velocidad. Su espesor sale de la masa de sólido seco que cabe en un metro cúbico de torta.',
               ec: 'W = \\frac{\\dot m_c/A_T}{N} \\qquad L = \\frac{W}{\\rho_{\\text{seco}}}',
               num: 'W = \\frac{' + kc(ta.flux, 3) + '}{' + kc(ta.N, 3) + '} = ' + kn(ta.W, 3) + '\\ \\mathrm{kg/m^2} \\qquad L = \\frac{' + kn(ta.W, 3) + '}{' + kn(ta.seco, 0) + '} = ' + kn(ta.L * 1000, 2) + '\\ \\mathrm{mm}',
-              fuente: lo ? 'La torta del lodo, ' + un(T.seco, 0, 'kg') + ' de sólido seco por metro cúbico (ejemplo 18.3).' : 'El libro no da la densidad de la torta seca del carbonato: el explorador la saca con la cuenta del ejemplo 18.3, con 50 % de humedad y el carbonato de 2704 kg/m³.',
+              fuente: lo ? 'La torta del lodo, ' + un(T.seco, 0, 'kg') + ' de sólido seco por metro cúbico (ejemplo 18.3).' : 'El libro no da la densidad de la torta seca del carbonato: el simulador la saca con la cuenta del ejemplo 18.3, con 50 % de humedad y el carbonato de 2704 kg/m³.',
               libro: ['filtracion.html#sec-fil-tambor', 'Libro, sección 18.5'] },
             { titulo: 'La velocidad para la torta mínima',
               texto: 'Despejada para la velocidad, la ecuación de la producción da la que deja una torta dada. Cada descarga tiene su torta mínima: 1 mm con rodillo, entre 3 y 5 con banda, 6 con cuchilla y 10 si son precipitados finos.',
@@ -1539,7 +1539,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'filtracion',
-    nombre: 'Explorador de filtración',
+    nombre: 'Simulador de filtración',
     capitulo: '18',
     curso: 'POU · 2027-10',
     modelo: { caso: M.CASO, calcular: M.calcular },

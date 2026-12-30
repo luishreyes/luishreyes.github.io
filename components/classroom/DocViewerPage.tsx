@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { getCourseBySlug } from '../data/classroom';
 import type { Course } from '../data/classroom';
 import { NotFoundInClassroom } from '../../pages/classroom/NotFoundInClassroom';
@@ -16,7 +16,10 @@ import './pou-2027-theme.css';
 export const DocViewerPage: React.FC = () => {
   const params = useParams<{ courseSlug: string; '*': string }>();
   const courseSlug = params.courseSlug;
-  const splat = params['*'] ?? '';
+  // El ancla viaja con el documento: el simulador de operaciones unitarias es una sola página y abre en la operación
+  // que dice el ancla (Simulador.html#bombas).
+  const { hash } = useLocation();
+  const splat = params['*'] ? params['*'] + hash : '';
   const course = courseSlug ? getCourseBySlug(courseSlug) : undefined;
 
   if (!course || !splat) return <NotFoundInClassroom />;
@@ -109,7 +112,7 @@ const DocViewer: React.FC<{ course: Course; splat: string }> = ({ course, splat 
         </a>
       </div>
       )}
-      <iframe src={src} title={title} className="flex-1 w-full border-0 bg-white" />
+      <iframe key={src} src={src} title={title} className="flex-1 w-full border-0 bg-white" />
     </div>
   );
 };
@@ -122,10 +125,12 @@ const findEntry = (
   course: Course,
   src: string,
 ): { title: string; week?: number; kind: 'reading' | 'sim'; id: string } | null => {
-  const reading = course.readings?.find((r) => r.href === src);
+  const reading = course.readings?.find((r) => r.href === src || r.href === src.replace(/#.*$/, ''));
   if (reading) return { title: reading.title, week: reading.week, kind: 'reading', id: reading.slug };
+  // La operación del simulador puede traer su escena (#platos/lecho): la entrada es la de la operación.
+  const base = src.replace(/(#[^/]*)\/.*$/, '$1');
   const sim = course.simulations?.find(
-    (s) => `/classroom/${s.carpeta ?? course.slug}/simulaciones/${s.file}` === src,
+    (s) => `/classroom/${s.carpeta ?? course.slug}/simulaciones/${s.file}` === base,
   );
   if (sim) return { title: sim.title, week: sim.week, kind: 'sim', id: sim.id };
   return null;

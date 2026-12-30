@@ -1,10 +1,10 @@
 import Modelo from './modelo.js';
 let def, viva;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El Explorador del ecofiltro: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El Simulador del ecofiltro: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las diez escenas. Las cinco primeras son la planta en el tiempo, la actividad de clase de la versión
    de 2026-20: el modelo dinámico corre con el reloj de las figuras y sigue corriendo mientras el estudiante cambia de
-   escena dentro de esa parte. Las cinco últimas son el ecofiltro solo, el explorador completo de esa versión. */
+   escena dentro de esa parte. Las cinco últimas son el ecofiltro solo, el simulador completo de esa versión. */
 (function () {
   'use strict';
   var M = Modelo;
@@ -813,9 +813,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       resultado: function (r) { return 'A 45 Hz el tanque queda en ' + un(r.act.hyd.dP, 0, 'Pa') + ' y está en succión desde ' + hz(r.act.piso) + '.'; },
       alerta: function (r) { return r.act.hyd.dP > 0.5; } },
     eco_({ id: 'referencia', ceja: 'Tesis de maestría · modelo calibrado', titulo: 'Operación de referencia', cambios: {},
-      fija: 'El ecofiltro con el caudal con que se calibró el modelo, unos 1,2 m³/s con el variador a 45 Hz, y 450 ppm a la entrada, la carga con que los informes del proyecto cierran el balance de operación. El riego recircula unos 170 L/min con 240 L/h de agua de reposición, y la biopelícula tiene la actividad calibrada con datos de operación de la planta: el explorador reproduce la curva de salida contra entrada de la tesis.',
+      fija: 'El ecofiltro con el caudal con que se calibró el modelo, unos 1,2 m³/s con el variador a 45 Hz, y 450 ppm a la entrada, la carga con que los informes del proyecto cierran el balance de operación. El riego recircula unos 170 L/min con 240 L/h de agua de reposición, y la biopelícula tiene la actividad calibrada con datos de operación de la planta: el simulador reproduce la curva de salida contra entrada de la tesis.',
       alerta: function (r) { return r.cout > CRIT; } }),
-    eco_({ id: 'carga', ceja: 'Ejemplo del explorador', titulo: 'Carga alta', cambios: { cin: 1000 },
+    eco_({ id: 'carga', ceja: 'Ejemplo del simulador', titulo: 'Carga alta', cambios: { cin: 1000 },
       fija: 'La misma operación con 1000 ppm a la entrada, una carga como las de los meses secos. El lecho retira más gramos por hora, pero la remoción baja: el consumo en la biopelícula crece con la raíz de la concentración, no con la concentración.',
       alerta: function (r) { return r.cout > CRIT; } }),
     eco_({ id: 'promesa', ceja: 'Especificación del equipo', titulo: 'La promesa de diseño', cambios: { fanMode: 'q', qset: 2.643, cin: 1800, lkd: Math.log10(45) },
@@ -824,19 +824,19 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     eco_({ id: 'laboratorio', ceja: 'Diagnóstico de 2023', titulo: 'El laboratorio no encuentra sulfato', cambios: { lab: 'los', lso4: Math.log10(0.5), labPH: 2.5 }, escena: 'azufre',
       fija: 'La operación de referencia con dos datos del diagnóstico: menos de 0,5 mg/L de sulfato en el agua de recirculación (laboratorio, octubre de 2023) y el pH de 2,5 que reportaba la operación. Abre en El azufre, para compararlos con lo que exige la remoción que leen los sensores.',
       resultado: function (r) { var S = r.S, full = (S.J / S.Qp) * M.MWSO4 * 1000; return 'La remoción pediría ' + so4(full) + ' de sulfato en la purga; el laboratorio midió 0,5 mg/L.'; } }),
-    eco_({ id: 'sinbio', ceja: 'Ejemplo del explorador', titulo: 'Biopelícula sin oxidantes de azufre', cambios: { act: 0.1 },
+    eco_({ id: 'sinbio', ceja: 'Ejemplo del simulador', titulo: 'Biopelícula sin oxidantes de azufre', cambios: { act: 0.1 },
       fija: 'Un lecho arrancado en pocas horas, con un inóculo que casi no trae bacterias que oxiden azufre: la actividad queda en el 10 % de la calibrada. El líquido de recirculación se carga de H₂S y deja de absorber.',
       alerta: function (r) { return r.cout > CRIT; } }),
-    eco_({ id: 'aspersor', ceja: 'Ejemplo del explorador', titulo: 'Aspersor que riega mal', cambios: { wet: 40 },
+    eco_({ id: 'aspersor', ceja: 'Ejemplo del simulador', titulo: 'Aspersor que riega mal', cambios: { wet: 40 },
       fija: 'Un aspersor con ángulo o capacidad insuficientes deja seca buena parte del empaque. Aquí moja el 40 %: el resto ni transfiere ni mantiene viva la biopelícula.',
       alerta: function (r) { return r.cout > CRIT; } }),
     eco_({ id: 'fresca', ceja: 'Supuesto de la tesis', titulo: 'Solo agua fresca, sin recirculación', cambios: { qrec: 0 },
       fija: 'La tesis modela el riego como 240 L/h de agua fresca que pasa una sola vez. Sin la recirculación de la PS-101 la película de líquido es mucho más delgada y transfiere menos.',
       alerta: function (r) { return r.cout > CRIT; } }),
-    eco_({ id: 'triple', ceja: 'Ejemplo del explorador', titulo: 'Biopelícula tres veces más activa', cambios: { act: 3 },
+    eco_({ id: 'triple', ceja: 'Ejemplo del simulador', titulo: 'Biopelícula tres veces más activa', cambios: { act: 3 },
       fija: 'Lo que pasaría si las bacterias consumieran al triple de la actividad calibrada. La remoción sube, pero se queda bajo el techo que pone la transferencia de masa.',
       alerta: function (r) { return r.cout > CRIT; } }),
-    eco_({ id: 'lento', ceja: 'Ejemplo del explorador', titulo: 'Ventilador a 30 Hz', cambios: { f: 30 },
+    eco_({ id: 'lento', ceja: 'Ejemplo del simulador', titulo: 'Ventilador a 30 Hz', cambios: { f: 30 },
       fija: 'El variador baja a 30 Hz, la mitad de la velocidad nominal: pasa menos gas, cada metro cúbico pasa más tiempo en el lecho y sale más limpio, pero el ecofiltro trata menos gas.',
       alerta: function (r) { return r.cout > CRIT; } })
   ];
@@ -854,7 +854,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       ec: 'V_T\\frac{dC_T}{dt} = \\dot n(t) + Q_E\\,C_F - (Q_E + Q + Q_{fuga})\\,C_T',
       num: 'C_T = ' + kc(A.CT, 3) + '\\ \\mathrm{mol/m^3}\\ (' + kn(A.cin, 1) + '\\ \\mathrm{ppm}) \\\\ Q_E + Q + Q_{fuga} = 2{,}04 + ' + kn(h.Q, 3) + ' + ' + kn(h.leak, 3) + ' = ' + kn(PLANT.QE + h.Q + h.leak, 3) + '\\ \\mathrm{m^3/s}',
       res: 'La carga que trae el agua en este instante equivale a ' + un(n, 0, 'ppm') + ' a la extracción de referencia. El ecofiltro deja pasar el ' + un((1 - A.eta) * 100, 0, '%') + ' de lo que le llega.',
-      fuente: 'La tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo: V<sub>T</sub> = 7000 m³, Q<sub>E</sub> = 2,04 m³/s y el biofiltro B-101 con cinética de orden ½. El libro todavía no trae el balance del tanque: es del explorador.' };
+      fuente: 'La tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo: V<sub>T</sub> = 7000 m³, Q<sub>E</sub> = 2,04 m³/s y el biofiltro B-101 con cinética de orden ½. El libro todavía no trae el balance del tanque: es del simulador.' };
   }
   // la hidráulica de las cuentas: en manual, la de la frecuencia y los ductos escogidos (la corrida la toma en su próximo
   // paso, aunque la capa la tenga en pausa); en automático, la del instante de la corrida
@@ -901,14 +901,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: '\\frac{RT}{M}\\,\\dot m = p_T\\,Q + \\lambda\\,p_T\\,(p_T - p_{atm})',
             num: '\\frac{8{,}314 \\times 298{,}15}{0{,}02897}\\times 1 = ' + kn(M.QGEN, 0) + ' = ' + kn(Pt, 0) + '\\times' + kn(h.Q, 3) + ' + 10^{-3}\\times' + kn(Pt, 0) + '\\times(' + kn(h.dP, 1) + ')',
             res: 'Son unos ' + un(M.QGEN / PATM, 2, 'm³/s') + ' de gas a la presión del sitio. Ahora ' + (h.dP > 0.5 ? 'salen ' + un(h.leak, 3, 'm³/s') + ' de gas por las rendijas.' : 'entran ' + un(h.infil, 3, 'm³/s') + ' de aire.'),
-            fuente: 'ṁ = 1 kg/s y λ = 10⁻³ m³/(s·Pa) son de la tesis de Jesús Rafael Acevedo Mastrogiacomo; el balance del tanque es del explorador. La densidad del gas ideal está en el capítulo 12.',
+            fuente: 'ṁ = 1 kg/s y λ = 10⁻³ m³/(s·Pa) son de la tesis de Jesús Rafael Acevedo Mastrogiacomo; el balance del tanque es del simulador. La densidad del gas ideal está en el capítulo 12.',
             libro: [LIBRO12 + '#eq-gas-condiciones', 'Libro, ecuación 12.1'] },
           pasoCruce(r, A),
           { titulo: 'El piso de la succión',
             texto: 'Al frenar el ventilador baja el caudal, y llega una frecuencia en la que el V-101 se lleva justo el gas que suelta el agua: el tanque queda a la atmosférica. Por debajo, bota gas. Esa frecuencia se busca por bisección con el mismo cruce.',
             num: 'p_T - p_{atm} = 0 \\;\\Rightarrow\\; f = ' + kn(M.floorF(PLANT.K.clean), 1) + '\\ \\mathrm{Hz\\ con\\ ductos\\ limpios},\\quad ' + kn(M.floorF(PLANT.K.dirty), 1) + '\\ \\mathrm{Hz\\ con\\ sucios}',
             res: 'Con los ductos de ahora el piso está en ' + hz(r.act.piso) + '. Frenar el ventilador siempre baja el H₂S de salida, hasta ese piso.',
-            fuente: 'Cálculo del explorador, con K = 900 Pa·s²/m⁶ para los ductos limpios y el doble para los sucios.' },
+            fuente: 'Cálculo del simulador, con K = 900 Pa·s²/m⁶ para los ductos limpios y el doble para los sucios.' },
           pasoTanque(A),
           { titulo: 'De dónde sale el modelo', texto: SUPUESTOS_ACT }
         ],
@@ -944,18 +944,18 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: 'f = \\max(f_{AIC},\\, f_{PIC}),\\qquad f_{AIC} = K_c\\,e + \\frac{K_c}{\\tau_I}\\int e\\,dt',
             num: A.mode === 'auto' ? 'e_{AIC} = ' + kn(A.sp, 0) + ' - ' + kn(A.yOut, 1) + ' = ' + kn(eH, 1) + '\\ \\mathrm{ppm},\\quad e_{PIC} = ' + kn(h.dP, 0) + ' - (-50) = ' + kn(eP, 0) + '\\ \\mathrm{Pa} \\\\ f = ' + kn(A.f, 1) + '\\ \\mathrm{Hz}' : 'f = ' + kn(A.f, 1) + '\\ \\mathrm{Hz\\ (en\\ manual)}',
             res: A.mode === 'auto' ? quienManda(A).replace(/<\/?b>/g, '') : 'En manual la frecuencia es la del control. Pase a automático para ver los dos lazos.',
-            fuente: 'K<sub>c</sub> = ' + num(M.CTL.KcH, 1) + ' Hz/ppm y τ<sub>I</sub> = ' + num(M.CTL.TiH / 60, 0) + ' min para el H₂S; K<sub>c</sub> = ' + num(M.CTL.KcP, 2) + ' Hz/Pa y τ<sub>I</sub> = ' + num(M.CTL.TiP / 60, 0) + ' min para la presión; la frecuencia entre 20 y 60 Hz. Sintonía del explorador.' },
+            fuente: 'K<sub>c</sub> = ' + num(M.CTL.KcH, 1) + ' Hz/ppm y τ<sub>I</sub> = ' + num(M.CTL.TiH / 60, 0) + ' min para el H₂S; K<sub>c</sub> = ' + num(M.CTL.KcP, 2) + ' Hz/Pa y τ<sub>I</sub> = ' + num(M.CTL.TiP / 60, 0) + ' min para la presión; la frecuencia entre 20 y 60 Hz. Sintonía del simulador.' },
           { titulo: 'Los analizadores',
             texto: 'El AIT-101 y el AIT-102 no leen el instante: responden con un retraso de primer orden de un minuto. Eso es lo que ve el control, y lo que muestran los números de arriba.',
             ec: 'y_{k+1} = y_k + (c - y_k)\\left(1 - e^{-\\Delta t/\\tau_A}\\right)',
             num: 'y_{salida} = ' + kn(A.yOut, 2) + '\\ \\mathrm{ppm}\\quad (c = ' + kn(A.cout, 2) + '\\ \\mathrm{ppm}),\\qquad \\tau_A = 60\\ \\mathrm{s}',
-            fuente: 'Supuesto del explorador.' },
+            fuente: 'Supuesto del simulador.' },
           { titulo: 'Los tiempos de la planta',
             texto: 'El tanque amortigua la carga: el H₂S que llega al ecofiltro sigue a lo que suelta el agua con un retraso del orden de su tiempo de residencia. El gas cruza el lecho en segundos y el líquido que baja por el empaque tarda minutos. Frente a una carga que cambia en horas, la salida sigue a la entrada casi al instante, como concluye la tesis: el ecofiltro es lo más rápido de la planta y el tanque lo más lento.',
             ec: '\\tau_T = \\frac{V_T}{Q_E + Q + Q_{fuga}},\\qquad \\text{EBRT} = \\frac{A\\,L}{Q},\\qquad \\tau_L = \\frac{h_L\\,A\\,L}{Q_L}',
             num: '\\tau_T = \\frac{7000}{' + kn(PLANT.QE + h.Q + h.leak, 2) + '} = ' + kn(tauT / 60, 0) + '\\ \\mathrm{min},\\quad \\text{EBRT} = \\frac{7{,}3\\times 6}{' + kn(h.Q, 2) + '} = ' + kn(ebrt, 0) + '\\ \\mathrm{s},\\quad \\tau_L = ' + kn(tauL / 60, 0) + '\\ \\mathrm{min}',
             res: 'El líquido retiene el ' + un(liq.hL * 100, 1, '%') + ' del lecho. La biopelícula va con actividad constante, como en la tesis. En biopercoladores de H₂S ya aclimatados, la literatura reporta que un salto de carga apenas baja la remoción y que se recupera en pocas horas; las adaptaciones de días aparecen después de periodos largos sin carga.',
-            fuente: 'EBRT es el tiempo de residencia en lecho vacío, por su sigla en inglés. Cálculo del explorador con el lecho de 7,3 m² y 6 m.' },
+            fuente: 'EBRT es el tiempo de residencia en lecho vacío, por su sigla en inglés. Cálculo del simulador con el lecho de 7,3 m² y 6 m.' },
           pasoTanque(A)
         ],
         libro: [[LIBRO12 + '#sec-gas-ventiladores', 'Sección 12.2, Ventiladores y sopladores']]
@@ -1009,13 +1009,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'La presión del ventilador va con el cuadrado de la velocidad de giro, y la del variador va con la frecuencia: son las leyes de afinidad. La potencia al eje es el caudal por la presión entre la eficiencia.',
             ec: '\\Delta p_V = c\\left(\\frac{f}{60}\\right)^2 - b\\,Q^2,\\qquad W = \\frac{Q\\,\\Delta p_V}{\\eta}',
             num: '\\Delta p_V = 3125\\left(\\frac{' + kn(hh.f, 1) + '}{60}\\right)^2 - 61\\times' + kn(h.Q, 3) + '^2 = ' + kn(h.dPfan, 0) + '\\ \\mathrm{Pa} \\\\ W = \\frac{' + kn(h.Q, 3) + '\\times' + kn(h.dPfan, 0) + '}{0{,}65} = ' + kn(h.kW, 2) + '\\ \\mathrm{kW}',
-            fuente: 'c y b, del ajuste a los datos del fabricante; la eficiencia de 65 % es un supuesto del explorador.',
+            fuente: 'c y b, del ajuste a los datos del fabricante; la eficiencia de 65 % es un supuesto del simulador.',
             libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           pasoCruce(r, A),
           { titulo: 'El reparto de K',
             texto: 'Para dibujar la presión punto por punto hace falta repartir K entre los tramos: el 40 % antes del ventilador (el ducto del tanque y el D-101), el 10 % entre el ventilador y el ecofiltro y el 50 % en el D-102, el tanque de adsorción y la chimenea.',
             num: '\\text{succión: } ' + kn(-s[0] * KQ, 0) + ',\\quad \\text{descarga: } ' + kn(-s[1] * KQ, 0) + ',\\quad \\text{salida: } ' + kn(-s[2] * KQ, 0) + '\\ \\mathrm{Pa}',
-            fuente: 'El reparto es un supuesto del explorador.' }
+            fuente: 'El reparto es un supuesto del simulador.' }
         ],
         libro: [[LIBRO12 + '#sec-gas-compresible', 'Sección 12.1, Flujo de gases con densidad variable'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.8, las leyes de afinidad'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.6, la potencia del ventilador'], ['flujo-de-fluidos-en-tuberias.html#eq-tub-energia', 'Ecuación 10.1, el balance de energía mecánica'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
       };
@@ -1055,17 +1055,17 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'Si la biopelícula consumiera al instante todo lo que se disuelve, el líquido no tendría H₂S y la remoción solo dependería del contacto entre el gas y la película. Depende del caudal y del riego, no de la carga.',
             ec: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{K_L a_w\\,H\\,L}{u_G}\\right)',
             num: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{' + kn(k.KLa, 4) + '\\times 2{,}54\\times 6}{' + kn(Qn / REF.A, 3) + '}\\right) = ' + kn(ce * 100, 1) + '\\ \\%',
-            fuente: 'H = 2,54 es la constante de Henry adimensional del H₂S a 25 °C (C<sub>L</sub>/C<sub>G</sub>); el lecho y el riego son los de la operación de referencia. El libro todavía no tiene el capítulo de la transferencia de masa: es del explorador.' },
+            fuente: 'H = 2,54 es la constante de Henry adimensional del H₂S a 25 °C (C<sub>L</sub>/C<sub>G</sub>); el lecho y el riego son los de la operación de referencia. El libro todavía no tiene el capítulo de la transferencia de masa: es del simulador.' },
           { titulo: 'El consumo en la biopelícula',
             texto: 'La cinética de Monod integrada en el espesor de la biopelícula. A las concentraciones de la planta se comporta como de orden ½: si la carga se cuadruplica, el consumo apenas se duplica, y la remoción cae.',
             ec: 'r = k_S\\sqrt{C_L - k_M\\ln\\!\\left(1 + \\frac{C_L}{k_M}\\right)}',
             num: 'k_S = 2{,}4\\times10^{-3}\\ \\mathrm{mol^{1/2}/(m^{3/2}\\,s)},\\qquad k_M = 2\\times10^{-5}\\ \\mathrm{mol/m^3}',
             res: 'Llegan ' + un(A.cin, 0, 'ppm') + ' y el ecofiltro retira el ' + un(A.eta * 100, 0, '%') + '.',
-            fuente: 'Ecuación 4.17 de la tesis de Jesús Rafael Acevedo Mastrogiacomo; k<sub>S</sub> y k<sub>M</sub> recalibrados por el explorador para reproducir la curva de la tesis con la recirculación.' },
+            fuente: 'Ecuación 4.17 de la tesis de Jesús Rafael Acevedo Mastrogiacomo; k<sub>S</sub> y k<sub>M</sub> recalibrados por el simulador para reproducir la curva de la tesis con la recirculación.' },
           { titulo: 'La tabla de remoción',
             texto: 'Para correr la planta en el tiempo, el ecofiltro va cuasiestacionario: su remoción sale de una tabla calculada con los perfiles estacionarios de la segunda parte, con 45 caudales entre 0,1 y 2,3 m³/s y 37 cargas entre 1 y unos 4000 ppm en escala logarítmica, e interpolada en línea recta en cada dirección.',
             num: '\\eta(' + kn(Qn, 2) + ';\\ ' + kn(A.cin, 0) + '\\ \\mathrm{ppm}) = ' + kn(A.eta * 100, 1) + '\\ \\%',
-            fuente: 'Cálculo del explorador.' },
+            fuente: 'Cálculo del simulador.' },
           { titulo: 'Por qué cae la remoción',
             texto: 'Con poca carga, el ecofiltro retira casi todo lo que alcanza a disolverse en la película de líquido: el límite es el techo de la transferencia, que cambia con el caudal y no con la carga. Con mucha carga, el límite pasa a la biopelícula. Por eso la curva casi no baja entre 10 y 100 ppm y cae entre 300 y 2000. Frenar el ventilador sube toda la curva, porque el gas pasa más tiempo en el lecho, pero no puede bajar del piso que pone la succión del tanque.',
             res: 'Con ' + un(Qn, 2, 'm³/s') + ', el ecofiltro deja 20 ppm o menos mientras al tanque no lleguen más de ' + un(cin20(Qn, xmaxIO()), 0, 'ppm') + '. Los puntos de las gráficas son las muestras de la corrida en pantalla.' }
@@ -1101,7 +1101,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: '\\begin{gathered}B\\text{-}101 = \\int Q_E\\,(C_T - C_F)\\,M\\,dt,\\qquad E\\text{-}101 = \\int Q\\,C_T\\,\\eta\\,M\\,dt \\\\ \\text{carbón} = \\int Q\\,C_T\\,(1 - \\eta)\\,M\\,dt,\\qquad \\text{fugas} = \\int Q_{fuga}\\,C_T\\,M\\,dt\\end{gathered}',
             num: 'Q\\,C_T\\,\\eta\\,M = ' + kn(h.Q, 3) + '\\times' + kc(CT, 3) + '\\times' + kn(A.eta, 3) + '\\times 34{,}08 = ' + kn(A.Jgh, 1) + '\\ \\mathrm{g/h} \\\\ Q_E\\,(C_T - C_F)\\,M = 2{,}04\\times(' + kc(CT, 3) + ' - ' + kc(CF, 3) + ')\\times 34{,}08\\times 3600 = ' + kn(PLANT.QE * (CT - CF) * MW * 3600, 1) + '\\ \\mathrm{g/h}',
             res: 'En la corrida: ' + kg(a.btf) + ' en el ecofiltro, ' + kg(a.bf) + ' en el biofiltro, ' + kg(a.carbon) + ' al carbón y ' + kg(a.leak) + ' de fugas.',
-            fuente: 'C<sub>F</sub>, lo que el biofiltro le devuelve al tanque, con su cinética de orden ½ (tesis). Cálculo del explorador.' },
+            fuente: 'C<sub>F</sub>, lo que el biofiltro le devuelve al tanque, con su cinética de orden ½ (tesis). Cálculo del simulador.' },
           { titulo: 'La energía y las horas',
             texto: 'La energía del V-101 es la potencia al eje integrada en el tiempo. Las horas con fugas cuentan el tiempo con el tanque por encima de la atmosférica, y las horas con más de 20 ppm, el tiempo con la salida del ecofiltro por encima del criterio interno.',
             ec: 'E = \\int W\\,dt',
@@ -1129,7 +1129,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       fuente: 'Aire húmedo a 25 °C y 82,6 kPa (tesis).',
       libro: [LIBRO12 + '#eq-gas-condiciones', 'Libro, ecuación 12.1'] };
   }
-  var SUPUESTOS_EXP = 'El modelo del lecho es el de la tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo (Departamento de Ingeniería Química y de Alimentos, Universidad de los Andes, 2026): balances de Diks y Ottengraf en estado estacionario, cinética de Monod integrada en la biopelícula, operación isotérmica a 25 °C, régimen aeróbico y biomasa constante. De la tesis salen la geometría (7,3 m² y 6 m), la curva del ventilador, la pérdida de Ergun ajustada a los 378 Pa medidos y la constante de Henry. El explorador agrega dos cosas: el riego incluye la recirculación de la PS-101 (unos 170 L/min), que la tesis no considera, y la película de líquido se calcula con el espesor de Nusselt. Por eso recalibra k<sub>S</sub> y k<sub>M</sub> para reproducir la curva calibrada de la tesis, la salida contra la entrada a 1,2 m³/s. El pH no cambia la cinética, como en la tesis. La pérdida del lecho escala con L/A y L/A². La eficiencia del ventilador (65 %), la alcalinidad del agua y la fracción mojada del empaque son supuestos del explorador. El balance de azufre es estacionario: lo que se oxida a sulfato sale con la purga.';
+  var SUPUESTOS_EXP = 'El modelo del lecho es el de la tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo (Departamento de Ingeniería Química y de Alimentos, Universidad de los Andes, 2026): balances de Diks y Ottengraf en estado estacionario, cinética de Monod integrada en la biopelícula, operación isotérmica a 25 °C, régimen aeróbico y biomasa constante. De la tesis salen la geometría (7,3 m² y 6 m), la curva del ventilador, la pérdida de Ergun ajustada a los 378 Pa medidos y la constante de Henry. El simulador agrega dos cosas: el riego incluye la recirculación de la PS-101 (unos 170 L/min), que la tesis no considera, y la película de líquido se calcula con el espesor de Nusselt. Por eso recalibra k<sub>S</sub> y k<sub>M</sub> para reproducir la curva calibrada de la tesis, la salida contra la entrada a 1,2 m³/s. El pH no cambia la cinética, como en la tesis. La pérdida del lecho escala con L/A y L/A². La eficiencia del ventilador (65 %), la alcalinidad del agua y la fracción mojada del empaque son supuestos del simulador. El balance de azufre es estacionario: lo que se oxida a sulfato sale con la purga.';
   var EQUIPO_ESC = {
     id: 'equipo', titulo: 'El ecofiltro por dentro', corto: 'Por dentro',
     pregunta: '¿Cuánto H₂S retira el lecho con la carga y el ventilador de hoy?',
@@ -1166,11 +1166,11 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: '\\eta = 1 - \\frac{C_{\\text{sale}}}{C_{\\text{entra}}},\\qquad J = Q_G\\,(C_{\\text{entra}} - C_{\\text{sale}})\\,M',
             num: '\\eta = 1 - \\frac{' + kn(r.cout, 1) + '}{' + kn(r.s.cin, 0) + '} = ' + kn(r.eff * 100, 1) + '\\ \\% \\\\ J = ' + kn(r.Q, 3) + '\\times(' + kn(r.m.Cin, 4) + ' - ' + kn(r.P.Cout, 4) + ')\\times 34{,}08\\times 3600 = ' + kn(r.Jgh, 0) + '\\ \\mathrm{g/h}',
             res: 'Los perfiles a lo largo del lecho, que dan C<sub>sale</sub>, están en «Perfiles».',
-            fuente: 'Masa molar del H₂S, 34,08 g/mol. Cálculo del explorador.' },
+            fuente: 'Masa molar del H₂S, 34,08 g/mol. Cálculo del simulador.' },
           { titulo: 'El diagnóstico',
-            texto: 'El explorador revisa el caso contra lo que pide un biopercolador: riego, biopelícula viva, que el ventilador alcance, el criterio interno de 20 ppm a la salida del ecofiltro, el techo de la transferencia, el aspersor, el rango de velocidad de la planta, la purga y su pH, y el tiempo de contacto.',
+            texto: 'El simulador revisa el caso contra lo que pide un biopercolador: riego, biopelícula viva, que el ventilador alcance, el criterio interno de 20 ppm a la salida del ecofiltro, el techo de la transferencia, el aspersor, el rango de velocidad de la planta, la purga y su pH, y el tiempo de contacto.',
             res: r.warn.map(function (w) { return nb(w.t); }).join(' '),
-            fuente: 'El criterio de 20 ppm es interno de la planta; el rango entre 0,4 y 0,8 de la velocidad nominal es el observado. Reglas del explorador.' },
+            fuente: 'El criterio de 20 ppm es interno de la planta; el rango entre 0,4 y 0,8 de la velocidad nominal es el observado. Reglas del simulador.' },
           { titulo: 'Supuestos y fuentes', texto: SUPUESTOS_EXP }
         ],
         libro: [[LIBRO12 + '#eq-gas-condiciones', 'Ecuación 12.1, la densidad de un gas ideal'], [LIBRO12 + '#sec-gas-explorar', 'Sección 12.11, Para explorar']]
@@ -1205,7 +1205,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     figuras: [PERFIL, { titulo: 'La transferencia', alt: 'La transferencia en el lecho.', vistas: [VELOC, MANDA] }],
     calculo: function (r) {
       var s = r.s, m = r.m, k = r.k, uG = k.uG;
-      var tesis = 'El libro todavía no tiene los capítulos de transferencia de masa y de biofiltración: el modelo es el de la tesis de Jesús Rafael Acevedo Mastrogiacomo, con lo que agrega el explorador.';
+      var tesis = 'El libro todavía no tiene los capítulos de transferencia de masa y de biofiltración: el modelo es el de la tesis de Jesús Rafael Acevedo Mastrogiacomo, con lo que agrega el simulador.';
       return {
         intro: 'El gas entra abajo y pierde H₂S a medida que sube. La fuerza impulsora es la diferencia entre lo que el líquido tendría en equilibrio con el gas y lo que de verdad tiene. El lecho se resuelve por celdas, con barridos alternos del gas hacia arriba y del líquido hacia abajo, hasta que no cambian.',
         pasos: [
@@ -1218,7 +1218,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'El riego baja y recibe lo que le pasa el gas; la biopelícula consume con la cinética de Monod integrada en su espesor. El líquido que entra arriba es la mezcla del fondo, que devuelve la PS-101, con el agua de reposición.',
             ec: '-\\frac{Q_L}{A}\\frac{dC_L}{dh} = K_La_w(HC_G - C_L) - k_S\\sqrt{C_L - k_M\\ln\\!\\left(1 + \\frac{C_L}{k_M}\\right)}',
             num: '\\frac{Q_L}{A} = ' + kc(m.QL / m.A, 2) + '\\ \\mathrm{m/s},\\qquad k_S = ' + kc(KIN.kS * s.act, 2) + ',\\qquad k_M = 2\\times10^{-5}\\ \\mathrm{mol/m^3}',
-            fuente: 'Ecuación 4.17 de la tesis; k<sub>S</sub> y k<sub>M</sub> recalibrados por el explorador.' },
+            fuente: 'Ecuación 4.17 de la tesis; k<sub>S</sub> y k<sub>M</sub> recalibrados por el simulador.' },
           { titulo: 'La película de gas',
             texto: 'La correlación de Bravo, Rocha y Fair para empaque estructurado, con el lado de la corrugación como longitud.',
             ec: '\\frac{k_G\\,S}{D_G} = 0{,}0338\\,\\mathrm{Re}_G^{0{,}8}\\,\\mathrm{Sc}_G^{1/3}',
@@ -1228,12 +1228,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'El líquido baja por la lámina inclinada como una película de Nusselt; la retención de líquido del lecho sale de su espesor.',
             ec: '\\delta = \\left(\\frac{3\\,\\mu_L\\,\\Gamma}{\\rho_L^2\\,g\\,\\sin\\theta}\\right)^{1/3},\\qquad \\Gamma = \\frac{\\rho_L\\,u_L}{a_p}',
             num: '\\delta = ' + kn(k.delta * 1e6, 0) + '\\ \\mathrm{\\mu m},\\qquad h_L = a_p\\,\\delta = ' + kn(k.hL * 100, 2) + '\\ \\%',
-            fuente: 'Supuesto del explorador, que la tesis no trae.' },
+            fuente: 'Supuesto del simulador, que la tesis no trae.' },
           { titulo: 'La película de líquido',
             texto: 'Por penetración: el tiempo de contacto del líquido es el que tarda en recorrer una corrugación.',
             ec: 'k_L = 2\\sqrt{\\frac{D_L\\,u_{Le}}{\\pi\\,S}},\\qquad u_{Le} = \\frac{u_L}{\\varepsilon\\,h_L\\,\\sin\\theta}',
             num: 'u_{Le} = ' + kn(k.uLe * 1000, 1) + '\\ \\mathrm{mm/s} \\;\\Rightarrow\\; k_L = ' + kn(k.kL * 1e6, 1) + '\\ \\mathrm{\\mu m/s}',
-            fuente: 'Penetración de Higbie sobre la película; supuesto del explorador.' },
+            fuente: 'Penetración de Higbie sobre la película; supuesto del simulador.' },
           { titulo: 'El coeficiente global',
             texto: 'Las dos resistencias en serie, con la constante de Henry. El área que transfiere es la mojada.',
             ec: '\\frac{1}{K_L} = \\frac{1}{k_L} + \\frac{H}{k_G}',
@@ -1244,7 +1244,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'La remoción si la biopelícula consumiera al instante todo lo que se disuelve (C<sub>L</sub> = 0).',
             ec: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{K_La_w\\,H\\,L}{u_G}\\right)',
             num: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{' + kn(k.KLa, 4) + '\\times 2{,}54\\times' + kn(m.L, 1) + '}{' + kn(uG, 3) + '}\\right) = ' + kn(r.ceil * 100, 1) + '\\ \\%',
-            fuente: 'Cálculo del explorador.' }
+            fuente: 'Cálculo del simulador.' }
         ],
         libro: [[LIBRO12 + '#sec-gas-explorar', 'Sección 12.11, Para explorar']]
       };
@@ -1300,14 +1300,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'El caudal por la presión que sube el ventilador, entre su eficiencia.',
             ec: 'W = \\frac{Q\\,\\Delta p_V}{\\eta}',
             num: 'W = \\frac{' + kn(r.Q, 3) + '\\times' + kn(r.dPfan, 0) + '}{0{,}65} = ' + kn(r.power, 2) + '\\ \\mathrm{kW}',
-            fuente: 'La eficiencia de 65 % es un supuesto del explorador.',
+            fuente: 'La eficiencia de 65 % es un supuesto del simulador.',
             libro: [LIBRO12 + '#eq-gas-potencia-ventilador', 'Libro, ecuación 12.6'] },
           { titulo: 'El tiempo de contacto',
             texto: 'El tiempo que pasaría el gas en el lecho si estuviera vacío. Bajar el caudal lo alarga y el gas sale más limpio, pero se trata menos gas.',
             ec: '\\text{EBRT} = \\frac{A\\,L}{Q}',
             num: '\\text{EBRT} = \\frac{' + kn(m.A, 1) + '\\times' + kn(m.L, 1) + '}{' + kn(r.Q, 3) + '} = ' + kn(r.ebrt, 1) + '\\ \\mathrm{s}',
             res: r.ebrt < 10 ? 'Menos de 10 s: muy poco tiempo para un biopercolador.' : '',
-            fuente: 'Cálculo del explorador.' }
+            fuente: 'Cálculo del simulador.' }
         ],
         libro: [[LIBRO12 + '#sec-gas-ventiladores', 'Sección 12.2, Ventiladores y sopladores'], [LIBRO12 + '#eq-gas-afinidad', 'Ecuación 12.8, las leyes de afinidad'], [LIBRO12 + '#eq-gas-sistema', 'Ecuación 12.9, la curva de un sistema sin cabeza estática'], [LIBRO12 + '#eq-gas-potencia-ventilador', 'Ecuación 12.6, la potencia del ventilador'], ['particulas-en-un-fluido.html#eq-par-ergun', 'Ecuación 16.10, la ecuación de Ergun']]
       };
@@ -1350,13 +1350,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: '[\\mathrm{SO_4^{2-}}] = \\frac{f\\,J}{Q_{purga}}',
             num: isFinite(S.ST) ? '[\\mathrm{SO_4^{2-}}] = \\frac{' + kn(s.fso4 / 100, 2) + '\\times' + kc(S.J, 3) + '}{' + kc(S.Qp, 3) + '} = ' + kc(S.ST, 3) + '\\ \\mathrm{mol/L}\\ (' + kn(S.so4, S.so4 < 10 ? 1 : 0) + '\\ \\mathrm{mg/L})' : '\\text{sin purga}',
             res: 'El azufre elemental que se queda: ' + un(S.s0, S.s0 < 10 ? 1 : 0, 'kg/d') + '.',
-            fuente: 'J en mol/s y la purga en L/s. Cálculo del explorador; el libro todavía no tiene el capítulo de biofiltración.' },
+            fuente: 'J en mol/s y la purga en L/s. Cálculo del simulador; el libro todavía no tiene el capítulo de biofiltración.' },
           { titulo: 'El pH de la purga',
             texto: 'Un balance de cargas con el segundo pKa del ácido sulfúrico. El sodio viene de la alcalinidad del agua de reposición y, si se neutraliza, de la soda cáustica; el pH se busca por bisección.',
             ec: '[\\mathrm{H^+}] + [\\mathrm{Na^+}] = [\\mathrm{HSO_4^-}] + 2\\,[\\mathrm{SO_4^{2-}}] + [\\mathrm{OH^-}]',
             num: 'pK_{a2} = 1{,}99,\\qquad [\\mathrm{Na^+}] = ' + kc(s.alk / 1000 + (s.neut ? S.naoh / (S.Qp * 40 * 86400 / 1000) : 0), 2) + '\\ \\mathrm{mol/L} \\;\\Rightarrow\\; \\mathrm{pH} = ' + (isFinite(S.pH) ? kn(S.pH, 2) : '\\text{sin dato}'),
             res: 'La soda cáustica para llevar la purga a pH ' + num(s.pHset, 1) + ': ' + (isFinite(S.naoh) ? un(S.naoh, S.naoh < 10 ? 1 : 0, 'kg/d') : 'sin dato') + (s.neut ? ', lo que gasta el TK-103.' : ', lo que haría falta.'),
-            fuente: 'El pH no cambia la cinética, como en la tesis. La alcalinidad del agua no se ha medido. Cálculo del explorador.' },
+            fuente: 'El pH no cambia la cinética, como en la tesis. La alcalinidad del agua no se ha medido. Cálculo del simulador.' },
           { titulo: 'Lo que dice el laboratorio',
             texto: veredictoLab(r).replace(/<\/?b>/g, '').replace(/<br>/g, ' '),
             fuente: 'Los dos datos del diagnóstico de 2023 (menos de 0,5 mg/L de sulfato y pH 2,5) están en la configuración «El laboratorio no encuentra sulfato».' }
@@ -1384,17 +1384,17 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     figuras: [NECESIDAD, { titulo: 'La salida', alt: 'La salida contra cada palanca.', vistas: [DIS_L, DIS_REC, DIS_ACT] }],
     calculo: function (r) {
       return {
-        intro: 'Cada palanca se busca con el mismo modelo, con el caudal de hoy fijo: el explorador prueba valores hasta dar con el que deja 20 ppm a la salida.',
+        intro: 'Cada palanca se busca con el mismo modelo, con el caudal de hoy fijo: el simulador prueba valores hasta dar con el que deja 20 ppm a la salida.',
         pasos: [
           { titulo: 'La palanca que deja 20 ppm',
             texto: 'Para la altura, el caudal, la recirculación y la actividad se resuelven los perfiles con cada valor y se busca por bisección el que da 20 ppm, en escala logarítmica para la altura y el caudal. Si todo el rango cumple, la tabla dice «ya cumple»; si ninguno, da lo mejor que se alcanza.',
             ec: 'C_{\\text{sale}}(x) - 20\\ \\mathrm{ppm} = 0',
             num: 'C_{\\text{sale}} = ' + kn(r.cout, 1) + '\\ \\mathrm{ppm\\ hoy},\\qquad Q = ' + kn(r.Q, 3) + '\\ \\mathrm{m^3/s\\ fijo}',
-            fuente: 'Cálculo del explorador, con 60 celdas por perfil.' },
+            fuente: 'Cálculo del simulador, con 60 celdas por perfil.' },
           { titulo: 'Ecofiltros en serie',
             texto: 'Cada ecofiltro igual recibe la salida del anterior, con el mismo caudal. Se cuentan los que hacen falta para bajar de 20 ppm, hasta doce.',
             ec: 'C_{\\text{entra}}^{(n+1)} = C_{\\text{sale}}^{(n)}',
-            fuente: 'Cálculo del explorador.' },
+            fuente: 'Cálculo del simulador.' },
           { titulo: 'Por qué la biología no basta',
             texto: 'El ' + un(r.k.fLiq * 100, 0, '%') + ' de la resistencia a la transferencia está en la película de líquido: el H₂S es poco soluble y la película es delgada. Aunque las bacterias consumieran al instante, este lecho con este caudal no pasa del ' + un(r.ceil * 100, 1, '%') + ' de remoción. Para ir más allá hay que darle al gas más contacto (más altura, menos caudal, otro equipo en serie) o engrosar la película con más riego.',
             ec: '\\eta_{\\text{máx}} = 1 - \\exp\\!\\left(-\\frac{K_La_w\\,H\\,L}{u_G}\\right)',
@@ -1409,7 +1409,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'ecofiltro',
-    nombre: 'Explorador del ecofiltro',
+    nombre: 'Simulador del ecofiltro',
     capitulo: '12',
     curso: 'POU · 2027-10',
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },

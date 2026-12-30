@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 import { MillAnim, SieveAnim } from './anima.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las ocho escenas, en tres partes: la máquina, la energía y el producto. Las figuras de las
    máquinas y de la tamizadora son las isométricas de scripts/figuras/molienda, movidas por las simulaciones de
    partículas de siempre (MillAnim y SieveAnim), que ahora corren con el reloj del armazón. */
@@ -218,7 +218,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     info: function (r) { return infoCorriente(r) + '<button type="button" data-ir="seleccion">Cambiar en La selección</button>'; },
     kpis: function (r) {
       return [
-        { etiqueta: 'Razón de reducción', valor: num(r.rr, r.rr < 10 ? 1 : 0) + NB + ': 1', nota: 'la máquina llega a ' + r.mill.rrMax + NB + ': 1' + (r.mill.rrExpl ? ', según el explorador' : ''), alerta: r.rr > r.mill.rrMax },
+        { etiqueta: 'Razón de reducción', valor: num(r.rr, r.rr < 10 ? 1 : 0) + NB + ': 1', nota: 'la máquina llega a ' + r.mill.rrMax + NB + ': 1' + (r.mill.rrExpl ? ', según el simulador' : ''), alerta: r.rr > r.mill.rrMax },
         { etiqueta: 'P₈₀ del producto', valor: tam(r.P80), nota: r.clamped ? 'limitado; el objetivo era ' + tam(r.P80t) : 'el del objetivo', alerta: r.clamped },
         { etiqueta: 'Avisos', valor: String(r.warns.length), nota: r.crit ? 'la selección es inviable' : r.warns.length ? 'opera con advertencias' : 'selección viable', alerta: r.crit }
       ];
@@ -248,16 +248,16 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         intro: 'La máquina recibe el material con su F₈₀ y lo entrega con el P₈₀ que puede alcanzar. El cálculo dice qué producto sale, cuánto se redujo el tamaño y cómo rompe esta máquina.',
         pasos: [
           { titulo: 'El producto que alcanza la máquina',
-            texto: 'Cada máquina tiene un intervalo de producto. Si el objetivo cae fuera de él, el explorador calcula con el extremo que la máquina sí alcanza, y en ningún caso con un producto más grueso que F₈₀/1,2.',
+            texto: 'Cada máquina tiene un intervalo de producto. Si el objetivo cae fuera de él, el simulador calcula con el extremo que la máquina sí alcanza, y en ningún caso con un producto más grueso que F₈₀/1,2.',
             ec: 'P_{80} = \\min\\left[\\max(P_{80,\\text{obj}},\\,P_{\\text{mín}}),\\;P_{\\text{máx}},\\;F_{80}/1{,}2\\right]',
             num: 'P_{80} = \\min\\left[\\max(' + kn(r.P80t, 0) + ',\\,' + kn(r.pminUm, 0) + '),\\;' + kn(r.pmaxUm, 0) + ',\\;' + kn(r.F80 / 1.2, 0) + '\\right] = ' + kn(r.P80, 0) + '\\ \\mu\\mathrm{m}',
             res: r.clamped ? 'El objetivo, ' + tam(r.P80t) + ', queda fuera del alcance ' + de(m.id) + '.' : 'El objetivo queda dentro del alcance ' + de(m.id) + '.',
-            fuente: 'Los intervalos son los de la tabla 7.2 del libro donde los da; los que la tabla no trae son del explorador.', libro: ['reduccion-de-tamano.html#tbl-red-maquinas', 'Libro, tabla 7.2'] },
+            fuente: 'Los intervalos son los de la tabla 7.2 del libro donde los da; los que la tabla no trae son del simulador.', libro: ['reduccion-de-tamano.html#tbl-red-maquinas', 'Libro, tabla 7.2'] },
           { titulo: 'La razón de reducción',
             texto: 'La razón de reducción compara el tamaño que entra con el que sale. Una máquina tiene una razón máxima típica; una reducción más grande se hace en varias etapas en serie.',
             ec: 'R_r = \\frac{F_{80}}{P_{80}}',
             num: 'R_r = \\frac{' + kn(r.F80, 0) + '}{' + kn(r.P80, 0) + '} = ' + kn(r.rr, 1) + ' \\qquad R_{r,\\text{máx}} = ' + m.rrMax,
-            fuente: 'La razón máxima es la de la tabla 7.2 donde la da; la de la trituradora, 6, es la de cada etapa de trituración en el libro. La tabla no da razón para el molino de martillos, el de cuchillas ni el de discos: sus razones máximas, 40, 15 y 600, son del explorador.', libro: ['reduccion-de-tamano.html#sec-red-equipos', 'Libro, sección 7.4'] },
+            fuente: 'La razón máxima es la de la tabla 7.2 donde la da; la de la trituradora, 6, es la de cada etapa de trituración en el libro. La tabla no da razón para el molino de martillos, el de cuchillas ni el de discos: sus razones máximas, 40, 15 y 600, son del simulador.', libro: ['reduccion-de-tamano.html#sec-red-equipos', 'Libro, sección 7.4'] },
           r.oss ? { titulo: 'La abertura de la trituradora',
             texto: 'Lo que sale de una trituradora de mandíbulas lo gobierna su abertura del lado abierto, la luz abajo de la cámara cuando la mandíbula móvil está más lejos de la fija. Bond da la abertura que deja un producto, con el índice por tonelada corta.',
             ec: 'P_{80} = 25\\,400\\,O_{ss}\\,(0{,}04\\,W_i + 0{,}40)',
@@ -334,7 +334,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     }],
     calculo: function (r) {
       return {
-        intro: 'El explorador revisa cada máquina con la misma corriente: si la acepta, si llega al producto y si aguanta el material. Lo que no cumple da un aviso; un aviso crítico deja la selección inviable.',
+        intro: 'El simulador revisa cada máquina con la misma corriente: si la acepta, si llega al producto y si aguanta el material. Lo que no cumple da un aviso; un aviso crítico deja la selección inviable.',
         pasos: [
           { titulo: 'Los límites de cada máquina',
             texto: 'La alimentación no puede pasar de la boca de entrada. El producto tiene que caer en el intervalo de la máquina, y la razón de reducción no debería pasar de su máxima típica. Fuera de la capacidad típica, la máquina queda chica o sobredimensionada. En seco, una humedad por encima del máximo de la máquina la tapa, y no todas admiten la molienda húmeda.',
@@ -404,21 +404,21 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'Bond dio la potencia que mueve cada tonelada corta de bolas en un molino húmedo de rebose. Crece con el diámetro y con la velocidad, y cae cuando la carga pasa de cierto llenado, porque una carga muy llena tiene su centro de gravedad cerca del eje.',
             ec: 'K_{wb} = 2{,}8\\,D^{0{,}4}\\,(3{,}2 - 3J)\\,\\varphi\\left(1 - \\frac{0{,}1}{2^{\\,9 - 10\\varphi}}\\right)',
             num: 'K_{wb} = 2{,}8 \\times ' + kn(b.Dft, 2) + '^{0{,}4} \\times (3{,}2 - 3 \\times ' + kn(Jf, 2) + ') \\times ' + kn(cs, 2) + '\\left(1 - \\frac{0{,}1}{2^{' + kn(9 - 10 * cs, 1) + '}}\\right) = ' + kn(b.kwb0, 2) + '\\ \\mathrm{kW/t\\ corta}' + (seco ? ' \\\\ K_{wb} = ' + kn(b.kwb0, 2) + ' \\times 1{,}08 = ' + kn(b.kwb, 2) + '\\ \\mathrm{kW/t\\ corta}' : ''),
-            fuente: 'D en pies, dentro del revestimiento. En seco y con descarga por parrilla se multiplica por 1,08; el explorador supone parrilla en seco y rebose en húmedo.', libro: ['reduccion-de-tamano.html#eq-red-kwb', 'Libro, ecuación 7.6'] },
+            fuente: 'D en pies, dentro del revestimiento. En seco y con descarga por parrilla se multiplica por 1,08; el simulador supone parrilla en seco y rebose en húmedo.', libro: ['reduccion-de-tamano.html#eq-red-kwb', 'Libro, ecuación 7.6'] },
           { titulo: 'Las bolas y el largo del tambor',
             texto: 'Las toneladas de bolas son la potencia que pide la molienda dividida por lo que mueve cada una, y el largo sale del volumen que ocupan con el llenado J.',
             ec: 'm_b = \\frac{P_{\\text{eje}}}{K_{wb}} \\qquad m_b = \\frac{J\\,D^2 L}{8{,}4}',
             num: 'm_b = \\frac{' + kn(B.Peje, 1) + '}{' + kn(b.kwb, 2) + '} = ' + kn(b.mbC, 2) + '\\ \\mathrm{t\\ cortas} = ' + kn(b.mb, 2) + '\\ \\mathrm{t} \\\\ L = \\frac{8{,}4 \\times ' + kn(b.mbC, 2) + '}{' + kn(Jf, 2) + ' \\times ' + kn(b.Dft, 2) + '^2} = ' + kn(Lft, 2) + '\\ \\mathrm{pies} = ' + kn(b.L, 2) + '\\ \\mathrm{m}',
-            res: 'El tambor mide ' + un(b.D, 1, 'm') + ' × ' + un(b.L, 2, 'm') + ', con L/D = ' + num(b.LD, 2) + '. El molino del ejemplo 7.2 tiene L/D = 1,18; el explorador avisa por debajo de 0,8 y por encima de 2.',
+            res: 'El tambor mide ' + un(b.D, 1, 'm') + ' × ' + un(b.L, 2, 'm') + ', con L/D = ' + num(b.LD, 2) + '. El molino del ejemplo 7.2 tiene L/D = 1,18; el simulador avisa por debajo de 0,8 y por encima de 2.',
             fuente: 'La potencia en el eje es la de la escena La potencia y el motor; D y L en pies.', libro: ['reduccion-de-tamano.html#eq-red-tb', 'Libro, ecuación 7.7'] },
           { titulo: 'La bola de reposición',
             texto: 'La bola de reposición es la que apenas rompe las partículas más grandes de la alimentación: va como la raíz del tamaño que tiene que romper.',
             ec: 'B = \\left(\\frac{F_{80}}{K_B}\\right)^{1/2}\\left(\\frac{S_g\\,W_i}{100\\,\\varphi\\,\\sqrt{D}}\\right)^{1/3}',
             num: b.bola ? 'B = \\left(\\frac{' + kn(B.F80, 0) + '}{' + b.KB + '}\\right)^{1/2}\\left(\\frac{' + kn(B.mat.Sg, 2) + ' \\times ' + kn(B.mat.WiC, 2) + '}{100 \\times ' + kn(cs, 2) + ' \\times \\sqrt{' + kn(b.Dft, 2) + '}}\\right)^{1/3} = ' + kn(b.bola / 25.4, 2) + '\\ \\mathrm{pulgadas} = ' + kn(b.bola, 0) + '\\ \\mathrm{mm}' : '',
             res: b.bola ? '' : 'Sin índice de trabajo no hay bola de reposición: la cáscara húmeda no se muele en un molino de bolas.',
-            fuente: 'F₈₀ en µm, el índice de trabajo por tonelada corta y D en pies; la constante del denominador vale 335 en seco y 350 en húmedo. La gravedad específica es la de la tabla 7.4 para la caliza, el carbón y la arcilla, y del explorador para los demás materiales.', libro: ['reduccion-de-tamano.html#eq-red-bola', 'Libro, ecuación 7.8'] },
+            fuente: 'F₈₀ en µm, el índice de trabajo por tonelada corta y D en pies; la constante del denominador vale 335 en seco y 350 en húmedo. La gravedad específica es la de la tabla 7.4 para la caliza, el carbón y la arcilla, y del simulador para los demás materiales.', libro: ['reduccion-de-tamano.html#eq-red-bola', 'Libro, ecuación 7.8'] },
           { titulo: 'El régimen de la carga',
-            texto: 'El explorador nombra el régimen por la fracción de la crítica: deslizamiento por debajo de 45 %, cascada hasta 65 %, catarata hasta 85 %, catarata intensa hasta 100 % y centrifugado desde ahí. Los molinos de bolas giran entre 65 y 80 % de la crítica, y el libro explica con su ecuación dónde se suelta la bola de afuera.',
+            texto: 'El simulador nombra el régimen por la fracción de la crítica: deslizamiento por debajo de 45 %, cascada hasta 65 %, catarata hasta 85 %, catarata intensa hasta 100 % y centrifugado desde ahí. Los molinos de bolas giran entre 65 y 80 % de la crítica, y el libro explica con su ecuación dónde se suelta la bola de afuera.',
             res: 'A ' + un(b.phi, 0, '%') + ': ' + b.reg.toLowerCase() + ', ' + REGIMEN[b.reg],
             libro: ['reduccion-de-tamano.html#eq-red-suelta', 'Libro, ecuación 7.5'] },
           { titulo: 'La carga y la simulación',
@@ -586,7 +586,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     pregunta: '¿Cuánta energía por tonelada pide esta reducción de tamaño?',
     controles: ['mat', 'lF', 'lP'], mas: ['cWi', 'cEsp', 'hum'], datos: ['lF', 'lP'],
     info: function (r) {
-      if (r.noBond) return 'La cáscara húmeda no tiene índice de Bond. Para ver las leyes con la caliza, cargue una etapa de la planta del carbonato. <button type="button" data-ml-cfg>Abrir las configuraciones</button>';
+      if (r.noBond) return 'La cáscara húmeda no tiene índice de Bond. Para ver las leyes con la caliza, cargue una etapa de la planta del carbonato. <button type="button" data-ml-cfg>Abrir los casos</button>';
       return 'Material: <b>' + esc(r.mat.name) + '</b>, con Wi = ' + un(r.mat.Wi, 1, 'kWh/t') + '. El P₈₀ es el que alcanza ' + DEL[r.mill.id] + '. <button type="button" data-ir="maquina">Cambiar en La máquina</button>';
     },
     kpis: function (r) {
@@ -621,10 +621,10 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         intro: 'La cáscara húmeda no se fractura: se corta. Por eso no tiene índice de trabajo, y su energía se toma de un consumo medido.',
         pasos: [
           { titulo: 'El consumo específico',
-            texto: 'El consumo de corte va por tonelada de cáscara tal como llega de la juguera. El explorador lo pasa a tonelada de sólido seco con el agua que trae la cáscara, w kg por kg de sólido seco.',
+            texto: 'El consumo de corte va por tonelada de cáscara tal como llega de la juguera. El simulador lo pasa a tonelada de sólido seco con el agua que trae la cáscara, w kg por kg de sólido seco.',
             ec: 'E = e_c\\,(1 + w)',
             num: 'E = ' + kn(r.cEsp, 1) + ' \\times (1 + ' + kn(r.w, 2) + ') = ' + kn(r.Eeq, 1) + '\\ \\mathrm{kWh/t\\ de\\ s\\acute{o}lido\\ seco}',
-            fuente: 'El control va entre 5 y 20 kWh/t, el intervalo del explorador para desgarradores y molinos de cuchillas; use el valor de su fuente. El libro trae energías medidas para alimentos y fibras.', libro: ['reduccion-de-tamano.html#tbl-red-energias', 'Libro, tabla 7.5'] },
+            fuente: 'El control va entre 5 y 20 kWh/t, el intervalo del simulador para desgarradores y molinos de cuchillas; use el valor de su fuente. El libro trae energías medidas para alimentos y fibras.', libro: ['reduccion-de-tamano.html#tbl-red-energias', 'Libro, tabla 7.5'] },
           { titulo: 'Por qué no sirve Bond',
             texto: 'Bond, Kick y Rittinger describen materiales frágiles, que absorben energía hasta que falla una grieta. Un material blando, húmedo y fibroso se deforma sin romperse, y se diseña con energías medidas en la máquina.',
             libro: ['reduccion-de-tamano.html#sec-red-blandos', 'Libro, sección 7.9'] }
@@ -636,7 +636,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         intro: 'La ley de Bond da la energía por tonelada de una reducción de tamaño con el F₈₀ y el P₈₀. El cálculo pasa el índice a tonelada métrica, aplica la ley y ajusta las de Kick y Rittinger al mismo punto.',
         pasos: [
           { titulo: 'El índice de trabajo',
-            texto: 'Bond publicó el índice por tonelada corta, de 907,18 kg. El explorador lo pasa a tonelada métrica, como el ejemplo 7.1, y con ese valor la ley da kWh por tonelada métrica con los tamaños en micrómetros. El maíz y el azúcar no tienen índice de Bond: el libro da para los alimentos duros entre 40 000 y 80 000 J/kg, y el explorador toma el extremo bajo.',
+            texto: 'Bond publicó el índice por tonelada corta, de 907,18 kg. El simulador lo pasa a tonelada métrica, como el ejemplo 7.1, y con ese valor la ley da kWh por tonelada métrica con los tamaños en micrómetros. El maíz y el azúcar no tienen índice de Bond: el libro da para los alimentos duros entre 40 000 y 80 000 J/kg, y el simulador toma el extremo bajo.',
             ec: 'W_i\\,(\\text{t métrica}) = \\frac{W_i\\,(\\text{t corta})}{0{,}9072}',
             num: deJ ? 'W_i = \\frac{40\\,000\\ \\mathrm{J/kg}}{3600} = ' + kn(Wi, 2) + '\\ \\mathrm{kWh/t}' : r.mat.custom ? 'W_i = ' + kn(Wi, 1) + '\\ \\mathrm{kWh/t}\\quad(\\text{el que usted fijó})' : 'W_i = \\frac{' + kn(corta, 2) + '}{0{,}9072} = ' + kn(Wi, 2) + '\\ \\mathrm{kWh/t}',
             fuente: 'Fuente del índice: ' + esc(r.mat.WiSrc) + '.', libro: ['reduccion-de-tamano.html#tbl-red-indices', 'Libro, tabla 7.4'] },
@@ -678,10 +678,10 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       f.push(['Energía del equipo', '=', un(r.Eeq, r.Eeq < 1 ? 3 : 2, 'kWh/t'), 'tot']);
       f.push(['Capacidad', '×', capTxt(r.cap)]);
       f.push(['Potencia en el eje', '=', un(r.Peje, r.Peje < 10 ? 2 : r.Peje < 100 ? 1 : 0, 'kW'), 'tot']);
-      f.push(['Eficiencia de la transmisión, η, del explorador', '÷', '0,95']);
+      f.push(['Eficiencia de la transmisión, η, del simulador', '÷', '0,95']);
       f.push(['Potencia del motor', '=', un(r.Pmot, r.Pmot < 10 ? 2 : r.Pmot < 100 ? 1 : 0, 'kW'), 'tot']);
       f.push(['Motor IEC inmediatamente superior', '→', r.motor ? kwMot(r.motor) : 'ninguno de la serie', 'tot']);
-      var nota = r.noBond ? 'La cáscara húmeda no tiene índice de Bond: no se fractura, se corta. La energía del equipo es la que reporta el fabricante o la literatura por tonelada de cáscara, y se pasa a sólido seco con su agua; el consumo de corte es del explorador.'
+      var nota = r.noBond ? 'La cáscara húmeda no tiene índice de Bond: no se fractura, se corta. La energía del equipo es la que reporta el fabricante o la literatura por tonelada de cáscara, y se pasa a sólido seco con su agua; el consumo de corte es del simulador.'
         : m.id === 'bolas' ? 'El índice de Bond corresponde a un molino de bolas de rebose de 8 pies que muele en húmedo y en circuito cerrado. Para el molino de la planta se multiplica por las correcciones de la tabla 7.1 del libro: 1,30 en seco, (8/D) elevado a 0,2 por el diámetro, con D en pies, la de la alimentación más gruesa que F₀, la de finura por debajo de 70 µm y la de razón de reducción menor que 3. El circuito es cerrado, como el del caso del libro. ' + (r.s.rowland ? 'Están aplicadas; con «Sin corregir» se quitan.' : 'Están quitadas; con «Aplicadas» vuelven.')
         : 'Las demás máquinas van con la ley de Bond sin corregir, como el ejemplo 7.1 del libro lleva la trituradora y el molino de martillos.' + (m.eMed ? ' Para ' + DEL[m.id] + ' Bond da solo una primera estimación: según el libro, las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t.' : '');
       X.figura.cuerpo.innerHTML = '<table class="ml-tabla ml-flujo"><tbody>' + f.map(function (x) { return '<tr class="' + (x[3] || '') + '"><td>' + esc(x[0]) + '</td><td class="op">' + x[1] + '</td><td>' + esc(x[2]) + '</td></tr>'; }).join('') + '</tbody></table><p class="ml-nota">' + nota + '</p>';
@@ -770,19 +770,19 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         ' \\\\ E = ' + kn(r.Ebond, 3) + ' \\times ' + kn(r.EF, 4) + ' = ' + kn(r.Eeq, 2) + '\\ \\mathrm{kWh/t}' : '';
       var pasos = [];
       if (!r.noBond) pasos.push({ titulo: 'Las correcciones de la tabla 7.1',
-        texto: bolas ? 'El índice es el de un molino de bolas de rebose de 8 pies, en húmedo y en circuito cerrado. Para el molino de la planta, la energía de Bond se multiplica por las correcciones que le tocan; con F₀ y con la corrección gruesa, el índice va por tonelada corta.' : (m.id === 'bolas' ? 'Las correcciones están quitadas: la energía es la de Bond sola.' : 'Las correcciones de la tabla 7.1 son para los molinos de volteo. Para ' + DEL[m.id] + ' el explorador usa Bond sin corregir, como el ejemplo 7.1 lleva la trituradora y el molino de martillos.'),
+        texto: bolas ? 'El índice es el de un molino de bolas de rebose de 8 pies, en húmedo y en circuito cerrado. Para el molino de la planta, la energía de Bond se multiplica por las correcciones que le tocan; con F₀ y con la corrección gruesa, el índice va por tonelada corta.' : (m.id === 'bolas' ? 'Las correcciones están quitadas: la energía es la de Bond sola.' : 'Las correcciones de la tabla 7.1 son para los molinos de volteo. Para ' + DEL[m.id] + ' el simulador usa Bond sin corregir, como el ejemplo 7.1 lleva la trituradora y el molino de martillos.'),
         ec: 'EF_1 = 1{,}30\\ (\\text{seco}) \\qquad EF_3 = \\left(\\frac{8}{D}\\right)^{0{,}2} \\\\ EF_4 = \\frac{R_r + (W_i - 7)(F_{80} - F_0)/F_0}{R_r},\\quad F_0 = 4000\\sqrt{\\frac{13}{W_i}} \\\\ EF_5 = \\frac{P_{80} + 10{,}3}{1{,}145\\,P_{80}}\\ (P_{80} < 70) \\qquad EF_6 = \\frac{20(R_r - 1{,}35) + 2{,}60}{20(R_r - 1{,}35)}\\ (R_r < 3)',
         num: bolas ? row : 'EF = 1 \\qquad E = ' + kn(r.Ebond, 3) + '\\ \\mathrm{kWh/t}',
         res: (!bolas && m.eMed) ? 'Para ' + DEL[m.id] + ' Bond da solo una primera estimación: según el libro, las máquinas comerciales gastan entre ' + m.eMed[0] + ' y ' + m.eMed[1] + ' kWh/t, y lo mejor es medirla en la máquina con el material real.' : '',
         fuente: 'D en pies, dentro del revestimiento; F₈₀ y P₈₀ en µm; el índice de trabajo por tonelada corta. La corrección de circuito abierto no entra: el circuito es cerrado, como el del caso del libro.', libro: ['reduccion-de-tamano.html#tbl-red-correcciones', 'Libro, tabla 7.1'] });
       pasos.push({ titulo: 'La potencia en el eje y la del motor',
-        texto: 'La energía por tonelada por el flujo de sólido seco da la potencia en el eje. El explorador le suma una pérdida de transmisión para escoger el motor.',
+        texto: 'La energía por tonelada por el flujo de sólido seco da la potencia en el eje. El simulador le suma una pérdida de transmisión para escoger el motor.',
         ec: 'P_{\\text{eje}} = E_{\\text{equipo}}\\,\\dot m \\qquad P_{\\text{motor}} = \\frac{P_{\\text{eje}}}{\\eta}',
         num: 'P_{\\text{eje}} = ' + kn(r.Eeq, 2) + ' \\times ' + kn(r.cap, 2) + ' = ' + kn(r.Peje, 1) + '\\ \\mathrm{kW} \\\\ P_{\\text{motor}} = ' + kn(r.Peje, 1) + '/0{,}95 = ' + kn(r.Pmot, 1) + '\\ \\mathrm{kW}',
-        fuente: 'La potencia de Bond es la del eje del motor, y el ejemplo 7.1 del libro la calcula con la misma cuenta. La eficiencia de la transmisión, 0,95, es del explorador: deja el margen con que se escoge el motor.', libro: ['reduccion-de-tamano.html#exm-red-etapas', 'Libro, ejemplo 7.1'] });
+        fuente: 'La potencia de Bond es la del eje del motor, y el ejemplo 7.1 del libro la calcula con la misma cuenta. La eficiencia de la transmisión, 0,95, es del simulador: deja el margen con que se escoge el motor.', libro: ['reduccion-de-tamano.html#exm-red-etapas', 'Libro, ejemplo 7.1'] });
       pasos.push({ titulo: 'El motor estándar',
         texto: 'El motor se escoge entre los tamaños normalizados de la IEC, el inmediatamente superior a la potencia que pide.',
-        res: r.motor ? 'Para ' + kw(r.Pmot) + ', el motor IEC es de ' + kwMot(r.motor) + '.' : 'La serie del explorador termina en 20 MW: con ' + kw(r.Pmot) + ' no hay un motor estándar.' });
+        res: r.motor ? 'Para ' + kw(r.Pmot) + ', el motor IEC es de ' + kwMot(r.motor) + '.' : 'La serie del simulador termina en 20 MW: con ' + kw(r.Pmot) + ' no hay un motor estándar.' });
       return {
         intro: 'La energía por tonelada lleva a la potencia: en el molino de bolas se corrige con la tabla 7.1, se multiplica por el flujo y, para escoger el motor, se divide por la eficiencia de la transmisión.',
         pasos: pasos,
@@ -818,7 +818,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         var hL = f(r.Ploss), hS = f(r.Qsurf), hQ = Math.max(3, W - hL - 40 - hS);
         S.tit.textContent = 'potencia del motor: ' + kw(r.Pmot);
         S.perd.setAttribute('d', 'M' + x0 + ' 70L' + x0 + ' 352L' + (x0 + hL) + ' 352L' + (x0 + hL) + ' 70Z');
-        S.lbPerd.textContent = 'pérdidas de la transmisión: ' + kw(r.Ploss) + ' (5 %, del explorador)';
+        S.lbPerd.textContent = 'pérdidas de la transmisión: ' + kw(r.Ploss) + ' (5 %, del simulador)';
         var a = x0 + hL, b = x0 + W, c0 = x0 + hL + 40;
         S.flujo.setAttribute('d', 'M' + a + ' 70C' + a + ' 140,' + c0 + ' 140,' + c0 + ' 210L' + (c0 + hQ + hS) + ' 210C' + (c0 + hQ + hS) + ' 140,' + b + ' 140,' + b + ' 70Z');
         set(S.lbEje, { x: (a + b) / 2 }); S.lbEje.textContent = 'potencia en el eje: ' + kw(r.Peje);
@@ -913,7 +913,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             num: '\\dot Q = ' + kn(r.Q, r.Q < 10 ? 2 : 1) + '\\ \\mathrm{kW} \\qquad \\dot Q_{\\text{superficie}} \\approx \\frac{P_{\\text{eje}}}{1000} = ' + kn(r.Qsurf, 3) + '\\ \\mathrm{kW}',
             fuente: 'La milésima es la cifra de Bond que trae el libro.', libro: ['reduccion-de-tamano.html#sec-red-fractura', 'Libro, sección 7.2'] },
           { titulo: 'El calor específico de la mezcla',
-            texto: (calcita ? 'Para la caliza, el calor específico es el de la calcita a 55 °C, como en la sección 7.7, con la correlación del Perry; la tabla de datos del libro trae el valor que da a esa temperatura. ' : 'El calor específico de ' + esc(r.mat.name.toLowerCase()) + ' es del explorador: el libro solo da el de la calcita. ') + 'El agua que sale con el sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él; ese término es del explorador, y en el caso del libro no hay agua.',
+            texto: (calcita ? 'Para la caliza, el calor específico es el de la calcita a 55 °C, como en la sección 7.7, con la correlación del Perry; la tabla de datos del libro trae el valor que da a esa temperatura. ' : 'El calor específico de ' + esc(r.mat.name.toLowerCase()) + ' es del simulador: el libro solo da el de la calcita. ') + 'El agua que sale con el sólido, la humedad en seco o la de la pulpa en húmedo, se calienta con él; ese término es del simulador, y en el caso del libro no hay agua.',
             ec: (calcita ? 'c_{p,s} = \\frac{(19{,}68 + 0{,}01189\\,T - 307\\,600/T^2) \\times 4{,}184}{100{,}09} \\\\ ' : '') + '\\bar c_p = c_{p,s} + 4{,}18\\,w \\qquad w_{\\text{pulpa}} = \\frac{100}{C_w} - 1',
             num: (calcita ? 'c_{p,s} = \\frac{(19{,}68 + 0{,}01189 \\times 328{,}15 - 307\\,600/328{,}15^2) \\times 4{,}184}{100{,}09} = ' + kn(cp, 3) + ' \\\\ ' : '') + 'w = ' + kn(r.w, 3) + ' \\qquad \\bar c_p = ' + kn(cp, 3) + ' + 4{,}18 \\times ' + kn(r.w, 3) + ' = ' + kn(r.cpmix, 3) + '\\ \\mathrm{kJ/(kg\\cdot K)}',
             fuente: calcita ? 'T en kelvin; la correlación da cal/(mol·K), y 100,09 g/mol es la masa molar del carbonato de calcio.' : 'w en kg de agua por kg de sólido seco.', libro: ['reduccion-de-tamano.html#tbl-red-datos', 'Libro, tabla 7.3'] },
@@ -923,7 +923,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             num: '\\Delta T = \\frac{3{,}6 \\times ' + kn(r.Eeq, 2) + '}{' + kn(r.cpmix, 3) + '} = ' + kn(r.dT, 1) + '\\ \\mathrm{K} \\\\ T = ' + kn(r.Tamb, 0) + ' + ' + kn(r.dT, 1) + ' = ' + kn(r.Tout, 1) + '\\ ^{\\circ}\\mathrm{C}',
             fuente: 'En la planta del carbonato el calor no se queda en el producto: el libro calcula que, si el carbonato sale a 60 °C, el aire del clasificador se lleva el resto.', libro: ['reduccion-de-tamano.html#sec-red-desgaste', 'Libro, sección 7.7'] },
           { titulo: 'El límite del material',
-            texto: r.mat.tmax ? 'Por encima de ' + un(r.mat.tmax, 0, '°C') + ', ' + (LIMITE[r.mat.id] || 'el material se daña') + '. El calor se saca con aire de barrido, camisas de agua fría o molienda criogénica, o se reparte en etapas con menos reducción cada una.' : esc(r.mat.name) + ' no tiene límite térmico en el explorador: el calor es un costo de ventilación, no un límite de la operación.',
+            texto: r.mat.tmax ? 'Por encima de ' + un(r.mat.tmax, 0, '°C') + ', ' + (LIMITE[r.mat.id] || 'el material se daña') + '. El calor se saca con aire de barrido, camisas de agua fría o molienda criogénica, o se reparte en etapas con menos reducción cada una.' : esc(r.mat.name) + ' no tiene límite térmico en el simulador: el calor es un costo de ventilación, no un límite de la operación.',
             res: 'Su producto sale a ' + un(r.Tout, 0, '°C') + '.' }
         ],
         libro: [['reduccion-de-tamano.html#sec-red-desgaste', 'Sección 7.7, Los efectos del molino en el producto'], ['reduccion-de-tamano.html#sec-red-blandos', 'Sección 7.9, Alimentos, fibras y fármacos']]
@@ -1025,20 +1025,20 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var big = r.rows.reduce(function (a, b) { return b.ret > a.ret ? b : a; }, r.rows[0]), i = r.rows.indexOf(big), prev = i ? r.rows[i - 1].pas : 100;
       return {
-        intro: 'El explorador describe el producto con una distribución de Rosin-Rammler anclada en su P₈₀ y la lee con una serie de tamices de ensayo.',
+        intro: 'El simulador describe el producto con una distribución de Rosin-Rammler anclada en su P₈₀ y la lee con una serie de tamices de ensayo.',
         pasos: [
           { titulo: 'La distribución de Rosin-Rammler',
             texto: 'El 80 % del producto pasa por el P₈₀, y de ahí sale el tamaño x′ por el que pasa el 63,2 %. El exponente n es el típico del mecanismo de la máquina: bajo para el impacto, que da distribuciones amplias, y alto para la compresión entre rodillos.',
             ec: 'Q_3(x) = 1 - \\exp\\left[-\\left(\\frac{x}{x\'}\\right)^{n}\\right] \\qquad x\' = \\frac{P_{80}}{(\\ln 5)^{1/n}}',
             num: 'x\' = \\frac{' + kn(r.P80, 0) + '}{(\\ln 5)^{1/' + kn(r.n, 1) + '}} = ' + kn(r.x63, 0) + '\\ \\mu\\mathrm{m}',
-            fuente: 'El n de cada máquina es del explorador.', libro: ['caracterizacion-de-solidos-particulados.html#eq-rrb', 'Libro, ecuación 5.3'] },
+            fuente: 'El n de cada máquina es del simulador.', libro: ['caracterizacion-de-solidos-particulados.html#eq-rrb', 'Libro, ecuación 5.3'] },
           { titulo: 'La mediana',
             texto: 'Despejada para el tamaño, la misma distribución da la mediana, por la que pasa la mitad de la masa.',
             ec: 'x_{50,3} = x\'\\,(\\ln 2)^{1/n}',
             num: 'P_{50} = ' + kn(r.x63, 0) + ' \\times (\\ln 2)^{1/' + kn(r.n, 1) + '} = ' + kn(r.P50, 0) + '\\ \\mu\\mathrm{m}',
             libro: ['caracterizacion-de-solidos-particulados.html#eq-rrb-tamano', 'Libro, ecuación 5.4'] },
           { titulo: 'Lo retenido en cada tamiz',
-            texto: 'Lo que queda en un tamiz es lo que pasa por el de arriba menos lo que pasa por él. El explorador escoge los tamices de la serie entre el que deja pasar casi todo y el que retiene casi todo, y usa uno sí y otro no si son más de nueve.',
+            texto: 'Lo que queda en un tamiz es lo que pasa por el de arriba menos lo que pasa por él. El simulador escoge los tamices de la serie entre el que deja pasar casi todo y el que retiene casi todo, y usa uno sí y otro no si son más de nueve.',
             ec: '\\Delta R_i = Q_3(a_{i-1}) - Q_3(a_i)',
             num: '\\Delta R_{' + kn(big.a, 0) + '\\,\\mu\\mathrm{m}} = ' + kn(prev, 1) + ' - ' + kn(big.pas, 1) + ' = ' + kn(big.ret, 1) + '\\ \\%',
             fuente: 'Serie ' + esc(r.series.name) + '; el tamiz que más retiene es el ' + esc(big.m) + '.', libro: ['tamizado-y-analisis-granulometrico.html#sec-tam-series', 'Libro, sección 6.2'] },
@@ -1166,7 +1166,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'molienda',
-    nombre: 'Explorador de molienda y tamizado',
+    nombre: 'Simulador de molienda y tamizado',
     capitulo: '7',
     curso: 'POU · 2027-10',
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: M.ajustar },

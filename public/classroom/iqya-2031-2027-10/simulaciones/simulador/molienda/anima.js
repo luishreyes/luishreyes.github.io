@@ -439,14 +439,14 @@ function ballSprite(bp) {
 function mixHex(a, b, t) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); var r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t), g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t), bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t); return 'rgb(' + r + ',' + g + ',' + bl + ')'; }
 MillAnim.prototype.draw = function () {
   var c = this.ctx, W = this.W, H = this.H; if (!W || this.virt) return;
-  var bp = document.documentElement.getAttribute('data-canvas') === 'blueprint';
-  var ink = bp ? '#e6eef7' : '#19222F', paper = bp ? '#12304d' : '#ffffff', steel = bp ? '#9fb6cc' : '#7c8796';
+  var bp = true;   // en el simulador único el lienzo va siempre sobre el azul de la página
+  var ink = bp ? '#e6eef7' : '#19222F', paper = bp ? '#1c2c3c' : '#ffffff', steel = bp ? '#9fb6cc' : '#7c8796';
   c.clearRect(0, 0, W, H);
-  c.fillStyle = paper; c.fillRect(0, 0, W, H);
+  if (!bp) { c.fillStyle = paper; c.fillRect(0, 0, W, H); }
   c.strokeStyle = bp ? 'rgba(255,255,255,.05)' : 'rgba(25,34,47,.07)'; c.lineWidth = 1;
   for (var gx = 0; gx < W; gx += 20) { c.beginPath(); c.moveTo(gx + .5, 0); c.lineTo(gx + .5, H); c.stroke(); }
   for (var gy = 0; gy < H; gy += 20) { c.beginPath(); c.moveTo(0, gy + .5); c.lineTo(W, gy + .5); c.stroke(); }
-  var heat = this.prm.heat, body = mixHex(bp ? '#1d4268' : '#eef1f4', this.prm.over ? '#f2b8a8' : '#f6d2a6', heat * 0.9);
+  var heat = this.prm.heat, body = mixHex(bp ? '#22384d' : '#eef1f4', bp ? (this.prm.over ? '#a03c28' : '#7a4a2c') : this.prm.over ? '#f2b8a8' : '#f6d2a6', heat * (bp ? 0.7 : 0.9));
   var col = this.prm.color || '#b9b1a3', fine = mixHex(col.length === 7 ? col : '#b9b1a3', bp ? '#ffffff' : '#fff7ea', 0.35);
   var g = this.geo, self = this;
   var drawOre = function (p) { var f = Math.max(0, Math.min(1, (p.r - self.prodR()) / (self.feedR() - self.prodR() + 1e-6))); c.fillStyle = mixHex(col, '#fff7ea', (1 - f) * 0.45); c.beginPath(); c.arc(p.x, p.y, Math.max(1, p.r), 0, Math.PI * 2); c.fill(); if (p.r > 3) { c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 0.8; c.stroke(); } };
@@ -517,15 +517,15 @@ MillAnim.prototype.draw = function () {
     c.fillStyle = paper; c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(g.cx, g.cy, g.R * 0.16, 0, Math.PI * 2); c.fill(); c.stroke();
     this.P.forEach(function (p) { drawOre({ x: p.x, y: p.y, r: p.r * 0.9 }); });
   }
-  this.fx.forEach(function (f) { var k = f.t / 0.45; c.globalAlpha = 1 - k; c.strokeStyle = '#B08A1E'; c.lineWidth = 1.6; for (var s = 0; s < 6; s++) { var a = s * Math.PI / 3 + f.x; c.beginPath(); c.moveTo(f.x + Math.cos(a) * f.s * k * .5, f.y + Math.sin(a) * f.s * k * .5); c.lineTo(f.x + Math.cos(a) * f.s * (.4 + k), f.y + Math.sin(a) * f.s * (.4 + k)); c.stroke(); } c.globalAlpha = 1; });
+  this.fx.forEach(function (f) { var k = f.t / 0.45; c.globalAlpha = 1 - k; c.strokeStyle = bp ? '#ffd24a' : '#B08A1E'; c.lineWidth = 1.6; for (var s = 0; s < 6; s++) { var a = s * Math.PI / 3 + f.x; c.beginPath(); c.moveTo(f.x + Math.cos(a) * f.s * k * .5, f.y + Math.sin(a) * f.s * k * .5); c.lineTo(f.x + Math.cos(a) * f.s * (.4 + k), f.y + Math.sin(a) * f.s * (.4 + k)); c.stroke(); } c.globalAlpha = 1; });
 };
 MillAnim.prototype.mark = function (a, label, ink) {
   var g = this.geo, c = this.ctx, x1 = g.cx + (g.R - 2) * Math.cos(a), y1 = g.cy + (g.R - 2) * Math.sin(a), x2 = g.cx + (g.R + 28) * Math.cos(a), y2 = g.cy + (g.R + 28) * Math.sin(a);
-  c.strokeStyle = '#19222F'; c.fillStyle = '#19222F'; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
   c.font = '600 ' + (this.fs || 15) + 'px "ff-dax-pro", "Archivo Variable", sans-serif'; c.textAlign = Math.cos(a) > 0 ? 'left' : 'right'; c.fillText(label, x2 + (Math.cos(a) > 0 ? 4 : -4), y2 + 4);
 };
 MillAnim.prototype.dim = function (x1, y, x2, y2, label, ink) {
-  var c = this.ctx; c.strokeStyle = '#19222F'; c.fillStyle = '#19222F'; c.lineWidth = 1.2;
+  var c = this.ctx; c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.2;
   c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.moveTo(x1, y - 5); c.lineTo(x1, y + 5); c.moveTo(x2, y - 5); c.lineTo(x2, y + 5); c.stroke();
   c.font = '600 ' + (this.fs || 15) + 'px "ff-dax-pro", "Archivo Variable", sans-serif'; c.textAlign = 'center'; c.fillText(label, (x1 + x2) / 2, y + 4 + (this.fs || 15));
 };
@@ -560,8 +560,8 @@ SieveAnim.prototype.step = function (dt) {
 };
 SieveAnim.prototype.draw = function () {
   var c = this.ctx, W = this.W, H = this.H; if (!W || !this.rows || this.virt) return;
-  var bp = document.documentElement.getAttribute('data-canvas') === 'blueprint', ink = bp ? '#e6eef7' : '#19222F';
-  c.clearRect(0, 0, W, H); c.fillStyle = bp ? '#12304d' : '#fff'; c.fillRect(0, 0, W, H);
+  var bp = true, ink = bp ? '#e6eef7' : '#19222F';
+  c.clearRect(0, 0, W, H); if (!bp) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
   var n = this.rows.length + 1, top = 34, hTray = (H - top - 16) / n, shake = this.done < this.total || this.parts.some(function (p) { return !p.settled; }) ? Math.sin(this.t * 38) * 3 : 0;
   var x0 = W * 0.16 + shake, x1 = W * 0.70 + shake, col = this.res.mat.color, tot = Math.max(1, this.counts.reduce(function (a, b) { return a + b; }, 0));
   var lmin = Math.log(Math.max(5, this.res.x63 * 0.02)), lmax = Math.log(this.res.rows[0].hi), rpx = function (s) { var f = (Math.log(s) - lmin) / (lmax - lmin); return 1 + Math.max(0, Math.min(1, f)) * 5; };
@@ -571,7 +571,7 @@ SieveAnim.prototype.draw = function () {
     c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, yb - hTray + 6); c.lineTo(x0, yb); c.lineTo(x1, yb); c.lineTo(x1, yb - hTray + 6); c.stroke();
     if (i < n - 1) { c.setLineDash([2, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(x0, yb - 1); c.lineTo(x1, yb - 1); c.stroke(); c.setLineDash([]); }
     c.fillStyle = ink; c.textAlign = 'right'; c.fillText(i < n - 1 ? this.rows[i].m : 'Fondo', x0 - 10, yb - hTray / 2 + 4);
-    c.textAlign = 'left'; c.fillStyle = bp ? '#9fb6cc' : '#525C64';
+    c.textAlign = 'left'; c.fillStyle = bp ? '#c3d2e0' : '#525C64';
     var pct = 100 * this.counts[i] / tot, tgt = i < n - 1 ? this.rows[i].ret : this.res.fondo;
     c.fillText(fmtN(pct, 1) + ' %', x1 + 12, yb - hTray / 2); c.fillText('tabla ' + fmtN(tgt, 1) + ' %', x1 + 12, yb - hTray / 2 + (this.fs || 15));
   }

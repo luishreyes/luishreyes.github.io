@@ -2,6 +2,7 @@
 // números y el mismo dictamen; sin errores; la planta en 3D se arma; nada se desborda a 1440 × 900, 1366 × 768 y en un
 // celular; los textos de las gráficas y de las tablas se leen sobre el azul (contraste de al menos 3,5) y no hay fondos claros.
 //   node scripts/simulador/prueba.mjs bombas [--rapida 1 (solo números y errores)] [--guardar (escribe la referencia desde el explorador anterior)]
+//   --actualizar 1: imprime lo que cambió frente a la referencia y la reescribe con los números de hoy (después de un cambio querido del modelo o de un texto)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { abrir, SIMS } from './comun.mjs';
 const id = process.argv[2], rapida = process.argv.includes('--rapida');
@@ -22,7 +23,7 @@ if (process.argv.includes('--guardar') || !existsSync(REF)) {
   if (B && process.argv.includes('--guardar')) { mkdirSync(new URL('./numeros/', import.meta.url), { recursive: true }); writeFileSync(REF, JSON.stringify(B, null, 1) + '\n'); console.log('referencia guardada'); }
 } else B = JSON.parse(readFileSync(REF, 'utf8'));
 if (B) { await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
-  const A = await numeros(p); await p.emulateMedia({ reducedMotion: null }); for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   referencia: ' + B[k].slice(0, 260) + '\n   hoy:        ' + (A[k] || '').slice(0, 260)); } } else console.log('(no hay referencia: no se comparan los números)');
+  const A = await numeros(p); await p.emulateMedia({ reducedMotion: null }); if (process.argv.includes('--actualizar')) { for (const k in B) if (A[k] !== B[k]) console.log('cambia ' + k + '\n   antes: ' + B[k].slice(0, 400) + '\n   ahora: ' + (A[k] || '').slice(0, 400)); writeFileSync(REF, JSON.stringify(A, null, 1) + '\n'); B = A; } for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   referencia: ' + B[k].slice(0, 260) + '\n   hoy:        ' + (A[k] || '').slice(0, 260)); } } else console.log('(no hay referencia: no se comparan los números)');
 console.log(id + ': ' + n + ' combinaciones de caso y escena comparadas');
 const espera = ms => p.waitForTimeout(ms);
 /* cada escena en cada caso: que la planta se arme sin errores y con algo a la vista */

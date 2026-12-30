@@ -206,18 +206,18 @@ export const teachingChapter = {
 
   // Los simuladores, con su nombre en inglés (en español se usa el del aula)
   'tch.sim.manual-diagramas':             { en: 'Manual of engineering diagrams', es: 'Manual de diagramas de ingeniería' },
-  'tch.sim.explorador-molienda':          { en: 'Milling and sieving explorer', es: 'Explorador de molienda y tamizado' },
-  'tch.sim.explorador-bernoulli':         { en: 'Bernoulli explorer', es: 'Explorador de Bernoulli' },
-  'tch.sim.explorador-bombas-centrifugas': { en: 'Centrifugal pump explorer', es: 'Explorador de bombas centrífugas' },
-  'tch.sim.explorador-agitacion':         { en: 'Agitation explorer', es: 'Explorador de agitación' },
-  'tch.sim.explorador-intercambiadores':  { en: 'Heat exchanger explorer', es: 'Explorador de intercambiadores' },
-  'tch.sim.explorador-filtracion':        { en: 'Filtration explorer', es: 'Explorador de filtración' },
+  'tch.sim.explorador-molienda':          { en: 'Milling and sieving simulator', es: 'Simulador de molienda y tamizado' },
+  'tch.sim.explorador-bernoulli':         { en: 'Pipe flow simulator', es: 'Simulador de flujo en tuberías' },
+  'tch.sim.explorador-bombas-centrifugas': { en: 'Pump simulator', es: 'Simulador de bombas' },
+  'tch.sim.explorador-agitacion':         { en: 'Agitation simulator', es: 'Simulador de agitación' },
+  'tch.sim.explorador-intercambiadores':  { en: 'Heat exchanger and condensation simulator', es: 'Simulador de intercambiadores y condensación' },
+  'tch.sim.explorador-filtracion':        { en: 'Filtration simulator', es: 'Simulador de filtración' },
   'tch.sim.explorador-equilibrio-flash':  { en: 'Phase equilibrium and flash explorer', es: 'Explorador de equilibrio y flash' },
   'tch.sim.explorador-mccabe-thiele':     { en: 'McCabe-Thiele explorer', es: 'Explorador McCabe-Thiele' },
-  'tch.sim.explorador-torre-de-platos':   { en: 'Trays and packing explorer', es: 'Explorador de platos y empaques' },
+  'tch.sim.explorador-torre-de-platos':   { en: 'Trays and packing simulator', es: 'Simulador de platos y empaques' },
   'tch.sim.explorador-graficos':          { en: 'Chart explorer', es: 'Explorador de gráficos' },
-  'tch.sim.explorador-destilacion-lotes': { en: 'Batch distillation explorer', es: 'Explorador de destilación por lotes' },
-  'tch.sim.explorador-ecofiltro':        { en: 'Ecofilter (biotrickling filter) explorer', es: 'Explorador del ecofiltro' },
+  'tch.sim.explorador-destilacion-lotes': { en: 'Batch distillation simulator', es: 'Simulador de destilación por lotes' },
+  'tch.sim.explorador-ecofiltro':        { en: 'Ecofilter (biotrickling filter) simulator', es: 'Simulador del ecofiltro' },
 
   // ── Operaciones Unitarias (/teaching/unit-ops) ───────────────────
   'tch.uo.title':       { en: 'Unit Operations', es: 'Operaciones Unitarias' },

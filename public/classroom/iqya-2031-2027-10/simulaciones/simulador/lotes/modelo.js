@@ -1,5 +1,5 @@
 const salida = {};
-/* El modelo del Explorador de destilación por lotes: el del capítulo 31 del libro (herramientas/lotes.py) y el del lote
+/* El modelo del Simulador de destilación por lotes: el del capítulo 31 del libro (herramientas/lotes.py) y el del lote
    del aceite del capítulo 35 (herramientas/especial.py), con sus mismas ecuaciones. No toca la página: con vm y un
    window vacío se carga en Node, y herramientas/explorador-lotes/prueba.cjs lo compara con los números de los capítulos.
    Etanol con agua: Wilson, la Antoine del etanol partida en 85 °C y el agua de IAPWS-95 (tablas de tablas.py), en una

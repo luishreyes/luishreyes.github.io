@@ -305,7 +305,7 @@ $('todo').addEventListener('click', () => { foco = foco === 'todo' && focoDe() !
 const SITIOS = { d: [['d', 0], ['d', -1], ['d', 1], ['a', 0], ['b', 0], ['i', 0], ['d', -2], ['d', 2], ['i', -1], ['i', 1], ['a', -1], ['b', 1]], a: [['a', 0], ['a', -1], ['b', 0], ['d', -1], ['i', -1], ['a', -2], ['b', 1], ['d', 0], ['i', 0], ['a', -3]], b: [['b', 0], ['b', 1], ['a', 0], ['d', 1], ['i', 1], ['a', -1], ['b', 2]] };
 SITIOS.i = SITIOS.d.map(([l, k]) => [l === 'd' ? 'i' : l === 'i' ? 'd' : l, k]);
 // al lado de una gráfica y en el celular van los primeros rótulos de la lista y los de alerta; por eso cada planta los da en orden de importancia
-const caben = () => { let n = modo === 'ambas' ? 4 : cel() ? 5 : 99; return r => r.clase === 'mal' || n-- > 0; };
+const caben = () => { let n = modo === 'ambas' ? 4 : $('visor').clientWidth < 480 ? 3 : cel() ? 5 : 99; return r => r.clase === 'mal' || n-- > 0; };
 let rotK = '', rotL = [];   // mientras una corrida anda, los rótulos cambian con los números, no en cada cuadro
 function rotulos() {
   const L = $('rotulos'), P0 = eq.planta, kr = cr && anda ? eq.id + ie + foco : '', L0 = kr && kr === rotK ? rotL : P0.rotulos ? P0.rotulos(foco, R, st, q, A, ESC[ie].id).filter(Boolean).filter(caben()) : [], w = $('visor').clientWidth, h = $('visor').clientHeight;
@@ -391,6 +391,13 @@ function foto(r, R0, s0) {   // la primera gráfica de la escena con otro estado
   const g = [R, st, RF]; R = R0; st = s0; RF = null; try { f.poner(R0, 'fijo'); } finally { [R, st, RF] = g; }
   const c = f.cuerpo.cloneNode(true); c.removeAttribute('hidden'); return c;
 }
+// si la escena no tiene una gráfica quieta (son animaciones), la planta de cada lado; la del estado fijado se guarda mientras sirva
+let retK = '', retC = null;
+function retrato(z, guardar) {
+  const P0 = eq.planta; if (!visor || !P0 || !A) return null; const e = ESC[ie].id, k = guardar ? [eq.id, e, p, JSON.stringify(z.st)].join('|') : ''; if (k && k === retK) return retC;
+  const fr = x => P0.firma ? P0.firma(x.R, x.st, e) : '', otra = fr(z) !== plF ? P0.armar(z.R, z.st, e) : null, B = otra || A, F = P0.focos && P0.focos[focoDe()] || {}, qz = tm ? tm.en(z.R, p, z.st) : null;
+  const c = visor.retrato(560, 420, { partes: F.partes || null, dir: F.dir, margen: F.margen, alto: F.alto }, () => { B.poner(z.R, z.st, qz, e); B.mover(0); }, otra && otra.G); if (!otra) ponerPlanta(); if (k) { retK = k; retC = c; } return c;
+}
 function comparar() {
   if (!fijo || fijo.eq !== eq.id) {      // sin nada fijado, se compara con el caso; si está en pantalla, con otro
     const a = activa[pi()], cl = clavesDe(pi()), mod = Object.keys(a.ref).some(k => (!cl || cl(k)) && !igual(st[k], a.ref[k])); let c = cfgDe(a.id), s = a.ref;
@@ -399,8 +406,8 @@ function comparar() {
   }
   const e = ESC[ie], r = ranurasDe(ie).find(x => /^(svg|html)$/.test(x.actual().spec.tipo || 'svg')), dif = Object.keys(CTRL).filter(k => k in st && !igual(st[k], fijo.st[k]) && (!CTRL[k].ver || CTRL[k].ver(st) || CTRL[k].ver(fijo.st)));
   const lado = (z, n, cls) => { const s = document.createElement('article'); s.className = cls; const L = resumen(z.R, z.st), ks = e.kpis ? e.kpis(z.R) : [], ya = new Set(L.map(x => x.et));
-    s.innerHTML = `<h3><i></i>${n}<span>${z.nombre}</span></h3><ul>${dif.length ? dif.slice(0, 6).map(k => `<li>${CTRL[k].etiqueta}: <b>${fmt(k, z.st[k])}</b></li>`).join('') + (dif.length > 6 ? `<li>y ${dif.length - 6} más</li>` : '') : '<li>Las dos tienen las mismas condiciones.</li>'}</ul><div class="dibujo"></div><dl>${ks.filter(x => !ya.has(x.etiqueta)).map(x => [x.etiqueta, x.valor, x.unidad, x.alerta]).concat(L.map(x => [x.et, x.t, x.u, x.alerta])).map(([a, b, u, m]) => `<div${m ? ' class="mal"' : ''}><dt>${a}</dt><dd>${b}${u ? NB + u : ''}</dd></div>`).join('')}</dl>`;
-    if (r) { const c = foto(r, z.R, z.st); if (c) s.querySelector('.dibujo').appendChild(c); } return s; };
+    s.innerHTML = `<h3><i></i>${n}<span>${z.nombre}</span></h3><ul>${dif.length ? dif.slice(0, 6).map(k => `<li>${CTRL[k].etiqueta}: <b>${fmt(k, z.st[k])}</b></li>`).join(' ') + (dif.length > 6 ? ` <li>y ${dif.length - 6} más</li>` : '') : '<li>Las dos tienen las mismas condiciones.</li>'}</ul><div class="dibujo"></div><dl>${ks.filter(x => !ya.has(x.etiqueta)).map(x => [x.etiqueta, x.valor, x.unidad, x.alerta]).concat(L.map(x => [x.et, x.t, x.u, x.alerta])).map(([a, b, u, m]) => `<div${m ? ' class="mal"' : ''}><dt>${a}</dt><dd>${b}${u ? NB + u : ''}</dd></div>`).join('')}</dl>`;
+    const c = r ? foto(r, z.R, z.st) : retrato(z, cls === 'a'); if (c) s.querySelector('.dibujo').appendChild(c); return s; };
   const caja = document.createElement('div'); caja.className = 'cmp'; caja.append(lado(fijo, 'Fijado', 'a'), lado({ R, st, nombre: nombreCaso() }, 'En pantalla', 'b')); const y = $('hoja').scrollTop; $('hoja').replaceChildren(caja); $('hoja').scrollTop = y;
 }
 

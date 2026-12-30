@@ -1171,7 +1171,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   window.__CONTROLES = CONTROLES;
   XL.explorador({
     id: 'platos',
-    nombre: 'Explorador de platos y empaques',
+    nombre: 'Simulador de platos y empaques',
     capitulo: '36',
     curso: 'POU · 2027-10',
     limpiar: ['pou-platos:', 'pou-torre:'],

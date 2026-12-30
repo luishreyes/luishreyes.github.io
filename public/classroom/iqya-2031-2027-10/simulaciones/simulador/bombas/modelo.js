@@ -68,7 +68,7 @@ function fmtMu(mu) { return mu >= 0.1 ? fmtN(mu, 2) + ' Pa·s' : fmtN(mu * 1000,
 function fmtQ(Qs) { var h = Qs * 3600; return fmtN(h, h < 10 ? 2 : (h < 100 ? 1 : 0)); }
 function fmtKW(k) { return k < 10 ? fmtN(k, 2) : fmtN(k, 1); }
 /* ====================================================================
-   Explorador de bombas centrífugas · modelo (SI interno: m³/s, m, W)
+   Simulador de bombas centrífugas · modelo (SI interno: m³/s, m, W)
    Bomba radial de una etapa construida con la ecuación de Euler (con
    deslizamiento de Wiesner) y pérdidas: fricción, choque a la entrada,
    fugas, fricción de disco, mecánicas y recirculación a carga parcial.
@@ -224,7 +224,7 @@ function compute(s, lite) {
     R.npshReq = margenNPSH(R.npsh3);
     R.uOjo = pw.w * pw.D1 / 2; R.uOjoMax = fl.id === 'aceite' ? 20 : 10;
     // las primeras burbujas, según el libro, con un NPSH entre 4 y 6 veces el NPSH3; el dibujo (las presiones de
-    // innerPressures, el lienzo y la isométrica) las hace nacer bajo 1,3 NPSH3 (R.npshi), una regla del explorador
+    // innerPressures, el lienzo y la isométrica) las hace nacer bajo 1,3 NPSH3 (R.npshi), una regla del simulador
     R.npshB = 4 * R.npsh3;
     R.drop = cavDrop(R.npsha / R.npsh3);
     R.tri = triangles(pw, qw, pw.H(qw));
@@ -301,7 +301,7 @@ function diagnose(R) {
   return w;
 }
 
-/* El caso del explorador, el mismo del capítulo 11 del libro (tabla 11.1): la línea de agua de servicios en Bogotá con
+/* El caso del simulador, el mismo del capítulo 11 del libro (tabla 11.1): la línea de agua de servicios en Bogotá con
    la 2×3‑8 a 1750 r/min y su impulsor de 190 mm. El aire alrededor del motor, entre 30 y 40 °C, es el que el libro usa
    para revisar el motor en Bogotá (89 %). El margen de NPSH ya no es un dato: es la regla del libro. El motor instalado sí lo es (imotor, su lugar en la serie IEC):
    el caso lleva el de 3,0 kW, como el libro. Las tres claves de

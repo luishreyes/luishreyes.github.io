@@ -245,7 +245,7 @@ salida.Modelo = (function () {
       etaEn: function (h) { return eta(da, db, dcEn(h)); }
     };
   }
-  // el resultado de todo el explorador: el de la winterización, tal cual, y la torta en cuatro partes
+  // el resultado de todo el simulador: el de la winterización, tal cual, y la torta en cuatro partes
   function todo(s) {
     var r = calcular(s);
     r.ru = ruthCaso(s); r.ho = hoja(s); r.pr = prensa(s); r.ta = tambor(s);

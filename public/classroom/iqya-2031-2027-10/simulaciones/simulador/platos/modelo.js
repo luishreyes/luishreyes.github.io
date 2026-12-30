@@ -1,5 +1,5 @@
 const salida = {};
-/* El modelo del explorador: los capítulos 36 (platos), 37 (empaque) y 35 (vacío) del libro, con las mismas ecuaciones de
+/* El modelo del simulador: los capítulos 36 (platos), 37 (empaque) y 35 (vacío) del libro, con las mismas ecuaciones de
    platos.py, empaque.py y especial.py. No toca la página: se puede cargar con node y vm (herramientas/explorador-platos/).
    Los platos: Fair con el área de orificios, Eduljee, Francis, la caída en tres partes, el bajante, el arrastre de la carta
    y los 43 platos de la columna de etanol, cada uno a la presión que le deja lo que cae en los de arriba.

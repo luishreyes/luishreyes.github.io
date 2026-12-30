@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 const salida = { Modelo };
 /* El flujo que se dibuja en el tanque: la circulación media (una función de corriente), el giro, la dispersión turbulenta y
-   el trazador. Es del explorador, no del libro, y está copiado sin cambios del explorador anterior. No toca la página. */
+   el trazador. Es del simulador, no del libro, y está copiado sin cambios del explorador anterior. No toca la página. */
 salida.Flujo = (function () {
 var M = salida.Modelo, clamp = M.clamp, ramp = M.ramp;
 /* ====================================================================

@@ -5,7 +5,7 @@ const salida = {};
    en serie). Las funciones son las del explorador anterior, copiadas sin cambios, salvo el agua y el calentamiento, que siguen
    al libro desde el 28 nov 2026: las tablas de IAPWS-95 a las dos presiones del libro y el lote integrado paso a paso con U en
    cada temperatura. Lo que el libro no trae (la caída sin bafles de los impulsores que no son la Rushton, la transición de
-   la cinta y el vórtice) va marcado como del explorador.
+   la cinta y el vórtice) va marcado como del simulador.
    Los estados son los de las configuraciones; el caso es el tanque de lavado. Este bloque no toca la página: la prueba de
    los números lo carga solo. */
 salida.Modelo = (function () {
@@ -80,7 +80,7 @@ var FLUIDS = [
     note: 'Un extracto acuoso caliente de una planta de alimentos, con cerca de 1 % de sólidos. Su densidad y su presión de vapor son las del agua a la misma temperatura; la viscosidad depende de los sólidos disueltos y en suspensión, y puede ser pseudoplástica: el valor que se usa aquí es un dato de referencia que se mide en el laboratorio.' },
   { id: 'papilla', name: 'Puré de manzana', color: '#B5823A', T: [20, 90], pl: { m: 2.4, n: 0.5 }, src: 'Ibarz, a 90 °C · ley de potencia',
     props: function (T) { return { rho: 1200, mu: 0.68, Pv: waterPv(T) }; },
-    note: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Su viscosidad aparente sale de Metzner y Otto, μₐₚ = m·(kₛN)ⁿ⁻¹, y cambia con el impulsor y la velocidad. Las propiedades son las de 90 °C y el explorador no las cambia con la temperatura.' },
+    note: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Su viscosidad aparente sale de Metzner y Otto, μₐₚ = m·(kₛN)ⁿ⁻¹, y cambia con el impulsor y la velocidad. Las propiedades son las de 90 °C y el simulador no las cambia con la temperatura.' },
   { id: 'custom', name: 'Personalizado', color: '#6F9BC4', T: null, custom: 'all', src: 'propiedades del usuario',
     props: function (T, s) { return { rho: s.cRho, mu: Math.pow(10, s.cMuExp), Pv: s.cPv }; },
     note: 'Defina densidad, viscosidad y presión de vapor a la temperatura de proceso.' }
@@ -103,7 +103,7 @@ function fmtMu(mu) { return mu >= 0.1 ? fmtN(mu, 2) + ' Pa·s' : fmtN(mu * 1000,
 function fmtQ(Qs) { var h = Qs * 3600; return fmtN(h, h < 10 ? 2 : (h < 100 ? 1 : 0)); }
 function fmtKW(k) { return k < 10 ? fmtN(k, 2) : fmtN(k, 1); }
 /* ====================================================================
-   Explorador de agitación · correlaciones (SI interno)
+   Simulador de agitación · correlaciones (SI interno)
    Las de los capítulos 14 y 15 del libro: curvas de potencia, números de
    flujo, altura del impulsor, motor, Zwietering con la tabla de S, Joosten,
    Turton y Levenspiel, Kolmogorov, gotas, gas, Grenville con H^0,5 (t95),
@@ -112,7 +112,7 @@ function fmtKW(k) { return k < 10 ? fmtN(k, 2) : fmtN(k, 1); }
 var G = 9.81;
 var IMPS = [
   { id: 'pbt', name: 'Turbina de palas inclinadas 45° (PBT)', short: 'PBT 45°', kind: 'axial', KL: 44.5, KT: 1.27, NQ: 0.87, Ret: 120, dt: 0.33, ang: 52, a: 1.7, b: 18, ubf: 0.55, S3: 4.4, S4: 5.9, emax: 12, close: false,
-    note: 'Cuatro palas a 45°. Flujo mixto, sobre todo axial hacia el fondo: el impulsor de propósito general, el del caso de los capítulos 14 y 15 del libro y el del tanque de lavado de este explorador.' },
+    note: 'Cuatro palas a 45°. Flujo mixto, sobre todo axial hacia el fondo: el impulsor de propósito general, el del caso de los capítulos 14 y 15 del libro y el del tanque de lavado de este simulador.' },
   { id: 'helice', name: 'Hélice marina (paso 1)', short: 'Hélice', kind: 'axial', KL: 41, KT: 0.32, NQ: 0.5, Ret: 150, dt: 0.30, ang: 82, a: 2.1, b: 18, ubf: 0.6, S3: 6.5, S4: 8.5, emax: 10, close: false,
     note: 'Tres palas de paso cuadrado. Flujo axial puro hacia abajo, alta velocidad y poca potencia: tanques pequeños y líquidos poco viscosos.' },
   { id: 'hidro', name: 'Hidrofoil de alta eficiencia (HE-3)', short: 'Hidrofoil', kind: 'axial', KL: 43, KT: 0.28, NQ: 0.47, Ret: 150, dt: 0.40, ang: 75, a: 2.1, b: 18, ubf: 0.6, S3: 6.2, S4: 8.2, emax: 8, close: false,
@@ -139,8 +139,8 @@ function ramp(x, a, b) { return x <= a ? 0 : (x >= b ? 1 : (x - a) / (b - a)); }
    el hidrofoil, con K_p/Re por debajo de Re = 1 y constantes por encima de 10⁷. El ancla, con la correlación de Geankoplis por
    debajo de Re = 100 y la curva de Hemrajani y Tatterson (holgura de 2,75 %) entre 100 y 10⁴: son dos fuentes con holguras
    distintas, y por eso la curva salta en Re = 100. La cinta, con el 52/Re del libro, que solo da el laminar, y la transición
-   del explorador. Sin bafles, la potencia cae desde Re = 10 hasta la fracción ubf en Re = 10⁴: la Rushton toma la quinta
-   parte, como dice el capítulo 14; las fracciones de los demás impulsores son del explorador. */
+   del simulador. Sin bafles, la potencia cae desde Re = 10 hasta la fracción ubf en Re = 10⁴: la Rushton toma la quinta
+   parte, como dice el capítulo 14; las fracciones de los demás impulsores son del simulador. */
 var ANCLA_HT = [[100, 5.0], [1000, 1.2], [1e4, 0.5]];
 function npTabla(imp, Re) {
   var c = NP_CURVA[imp.id];
@@ -398,7 +398,7 @@ function compute(s) {
 }
 /* Escalado con similitud geométrica: D₂/D₁ = (V₂/V₁)^(1/3) = R y N₂ = N₁·R^(−n). El exponente n sale de la variable que se
    quiere conservar: son las reglas de la tabla del capítulo 15 del libro. Las potencias y los tiempos de la otra escala se
-   recalculan con Np(Re). */
+   recalculan con Np(Re). Se comparan sin gas: con aire en el tanque, la potencia de hoy que entra aquí es la que pide sin él. */
 var SCALE_CRIT = [
   { id: 'tm', short: 't₉₅ igual', name: 'Tiempo de mezcla constante', keep: 'N (y t₉₅)', n: 0, use: 'el mismo tiempo de mezcla; reacciones muy rápidas' },
   { id: 'fr', short: 'Froude', name: 'Froude constante', keep: 'Fr = N²D/g', n: 0.5, use: 'el vórtice, hundir lo que flota y el coeficiente de la camisa' },
@@ -430,7 +430,7 @@ function scaleUp(R) {
     if (R.sol && R.sol.Njs) { var Njs2 = R.sol.Njs * Math.pow(Rf, -0.85); c.js2 = N2 / Njs2; }
     if (R.sol && R.sol.NJ) { var NJ2 = R.sol.NJ * Math.pow(Rf, -0.5); c.jd2 = N2 / NJ2; }
   });
-  return { R: Rf, D2: D2, T2: R.geo.T * Rf, V2: V2, crit: crit, tq: R.Pw / (2 * Math.PI * R.N) };
+  return { R: Rf, D2: D2, T2: R.geo.T * Rf, V2: V2, crit: crit, tq: R.Pw / (2 * Math.PI * R.N), P1: R.PwU, PV1: R.PwU / R.geo.V, sinGas: R.PwU !== R.Pw };
 }
 function diagnose(R) {
   var w = [], s = R.s, imp = R.imp, g = R.geo;
@@ -440,11 +440,11 @@ function diagnose(R) {
   else if (!imp.close && R.Re < 200) add('w', 'Re = ' + fmtRe(R.Re) + ': cuando el Reynolds baja a 100 o 200 vale la pena pensar en un impulsor hecho para el laminar (capítulo 14).');
   if (imp.id === 'pbt' && R.Re >= 100 && R.Re < 1000) add('w', 'Por debajo de Re = 1000 la turbina de palas inclinadas deja de bombear con eficiencia (capítulo 14).');
   if (imp.close && R.Re > 1e4) add('w', imp.short + ' en régimen turbulento (Re = ' + fmtRe(R.Re) + '): un impulsor de pared gasta potencia sin ventaja con un líquido poco viscoso, que mezcla mejor una hélice o una turbina.');
-  if (imp.id === 'cinta' && R.Re > 10) add('w', 'El libro da la potencia de la cinta helicoidal solo en laminar, Nₚ = 52/Re; con Re = ' + fmtRe(R.Re) + ' la transición de la curva es del explorador.');
-  if (imp.id === 'ancla' && R.Re > 1e4) add('w', 'La curva del ancla de Hemrajani y Tatterson llega hasta Re = 10⁴; más arriba el explorador deja Nₚ en 0,50.');
+  if (imp.id === 'cinta' && R.Re > 10) add('w', 'El libro da la potencia de la cinta helicoidal solo en laminar, Nₚ = 52/Re; con Re = ' + fmtRe(R.Re) + ' la transición de la curva es del simulador.');
+  if (imp.id === 'ancla' && R.Re > 1e4) add('w', 'La curva del ancla de Hemrajani y Tatterson llega hasta Re = 10⁴; más arriba el simulador deja Nₚ en 0,50.');
   if (R.mo && R.Re > 1e4) add('w', 'Metzner y Otto no valen en turbulento pleno (capítulo 14): la viscosidad aparente del puré es aquí una estimación.');
   else if (R.mo && R.Re > 10 && !imp.close) add('w', 'Metzner y Otto valen en laminar para todos los impulsores y en la transición solo para el ancla y la cinta (capítulo 14): con Re = ' + fmtRe(R.Re) + ' y este impulsor, la viscosidad aparente es una estimación.');
-  if (R.vx.on && R.vx.depth > 0.03 * R.geo.T) add(R.airEntr ? 'c' : 'w', R.airEntr ? 'El vórtice llega al impulsor: arrastra aire al seno del líquido, el número de potencia cae y la mezcla se degrada. Ponga bafles o baje la velocidad.' : 'Sin bafles el líquido gira en bloque y se forma un vórtice, que el explorador dibuja de unos ' + fmtN(100 * R.vx.depth, 0) + ' cm bajo el nivel en reposo. La circulación de arriba abajo es débil y el mezclado es más lento.');
+  if (R.vx.on && R.vx.depth > 0.03 * R.geo.T) add(R.airEntr ? 'c' : 'w', R.airEntr ? 'El vórtice llega al impulsor: arrastra aire al seno del líquido, el número de potencia cae y la mezcla se degrada. Ponga bafles o baje la velocidad.' : 'Sin bafles el líquido gira en bloque y se forma un vórtice, que el simulador dibuja de unos ' + fmtN(100 * R.vx.depth, 0) + ' cm bajo el nivel en reposo. La circulación de arriba abajo es débil y el mezclado es más lento.');
   var tm = tipMax(imp);
   if (tm && R.tip > tm) add('w', 'Punta a ' + fmtN(R.tip, 1) + ' m/s, más de los ' + tm + ' m/s que da un fabricante para ' + (imp.id === 'rushton' ? 'la Rushton' : 'hélices y turbinas de palas inclinadas') + '. Las turbinas trabajan a menudo entre 2,5 y 4,6 m/s (capítulo 14); más punta es más cizalla, que rompe gotas, flóculos, cristales o células.');
   // el tiempo de mezcla (capítulo 15)
@@ -459,7 +459,7 @@ function diagnose(R) {
     var so = R.sol;
     if (so.Njs && so.ratio < 1) add('c', 'Por debajo de la velocidad de suspensión completa: N = ' + fmtN(R.s.rpm, 0) + ' r/min < Nⱼₛ = ' + fmtN(so.Njs * 60, 0) + ' r/min. Parte de los sólidos queda quieta en el fondo y no se extrae.');
     else if (so.Njs && so.ratio < 1.2) add('w', 'Apenas sobre la suspensión completa (N/Nⱼₛ = ' + fmtN(so.ratio, 2) + '): con un margen de 1,2 a 1,5 Nⱼₛ la nube de sólidos sube. El capítulo 14 da la altura de la nube con H = T: pasa del 95 % a 1,5 Nⱼₛ.');
-    if (so.Njs && so.fuera) add('w', 'Este tanque cae fuera de la tabla de S del capítulo 14 (T/D = ' + fmtN(g.T / g.D, 2) + ', C/T = ' + fmtN(g.CT, 2) + '): el explorador toma el S del borde de la tabla, ' + fmtN(so.S, 2) + ', sin corrección.');
+    if (so.Njs && so.fuera) add('w', 'Este tanque cae fuera de la tabla de S del capítulo 14 (T/D = ' + fmtN(g.T / g.D, 2) + ', C/T = ' + fmtN(g.CT, 2) + '): el simulador toma el S del borde de la tabla, ' + fmtN(so.S, 2) + ', sin corrección.');
     if (so.Njs && !g.eli && (imp.id === 'pbt' || imp.id === 'hidro')) add('w', 'El S de este impulsor se midió con fondo abombado, y el tanque tiene fondo plano: con fondo plano la velocidad sube entre 10 y 20 % (capítulo 14).');
     if (so.float && so.NJ && so.ratio < 1) add('c', 'Los sólidos flotan (Δρ = ' + fmtN(so.drho, 0) + ' kg/m³) y la turbina no los hunde: N = ' + fmtN(R.s.rpm, 0) + ' r/min, por debajo de los ' + fmtN(so.NJ * 60, 0) + ' r/min que pide Joosten para arrastrarlos desde la superficie (capítulo 14). Zwietering no sirve aquí: es para lo que se levanta del fondo.');
     else if (so.float && so.NJ) add('w', 'Los sólidos flotan y la turbina los hunde con Joosten (N/N = ' + fmtN(so.ratio, 2) + '). Joosten midió con una turbina de palas inclinadas que bombea hacia abajo y un solo bafle parcial que deja un vórtice; con cuatro bafles de pared el vórtice es menor y lo que flota puede pedir más velocidad: hay que ensayarlo.');
@@ -482,7 +482,7 @@ function diagnose(R) {
   }
   var hq = R.heat;
   if (s.Tgoal > s.T0) {
-    if (!hq.Kh) add('w', 'El libro no da la constante de la película del lote para ' + (imp.id === 'helice' ? 'la hélice' : (imp.id === 'hidro' ? 'el hidrofoil' : 'la cinta')) + ': el explorador no calcula el calentamiento.');
+    if (!hq.Kh) add('w', 'El libro no da la constante de la película del lote para ' + (imp.id === 'helice' ? 'la hélice' : (imp.id === 'hidro' ? 'el hidrofoil' : 'la cinta')) + ': el simulador no calcula el calentamiento.');
     else if (s.Tw <= s.Tgoal) add('c', 'El vapor de la camisa está a ' + fmtN(s.Tw, 0) + ' °C, y el lote tiene que llegar a ' + fmtN(s.Tgoal, 0) + ' °C: no llega.');
     if (hq.U && (THERMAL[R.fl.id] || {}).k === 'w' || R.fl.pl) { if (hq.U && hq.TfaceFin > 91.3) add('w', 'Con el lote ya en ' + fmtN(s.Tgoal, 0) + ' °C, la cara de la pared del lado del lote llega a ' + fmtN(hq.TfaceFin, 0) + ' °C. En Bogotá el agua hierve a 91,3 °C, y una pared más caliente que eso hierve el líquido que la toca (capítulo 15).'); }
     if (hq.pared.vidrio && s.Tw - s.T0 > 124.5) add('w', 'El vapor le lleva ' + fmtN(s.Tw - s.T0, 0) + ' K al lote frío. El capítulo 15 pone 124 K, el del vapor a 4,00 bara con el lote a 20 °C, en el borde de lo que aguanta el vidrio: más que eso pide calentar por etapas.');

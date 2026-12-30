@@ -9,8 +9,8 @@ export default {
   id: 'platos', nombre: 'Platos y empaques', def, rotuloEquipos: 'Columna', hojas: false, figuras: { plato: sinDibujo, lecho: sinDibujo },
   equipos: [
     { id: 'platos', nombre: 'De platos', planta: platos, parte: 'platos', recorre: { ventana: 'carga', diametro: 'D', caida: 'carga' } },
-    { id: 'empaque', nombre: 'Empacada', planta: empaque, parte: 'empaque', recorre: { 'diametro-lecho': 'De', altura: 'De' } },
-    { id: 'vacio', nombre: 'Del aceite, al vacío', planta: vacio, parte: 'vacio', recorre: { 'fondo-vacio': 'pc', internos: 'Vk' } }
+    { id: 'empaque', nombre: 'Empacada', planta: empaque, parte: 'empaque', capitulo: ['37', 'columnas-empacadas.html'], recorre: { 'diametro-lecho': 'De', altura: 'De' } },
+    { id: 'vacio', nombre: 'Del aceite, al vacío', planta: vacio, parte: 'vacio', capitulo: ['35', 'vacio-azeotropos-y-destilacion-especial.html'], recorre: { 'fondo-vacio': 'pc', internos: 'Vk' } }
   ],
   insignia(R, st, q, eq, e) {
     if (eq === 'platos') { const h = R.h, m = h.inund > 1 ? 'Inundado' : h.colma > 1 ? 'Bajante colmado' : h.sost < 1 ? 'Lloriquea' : h.psi > .1 ? 'Arrastra demasiado' : ''; return /reales|caida/.test(e || '') ? null : m ? ['mal', m] : ['bien', 'El plato trabaja bien']; }

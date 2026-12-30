@@ -1,5 +1,5 @@
 const salida = {};
-/* El modelo del Explorador del ecofiltro, el mismo de la versión de 2026-20: el biopercolador E-101 con el modelo de la
+/* El modelo del Simulador del ecofiltro, el mismo de la versión de 2026-20: el biopercolador E-101 con el modelo de la
    tesis de maestría de Jesús Rafael Acevedo Mastrogiacomo (Diks y Ottengraf, Monod integrada en la biopelícula), la
    hidráulica del V-101 y la planta en el tiempo de la actividad de clase. No toca la página. */
 salida.Modelo = (function () {
@@ -189,7 +189,7 @@ function byId(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === 
 var BASE = { cin: 450, fanMode: 'f', f: 45, qset: 1.2, lkd: Math.log10(900), L: 6, A: 7.3, qrec: 170.7, qmu: 240, wet: 100, alk: 0, neut: false, pHset: 6.5,
   act: 1, fso4: 100, labSO4: null, labPH: null, mol: true, prof: true, grid: true, view: 'eq' };
 /* ---------- actividad de clase: la planta en el tiempo ----------
-   El modelo de Jesús Rafael Acevedo Mastrogiacomo con el ecofiltro de este explorador. El gas se desprende del agua
+   El modelo de Jesús Rafael Acevedo Mastrogiacomo con el ecofiltro de este simulador. El gas se desprende del agua
    en el tanque de aquietamiento TA-101 a razón constante; lo que varía es cuánto H₂S trae. El V-101 lo extrae por el
    D-101, lo empuja por el ecofiltro E-101, el D-102 y el tanque de adsorción, y lo bota por la chimenea. Si extrae
    menos gas del que se desprende, el tanque sube de presión y el gas sale por las rendijas sin tratar; si extrae
@@ -353,7 +353,7 @@ var A_LIQ = null;
 function aLiq() { if (!A_LIQ) { var m = modelOf(Object.assign({}, BASE)); A_LIQ = { hL: profiles(m, 30).k.hL, QL: m.QL }; } return A_LIQ; }
 
 /* ---------- lo que agrega esta versión: el estado del armazón y el resultado de cada cálculo ----------
-   El estado del armazón lleva las claves del explorador completo (las de BASE), las de la actividad (las que en
+   El estado del armazón lleva las claves del simulador completo (las de BASE), las de la actividad (las que en
    2026-20 guardaba ACTS) y las de vista. calcular() pasa las primeras al modelo de siempre (compute) y le suma lo
    cuasiestacionario de la actividad: la hidráulica con la frecuencia y los ductos escogidos, el piso de la succión,
    la remoción de 200 ppm y el techo de la transferencia con ese caudal. La corrida en el tiempo (plantNew y

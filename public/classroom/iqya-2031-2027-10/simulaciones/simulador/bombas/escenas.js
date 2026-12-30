@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las nueve escenas de la bomba del capítulo 11, con sus figuras: la instalación en isométrico,
    la bomba por dentro en un lienzo y las gráficas en SVG con la paleta de las figuras del libro. */
 (function () {
@@ -140,7 +140,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var CONFIGURACIONES = [
     { id: 'agua', ceja: 'Tabla 11.1 del libro', titulo: 'Línea de agua de servicios', cambios: {}, conserva: [], alerta: fuera, resultado: resultado,
       fija: 'La 2×3‑8 a 1750 r/min con el impulsor de 190 mm y un motor de 3,0 kW, en una línea de agua a 25 °C diseñada para 25 m³/h hacia un tanque 10 m más arriba.' },
-    { id: 'extracto', ceja: 'Ejemplo del explorador · datos supuestos', titulo: 'Extracto caliente al filtro prensa', conserva: [], alerta: fuera, resultado: resultado,
+    { id: 'extracto', ceja: 'Ejemplo del simulador · datos supuestos', titulo: 'Extracto caliente al filtro prensa', conserva: [], alerta: fuera, resultado: resultado,
       cambios: { casing: 's', N0: 3500, D: 117, fluid: 'extracto', T: 85, lQd: Math.log10(15), zs: 1.5, zd: 3.5, P2: 150, hfs: 0.35, hfd: 6, imotor: iec(3) },
       fija: 'Un extracto acuoso a 85 °C va al filtro prensa, que trabaja a 150 kPa, con la 1½×2‑6 a 3500 r/min, el impulsor recortado a 117 mm y un motor de 3,0 kW. Su viscosidad, 4 mPa·s, es de referencia: cámbiela por la que mida.' },
     { id: 'sobre', ceja: 'Sección 11.13 del libro', titulo: 'Bomba sobredimensionada', alerta: fuera, resultado: resultado,
@@ -1149,13 +1149,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       (r.motorMin ? '\\text{mínimo: } ' + kn(fa, 2) + '\\times ' + dm(r.motorMin) + ' = ' + kn(fa * r.motorMin, 2) + '\\ \\mathrm{kW} \\ge ' + kn(r.PmaxCurve, 3) + '\\ \\mathrm{kW}' : '\\text{ningún motor de la tabla alcanza}') + ' \\\\ ' +
       '\\text{instalado: } ' + kn(fa, 2) + '\\times ' + dm(r.motor) + ' = ' + kn(r.motorSitio, 2) + '\\ \\mathrm{kW}\\ ' + (r.motorOk ? '\\ge' : '<') + '\\ ' + kn(r.PmaxCurve, 3) + '\\ \\mathrm{kW}';
     return { titulo: 'El motor',
-      texto: 'El motor tiene que cubrir la mayor potencia al freno que la bomba pueda pedir en su curva publicada, con la densidad real, y no solo la del punto de operación, porque el punto puede correrse. Arriba de 1000 m el aire enfría menos y el motor da solo una parte de su potencia de placa. Con esa regla sale el motor más pequeño de la serie IEC que sirve; el instalado, que es un dato del sistema, puede ser ese o uno mayor, y el explorador revisa que cumpla. El factor de servicio no entra en la cuenta: queda de reserva para las sobrecargas ocasionales.',
+      texto: 'El motor tiene que cubrir la mayor potencia al freno que la bomba pueda pedir en su curva publicada, con la densidad real, y no solo la del punto de operación, porque el punto puede correrse. Arriba de 1000 m el aire enfría menos y el motor da solo una parte de su potencia de placa. Con esa regla sale el motor más pequeño de la serie IEC que sirve; el instalado, que es un dato del sistema, puede ser ese o uno mayor, y el simulador revisa que cumpla. El factor de servicio no entra en la cuenta: queda de reserva para las sobrecargas ocasionales.',
       ec: 'f_{alt}\\,P_{mot} \\ge P_{eje,\\text{máx}}',
       num: nm,
       res: !r.motorMin ? 'Ningún motor de la tabla alcanza: hace falta otra bomba u otra velocidad.' :
         r.motorOk ? (r.motor > r.motorMin ? 'El instalado, de ' + kW(r.motor) + ', cumple con holgura: la regla aceptaba desde el de ' + kW(r.motorMin) + '.' : 'El instalado es el mínimo que pide la regla.') + ' Su factor de servicio de ' + num(s.FS, 2) + ' queda de reserva: hasta ' + kW2(r.reserva) + ' en sobrecargas ocasionales.' :
         'El instalado, de ' + kW(r.motor) + ', se queda corto' + (r.motorPunto ? ' si el punto se corre' : ' ya en el punto') + ': hace falta por lo menos el de ' + kW(r.motorMin) + '.',
-      fuente: 'La regla y la reducción por altitud son las del libro: la potencia de placa vale hasta 1000 m y 40 °C, y a 2600 m el libro toma el 95 % con aire de menos de 30 °C y el 89 % entre 30 y 40 °C, de la tabla de un fabricante que el explorador interpola para las demás altitudes. El caso del libro lleva un motor de 3,0 kW, que da 2,67 kW en Bogotá; la regla aceptaba desde el de 2,2 kW.',
+      fuente: 'La regla y la reducción por altitud son las del libro: la potencia de placa vale hasta 1000 m y 40 °C, y a 2600 m el libro toma el 95 % con aire de menos de 30 °C y el 89 % entre 30 y 40 °C, de la tabla de un fabricante que el simulador interpola para las demás altitudes. El caso del libro lleva un motor de 3,0 kW, que da 2,67 kW en Bogotá; la regla aceptaba desde el de 2,2 kW.',
       libro: L('sec-bombas-motor', 'Libro, sección 11.16.1, El motor') };
   }
   function kp(x, d) { return x < 0 ? '(' + kn(x, d) + ')' : kn(x, d); }   // un número negativo, entre paréntesis
@@ -1197,7 +1197,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var s = r.s, sys = r.sys, op = r.op, rho = r.P.rho, Qd = sys.Qd, Hd = s.hfs + s.hfd + s.hv, pasos = [];
       pasos.push({ titulo: 'La cabeza que pide la línea',
-        texto: 'La línea pide una parte fija, la cabeza estática: subir el líquido desde el nivel del tanque hasta el del destino y vencer la diferencia de presiones. La otra parte, la dinámica, son las pérdidas en los tubos, en los accesorios y en la válvula, que crecen con el cuadrado del caudal. El explorador las toma al caudal de diseño de la línea.',
+        texto: 'La línea pide una parte fija, la cabeza estática: subir el líquido desde el nivel del tanque hasta el del destino y vencer la diferencia de presiones. La otra parte, la dinámica, son las pérdidas en los tubos, en los accesorios y en la válvula, que crecen con el cuadrado del caudal. El simulador las toma al caudal de diseño de la línea.',
         ec: 'H_{sis} = (z_2 - z_1) + \\frac{p_2 - p_1}{\\rho g} + H_{din,r}\\left(\\frac{Q}{Q_r}\\right)^2',
         num: 'H_{est} = (' + kp(s.zd, 1) + ' - ' + kp(s.zs, 1) + ') + \\frac{(' + kp(s.P2, 0) + ' - ' + kp(s.P1, 0) + ')\\times 1000}{' + kn(rho, 1) + '\\times 9{,}81} = ' + kn(sys.Hst, 2) + '\\ \\mathrm{m} \\\\ H_{din,r} = ' + kn(s.hfs, 2) + ' + ' + kn(s.hfd, 2) + ' + ' + kn(s.hv, 2) + ' = ' + kn(Hd, 2) + '\\ \\mathrm{m}\\ \\text{a}\\ ' + kn(Qd * 3600, 1) + '\\ \\mathrm{m^3/h}',
         fuente: 'La línea del caso: el tanque abierto 2,0 m sobre el eje, el destino abierto 12,0 m sobre el eje y 0,5 m de pérdidas en la succión y 5,0 en la descarga a 25 m³/h (tabla 11.1).',
@@ -1213,7 +1213,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         var vs = r.press.vs, vd = r.press.vd, rg = r.rg, ps = r.press.pts[0].p * rg / 1000 - r.Patm, pd = r.press.pts[5].p * rg / 1000 - r.Patm;
         var Hb = (pd - ps) * 1000 / (rho * G) + (vd * vd - vs * vs) / (2 * G);
         pasos.push({ titulo: 'La cabeza entre las bridas',
-          texto: 'Con dos manómetros se lee la cabeza que da la bomba. Hacen falta también las velocidades en las bridas, que no son iguales porque la de succión es más grande, y la altura de cada manómetro. Los del explorador están sobre las bridas, a la altura del eje.',
+          texto: 'Con dos manómetros se lee la cabeza que da la bomba. Hacen falta también las velocidades en las bridas, que no son iguales porque la de succión es más grande, y la altura de cada manómetro. Los del simulador están sobre las bridas, a la altura del eje.',
           ec: 'H = \\frac{p_d - p_s}{\\rho g} + (z_d - z_s) + \\frac{v_d^2 - v_s^2}{2g}',
           num: 'p_s = ' + kn(ps, 1) + '\\ \\mathrm{kPa},\\quad p_d = ' + kn(pd, 1) + '\\ \\mathrm{kPa} \\\\ v_s = \\frac{' + kn(op.q1 * 3600, 2) + '/3600}{\\pi\\,(' + kn(r.cas.nozS / 1000, 4) + ')^2/4} = ' + kn(vs, 2) + '\\ \\mathrm{m/s},\\quad v_d = ' + kn(vd, 2) + '\\ \\mathrm{m/s} \\\\ H = \\frac{(' + kn(pd, 1) + ' - ' + kn(ps, 1) + ')\\times 1000}{' + kn(rho, 1) + '\\times 9{,}81} + 0 + \\frac{' + kn(vd, 2) + '^2 - ' + kn(vs, 2) + '^2}{2\\times 9{,}81} = ' + kn(Hb, 2) + '\\ \\mathrm{m}',
           fuente: 'Las bridas de la ' + casNom(r.cas) + ' miden ' + num(r.cas.nozS, 1) + ' mm en la succión y ' + num(r.cas.nozD, 1) + ' en la descarga. En el ejemplo 11.1 el manómetro de la descarga está 0,30 m más arriba, y por eso marca 2,9 kPa menos.',
@@ -1299,7 +1299,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             texto: 'A la entrada el líquido llega sin girar, así que su velocidad absoluta es radial. Si su ángulo no es el del álabe, el líquido choca con él: a caudal bajo la incidencia es positiva y a caudal alto, negativa.',
             ec: 'u_1 = \\omega\\,r_1 \\qquad c_1 = \\frac{Q}{A_1} \\qquad \\beta_1 = \\arctan\\frac{c_1}{u_1}',
             num: 'u_1 = ' + kn(t.u1, 2) + '\\ \\mathrm{m/s},\\quad c_1 = ' + kn(t.c1, 2) + '\\ \\mathrm{m/s} \\\\ \\beta_1 = \\arctan\\frac{' + kn(t.c1, 2) + '}{' + kn(t.u1, 2) + '} = ' + kn(t.beta1, 1) + '^\\circ \\qquad \\beta_{1B} = ' + kn(t.beta1B, 1) + '^\\circ',
-            fuente: 'La entrada es del explorador: un ojo de ' + num(pw.D1 * 1000, 0) + ' mm con un cubo de ' + num(pw.dh * 1000, 0) + ' mm, el radio medio en 0,45 veces el diámetro del ojo y el álabe con el ángulo del flujo en el caudal sin choque del modelo.',
+            fuente: 'La entrada es del simulador: un ojo de ' + num(pw.D1 * 1000, 0) + ' mm con un cubo de ' + num(pw.dh * 1000, 0) + ' mm, el radio medio en 0,45 veces el diámetro del ojo y el álabe con el ángulo del flujo en el caudal sin choque del modelo.',
             libro: L('fig-triangulos', 'Libro, figura 11.4') }
         ],
         libro: [L('sec-bombas-euler', 'Sección 11.4, La cabeza que da un impulsor'), L('exm-euler', 'Ejemplo 11.3, la cabeza de la bomba del caso, desde el impulsor'), L('fig-triangulos', 'Figura 11.4, los triángulos de velocidad'), L('fig-por-dentro', 'La bomba por dentro, en el libro')]
@@ -1342,7 +1342,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var pf = r.pf, s = r.s, H0 = pf.H(1e-9), P0 = pf.P(1e-9) / 1000, PB = pf.P(pf.qB) / 1000, pasos = [];
       pasos.push({ titulo: 'Las curvas del impulsor',
-        texto: 'El fabricante ensaya la bomba con agua fría y a velocidad constante, y la carta junta para cada diámetro de impulsor la cabeza, la eficiencia, el NPSH3 y la potencia al freno contra el caudal. El explorador las saca de su modelo: la ecuación de Euler con el deslizamiento, menos la fricción, el choque a la entrada, las fugas, la fricción de disco, las pérdidas mecánicas y la recirculación.',
+        texto: 'El fabricante ensaya la bomba con agua fría y a velocidad constante, y la carta junta para cada diámetro de impulsor la cabeza, la eficiencia, el NPSH3 y la potencia al freno contra el caudal. El simulador las saca de su modelo: la ecuación de Euler con el deslizamiento, menos la fricción, el choque a la entrada, las fugas, la fricción de disco, las pérdidas mecánicas y la recirculación.',
         res: 'La carta muestra cinco impulsores entre ' + num(r.Dmin * 1000, 0) + ' y ' + num(r.Dmax * 1000, 0) + ' mm, a ' + num(r.N, 0) + ' r/min' + (r.hi.on ? ', corregidos para el líquido con ANSI/HI 9.6.7.' : '.'),
         libro: L('fig-carta', 'Libro, figura 11.5') });
       pasos.push({ titulo: 'Los cuatro números',
@@ -1409,7 +1409,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         num: '\\Delta H_v = ' + kn(sys.H(Qd) + g.thr.dH, 2) + ' - ' + kn(sys.H(Qd), 2) + ' = ' + kn(g.thr.dH, 2) + '\\ \\mathrm{m} \\\\ P_{eje} = ' + kn(g.thr.P, 3) + '\\ \\mathrm{kW},\\quad \\eta = ' + kn(100 * g.thr.eta, 1) + '\\ \\%',
         libro: L('tbl-regulacion', 'Libro, tabla 11.10') });
       if (g.vfd) pasos.push({ titulo: 'Con el variador',
-        texto: 'El variador baja la velocidad hasta que la curva de la bomba cruza la de la línea original en el caudal de diseño. El explorador busca esa velocidad con su modelo, que calcula cada pérdida a la velocidad nueva; las leyes de afinidad solo darían una primera cifra.',
+        texto: 'El variador baja la velocidad hasta que la curva de la bomba cruza la de la línea original en el caudal de diseño. El simulador busca esa velocidad con su modelo, que calcula cada pérdida a la velocidad nueva; las leyes de afinidad solo darían una primera cifra.',
         ec: '\\frac{Q_2}{Q_1}=\\frac{N_2}{N_1},\\qquad \\frac{H_2}{H_1}=\\left(\\frac{N_2}{N_1}\\right)^{2},\\qquad \\frac{P_2}{P_1}=\\left(\\frac{N_2}{N_1}\\right)^{3}',
         num: 'N = ' + kn(g.vfd.n, 3) + '\\times ' + kn(s.N0, 0) + ' = ' + kn(g.vfd.n * s.N0, 0) + '\\ \\mathrm{r/min} \\\\ P_{eje} = ' + kn(g.vfd.P, 3) + '\\ \\mathrm{kW},\\quad \\eta = ' + kn(100 * g.vfd.eta, 1) + '\\ \\%',
         fuente: 'El ejemplo 11.5 del libro halla la velocidad del caso con las leyes de afinidad, y llega a lo mismo que el modelo: 1670 r/min y 1,46 kW.',
@@ -1420,7 +1420,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         var b0 = mk(r.D), sr = r.arr === 'serie' ? 2 : 1, Hq = sys.H(Qd), q1d = Qd / (r.arr === 'paralelo' ? 2 : 1), Hp = Hq / sr;
         var qh = M.bisect(function (q) { return b0.H(q) - Hp / q1d * q; }, q1d * 0.5, b0.qZero, 60), Hh = b0.H(qh), Dr = r.D * Math.sqrt(Hp / Hh);
         pasos.push({ titulo: 'Con el recorte',
-          texto: 'Recortar el impulsor baja la curva para siempre. El explorador busca con su modelo el diámetro cuya curva pasa por el punto pedido. La regla de las rectas por el origen llega casi al mismo diámetro: el punto pedido es homólogo del que está sobre la misma recta en la curva actual.',
+          texto: 'Recortar el impulsor baja la curva para siempre. El simulador busca con su modelo el diámetro cuya curva pasa por el punto pedido. La regla de las rectas por el origen llega casi al mismo diámetro: el punto pedido es homólogo del que está sobre la misma recta en la curva actual.',
           ec: 'D\' = D\\left(\\frac{H\'}{H}\\right)^{1/m}',
           num: 'H = \\frac{' + kn(Hp, 2) + '}{' + kn(q1d * 3600, 1) + '}\\,Q \\;\\Rightarrow\\; Q = ' + kn(qh * 3600, 2) + '\\ \\mathrm{m^3/h},\\ H = ' + kn(Hh, 2) + '\\ \\mathrm{m} \\\\ D\' = ' + kn(r.D * 1000, 0) + '\\sqrt{\\frac{' + kn(Hp, 2) + '}{' + kn(Hh, 2) + '}} = ' + kn(Dr * 1000, 1) + '\\ \\mathrm{mm} \\\\ \\text{el modelo: } ' + kn(g.trim.D * 1000, 1) + '\\ \\mathrm{mm},\\quad P_{eje} = ' + kn(g.trim.P, 3) + '\\ \\mathrm{kW}',
           fuente: 'Con m = 2, el exponente de los recortes de 6 % o más; el ejemplo 11.12 hace la misma cuenta para el caso y llega a 183 mm.',
@@ -1511,8 +1511,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ---------- 6. El NPSH disponible ---------- */
   function fuentePv(r) {
     var f = r.fl;
-    if (f.id === 'agua' || f.id === 'extracto') return 'La presión de vapor y la densidad del agua' + (f.id === 'extracto' ? ', las mismas del extracto,' : '') + ' salen de IAPWS‑95, como en la tabla 11.19 del libro: el explorador lleva una tabla grado por grado, calculada con el mismo paquete que usa el libro, e interpola entre sus filas.';
-    if (f.id === 'etanol') return 'El libro no trae el etanol: su presión de vapor sale de la ecuación de Antoine, con las constantes del explorador.';
+    if (f.id === 'agua' || f.id === 'extracto') return 'La presión de vapor y la densidad del agua' + (f.id === 'extracto' ? ', las mismas del extracto,' : '') + ' salen de IAPWS‑95, como en la tabla 11.19 del libro: el simulador lleva una tabla grado por grado, calculada con el mismo paquete que usa el libro, e interpola entre sus filas.';
+    if (f.id === 'etanol') return 'El libro no trae el etanol: su presión de vapor sale de la ecuación de Antoine, con las constantes del simulador.';
     if (f.custom === 'all') return 'La presión de vapor y la densidad son las que usted dio para el líquido «otro».';
     return 'La presión de vapor de este líquido es despreciable a estas temperaturas.';
   }
@@ -1550,7 +1550,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var s = r.s, rho = r.P.rho, pasos = [], Qo = r.op ? r.op.Q : r.sys.Qd, hfsQ = r.sys.kS * Qo * Qo;
       pasos.push({ titulo: 'La presión atmosférica',
-        texto: 'Sobre un tanque abierto actúa la presión atmosférica, que baja con la altitud. El explorador la toma de la atmósfera estándar.',
+        texto: 'Sobre un tanque abierto actúa la presión atmosférica, que baja con la altitud. El simulador la toma de la atmósfera estándar.',
         ec: 'p_{atm} = 101{,}325\\,\\left(1 - 2{,}25577\\times10^{-5}\\,z\\right)^{5{,}25588}',
         num: 'p_{atm} = 101{,}325\\,\\left(1 - 2{,}25577\\times10^{-5}\\times ' + kn(s.alt, 0) + '\\right)^{5{,}25588} = ' + kn(r.Patm, 2) + '\\ \\mathrm{kPa}',
         fuente: 'Con z en metros sobre el nivel del mar. Varía unos ±3 % con el clima.',
@@ -1572,11 +1572,11 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         ec: '\\mathrm{NPSH_a} \\ge \\max(1{,}25\\,\\mathrm{NPSH_3};\\ \\mathrm{NPSH_3} + 0{,}6\\ \\mathrm{m})',
         num: '\\max(1{,}25\\times ' + kn(r.npsh3, 2) + ';\\ ' + kn(r.npsh3, 2) + ' + 0{,}6) = \\max(' + kn(1.25 * r.npsh3, 2) + ';\\ ' + kn(r.npsh3 + 0.6, 2) + ') = ' + kn(r.npshReq, 2) + '\\ \\mathrm{m} \\\\ \\mathrm{NPSH_a} = ' + kn(r.npsha, 2) + '\\ \\mathrm{m}\\ ' + (r.npsha >= r.npshReq ? '\\ge' : '<') + '\\ ' + kn(r.npshReq, 2) + '\\ \\mathrm{m}',
         res: r.npsha >= r.npshReq ? 'Cumple, con ' + Hu(r.npsha - r.npshReq) + ' de sobra.' : 'No cumple: faltan ' + Hu(r.npshReq - r.npsha) + '.',
-        fuente: 'La tabla 11.11 del libro trae otros márgenes, como el de Perry, más exigentes; el explorador revisa la regla del libro.',
+        fuente: 'La tabla 11.11 del libro trae otros márgenes, como el de Perry, más exigentes; el simulador revisa la regla del libro.',
         libro: L('eq-margen', 'Libro, ecuación 11.17') });
       var b = barridoT(r);
       if (b) pasos.push({ titulo: 'La temperatura máxima',
-        texto: 'Con la misma succión y el mismo caudal, el explorador repite la cuenta grado por grado y busca la temperatura más alta con la que se cumple la regla del margen.',
+        texto: 'Con la misma succión y el mismo caudal, el simulador repite la cuenta grado por grado y busca la temperatura más alta con la que se cumple la regla del margen.',
         res: b.tmax == null ? 'Con esta succión ninguna temperatura cumple el margen.' : b.tmax >= r.fl.T[1] ? 'Se cumple en todo el rango de datos del líquido.' : 'La temperatura máxima de bombeo es de unos ' + un(b.tmax, 0, '°C') + (b.teb ? '; el líquido hierve en el tanque a ' + un(b.teb, 1, '°C') + '.' : '.'),
         libro: L('fig-npsh-temperatura', 'Libro, figura 11.9') });
       return { intro: 'El NPSH disponible mide cuánta energía tiene el líquido en la succión por encima de la que lo haría hervir. El cálculo la arma término por término y la compara con lo que pide la bomba.', pasos: pasos,
@@ -1622,24 +1622,24 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       if (r.op) {
         var pw = r.pw, qw = r.op.q1 / r.hi.CQ, c1 = qw / pw.A1, w1 = c1 * c1 + pw.u1 * pw.u1, x = qw / pw.Qsf, f = 1 + 0.3 * Math.pow(Math.max(0, 0.6 - x) / 0.6, 2);
         pasos.push({ titulo: 'El NPSH que pide la bomba',
-          texto: 'El fabricante mide el NPSH3: el NPSH con el que la cabeza cae 3 %. El explorador lo estima con la velocidad en el ojo y la relativa en el borde de ataque, y lo sube un poco a caudal muy bajo.',
+          texto: 'El fabricante mide el NPSH3: el NPSH con el que la cabeza cae 3 %. El simulador lo estima con la velocidad en el ojo y la relativa en el borde de ataque, y lo sube un poco a caudal muy bajo.',
           ec: '\\mathrm{NPSH_3} = \\frac{1{,}1\\,c_1^2 + 0{,}22\\,w_1^2}{2g}\\left[1 + 0{,}3\\left(\\frac{0{,}6 - Q/Q_{sf}}{0{,}6}\\right)^2\\right]',
           num: 'c_1 = ' + kn(c1, 2) + '\\ \\mathrm{m/s},\\quad w_1^2 = c_1^2 + u_1^2 = ' + kn(w1, 1) + '\\ \\mathrm{m^2/s^2} \\\\ \\mathrm{NPSH_3} = \\frac{1{,}1\\times ' + kn(c1 * c1, 3) + ' + 0{,}22\\times ' + kn(w1, 1) + '}{2\\times 9{,}81}\\times ' + kn(f, 3) + ' = ' + kn(r.npsh3, 3) + '\\ \\mathrm{m}',
-          fuente: 'Es la forma de Gülich con coeficientes del explorador; el corchete solo cuenta por debajo del 60 % del caudal sin choque del impulsor, Q<sub>sf</sub>. La curva del modelo es más plana que la de una bomba real, que cavita algo antes.',
+          fuente: 'Es la forma de Gülich con coeficientes del simulador; el corchete solo cuenta por debajo del 60 % del caudal sin choque del impulsor, Q<sub>sf</sub>. La curva del modelo es más plana que la de una bomba real, que cavita algo antes.',
           libro: L('sec-bombas-npsh', 'Libro, sección 11.9') });
         pasos.push({ titulo: 'El inicio de las burbujas',
-          texto: 'En el NPSH3 la bomba ya cavita, tanto que pierde cabeza. Las burbujas aparecen mucho antes: según el libro, en un diseño normal las primeras se ven con un NPSH entre 4 y 6 veces el NPSH3. Para dibujarlas, en la figura y en el lienzo de la bomba por dentro, el explorador las hace nacer más tarde, por debajo de 1,3 veces el NPSH3, para que se vean solo cerca de la cavitación que cuesta cabeza.',
-          ec: '\\mathrm{NPSH}_i \\approx (4\\ \\text{a}\\ 6)\\,\\mathrm{NPSH_3}\\ \\text{(libro)} \\qquad \\mathrm{NPSH}_i = 1{,}3\\,\\mathrm{NPSH_3}\\ \\text{(dibujo del explorador)}',
+          texto: 'En el NPSH3 la bomba ya cavita, tanto que pierde cabeza. Las burbujas aparecen mucho antes: según el libro, en un diseño normal las primeras se ven con un NPSH entre 4 y 6 veces el NPSH3. Para dibujarlas, en la figura y en el lienzo de la bomba por dentro, el simulador las hace nacer más tarde, por debajo de 1,3 veces el NPSH3, para que se vean solo cerca de la cavitación que cuesta cabeza.',
+          ec: '\\mathrm{NPSH}_i \\approx (4\\ \\text{a}\\ 6)\\,\\mathrm{NPSH_3}\\ \\text{(libro)} \\qquad \\mathrm{NPSH}_i = 1{,}3\\,\\mathrm{NPSH_3}\\ \\text{(dibujo del simulador)}',
           num: '4\\times ' + kn(r.npsh3, 3) + ' = ' + kn(r.npshB, 2) + '\\ \\mathrm{m}\\ ' + (r.npsha >= r.npshB ? '\\le' : '>') + '\\ \\mathrm{NPSH_a} = ' + kn(r.npsha, 2) + '\\ \\mathrm{m} \\\\ 1{,}3\\times ' + kn(r.npsh3, 3) + ' = ' + kn(r.npshi, 2) + '\\ \\mathrm{m}\\ ' + (r.npsha >= r.npshi ? '\\le' : '>') + '\\ \\mathrm{NPSH_a}',
           res: r.npsha >= r.npshB ? 'Ni el libro espera burbujas aquí.' : r.npsha >= r.npshi ? 'Puede haber algunas burbujas, que la regla del margen acepta; el dibujo no las muestra.' : 'Hay burbujas, y el dibujo las muestra.',
-          fuente: 'El intervalo de 4 a 6 es del libro; el factor de 1,3 es solo la regla de dibujo del explorador.',
+          fuente: 'El intervalo de 4 a 6 es del libro; el factor de 1,3 es solo la regla de dibujo del simulador.',
           libro: L('sec-bombas-npsh', 'Libro, sección 11.9') });
         var rr = r.npsha / r.npsh3;
         pasos.push({ titulo: 'La cabeza que se pierde',
-          texto: 'Por debajo del NPSH3 la cabeza se desploma. El explorador usa la definición del ensayo, 3 % en el NPSH3, y una curva que crece rápido por debajo y se apaga por encima.',
+          texto: 'Por debajo del NPSH3 la cabeza se desploma. El simulador usa la definición del ensayo, 3 % en el NPSH3, y una curva que crece rápido por debajo y se apaga por encima.',
           ec: '\\frac{\\Delta H}{H} = \\begin{cases} 0{,}03\\,e^{-7(r-1)} & r \\ge 1 \\\\ 0{,}03 + 0{,}97\\,(1-r)^{0{,}8} & r < 1 \\end{cases} \\qquad r = \\frac{\\mathrm{NPSH_a}}{\\mathrm{NPSH_3}}',
           num: 'r = \\frac{' + kn(r.npsha, 2) + '}{' + kn(r.npsh3, 3) + '} = ' + kn(rr, 2) + ' \\;\\Rightarrow\\; \\frac{\\Delta H}{H} = ' + kn(100 * r.drop, 2) + '\\ \\%',
-          fuente: 'El 3 % en r = 1 es la definición del NPSH3 (ANSI/HI 14.6); lo demás es una interpolación del explorador.',
+          fuente: 'El 3 % en r = 1 es la definición del NPSH3 (ANSI/HI 14.6); lo demás es una interpolación del simulador.',
           libro: L('sec-bombas-npsh', 'Libro, sección 11.9') });
         var pts = r.press.pts, pmin = pts[2].p;
         pasos.push({ titulo: 'La presión más baja',
@@ -1647,7 +1647,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           ec: 'p_{\\text{mín}} = p_v + \\left(\\mathrm{NPSH_a} - 1{,}3\\,\\mathrm{NPSH_3}\\right)',
           num: 'p_{\\text{mín}} = ' + kn(r.press.pv, 3) + ' + (' + kn(r.npsha, 2) + ' - ' + kn(r.npshi, 2) + ') = ' + kn(pmin, 2) + '\\ \\mathrm{m}',
           res: pmin < r.press.pv ? 'Queda ' + Hu(r.press.pv - pmin) + ' bajo la presión de vapor: nacen burbujas.' : 'Queda ' + Hu(pmin - r.press.pv) + ' sobre la presión de vapor.',
-          fuente: 'Las presiones dentro de la bomba son del explorador, en metros de líquido absolutos; nunca baja más que 5 cm bajo la del ojo.',
+          fuente: 'Las presiones dentro de la bomba son del simulador, en metros de líquido absolutos; nunca baja más que 5 cm bajo la del ojo.',
           libro: L('fig-presion', 'Libro, figura 11.7') });
       }
       var c = cruceCav(r);
@@ -1699,7 +1699,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         texto: 'La norma pide la viscosidad cinemática, la dinámica dividida por la densidad, en centistokes.',
         ec: '\\nu = \\frac{\\mu}{\\rho}',
         num: '\\nu = \\frac{' + kn(P.mu * 1000, P.mu < 0.01 ? 3 : 1) + '\\times10^{-3}}{' + kn(P.rho, 1) + '} = ' + kn(nu, nu < 10 ? 2 : 1) + '\\ \\mathrm{cSt}',
-        fuente: { agua: 'El agua, con la viscosidad de IAPWS 2008, del mismo paquete que usa el libro.', etanol: 'El etanol, que el libro no trae, con la viscosidad de Andrade del explorador.', aceite: 'El aceite ISO VG 32: 32 cSt a 40 °C, llevado a otras temperaturas con la ecuación de Walther (ASTM D341).', extracto: 'El extracto, con la viscosidad de referencia que usted fija: mídala en el laboratorio.', custom: 'El líquido «otro», con la viscosidad que usted dio.' }[r.fl.id] || '',
+        fuente: { agua: 'El agua, con la viscosidad de IAPWS 2008, del mismo paquete que usa el libro.', etanol: 'El etanol, que el libro no trae, con la viscosidad de Andrade del simulador.', aceite: 'El aceite ISO VG 32: 32 cSt a 40 °C, llevado a otras temperaturas con la ecuación de Walther (ASTM D341).', extracto: 'El extracto, con la viscosidad de referencia que usted fija: mídala en el laboratorio.', custom: 'El líquido «otro», con la viscosidad que usted dio.' }[r.fl.id] || '',
         libro: L('exm-viscoso', 'Libro, ejemplo 11.14') });
       pasos.push({ titulo: 'El parámetro B',
         texto: 'El método parte del punto de máxima eficiencia de la bomba con agua y calcula un parámetro B, en las unidades de la norma. Si B no pasa de 1, no se corrige nada.',
@@ -1785,7 +1785,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'bombas',
-    nombre: 'Explorador de bombas centrífugas',
+    nombre: 'Simulador de bombas centrífugas',
     capitulo: '11',
     curso: 'POU · 2027-10',
     limpiar: ['pou-bombas:'],

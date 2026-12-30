@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 import Flujo from './anima.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
    y las nueve escenas, con el tanque en corte (un lienzo movido por el flujo del dibujo) y las gráficas en SVG. */
 (function () {
   'use strict';
@@ -62,7 +62,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     glicerina: 'Un líquido newtoniano muy viscoso: a 20 °C es unas 1400 veces más viscoso que el agua. Sirve para ver el flujo laminar.',
     aceite: 'Un aceite mineral ligero, de grado ISO VG 32, de los de lubricación e hidráulica. Trabaja en laminar o en transición en casi toda la escala de diseño.',
     extracto: 'Un extracto acuoso caliente de una planta de alimentos, con cerca de 1 % de sólidos. Su densidad y su presión de vapor son las del agua a la misma temperatura; su viscosidad depende de los sólidos y puede ser pseudoplástica, así que la de los controles es un dato de referencia que se mide en el laboratorio.',
-    papilla: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Sus propiedades son las de 90 °C y el explorador no las cambia con la temperatura.',
+    papilla: 'El puré de manzana del capítulo 14, un líquido adelgazante de ley de potencia con m = 2,4 Pa·sⁿ y n = 0,5, 1200 kg/m³, k = 0,516 W/(m·K) y cₚ = 3600 J/(kg·K). Sus propiedades son las de 90 °C y el simulador no las cambia con la temperatura.',
     custom: 'Un líquido con la densidad y la viscosidad que usted le pone en «Más ajustes»; la conductividad y el calor específico son los de un líquido acuoso.'
   };
   function fluDe(st) { return byId(M.FLUIDS, st.fluid); }
@@ -130,7 +130,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   function crit(r, id) { return byId(r.scale.crit, id); }
   var CONFIGURACIONES = [
     { id: 'lavado', ceja: 'Bitácora 2 · datos supuestos', titulo: 'Tanque de lavado', alerta: problema,
-      fija: 'El tanque de lavado de la planta de aceite esencial, con números supuestos: 1,4 m de diámetro y 1,4 m de agua a 20 °C, unos 2,2 m³, cuatro bafles y una turbina de palas inclinadas de D/Dₜ = 1/3 a C/Dₜ = 1/4, a 120 r/min. La cáscara de la juguera entra en trozos de unos 20 mm, con 950 kg/m³ y el 10 % en peso, y flota; su densidad empapada hay que medirla, como pide el capítulo 14. El motor sale con el 95 % de la altitud, porque el agua está fría, y el tope de 85 %. La otra escala es el vaso del Laboratorio 2, unos 480 mL, y el tanque no se calienta. Son supuestos del explorador, no un diseño: su equipo dimensiona el suyo con la capacidad que le asignaron.',
+      fija: 'El tanque de lavado de la planta de aceite esencial, con números supuestos: 1,4 m de diámetro y 1,4 m de agua a 20 °C, unos 2,2 m³, cuatro bafles y una turbina de palas inclinadas de D/Dₜ = 1/3 a C/Dₜ = 1/4, a 120 r/min. La cáscara de la juguera entra en trozos de unos 20 mm, con 950 kg/m³ y el 10 % en peso, y flota; su densidad empapada hay que medirla, como pide el capítulo 14. El motor sale con el 95 % de la altitud, porque el agua está fría, y el tope de 85 %. La otra escala es el vaso del Laboratorio 2, unos 480 mL, y el tanque no se calienta. Son supuestos del simulador, no un diseño: su equipo dimensiona el suyo con la capacidad que le asignaron.',
       resultado: function (r) {
         var j = r.sol && r.sol.NJ ? con(r, { lrpm: L10(r.sol.NJ * 60) }) : null, v = crit(r, 'pv');
         return 'A ' + rpm(r.N * 60) + ' la turbina toma ' + fW(r.Pw) + (j ? ', pero Joosten pide ' + rpm(r.sol.NJ * 60) + ' para hundir la cáscara, y a esa velocidad toma ' + fW(j.Pw) : '') +
@@ -158,34 +158,34 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           ', así que el motor debe dar por lo menos ' + fW(r.Pmot / (r.s.alt * r.s.tope)) + ': el de ' + fKW(r.motor) + '. El lote llega a 85 °C en ' + fTm(r.heat.t) + ' con U = ' + un(r.heat.U, 0, 'W/(m²·K)') + '. El piloto, con la misma potencia por volumen, gira a ' + rpm(v.rpm2) + '.' + resumen(r);
       } },
     { id: 'marmita', ceja: 'Libro · capítulos 14 y 15', titulo: 'Marmita de puré con ancla', alerta: problema,
-      fija: 'La marmita de los ejemplos 14.8 y 15.6: 1,2 m de diámetro con 1,2 m de puré de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar el puré, que arranca a 20 °C, hasta 90 °C. El puré adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del explorador.',
+      fija: 'La marmita de los ejemplos 14.8 y 15.6: 1,2 m de diámetro con 1,2 m de puré de manzana, 1,36 m³, un ancla de 1,14 m a 30 r/min y una camisa de inoxidable de 6 mm con el vapor del reactor, para calentar el puré, que arranca a 20 °C, hasta 90 °C. El puré adelgaza y su viscosidad aparente sale de Metzner y Otto. El libro no da el tiempo de mezcla del ancla: el trazador es la simulación del simulador.',
       resultado: function (r) {
         return 'Con ' + un(r.mo.gam, 1, 's⁻¹') + ' la viscosidad aparente es de ' + fMu(r.P.mu) + ', el Reynolds ' + fRe(r.Re) + ' y el ancla toma ' + fW(r.Pw) + ' con Nₚ = ' + npTxt(r.Np) + '. U = ' + un(r.heat.U, 0, 'W/(m²·K)') +
           ', porque la película del puré, de ' + un(r.heat.hp, 0, 'W/(m²·K)') + ', pone casi toda la resistencia, y el puré tarda unos ' + fTm(r.heat.t) + '. A media carrera la cara de la pared llega a ' + un(r.heat.Tface, 0, '°C') + ': por eso las marmitas llevan raspadores.' + resumen(r);
       } },
-    { id: 'lab', ceja: 'Ejemplo del explorador', titulo: 'Tanque de laboratorio con Rushton', alerta: problema,
-      fija: 'La geometría normalizada a escala de banco: un tanque de 0,3 m con H = Dₜ, una Rushton de D = Dₜ/3 a 300 r/min, cuatro bafles y agua a 20 °C, con la que se calibró el trazador simulado contra Grenville. Los números son del explorador; la otra escala son los 2,2 m³ del tanque de lavado con la misma geometría.',
+    { id: 'lab', ceja: 'Ejemplo del simulador', titulo: 'Tanque de laboratorio con Rushton', alerta: problema,
+      fija: 'La geometría normalizada a escala de banco: un tanque de 0,3 m con H = Dₜ, una Rushton de D = Dₜ/3 a 300 r/min, cuatro bafles y agua a 20 °C, con la que se calibró el trazador simulado contra Grenville. Los números son del simulador; la otra escala son los 2,2 m³ del tanque de lavado con la misma geometría.',
       resultado: function (r) {
         return 'Grenville da ' + fT(r.th95) + ': inyecte el trazador y compárelo con las sondas. En 2,2 m³ el tanque mediría ' + fL(r.scale.T2) + ', con una Rushton de ' + fL(r.scale.D2) + '.' + resumen(r);
       } },
-    { id: 'vortice', ceja: 'Ejemplo del explorador · capítulo 14', titulo: 'Tanque de laboratorio sin bafles', alerta: problema,
-      fija: 'El mismo tanque de banco con la Rushton a 450 r/min y sin bafles. La caída de la potencia a la quinta parte es la del libro; el vórtice que se dibuja es un modelo de Rankine del explorador, y sin bafles el libro no da el tiempo de mezcla. Trae agua a 20 °C: con un líquido viscoso el Reynolds baja y en laminar los bafles no cambian la potencia.',
+    { id: 'vortice', ceja: 'Ejemplo del simulador · capítulo 14', titulo: 'Tanque de laboratorio sin bafles', alerta: problema,
+      fija: 'El mismo tanque de banco con la Rushton a 450 r/min y sin bafles. La caída de la potencia a la quinta parte es la del libro; el vórtice que se dibuja es un modelo de Rankine del simulador, y sin bafles el libro no da el tiempo de mezcla. Trae agua a 20 °C: con un líquido viscoso el Reynolds baja y en laminar los bafles no cambian la potencia.',
       resultado: function (r) {
         var b = con(r, { baff: true });
-        return 'El líquido gira con las palas y Nₚ baja a ' + npTxt(r.Np) + ', desde ' + npTxt(b.Np) + ' con bafles; el explorador dibuja un vórtice de unos ' + un(100 * r.vx.depth, 0, 'cm') + ' bajo el nivel en reposo.' + resumen(r);
+        return 'El líquido gira con las palas y Nₚ baja a ' + npTxt(r.Np) + ', desde ' + npTxt(b.Np) + ' con bafles; el simulador dibuja un vórtice de unos ' + un(100 * r.vx.depth, 0, 'cm') + ' bajo el nivel en reposo.' + resumen(r);
       } },
-    { id: 'viscoso', ceja: 'Ejemplo del explorador · capítulo 14', titulo: 'Tanque de laboratorio con glicerina', alerta: problema,
-      fija: 'El tanque de banco con la Rushton, ahora en glicerina a 20 °C, unas 1400 veces más viscosa que el agua (1,41 Pa·s, de Segur y Oberstar), a 120 r/min. La curva de la Rushton es la del capítulo 14; el tanque y la velocidad son del explorador.',
+    { id: 'viscoso', ceja: 'Ejemplo del simulador · capítulo 14', titulo: 'Tanque de laboratorio con glicerina', alerta: problema,
+      fija: 'El tanque de banco con la Rushton, ahora en glicerina a 20 °C, unas 1400 veces más viscosa que el agua (1,41 Pa·s, de Segur y Oberstar), a 120 r/min. La curva de la Rushton es la del capítulo 14; el tanque y la velocidad son del simulador.',
       resultado: function (r) {
         return 'El Reynolds es ' + fRe(r.Re) + ' y la curva da Nₚ = ' + npTxt(r.Np) + '. Nₚ^(1/3)·Re = ' + num(Math.cbrt(r.Np) * r.Re, 0) + ', por debajo de los 183 de la frontera laminar del capítulo 15, así que Grenville no da t₉₅, y por debajo de Re = 100 el capítulo 14 pide un impulsor para el laminar.' + resumen(r);
       } },
-    { id: 'cinta', ceja: 'Ejemplo del explorador · capítulo 14', titulo: 'Cinta helicoidal en glicerina', alerta: problema,
-      fija: 'La misma glicerina con una cinta helicoidal que barre la pared a 30 r/min. El 52 de la cinta es el del capítulo 14, que da la cinta solo en laminar; su transición y las unas 40 vueltas con que se mezcla en el trazador son del explorador. Cuando mezclar con un impulsor de alta velocidad pide más de 200 vueltas conviene uno hecho para el laminar (capítulo 15).',
+    { id: 'cinta', ceja: 'Ejemplo del simulador · capítulo 14', titulo: 'Cinta helicoidal en glicerina', alerta: problema,
+      fija: 'La misma glicerina con una cinta helicoidal que barre la pared a 30 r/min. El 52 de la cinta es el del capítulo 14, que da la cinta solo en laminar; su transición y las unas 40 vueltas con que se mezcla en el trazador son del simulador. Cuando mezclar con un impulsor de alta velocidad pide más de 200 vueltas conviene uno hecho para el laminar (capítulo 15).',
       resultado: function (r) {
         return 'El Reynolds es ' + fRe(r.Re) + ', en transición, aunque casi todo el Nₚ de ' + npTxt(r.Np) + ' es todavía el término laminar 52/Re. La cinta sube el líquido por la pared y lo baja por el centro, donde la Rushton dejaba zonas quietas; el libro no da su tiempo de mezcla.' + resumen(r);
       } },
     { id: 'arena', ceja: 'McCabe · arena de la fig. 9.20 · S del capítulo 14', titulo: 'Suspensión de arena con PBT', alerta: problema,
-      fija: 'La arena de la figura 9.20 de McCabe, de 200 µm y 2590 kg/m³ con X = 11,1 (10 % en peso), en un tanque de 0,5 m con fondo abombado y una turbina de palas inclinadas de D/Dₜ = 0,33 a C/Dₜ = 0,25, con agua a 20 °C. El tamaño del tanque y la velocidad son del explorador; S = 4,4 es el de la tabla del capítulo 14 para esta turbina con fondo abombado, y con fondo plano la velocidad sube entre 10 y 20 %.',
+      fija: 'La arena de la figura 9.20 de McCabe, de 200 µm y 2590 kg/m³ con X = 11,1 (10 % en peso), en un tanque de 0,5 m con fondo abombado y una turbina de palas inclinadas de D/Dₜ = 0,33 a C/Dₜ = 0,25, con agua a 20 °C. El tamaño del tanque y la velocidad son del simulador; S = 4,4 es el de la tabla del capítulo 14 para esta turbina con fondo abombado, y con fondo plano la velocidad sube entre 10 y 20 %.',
       resultado: function (r) {
         return 'A ' + rpm(r.N * 60) + ' la turbina va al ' + pct(r.sol.ratio) + ' de los ' + rpm(r.sol.Njs * 60) + ' de Zwietering, y parte del lecho sigue quieto en el fondo.' + resumen(r);
       } },
@@ -981,13 +981,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             num: 'u_p = \\pi \\times ' + kn(r.N, 3) + ' \\times ' + kn(g.D, 3) + ' = ' + kn(r.tip, 2) + '\\ \\mathrm{m/s} \\qquad \\omega = 2\\pi N = ' + kn(r.omega, 1) + '\\ \\mathrm{rad/s}',
             fuente: 'El intervalo usual es el del libro; los límites de 15 y 7 m/s son de un fabricante.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
           { titulo: 'El vórtice',
-            texto: 'Sin bafles el líquido gira en bloque y la superficie se hunde en el centro. El explorador dibuja un vórtice de Rankine, con un núcleo de radio cercano a 0,55 D que gira a κω (κ ≈ 0,42 en turbulento, Nagata). Es solo para el dibujo: no viene del libro y no entra en la potencia.',
+            texto: 'Sin bafles el líquido gira en bloque y la superficie se hunde en el centro. El simulador dibuja un vórtice de Rankine, con un núcleo de radio cercano a 0,55 D que gira a κω (κ ≈ 0,42 en turbulento, Nagata). Es solo para el dibujo: no viene del libro y no entra en la potencia.',
             ec: 'z(r) = \\frac{\\Omega_f^2 r^2}{2g}\\ \\ (r < r_c) \\qquad z(r) = \\frac{\\Omega_f^2 r_c^2}{g}\\left(1 - \\frac{r_c^2}{2 r^2}\\right)\\ \\ (r > r_c)',
             num: r.vx.on ? '\\Omega_f = ' + kn(r.vx.kappa, 3) + ' \\times ' + kn(r.omega, 1) + ' = ' + kn(r.vx.Om, 2) + '\\ \\mathrm{rad/s} \\qquad r_c = ' + kn(r.vx.rc, 3) + '\\ \\mathrm{m} \\\\ \\text{el centro baja } ' + kn(100 * r.vx.depth, 1) + '\\ \\mathrm{cm}' : '\\text{sin vórtice}',
             res: r.vx.on ? '' : 'Con bafles, con un impulsor de pared o en laminar no hay vórtice.',
-            fuente: 'Es del explorador. El libro solo dice que sin bafles la gravedad sostiene el vórtice y el Froude entra en la potencia.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
+            fuente: 'Es del simulador. El libro solo dice que sin bafles la gravedad sostiene el vórtice y el Froude entra en la potencia.', libro: [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
           { titulo: 'Lo que se dibuja',
-            texto: 'El flujo del dibujo es del explorador, no del libro. La circulación media es una función de corriente axisimétrica que se resuelve en cada cambio, con fuentes de vorticidad que imitan la descarga de cada impulsor y el caudal total del capítulo 14. La dispersión turbulenta va con Nₚ^(1/3)·N·D² y cae como (Re/6400)^1,5 en la transición. Las partículas siguen ese campo, el giro y la turbulencia; su color es la rapidez local.',
+            texto: 'El flujo del dibujo es del simulador, no del libro. La circulación media es una función de corriente axisimétrica que se resuelve en cada cambio, con fuentes de vorticidad que imitan la descarga de cada impulsor y el caudal total del capítulo 14. La dispersión turbulenta va con Nₚ^(1/3)·N·D² y cae como (Re/6400)^1,5 en la transición. Las partículas siguen ese campo, el giro y la turbulencia; su color es la rapidez local.',
             res: 'Velocidad media más alta del dibujo: ' + (TANQUE._F ? un(TANQUE._F.umax, 2, 'm/s') : 'sin dato') + '. El tanque se dibuja con fondo plano aunque se escoja el elíptico. Es un modelo para ver el flujo; un diseño real se verifica con datos del fabricante o con ensayos.' }
         ],
         libro: [[C14 + '#sec-agi-tanque', 'Sección 14.1, El tanque'], [C14 + '#sec-agi-impulsores', 'Sección 14.2, Los impulsores'], [C14 + '#sec-agi-bombeo', 'Sección 14.4, El caudal de bombeo'], [C14 + '#exm-agi-bombeo', 'Ejemplo 14.2, el caudal de bombeo de la turbina del caso']]
@@ -1157,7 +1157,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         var q = rn.Pw / rb.Pw;
         if (rb.imp.close) return 'El ' + rb.imp.short.toLowerCase() + ' barre la pared y no lleva bafles: la potencia no cambia.';
         if (q > 0.9) return 'Con Re = ' + fRe(rb.Re) + ' el régimen es laminar o casi, y en laminar los bafles no cambian la potencia: toma ' + fW(rn.Pw) + '.';
-        return 'Sin bafles el líquido gira con las palas, la velocidad relativa baja y la potencia cae a ' + fW(rn.Pw) + ', el ' + pct(q) + '. En Re = 10⁴ una Rushton toma la quinta parte; la caída de los demás impulsores es del explorador. A cambio se forma un vórtice y la circulación de arriba abajo se debilita.';
+        return 'Sin bafles el líquido gira con las palas, la velocidad relativa baja y la potencia cae a ' + fW(rn.Pw) + ', el ' + pct(q) + '. En Re = 10⁴ una Rushton toma la quinta parte; la caída de los demás impulsores es del simulador. A cambio se forma un vórtice y la circulación de arriba abajo se debilita.';
       }
     },
     figuras: [NP_FIG, { titulo: 'La potencia', alt: 'La potencia del agitador.', vistas: [PN_FIG, MOTOR_FIG, PV_FIG] }],
@@ -1173,12 +1173,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           res: 'A ' + un(r.Tf, 0, '°C') + (fl.T ? ', dentro del rango de sus datos, entre ' + fl.T[0] + ' y ' + fl.T[1] + ' °C' : '') + '.',
           fuente: 'Propiedades: ' + fl.src + '.', libro: r.mo ? [C14 + '#eq-agi-metzner', 'Libro, ecuación 14.12'] : [C14 + '#sec-agi-potencia', 'Libro, sección 14.3'] },
         { titulo: 'El número de potencia',
-          texto: 'El número de potencia es la potencia hecha adimensional, y depende del Reynolds y de la geometría. En laminar Nₚ·Re es constante (Kₚ) y la potencia crece con la viscosidad; en turbulento Nₚ es constante y la potencia ya no depende de ella. ' + (imp.id === 'ancla' ? 'El ancla sigue la correlación de Geankoplis bajo Re = 100 y, entre 100 y 10⁴, la curva de Hemrajani y Tatterson para una holgura de 2,75 % del tanque: son dos fuentes con holguras distintas, y por eso la curva salta en Re = 100.' : (imp.id === 'cinta' ? 'El libro da la cinta solo en laminar, con Kₚ = 52; la transición de la curva es del explorador.' : 'Entre Re = 10 y 10⁴ la curva es la medida con cuatro bafles, leída por sus coordenadas (McCabe y colaboradores; la hélice, del Perry).')),
+          texto: 'El número de potencia es la potencia hecha adimensional, y depende del Reynolds y de la geometría. En laminar Nₚ·Re es constante (Kₚ) y la potencia crece con la viscosidad; en turbulento Nₚ es constante y la potencia ya no depende de ella. ' + (imp.id === 'ancla' ? 'El ancla sigue la correlación de Geankoplis bajo Re = 100 y, entre 100 y 10⁴, la curva de Hemrajani y Tatterson para una holgura de 2,75 % del tanque: son dos fuentes con holguras distintas, y por eso la curva salta en Re = 100.' : (imp.id === 'cinta' ? 'El libro da la cinta solo en laminar, con Kₚ = 52; la transición de la curva es del simulador.' : 'Entre Re = 10 y 10⁴ la curva es la medida con cuatro bafles, leída por sus coordenadas (McCabe y colaboradores; la hélice, del Perry).')),
           ec: 'N_P = \\frac{P}{\\rho N^3 D^5}',
           num: 'K_p = ' + kn(kp, imp.close ? 0 : 1) + (imp.close ? '' : ' \\qquad N_P = ' + kn(M.npTabla(imp, 1e7), 2) + '\\ (\\mathrm{Re} > 10^4)') + ' \\\\ N_P(\\mathrm{Re} = ' + kRe(r.Re) + ') = ' + kn(r.Np, 3),
           fuente: 'Las curvas son las de la figura del número de potencia del libro.', libro: [C14 + '#fig-agi-potencia', 'Libro, figura 14.3'] },
         { titulo: 'Sin bafles',
-          texto: 'Sin bafles el líquido gira con las palas y la potencia cae. En laminar los bafles no cambian nada; en Re = 10⁴ una Rushton sin bafles toma la quinta parte. En el explorador la razón vale 1 en Re = 10 y baja hasta esa fracción en Re = 10⁴; la fracción de los demás impulsores es suya, no del libro.',
+          texto: 'Sin bafles el líquido gira con las palas y la potencia cae. En laminar los bafles no cambian nada; en Re = 10⁴ una Rushton sin bafles toma la quinta parte. En el simulador la razón vale 1 en Re = 10 y baja hasta esa fracción en Re = 10⁴; la fracción de los demás impulsores es suya, no del libro.',
           ec: '\\frac{N_{P,\\text{sin bafles}}}{N_{P,\\text{con bafles}}}' + (sinB ? ' = ' + kn(sinB, 2) : ''),
           num: imp.close ? '\\text{el ' + imp.short.toLowerCase() + ' no lleva bafles}' : (r.baff ? '\\text{con bafles: } N_P = ' + kn(r.Np, 3) : '\\text{sin bafles: } N_P = ' + kn(r.Np, 3) + '\\quad (\\mathrm{Fr} = ' + kn(r.Fr, 3) + ')'),
           libro: [C14 + '#sec-agi-tanque', 'Libro, sección 14.1'] },
@@ -1343,7 +1343,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var g = r.geo, x = Math.cbrt(r.Np) * r.Re;
       return {
-        intro: 't₉₅ es el tiempo para que todas las sondas queden a ±5 % del valor final. La correlación de Grenville lo da en turbulento y en la transición, con bafles estándar y turbinas de alta velocidad; el trazador del explorador lo simula para cualquier sistema.',
+        intro: 't₉₅ es el tiempo para que todas las sondas queden a ±5 % del valor final. La correlación de Grenville lo da en turbulento y en la transición, con bafles estándar y turbinas de alta velocidad; el trazador del simulador lo simula para cualquier sistema.',
         pasos: [
           { titulo: 'El régimen de Grenville',
             texto: 'Grenville separa el turbulento de la transición con Nₚ^(1/3)·Re = 6370, y la transición del laminar con 183. Midió con bafles, D/Dₜ entre 1/3 y 1/2 y tanques entre 0,30 y 2,97 m. Sin bafles, con el ancla o con la cinta, el libro no da correlación.',
@@ -1372,7 +1372,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             num: r.th95 ? 'N\\,t_{95} = ' + kn(r.N, 3) + ' \\times ' + kn(r.th95, 1) + ' = ' + kn(r.N * r.th95, 0) + '\\ \\text{vueltas}' : '\\text{sin } t_{95}',
             libro: [C15 + '#eq-mez-costo', 'Libro, ecuación 15.4'] },
           { titulo: 'El trazador simulado',
-            texto: 'El trazador se resuelve con volúmenes finitos conservativos en el corte que pasa por el eje, con el flujo del dibujo. Las tres sondas están cerca de la superficie junto a la pared, en el fondo al centro y a media altura; t₉₅ es el instante desde el cual las tres quedan a ±5 %, como en el ensayo de conductividad. La dispersión turbulenta se calibró para que el caso estándar coincida con Grenville: en turbulento el simulado queda a unos 25 % de Grenville y en la transición a unos 35 %. En laminar el ancla y la cinta pliegan el líquido junto a la pared, con unas 250 y 40 vueltas para mezclar, valores del explorador.',
+            texto: 'El trazador se resuelve con volúmenes finitos conservativos en el corte que pasa por el eje, con el flujo del dibujo. Las tres sondas están cerca de la superficie junto a la pared, en el fondo al centro y a media altura; t₉₅ es el instante desde el cual las tres quedan a ±5 %, como en el ensayo de conductividad. La dispersión turbulenta se calibró para que el caso estándar coincida con Grenville: en turbulento el simulado queda a unos 25 % de Grenville y en la transición a unos 35 %. En laminar el ancla y la cinta pliegan el líquido junto a la pared, con unas 250 y 40 vueltas para mezclar, valores del simulador.',
             res: (function () { var m = lastMeas(r.s); return m ? 'Con este sistema las sondas midieron ' + fT(m.th) + (r.th95 ? ', frente a ' + fT(r.th95) + ' de Grenville.' : '.') : 'Todavía no hay una medición con este sistema: inyecte el trazador.'; })(),
             libro: [C15 + '#sec-mez-medir', 'Libro, sección 15.3'] }
         ],
@@ -1444,7 +1444,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     poner: function (r) {
       var cur = r.imp, Sx = M.zwS(cur, r.geo.T / r.geo.D, r.geo.CT), fuera = M.zwFuera(cur, r.geo.T / r.geo.D, r.geo.CT);
       var filas = [['rushton', 'Rushton', '1/2 · 1/3 · 1/4', '1/4', '4,1 · 7,5 · 11,5', 'plano'], ['helice', 'Hélice', '1/3 · 1/4', '1/4', '6,5 · 8,5', 'plano'], ['pbt', 'Palas inclinadas, palas de D/4', '1/3', '1/4 · 1/6 · 1/8', '4,4 · 4,1 · 3,7', 'abombado'], ['pbt', 'Palas inclinadas, palas de D/3,5', '1/2', '1/4 · 1/6 · 1/8', '5,2 · 4,2 · 3,7', 'abombado'], ['hidro', 'Hidrofoil A‑310', '1/2', '1/4', '7,1', 'abombado']];
-      this.d.innerHTML = '<table class="ag-tabla"><tr><th>Impulsor</th><th>D/Dₜ</th><th>C/Dₜ</th><th>S</th><th>Fondo</th></tr>' + filas.map(function (z) { return '<tr' + (z[0] === cur.id ? ' class="on"' : '') + '><td style="white-space:normal">' + z[1] + '</td><td>' + z[2] + '</td><td>' + z[3] + '</td><td>' + z[4] + '</td><td>' + z[5] + '</td></tr>'; }).join('') + '</table>' +
+      this.d.innerHTML = '<table class="ag-tabla ag-corta"><tr><th>Impulsor</th><th>D/Dₜ</th><th>C/Dₜ</th><th>S</th><th>Fondo</th></tr>' + filas.map(function (z) { return '<tr' + (z[0] === cur.id ? ' class="on"' : '') + '><td style="white-space:normal">' + z[1] + '</td><td>' + z[2] + '</td><td>' + z[3] + '</td><td>' + z[4] + '</td><td>' + z[5] + '</td></tr>'; }).join('') + '</table>' +
         '<p class="ag-nota">' + (Sx ? 'Este tanque, con Dₜ/D = ' + num(r.geo.T / r.geo.D, 2) + ' y C/Dₜ = ' + num(r.geo.CT, 3) + ', toma <b>S = ' + num(Sx, 2) + '</b>' + (fuera ? ', el del borde de la tabla, porque cae fuera de ella, sin corrección.' : ', interpolado en la tabla.') : 'La tabla no trae este impulsor.') +
         ' Los fondos planos son los de los tanques de Zwietering; con fondo plano, la velocidad de los impulsores medidos con fondo abombado sube entre 10 y 20 %.</p>';
     }
@@ -1485,7 +1485,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       correcta: function (rn, rb) { var a = rb.sol && (rb.sol.NJ || rb.sol.Njs), b = rn.sol && (rn.sol.NJ || rn.sol.Njs); if (!a || !b) return 2; var q = b / a; return q < 0.97 ? 1 : (q > 1.03 ? 0 : 2); },
       explica: function (rn, rb) {
         var so = rn.sol, sb = rb.sol;
-        if (!so || !(so.NJ || so.Njs)) return rb.imp.close ? 'El ancla y la cinta fijan su diámetro, y ni Zwietering ni Joosten les aplican.' : 'Sin una correlación para este sólido, la velocidad no cambia en el explorador.';
+        if (!so || !(so.NJ || so.Njs)) return rb.imp.close ? 'El ancla y la cinta fijan su diámetro, y ni Zwietering ni Joosten les aplican.' : 'Sin una correlación para este sólido, la velocidad no cambia en el simulador.';
         if (so.NJ) return 'Con D/Dₜ = 0,5 Joosten pide ' + rpm(so.NJ * 60) + ': el Froude que pide baja con (D/Dₜ)^−3,65, así que una turbina más grande hunde lo que flota mucho más despacio. La potencia a esa velocidad es ' + fW(so.Pjs) + ', contra ' + fW(sb.Pjs) + ' con la turbina chica.';
         return 'Con D/Dₜ = 0,5 Zwietering pide ' + rpm(so.Njs * 60) + ': Nⱼₛ va con D^−0,85 y la tabla de S cambia con Dₜ/D. La potencia en Nⱼₛ es ' + fW(so.Pjs) + ', contra ' + fW(sb.Pjs) + ' con la turbina chica.';
       }
@@ -1522,7 +1522,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             ec: 'P = N_P\\,\\rho N^3 D^5',
             num: so && (so.Njs || so.NJ) ? '\\frac{N}{N_{\\text{pide}}} = \\frac{' + kn(r.N, 3) + '}{' + kn(so.Njs || so.NJ, 3) + '} = ' + kn(so.ratio, 2) + ' \\qquad P_{\\text{pide}} = ' + kW(so.Pjs) : '\\text{sin velocidad que pida el sólido}',
             res: so && so.Njs ? 'El margen va entre ' + rpm(so.Njs * 72) + ' y ' + rpm(so.Njs * 90) + '.' : '',
-            fuente: 'El margen es del explorador: el libro deja la velocidad de operación a los ensayos y da la altura de la nube.', libro: [C14 + '#sec-agi-constante-s', 'Libro, sección 14.12.7'] }
+            fuente: 'El margen es del simulador: el libro deja la velocidad de operación a los ensayos y da la altura de la nube.', libro: [C14 + '#sec-agi-constante-s', 'Libro, sección 14.12.7'] }
         ],
         libro: [[C14 + '#sec-agi-solidos', 'Sección 14.6, Sólidos en suspensión'], [C14 + '#tbl-agi-s', 'Tabla 14.7, la constante S'], [C14 + '#exm-agi-cascara', 'Ejemplo 14.3, la incorporación de la cáscara del caso'], [C14 + '#fig-agi-cascara', 'Figura 14.4, lo que pide la cáscara según su densidad']]
       };
@@ -1586,7 +1586,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     id: 'gotas', titulo: 'Las gotas', corto: 'Gotas',
     pregunta: '¿De qué tamaño salen las gotas de una emulsión, y en qué condiciones vale el número?',
     controles: ['gotas', 'lrpm', 'phi', 'sig'], mas: ['imp', 'DT', 'lT', 'baff', 'fluid', 'Tf'], datos: ['lrpm', 'phi', 'sig'],
-    info: function (r) { return 'El vaso del Laboratorio 2 está en Configuraciones, con sus dos impulsores. ' + diagInfo(r); },
+    info: function (r) { return 'El vaso del Laboratorio 2 está en «Casos», con sus dos impulsores. ' + diagInfo(r); },
     kpis: function (r) {
       var dq = r.drops;
       return [
@@ -1609,7 +1609,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       instruccion: 'Lleve la tensión interfacial a 3 mN/m y mire el número de la izquierda.',
       cumple: function (st) { return st.gotas && Math.abs(st.sig - 3) < 0.01; },
       correcta: function (rn, rb) { if (!rn.drops || !rb.drops) return 1; var q = rn.drops.d32 / rb.drops.d32; return Math.abs(q - 0.5) < 0.03 ? 0 : (q < 0.97 ? 1 : 2); },
-      explica: function (rn, rb) { if (!rn.drops || !rb.drops) return 'Con el ancla o la cinta el explorador no calcula gotas.'; return 'Salen de ' + um(rn.drops.d32) + ', el ' + pct(rn.drops.d32 / rb.drops.d32) + ': el Weber va con 1/σ y la gota con We^−0,6, así que la mitad de la tensión las deja en 2^−0,6 = 0,66 de su tamaño.'; }
+      explica: function (rn, rb) { if (!rn.drops || !rb.drops) return 'Con el ancla o la cinta el simulador no calcula gotas.'; return 'Salen de ' + um(rn.drops.d32) + ', el ' + pct(rn.drops.d32 / rb.drops.d32) + ': el Weber va con 1/σ y la gota con We^−0,6, así que la mitad de la tensión las deja en 2^−0,6 = 0,66 de su tamaño.'; }
     },
     figuras: [D32_FIG, VALIDEZ_FIG],
     calculo: function (r) {
@@ -1679,7 +1679,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var g = this.g; limpiar(g);
       if (!r.gas && !r.imp.close) { r = M.calcular(Object.assign({}, X.estado(), { gas: true })); tx(g, 20, 430, 'Sin gas en el sistema: así quedaría con gas.', 'f-ts'); }
       var gq = r.gas, n0 = r.s.rpm;
-      if (!gq) { tx(g, 200, 170, 'El explorador no calcula el gas', 'f-t', 'middle'); tx(g, 200, 194, 'con impulsores de pared', 'f-t', 'middle'); return; }
+      if (!gq) { tx(g, 200, 170, 'El simulador no calcula el gas', 'f-t', 'middle'); tx(g, 200, 194, 'con impulsores de pared', 'f-t', 'middle'); return; }
       var X0 = 20, X1 = 380, y = 30;
       if (gq.rush) {
         var nF = gq.NF * 60, nC = gq.NCD * 60, nmx = Math.max(nC, n0) * 1.35, X = function (n) { return X0 + (X1 - X0) * entre(n / nmx, 0, 1); };
@@ -1702,7 +1702,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     id: 'gas', titulo: 'El gas', corto: 'Gas',
     pregunta: '¿Dispersa el impulsor el aire en todo el tanque, o se inunda?',
     controles: ['gas', 'lrpm', 'vvm', 'coal'], mas: ['imp', 'DT', 'CT', 'lT', 'HT', 'fluid', 'Tf'], datos: ['lrpm', 'vvm', 'coal'],
-    info: function (r) { return 'El tanque de aireación del ejemplo 14.4 está en Configuraciones. ' + diagInfo(r); },
+    info: function (r) { return 'El tanque de aireación del ejemplo 14.4 está en «Casos». ' + diagInfo(r); },
     kpis: function (r) {
       var gq = r.gas;
       if (!gq) return [{ etiqueta: 'Régimen del gas', valor: 'sin gas', nota: r.imp.close ? 'impulsor de pared' : 'escoja «Con gas»' }, { etiqueta: 'Potencia al eje', valor: fW(r.Pw).split(NB)[0], unidad: fW(r.Pw).split(NB)[1] }, { etiqueta: 'Froude, ' + nt('N²D/g'), valor: num(r.Fr, 3), nota: 'el gas pide más de 0,04' }];
@@ -1714,7 +1714,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     veredicto: function (r) {
       var gq = r.gas;
-      if (!gq) return { alerta: false, html: r.imp.close ? 'El explorador no calcula el gas con impulsores de pared.' : 'El sistema no lleva gas: escoja «Con gas» o cargue el tanque de aireación.' };
+      if (!gq) return { alerta: false, html: r.imp.close ? 'El simulador no calcula el gas con impulsores de pared.' : 'El sistema no lleva gas: escoja «Con gas» o cargue el tanque de aireación.' };
       if (!gq.rush) return { alerta: true, html: 'Con un impulsor axial que bombea hacia abajo el gas se vuelve inestable y las fluctuaciones gastan los sellos y pueden romper el eje. El kLa sale en <b>' + un(gq.kLa * 3600, 0, 'h⁻¹') + '</b>.' };
       if (gq.reg === 'inundado') return { alerta: true, html: 'El impulsor se inunda: el gas sube por el eje sin dispersarse. Pide más de <b>' + rpm(gq.NF * 60) + '</b>, o menos gas.' };
       if (gq.reg === 'cargado') return { alerta: false, html: 'El gas queda cargado: no llega al lazo de abajo. La dispersión completa pide <b>' + rpm(gq.NCD * 60) + '</b>.' };
@@ -1722,12 +1722,12 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     prediccion: {
       base: { gas: true, vvm: 0.5 }, llevar: { gas: true, vvm: 1 },
-      pregunta: function (rb) { return rb.gas ? 'Con 0,5 vvm de aire el kLa es de ' + un(rb.gas.kLa * 3600, 0, 'h⁻¹') + '. Si el aire se dobla, a 1 vvm, ¿qué pasa con el kLa?' : 'Con un impulsor de pared el explorador no calcula el gas. Si el aire se dobla, ¿qué espera del kLa?'; },
+      pregunta: function (rb) { return rb.gas ? 'Con 0,5 vvm de aire el kLa es de ' + un(rb.gas.kLa * 3600, 0, 'h⁻¹') + '. Si el aire se dobla, a 1 vvm, ¿qué pasa con el kLa?' : 'Con un impulsor de pared el simulador no calcula el gas. Si el aire se dobla, ¿qué espera del kLa?'; },
       opciones: ['Se dobla', 'Sube, pero menos del doble', 'Baja'],
       instruccion: 'Lleve el caudal de gas a 1 vvm y mire el número de la derecha.',
       cumple: function (st) { return st.gas && Math.abs(st.vvm - 1) < 0.005; },
       correcta: function (rn, rb) { if (!rn.gas || !rb.gas) return 1; var q = rn.gas.kLa / rb.gas.kLa; return q > 1.95 ? 0 : (q > 1.02 ? 1 : 2); },
-      explica: function (rn, rb) { if (!rn.gas || !rb.gas) return 'Con el ancla o la cinta el explorador no calcula el gas.'; return 'Sube a ' + un(rn.gas.kLa * 3600, 0, 'h⁻¹') + ', ' + num(rn.gas.kLa / rb.gas.kLa, 2) + ' veces: el kLa crece con la raíz de la velocidad superficial del gas' + (rn.gas.ratio ? ', y con la Rushton la potencia con gas baja al ' + pct(rn.gas.ratio) + ', desde ' + pct(rb.gas.ratio) + ', así que crece todavía menos' : '') + '.'; }
+      explica: function (rn, rb) { if (!rn.gas || !rb.gas) return 'Con el ancla o la cinta el simulador no calcula el gas.'; return 'Sube a ' + un(rn.gas.kLa * 3600, 0, 'h⁻¹') + ', ' + num(rn.gas.kLa / rb.gas.kLa, 2) + ' veces: el kLa crece con la raíz de la velocidad superficial del gas' + (rn.gas.ratio ? ', y con la Rushton la potencia con gas baja al ' + pct(rn.gas.ratio) + ', desde ' + pct(rb.gas.ratio) + ', así que crece todavía menos' : '') + '.'; }
     },
     figuras: [MAPA_FIG, FRONTERAS_FIG],
     calculo: function (r) {
@@ -1844,7 +1844,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     montar: function (svg) { this.g = el('g', {}, svg); },
     poner: function (r) {
       var g = this.g; limpiar(g);
-      var crit = r.scale.crit, c = critDe(r), ps = crit.map(function (q) { return q.P2; }).concat([r.Pw]), lo = Math.floor(L10(Math.min.apply(null, ps))), hi = Math.ceil(L10(Math.max.apply(null, ps)) + 1e-9);
+      var crit = r.scale.crit, c = critDe(r), ps = crit.map(function (q) { return q.P2; }).concat([r.scale.P1]), lo = Math.floor(L10(Math.min.apply(null, ps))), hi = Math.ceil(L10(Math.max.apply(null, ps)) + 1e-9);
       if (hi - lo < 2) hi = lo + 2;
       var X0 = 104, X1 = 340, X = function (v) { return X0 + (L10(v) - lo) / (hi - lo) * (X1 - X0); };
       var etq = function (e) { var v = Math.pow(10, e); return e >= 3 ? num(v / 1000, 0) + ' kW' : (e >= 0 ? num(v, 0) + ' W' : num(v, -e) + ' W'); }, cada = hi - lo > 5 ? 2 : 1;
@@ -1856,8 +1856,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         el('rect', { x: X0, y: y + 4, width: w, height: 22, fill: mal ? C.alerta : (on ? C.azul : C.metal) }, g);
         tx(g, X0 + w + 6, y + 20, fW(q.P2), 'f-v');
       });
-      el('line', { x1: X(r.Pw), x2: X(r.Pw), y1: 34, y2: 312, stroke: C.tinta, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
-      tx(g, X(r.Pw) > 260 ? X(r.Pw) - 4 : X(r.Pw) + 4, 360, 'escala actual: ' + fW(r.Pw), 'f-ts', X(r.Pw) > 260 ? 'end' : 'start');
+      el('line', { x1: X(r.scale.P1), x2: X(r.scale.P1), y1: 34, y2: 312, stroke: C.tinta, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
+      tx(g, X(r.scale.P1) > 260 ? X(r.scale.P1) - 4 : X(r.scale.P1) + 4, 360, 'escala actual' + (r.scale.sinGas ? ', sin gas' : '') + ': ' + fW(r.scale.P1), 'f-ts', X(r.scale.P1) > 260 ? 'end' : 'start');
       if (crit.some(function (q) { return q.js2 !== undefined && q.js2 < 1; })) tx(g, 20, 400, 'En rojo, los criterios con los que los sólidos se asientan.', 'f-ts');
     }
   };
@@ -1871,7 +1871,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     poner: function (r) {
       var sc = r.scale, Rf = sc.R, c = critDe(r), hasJs = !!(r.sol && r.sol.Njs), hasJd = !!(r.sol && r.sol.NJ);
       var cols = M.SCALE_EXP.filter(function (q) { return (q.k !== 'js' || hasJs) && (q.k !== 'jd' || hasJd); });
-      var h = '<table class="ag-tabla"><tr><th>Criterio</th><th>x</th>' + cols.map(function (q) { return '<th>' + q.name + '</th>'; }).join('') + '</tr>' +
+      var h = '<table class="ag-tabla ag-rejilla"><tr><th>Criterio</th><th>x</th>' + cols.map(function (q) { return '<th>' + q.name + '</th>'; }).join('') + '</tr>' +
         sc.crit.map(function (q) {
           return '<tr data-crit="' + q.id + '"' + (q.id === c.id ? ' class="on"' : '') + '><td>' + q.short + '</td><td>' + expo(q.n) + '</td>' + cols.map(function (k) {
             var e = k.ex(q.n), f = Math.pow(Rf, e);
@@ -1892,8 +1892,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     poner: function (r) {
       var sc = r.scale, c = critDe(r), hasJs = !!(r.sol && r.sol.Njs), tm = M.tipMax(r.imp);
-      var h = '<table class="ag-tabla"><tr><th>Criterio</th><th>N₂, r/min</th><th>P₂</th><th>P₂/V₂, kW/m³</th><th>Punta, m/s</th><th>Re₂</th><th>Nₚ₂</th><th>t₉₅</th>' + (hasJs ? '<th>N₂/Nⱼₛ₂</th>' : '') + '</tr>' +
-        '<tr><td>Escala actual</td><td>' + fRPM(r.N * 60) + '</td><td>' + fW(r.Pw) + '</td><td>' + fPV(r.PV / 1000) + '</td><td>' + num(r.tip, 2) + '</td><td>' + fRe(r.Re) + '</td><td>' + npTxt(r.Np) + '</td><td>' + fT(r.th95) + '</td>' + (hasJs ? '<td>' + num(r.sol.ratio, 2) + '</td>' : '') + '</tr>' +
+      var h = '<table class="ag-tabla ag-rejilla"><tr><th>Criterio</th><th>N₂, r/min</th><th>P₂</th><th>P₂/V₂, kW/m³</th><th>Punta, m/s</th><th>Re₂</th><th>Nₚ₂</th><th>t₉₅</th>' + (hasJs ? '<th>N₂/Nⱼₛ₂</th>' : '') + '</tr>' +
+        '<tr><td>Escala actual' + (r.scale.sinGas ? ', sin gas' : '') + '</td><td>' + fRPM(r.N * 60) + '</td><td>' + fW(r.scale.P1) + '</td><td>' + fPV(r.scale.PV1 / 1000) + '</td><td>' + num(r.tip, 2) + '</td><td>' + fRe(r.Re) + '</td><td>' + npTxt(r.Np) + '</td><td>' + fT(r.th95) + '</td>' + (hasJs ? '<td>' + num(r.sol.ratio, 2) + '</td>' : '') + '</tr>' +
         sc.crit.map(function (q) {
           return '<tr data-crit="' + q.id + '"' + (q.id === c.id ? ' class="on"' : '') + '><td>' + q.name + '<small>' + q.use + '</small></td><td>' + fRPM(q.rpm2) + '</td><td>' + fW(q.P2) + '</td><td>' + fPV(q.PV2 / 1000) + '</td><td' + (tm && q.tip2 > tm ? ' class="al"' : '') + '>' + num(q.tip2, 2) + '</td><td>' + fRe(q.Re2) + '</td><td>' + npTxt(q.Np2) + '</td><td>' + fT(q.th2) + '</td>' + (hasJs ? '<td' + (q.js2 < 1 ? ' class="al"' : '') + '>' + num(q.js2, 2) + '</td>' : '') + '</tr>';
         }).join('') + '</table>' +
@@ -1911,7 +1911,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       return [
         { etiqueta: 'Velocidad, N₂', valor: fRPM(c.rpm2), unidad: 'r/min', nota: scMul(c.f) + '; hoy, ' + rpm(r.N * 60) },
         { etiqueta: 'Potencia, P₂', valor: fW(c.P2).split(NB)[0], unidad: fW(c.P2).split(NB)[1], nota: 'motor ' + fKW(mot), alerta: !mot },
-        { etiqueta: 'P₂/V₂', valor: fPV(c.PV2 / 1000), unidad: 'kW/m³', nota: scMul(c.PV2 / r.PV) + '; ' + pvClass(c.PV2 / 1000) }
+        { etiqueta: 'P₂/V₂', valor: fPV(c.PV2 / 1000), unidad: 'kW/m³', nota: scMul(c.PV2 / r.scale.PV1) + (r.scale.sinGas ? ', sin gas; ' : '; ') + pvClass(c.PV2 / 1000) }
       ];
     },
     veredicto: function (r) {
@@ -2014,13 +2014,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     montar: function (svg) { this.g = el('g', {}, svg); },
     poner: function (r) {
       var g = this.g; limpiar(g); var hq = r.heat;
-      if (!hq.U) { tx(g, 200, 170, 'Sin la película del lote', 'f-t', 'middle'); tx(g, 200, 194, 'no hay coeficiente global', 'f-t', 'middle'); parrafo(g, 20, 240, partirTexto('El capítulo 15 da la constante de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del explorador. La pared, ' + hq.pared.name.toLowerCase() + ', y la camisa, de ' + un(hq.A, hq.A < 1 ? 3 : (hq.A < 10 ? 2 : 1), 'm²') + ', no cambian.', 52), 'f-ts', 18); return; }
+      if (!hq.U) { tx(g, 200, 170, 'Sin la película del lote', 'f-t', 'middle'); tx(g, 200, 194, 'no hay coeficiente global', 'f-t', 'middle'); parrafo(g, 20, 240, partirTexto('El capítulo 15 da la constante de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del simulador. La pared, ' + hq.pared.name.toLowerCase() + ', y la camisa, de ' + un(hq.A, hq.A < 1 ? 3 : (hq.A < 10 ? 2 : 1), 'm²') + ', no cambian.', 52), 'f-ts', 18); return; }
       var Rt = 1 / hq.U, X0 = 20, X1 = 380, x = X0, cols = [C.aguaO, C.aguaM, C.metal, C.metalM, C.aceiteM, C.aceite, C.metalC];
       tx(g, X0, 24, 'resistencia al calor, 10⁻⁴ m²·K/W', 'f-t');
       hq.res.forEach(function (q, i) {
         var w = (X1 - X0) * q[1] / Rt;
         el('rect', { x: x, y: 40, width: Math.max(0.5, w), height: 40, fill: cols[i % cols.length], stroke: C.blanco, 'stroke-width': 1 }, g);
-        if (w > 34) tx(g, x + w / 2, 66, pct(q[1] / Rt), 'f-ts', 'middle');
+        if (w > 34) tx(g, x + w / 2, 66, pct(q[1] / Rt), i % cols.length === 5 ? 'f-ts' : 'f-ts ag-enbarra', 'middle');
         x += w;
       });
       el('rect', { x: X0, y: 40, width: X1 - X0, height: 40, fill: 'none', stroke: C.tinta, 'stroke-width': 1.2 }, g);
@@ -2050,15 +2050,15 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     veredicto: function (r) {
       var hq = r.heat, s = r.s;
-      if (s.Tgoal <= s.T0) return { alerta: false, html: 'Este lote no se calienta. El reactor y la marmita del libro, que sí, están en Configuraciones.' };
-      if (!hq.Kh) return { alerta: false, html: 'El libro no da la constante de la película del lote para este impulsor, y el explorador no calcula el calentamiento.' };
+      if (s.Tgoal <= s.T0) return { alerta: false, html: 'Este lote no se calienta. El reactor y la marmita del libro, que sí, están en «Casos».' };
+      if (!hq.Kh) return { alerta: false, html: 'El libro no da la constante de la película del lote para este impulsor, y el simulador no calcula el calentamiento.' };
       if (s.Tw <= s.Tgoal) return { alerta: true, html: 'El vapor está a ' + un(s.Tw, 0, '°C') + ' y el lote tiene que llegar a ' + un(s.Tgoal, 0, '°C') + ': <b>no llega</b>.' };
       var mayor = hq.res.reduce(function (a, b) { return b[1] > a[1] ? b : a; });
       return { alerta: hq.t > s.tH * 60, html: 'El lote llega a ' + un(s.Tgoal, 0, '°C') + ' en <b>' + fTm(hq.t) + '</b>' + (hq.t > s.tH * 60 ? ', más que los ' + un(s.tH, 0, 'min') + ' deseados' : '') + '; la resistencia mayor es ' + mayor[0].toLowerCase() + ', el ' + pct(mayor[1] * hq.U) + '.' };
     },
     prediccion: {
       base: { pared: 'vidriado', Tw: 120.21, T0: 20, Tgoal: 85 }, llevar: { pared: 'inox8', Tw: 120.21, T0: 20, Tgoal: 85 },
-      pregunta: function (rb) { return rb.heat.t ? 'Con vapor a 120,2 °C, la camisa vidriada lleva el lote, que arranca a 20 °C, hasta 85 °C en ' + fTm(rb.heat.t) + '. Si la pared fuera de inoxidable de 8 mm, ¿cuánto tardaría?' : 'Con este impulsor el explorador no calcula el calentamiento. Si la pared fuera de inoxidable de 8 mm, ¿qué espera?'; },
+      pregunta: function (rb) { return rb.heat.t ? 'Con vapor a 120,2 °C, la camisa vidriada lleva el lote, que arranca a 20 °C, hasta 85 °C en ' + fTm(rb.heat.t) + '. Si la pared fuera de inoxidable de 8 mm, ¿cuánto tardaría?' : 'Con este impulsor el simulador no calcula el calentamiento. Si la pared fuera de inoxidable de 8 mm, ¿qué espera?'; },
       opciones: ['Casi lo mismo: manda la película del lote', 'Menos de la mitad', 'Algo menos, pero más de la mitad'],
       instruccion: 'Use «Llevarlo ahí»: pone la pared de inoxidable de 8 mm con el vapor a 120,2 °C y el lote entre 20 y 85 °C.',
       cumple: function (st) { return st.pared === 'inox8' && Math.abs(st.Tw - 120.21) < 0.3 && st.T0 === 20 && st.Tgoal === 85; },
@@ -2073,7 +2073,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     calculo: function (r) {
       var hq = r.heat, s = r.s, g = r.geo;
       if (!hq.U) return { intro: 'El calentamiento con vapor en la camisa pasa por cinco resistencias en serie; la agitación solo cambia la última, la película del lote.', pasos: [
-        { titulo: 'La película del lote', texto: 'El capítulo 15 da la constante Kₕ de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del explorador. Para la hélice, el hidrofoil y la cinta no hay constante, y el explorador no calcula el calentamiento.',
+        { titulo: 'La película del lote', texto: 'El capítulo 15 da la constante Kₕ de la película del lote para la turbina de palas inclinadas (0,45) y el ancla (0,32); la de la turbina de disco (0,76) es del simulador. Para la hélice, el hidrofoil y la cinta no hay constante, y el simulador no calcula el calentamiento.',
           ec: '\\frac{h_p D_t}{k} = K_h\\,\\mathrm{Re}^{2/3}\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} G_c', num: '\\text{sin } K_h \\text{ para este impulsor}', libro: [C15 + '#eq-mez-nu', 'Libro, ecuación 15.8'] }],
         libro: [[C15 + '#sec-mez-calor', 'Sección 15.7, El calor por la camisa']] };
       var Rt = 1 / hq.U;
@@ -2086,7 +2086,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
             num: (function () { var t = hq.res.map(function (q) { return kn(q[1] * 1e4, 2); }), m = Math.ceil(t.length / 2); return '\\frac{1}{U} = (' + t.slice(0, m).join(' + ') + ' \\\\ + ' + t.slice(m).join(' + ') + ') \\times 10^{-4} \\\\ = ' + kn(Rt * 1e4, 2) + ' \\times 10^{-4}'; })() + ' \\\\ U = ' + kn(hq.U, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-U', 'Libro, ecuación 15.7'] },
           { titulo: 'La película del lote',
-            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y, en el explorador, 0,76 para la turbina de disco, que el libro no da. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con el puré la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
+            texto: 'La película del lado del lote sale de una correlación de Nusselt con el Reynolds del impulsor y las propiedades del lote a su temperatura; aquí, a media carrera. Kₕ vale 0,45 para la turbina de palas inclinadas, con la corrección geométrica G_c = (Dₜ/H)^0,15·(L_b/L_b,s)^0,2; 0,32 para el ancla (Harry y Uhl, Re > 100) y, en el simulador, 0,76 para la turbina de disco, que el libro no da. La viscosidad en la pared sale de la temperatura de su cara, que se halla por tanteo.' + (r.fl.pl ? ' Con el puré la razón de viscosidades se toma como 1.' : (r.fl.id === 'agua' || r.fl.id === 'extracto' ? ' El agua junto a la pared es la de IAPWS-95 a 0,5 MPa, como en el libro, líquida aun en la cara caliente.' : '')),
             ec: '\\frac{h_p D_t}{k} = K_h\\,\\mathrm{Re}^{2/3}\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} G_c',
             num: 'T_m = ' + kn(hq.Tm, 1) + '\\ ^\\circ\\mathrm{C} \\qquad \\mathrm{Re} = ' + kRe(hq.Re) + ' \\qquad \\mathrm{Pr} = ' + kn(hq.Pr, hq.Pr < 10 ? 3 : 0) + ' \\qquad T_{\\text{cara}} = ' + kn(hq.Tface, 1) + '\\ ^\\circ\\mathrm{C} \\\\ h_p = \\frac{' + kn(hq.k, 4) + '}{' + kn(g.T, 3) + '} \\times ' + kn(hq.Kh, 2) + ' \\times (' + kRe(hq.Re) + ')^{2/3} \\\\ \\times ' + kn(hq.Pr, 3) + '^{1/3} \\times \\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} \\times ' + kn(hq.Gc, 3) + ' \\\\ = ' + kn(hq.hp, 0) + '\\ \\mathrm{W/(m^2\\cdot K)}',
             libro: [C15 + '#eq-mez-nu', 'Libro, ecuación 15.8'] },
@@ -2162,7 +2162,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     veredicto: function (r) {
       var d = diag(r);
-      if (d.c) return { alerta: true, html: 'El sistema tiene <b>' + cuentaNotas({ c: d.c, a: 0 }) + '</b>' + (d.a ? ' y ' + cuentaNotas({ c: 0, a: d.a }) : '') + ': están a la derecha, primero los problemas.' };
+      if (d.c) return { alerta: true, html: 'El sistema tiene <b>' + cuentaNotas({ c: d.c, a: 0 }) + '</b>' + (d.a ? ' y ' + cuentaNotas({ c: 0, a: d.a }) : '') + ': las notas están en «Gráficas», primero los problemas.' };
       if (d.a) return { alerta: false, html: 'El agitador hace su trabajo, con <b>' + cuentaNotas(d) + '</b> que piden revisar una correlación o una regla.' };
       return { alerta: false, html: 'El sistema es coherente: régimen ' + regTxt(r) + ', sin vórtice y con la potencia que pide la geometría.' };
     },
@@ -2193,7 +2193,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= El explorador ================= */
   XL.explorador({
     id: 'agitacion',
-    nombre: 'Explorador de agitación',
+    nombre: 'Simulador de agitación',
     capitulo: '14',
     curso: 'POU · 2027-10',
     limpiar: ['pou-agitacion:'],
