@@ -14,8 +14,8 @@ import { pou202620Course } from './pou-2026-20';
 // PENDIENTE antes de abrirlo a estudiantes:
 //   · El material de las 16 semanas ya es propio de 2027-10 (30 dic 2026): guías
 //     de lectura que remiten al libro, presentaciones, talleres, laboratorios,
-//     simuladores y la guía del documento final y el póster. Faltan el horario
-//     de taller y la lista de equipos de la presentación de equipos.
+//     simuladores y la guía del documento final y el póster. Falta la lista
+//     de equipos de la presentación de equipos.
 //   · El equipo docente ya está (21 nov 2026): Andrés F. Infante sigue de
 //     asistente y Eduardo Perea Castillo es el monitor. Las fechas
 //     ya siguen el calendario académico de 2027-10 (clases del 25 de enero al
@@ -591,6 +591,13 @@ export const pou202710Course: Course = {
       ],
     },
     {
+      category: 'Sustentaciones y póster',
+      items: [
+        'Quien falta sin una excusa válida tiene cero en esa sustentación o en el póster.',
+        'Con excusa válida, conserva los puntos de su equipo y contesta sus preguntas en otra fecha que acuerda con el profesor.',
+      ],
+    },
+    {
       category: 'Laboratorios',
       items: [
         'Sin prelaboratorio no se entra a la práctica.',
@@ -605,6 +612,8 @@ export const pou202710Course: Course = {
     items: c.items.map((it) =>
       it.startsWith('La fecha límite para retirarse')
         ? 'La fecha límite para retirarse del curso es la semana 11 (12 al 16 de abril), la misma semana del semestre que en 2026-20.'
+        : it.startsWith('Para esa fecha se habrá publicado')
+        ? 'Para esa fecha se habrá publicado cerca del 45 % de la nota.'
         : it === 'Informa al profesor en las primeras dos semanas.'
         ? 'Informe al profesor en las primeras dos semanas.'
         : it,
