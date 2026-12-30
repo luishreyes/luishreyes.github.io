@@ -55,6 +55,8 @@ const RESUMENES: Record<string, string> = {
     'El calendario de 2027-10, semana por semana. Arriba, qué sigue: el próximo quiz, taller, laboratorio, examen y entrega, con cuenta regresiva. Abajo, las 16 semanas con quices, talleres, laboratorios, exámenes, entregas de bitácora, coevaluaciones y retroalimentaciones. Se filtra por tipo y resalta la semana actual.',
   'bitacoras-de-calculo':
     'Qué va en cada una de las cuatro bitácoras de la planta de aceite esencial y cómo se califican: materia prima y diagrama de bloques; PFD, bombas, válvulas y agitación; arrastre de vapor con los datos del piloto y del Laboratorio 1, condensación, winterización y servicios; y la rectificación por lotes al vacío con el costo de la planta. Con la estructura de una bitácora, el formato, el manejo de fuentes, los errores comunes y las fechas de entrega.',
+  'informe-final':
+    'Qué llevan el documento final (10 % de la nota) y el póster (5 %), y cómo se califican: las doce secciones del documento, con la bitácora y las partes del libro que corresponden a cada una, los anexos, el formato, la lista de revisión, la composición y los tamaños del póster, y la sesión de la semana de finales.',
   'busqueda-bibliografica':
     'Once plataformas para encontrar, leer y sintetizar literatura científica: Google Scholar, Web of Science y Scopus, y ocho herramientas de IA (ChatGPT, Gemini, Gemini Notebook, Claude, Perplexity, SciSpace, Consensus y Connected Papers) con sus modelos y planes de noviembre de 2026. Trae estrategias de búsqueda con el caso del arrastre de vapor, un flujo de trabajo para el proyecto y la escala AIAS del curso: en las entregas se puede buscar y leer fuentes con IA, declarándolo.',
   'taller-01-analisis-de-pfd':
@@ -64,7 +66,11 @@ const RESUMENES: Record<string, string> = {
 };
 
 // Lecturas reescritas para 2027-10: su tiempo real de lectura y la fecha de la revisión.
-const REVISADAS: Record<string, { readingMinutes: number; date: string; tags?: string[] }> = {
+const REVISADAS: Record<string, { readingMinutes: number; date: string; tags?: string[]; title?: string }> = {
+  'informe-final': {
+    title: 'Documento final y póster', readingMinutes: 15, date: '2026-12-30',
+    tags: ['documento final', 'póster', 'estructura', 'evaluación'],
+  },
   'busqueda-bibliografica': { readingMinutes: 35, date: '2026-11-21' },
   'taller-01-analisis-de-pfd': {
     readingMinutes: 15, date: '2026-11-21',
@@ -421,10 +427,10 @@ export const pou202710Course: Course = {
     { component: 'Exámenes', percentage: 25, description: 'Individual, con un punto adicional en pareja · Tres, en papel y con calculadora.' },
     { component: 'Laboratorios', percentage: 15, description: 'Equipo, con prelaboratorio y pregunta oral individuales · Tres prácticas con memorando.' },
     { component: 'Talleres en clase', percentage: 10, description: 'Parejas, con boleto de salida individual · Cinco, dentro de la sesión.' },
-    { component: 'Bitácoras de cálculo', percentage: 15, description: 'Grupos · 4 entregas durante el semestre.' },
-    { component: 'Sustentaciones de seguimiento', percentage: 10, description: 'Grupos · 4 durante el semestre.' },
-    { component: 'Proyecto final', percentage: 10, description: 'Grupos · Documento técnico.' },
-    { component: 'Póster', percentage: 5, description: 'Grupos · Sesión de pósters en la semana de finales.' },
+    { component: 'Bitácoras de cálculo', percentage: 15, description: 'En equipo, con coevaluación · Cuatro entregas durante el semestre.' },
+    { component: 'Sustentaciones de seguimiento', percentage: 10, description: 'En equipo · Cuatro, una por bitácora.' },
+    { component: 'Documento final', percentage: 10, description: 'En equipo, con coevaluación · Hasta 25 páginas.' },
+    { component: 'Póster', percentage: 5, description: 'En equipo, con coevaluación · La sesión de pósters es en la semana de finales.' },
   ],
 
   aias: {
@@ -432,10 +438,16 @@ export const pou202710Course: Course = {
     levels: [
       { level: 1, title: 'Sin IA', description: 'No se permite uso de IA.', application: 'Quices, exámenes, prelaboratorios y talleres en papel.' },
       { level: 2, title: 'IA para ideas', description: 'IA para generar ideas y estructurar.', application: 'Taller 2, en Colab.' },
-      { level: 3, title: 'IA para edición', description: 'IA para refinar y mejorar claridad.', application: 'Memorandos de laboratorio, bitácoras, proyecto final y póster.' },
+      { level: 3, title: 'IA para edición', description: 'IA para refinar y mejorar claridad.', application: 'Memorandos de laboratorio, bitácoras, documento final y póster.' },
       { level: 4, title: 'IA con evaluación', description: 'IA para tareas con evaluación crítica.', application: 'No aplica en este curso.' },
       { level: 5, title: 'Uso completo', description: 'IA integral a discreción.', application: 'No aplica en este curso.' },
     ],
+  },
+
+  coevaluation: {
+    ...pou202620Course.coevaluation!,
+    application: pou202620Course.coevaluation!.application.map((x) =>
+      x.replace('la sustentación de pósters', 'la sesión de pósters')),
   },
 
   deliveries: {
@@ -512,6 +524,8 @@ export const pou202710Course: Course = {
           ? 'La asistencia a las clases es obligatoria (control diario).'
           : it.startsWith('Talleres y documento final')
           ? 'Memorandos de laboratorio y documento final: -1 unidad por cada 15 minutos de demora.'
+          : it.startsWith('Las bitácoras y la entrega final')
+          ? 'Las bitácoras, el documento final y el póster siguen el formato de sus guías.'
           : it.replace('BloqueNeón', 'Bloque Neón'),
       ),
     })),

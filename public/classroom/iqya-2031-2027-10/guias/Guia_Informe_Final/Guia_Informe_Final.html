@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guía · Informe final · Proyecto de Operaciones Unitarias</title>
+<title>Guía · Documento final y póster · Proyecto de Operaciones Unitarias</title>
 <link rel="stylesheet" href="assets/deloitte.css">
 <style>
   body {
@@ -101,21 +101,6 @@
   .block span { font-size: 14.5px; color: var(--gris-2); line-height: 1.45; }
   .block ul { font-size: 14.5px; color: var(--gris-2); line-height: 1.45; margin: 4px 0 0; padding-left: 18px; }
   .block ul li { margin-bottom: 4px; }
-  .block-full { grid-column: 1 / -1; }
-
-  /* ===================== CITA / PULL-QUOTE ===================== */
-  blockquote.pull {
-    margin: 30px 0; padding: 34px 38px 30px 40px; position: relative;
-    background: var(--gris-1); color: #fff; border-radius: 8px; border-left: 8px solid var(--verde);
-  }
-  blockquote.pull p { font-size: 21px; line-height: 1.5; color: #fff; margin: 0 0 14px; font-weight: 500; }
-  blockquote.pull p:last-child { margin-bottom: 0; }
-  blockquote.pull .qmark {
-    position: absolute; top: 6px; left: 20px; font-size: 80px; line-height: 1;
-    color: var(--verde); font-family: Georgia, serif; opacity: .5;
-  }
-  blockquote.pull cite { display: block; font-style: normal; font-size: 14.5px; color: rgba(255,255,255,.6); margin-top: 16px; }
-  blockquote.pull cite b { color: var(--verde); font-weight: 600; }
 
   /* ===================== TABLAS ===================== */
   .tbl-wrap { margin: 0 0 8px; overflow-x: auto; border-radius: 8px; }
@@ -124,10 +109,16 @@
   table.ou thead th { background: var(--gris-1); color: #fff; font-weight: 700; font-size: 13.5px; letter-spacing: .02em; }
   table.ou thead th:first-child { border-top-left-radius: 6px; }
   table.ou thead th:last-child { border-top-right-radius: 6px; }
-  table.ou td:first-child { font-weight: 700; color: var(--gris-1); width: 30%; }
+  table.ou td:first-child { font-weight: 700; color: var(--gris-1); width: 40%; }
+  table.ou.rub td:first-child { width: 26%; }
+  table.ou.rub td:last-child { width: 10%; white-space: nowrap; }
+  .doc-body p a { color: var(--gris-1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--verde); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .doc-body p a:hover { color: var(--verde-osc); }
   table.ou .mag { color: var(--verde-osc); font-weight: 600; }
   table.ou tbody tr:nth-child(even) { background: var(--papel); }
   table.ou tbody tr:last-child td { border-bottom: none; }
+  .tbl-cap { font-size: 13.5px; color: var(--gris-2); margin: 24px 0 11px; padding-left: 14px; border-left: 3px solid var(--verde); line-height: 1.5; }
+  .tbl-cap b { color: var(--gris-1); }
 
   /* ===================== CALLOUTS ===================== */
   .callout {
@@ -194,7 +185,7 @@
     body { background: #fff; }
     .page { box-shadow: none; margin: 0; max-width: none; border-radius: 0; }
     .progress { display: none; }
-    section, .blocks, .blocks-3, .tbl-wrap, blockquote.pull, .callout { break-inside: avoid; }
+    section, .blocks, .blocks-3, .tbl-wrap, .callout { break-inside: avoid; }
   }
 
   /* ---- Outer layout with sticky side nav ---- */
@@ -232,10 +223,62 @@
   }
 </style>
 <link rel="stylesheet" href="assets/lectura-curso.css">
+<style>
+  /* Lo propio de esta guía: tablas que se apilan en el celular, lista de revisión y esquema del póster. */
+  a.platform-link { font-weight: 600; }
+  a.platform-link::after { content: " ↗"; font-size: .82em; }
+  .doc-body td a, .doc-body li a { font-weight: 600; text-underline-offset: 3px; }
+  ul.lista { font-size: 17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.6; max-width: 72ch; }
+  ul.lista li { margin-bottom: 6px; }
+  table.ou.t-secc td:first-child { width: 24%; }
+  table.ou.t-secc td:nth-child(3) { width: 13%; }
+  table.ou.t-secc td:nth-child(4) { width: 17%; }
+  table.ou.t-corta td:first-child { width: 26%; }
+  table.ou.t-corr td:first-child { width: 13%; }
+  table.ou.t-corr td:last-child { width: 22%; }
+  table.ou td.num { white-space: nowrap; text-align: right; }
+  table.ou th.num { text-align: right; }
+  table.ou tfoot td { font-weight: 700; border-top: 2px solid var(--navy); border-bottom: 0; background: var(--blanco); }
+
+  ul.chequeo { list-style: none; margin: 0 0 8px; padding: 0; max-width: 76ch; }
+  ul.chequeo li { margin: 0; border-bottom: 1px solid var(--gris-4); }
+  ul.chequeo label { display: grid; grid-template-columns: 24px 1fr; gap: 14px; padding: 12px 0; cursor: pointer; line-height: 1.5; }
+  ul.chequeo input { width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--navy); }
+  ul.chequeo input:focus-visible { outline: 3px solid var(--oliva); outline-offset: 2px; }
+
+  .poster { display: grid; gap: 28px; margin: 26px 0 12px; align-items: start; }
+  .poster figure { margin: 0; }
+  .poster svg { display: block; width: 100%; height: auto; font-family: var(--tipo); }
+  .poster figcaption { font-size: 15px; line-height: 1.5; color: var(--gris-2); margin-top: 12px; padding-left: 14px; border-left: 3px solid var(--verde); }
+  ol.piezas { list-style: none; counter-reset: p; margin: 0; padding: 0; }
+  ol.piezas li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--gris-4); font-size: 16px; line-height: 1.45; }
+  ol.piezas li::before { content: counter(p); width: 32px; height: 32px; background: var(--amarillo); color: var(--navy); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  ol.piezas b { display: block; }
+  @media (min-width: 860px) { .poster { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 36px; } }
+
+  /* En el celular cada fila es una ficha: el título de la columna va encima de su dato. */
+  @media screen and (max-width: 640px) {
+    table.ou.apila { min-width: 0; }
+    table.ou.apila thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table.ou.apila tr { display: block; padding: 14px 16px 12px; border-bottom: 1px solid var(--gris-4); }
+    table.ou.apila tbody tr:last-child { border-bottom: 0; }
+    table.ou.apila td, table.ou.apila td:first-child, table.ou.apila td:last-child, table.ou.apila td:nth-child(n) { display: block; width: auto; padding: 2px 0; border: 0; text-align: left; white-space: normal; }
+    table.ou.apila td:first-child { font-size: 17px; margin-bottom: 4px; }
+    table.ou.apila td[data-l]::before { content: attr(data-l) ": "; font-weight: 600; color: var(--gris-2); }
+    table.ou.apila td:empty { display: none !important; }
+    table.ou.apila tfoot tr { background: var(--blanco); }
+  }
+  @media print { .poster { grid-template-columns: 1.1fr 1fr; break-inside: avoid; } details .detail-body { display: block; } .side-nav { display: none; } .outer-layout { display: block; margin: 0; } section { break-inside: auto !important; } tr, li { break-inside: avoid; } }
+  .solo-cel { display: none; }
+  table.ou.t-letra { min-width: 0; }
+  .tbl-wrap.angosta { max-width: 620px; }
+  table.ou.t-letra td:first-child { width: auto; }
+  @media screen and (max-width: 640px) { .solo-cel { display: inline; } .no-cel { display: none; } }
+</style>
 <script>if (window.self !== window.top) document.documentElement.classList.add('incrustado');</script>
 </head>
 <body>
-<header class="barra"><span class="marca">Uniandes · IQYA-2031</span><span class="cual">Guía · Informe final</span></header>
+<header class="barra"><span class="marca">Uniandes · IQYA-2031</span><span class="cual"><span class="no-cel">Guía · </span>Documento final y póster</span></header>
 
 <div class="progress" id="progress"></div>
 
@@ -243,14 +286,14 @@
 
 <nav class="side-nav" aria-label="Secciones">
   <p class="sn-label">En esta guía</p>
-  <a class="sn-item" href="#introduccion"><span class="sn-num">01</span>Introducción</a>
-  <a class="sn-item" href="#diferencias"><span class="sn-num">02</span>Bitácoras vs Documento final</a>
+  <a class="sn-item" href="#fechas"><span class="sn-num">01</span>Fechas y entregas</a>
+  <a class="sn-item" href="#documento"><span class="sn-num">02</span>De las bitácoras al documento</a>
   <a class="sn-item" href="#estructura"><span class="sn-num">03</span>Estructura del documento</a>
-  <a class="sn-item" href="#formato"><span class="sn-num">04</span>Formato y estilo</a>
-  <a class="sn-item" href="#hojas-especificacion"><span class="sn-num">05</span>Hojas de especificación</a>
-  <a class="sn-item" href="#evaluacion"><span class="sn-num">06</span>Criterios de evaluación</a>
-  <a class="sn-item" href="#errores"><span class="sn-num">07</span>Errores comunes</a>
-  <a class="sn-item" href="#sustentacion"><span class="sn-num">08</span>Preparación sustentación</a>
+  <a class="sn-item" href="#formato"><span class="sn-num">04</span>Formato</a>
+  <a class="sn-item" href="#rubrica"><span class="sn-num">05</span>Rúbrica del documento</a>
+  <a class="sn-item" href="#revision"><span class="sn-num">06</span>Revisión final</a>
+  <a class="sn-item" href="#poster"><span class="sn-num">07</span>El póster</a>
+  <a class="sn-item" href="#sesion"><span class="sn-num">08</span>La sesión de pósters</a>
   <a class="sn-item" href="#preguntas"><span class="sn-num">09</span>Preguntas frecuentes</a>
 </nav>
 
@@ -263,575 +306,511 @@
       <span>Ingeniería Química y de Alimentos</span>
     </div>
     <div class="badge">Guía · Proyecto de Operaciones Unitarias</div>
-    <h1>Guía de elaboración del informe final</h1>
-    <p class="subtitle">Cómo transformar las cuatro bitácoras parciales en un documento técnico integrado y profesional.</p>
+    <h1>Documento final y&nbsp;póster</h1>
+    <p class="subtitle">El diseño completo de la planta de aceite esencial, en el documento final y en un póster.</p>
     <div class="doc-meta">
       <div><b>Curso</b>Proyecto de Operaciones Unitarias · IQYA-2031</div>
       <div><b>Autor</b>Luis H. Reyes</div>
-      <div><b>Fecha</b>3 de junio de 2026</div>
-      <div><b>Lectura</b>Aproximadamente 15 minutos</div>
+      <div><b>Fecha</b>29 de diciembre de 2026</div>
+      <div><b>Lectura</b>Unos 15 minutos, sin quiz</div>
     </div>
   </header>
 
   <div class="doc-body">
 
-    <!-- INTRO + TOC (siempre visible) -->
     <section id="s0">
-      <p class="lead">El documento final representa la culminación del trabajo semestral y constituye un reporte técnico integral del diseño de la planta de producción. A diferencia de las bitácoras parciales, este documento debe presentar el proyecto como un todo coherente, integrando y actualizando los diseños desarrollados durante el semestre.</p>
-
-      <div class="toc">
-        <p class="toc-t">En esta guía</p>
-        <ol>
-          <li><a href="#introduccion">Introducción</a></li>
-          <li><a href="#diferencias">Diferencias entre bitácoras y documento final</a></li>
-          <li><a href="#estructura">Estructura del documento final</a></li>
-          <li><a href="#formato">Formato y estilo</a></li>
-          <li><a href="#hojas-especificacion">Hojas de especificación de equipos</a></li>
-          <li><a href="#evaluacion">Criterios de evaluación</a></li>
-          <li><a href="#errores">Errores comunes por evitar</a></li>
-          <li><a href="#sustentacion">Preparación para la sustentación</a></li>
-          <li><a href="#preguntas">Preguntas frecuentes</a></li>
-        </ol>
-      </div>
-
-      <div class="callout callout--tip">
-        <span class="ic">i</span>
-        <div><b>Sobre esta guía</b><p>«Esta es una guía de proceso, no una lectura de clase. No hay quiz sobre este material.»</p></div>
-      </div>
+      <p class="lead">Al final del semestre su equipo entrega el diseño completo de la planta en el documento final, que vale 10&nbsp;% de la nota, y lo explica en un póster, que vale 5&nbsp;%. Esta guía dice qué lleva cada uno, cómo se califica y qué conviene tener listo en los días que quedan después de la Bitácora 4.</p>
     </section>
 
-    <!-- 1. INTRODUCCIÓN -->
-    <section id="introduccion">
-      <div class="eyebrow">Contexto profesional</div>
-      <h2 class="sec"><span class="secnum">1.</span> Introducción</h2>
+    <!-- 1. FECHAS -->
+    <section id="fechas">
+      <div class="eyebrow">Semanas 15 a 17</div>
+      <h2 class="sec"><span class="secnum">1.</span> Fechas y entregas</h2>
 
-      <p>El documento final representa la culminación del trabajo semestral y constituye un reporte técnico integral del diseño de la planta de producción. A diferencia de las bitácoras parciales, este documento debe presentar el proyecto como un todo coherente, integrando y actualizando los diseños desarrollados durante el semestre.</p>
-
-      <p>En el contexto profesional, este tipo de documento equivale a un «Design Report» o «Basis of Design Document», que sirve como referencia técnica principal para la construcción, operación y futuras modificaciones de una planta.</p>
-
-      <blockquote class="pull">
-        <span class="qmark">&ldquo;</span>
-        <p>«El documento final es su carta de presentación como ingenieros de proceso. Debe demostrar capacidad técnica, pensamiento crítico y profesionalismo en la documentación.»</p>
-      </blockquote>
-    </section>
-
-    <!-- 2. DIFERENCIAS -->
-    <section id="diferencias">
-      <div class="eyebrow">No es la unión de las bitácoras</div>
-      <h2 class="sec"><span class="secnum">2.</span> Diferencias entre bitácoras y documento final</h2>
-
-      <p>Es fundamental comprender que el documento final <strong>no</strong> es simplemente la unión de las cuatro bitácoras. Debe ser un documento nuevo que presenta el diseño de manera integrada, incorporando las correcciones recibidas durante las retroalimentaciones.</p>
+      <p>Entre la Bitácora 4 y la sesión de pósters hay nueve días, con un examen en la mitad. Las secciones que salen de las tres primeras bitácoras se pueden reescribir antes, a medida que llega cada retroalimentación.</p>
 
       <div class="tbl-wrap">
-        <table class="ou">
+        <table class="ou apila t-corta">
           <thead>
-            <tr><th>Aspecto</th><th>Bitácoras</th><th>Documento final</th></tr>
+            <tr><th>Cuándo</th><th>Qué hay</th><th>Qué conviene tener</th></tr>
           </thead>
           <tbody>
-            <tr><td>Enfoque</td><td>Diseño por secciones</td><td>Integración del proceso completo</td></tr>
-            <tr><td>Cálculos</td><td>Desarrollo detallado paso a paso</td><td>Resumen de resultados principales</td></tr>
-            <tr><td>Diagramas</td><td>PBD, PFD parciales</td><td>PFD completo e integrado</td></tr>
-            <tr><td>Anexos</td><td>Cálculos completos de la sección</td><td>Todos los cálculos del proyecto</td></tr>
-            <tr><td>Extensión</td><td>12 páginas máximo por entrega</td><td>25 páginas máximo (sin anexos)</td></tr>
+            <tr><td><span data-crono="bitacora-4" data-mayus>Domingo 16 de mayo</span></td><td>Entrega de la Bitácora 4</td><td data-l="Conviene tener">Las secciones 1, 2, 6.1 a 6.5 y 8 del documento, con las correcciones de las tres primeras retroalimentaciones</td></tr>
+            <tr><td><span data-crono="examen-3" data-mayus>Martes 18 de mayo</span></td><td>Examen 3</td><td></td></tr>
+            <tr><td><span data-crono="sesion-32" data-mayus>Jueves 20 de mayo</span></td><td>Retroalimentación 4, con la sustentación de la Bitácora 4</td><td data-l="Conviene tener">Un borrador del documento completo y el boceto del póster, con las figuras escogidas. Las dudas de los dos se traen a esta clase</td></tr>
+            <tr><td>El fin de semana siguiente</td><td></td><td data-l="Conviene tener">El póster en PDF, leído por alguien que no conoce el proyecto, y las correcciones de la Bitácora 4 en el documento</td></tr>
+            <tr><td>La víspera de la sesión</td><td></td><td data-l="Conviene tener">El póster impreso y la <a href="#revision">revisión final</a> del documento terminada</td></tr>
+            <tr><td><span data-crono="sesion-33" data-mayus>Martes 25 de mayo</span></td><td>Sesión de pósters, con la entrega del documento final y del PDF del póster</td><td></td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="callout callout--warn">
         <span class="ic">!</span>
-        <div><b>Atención</b><p>El documento final <strong>NO</strong> es simplemente la unión de las cuatro bitácoras. Debe ser un documento nuevo que presenta el diseño de manera integrada, incorporando las correcciones recibidas durante las retroalimentaciones.</p></div>
+        <div><b>Entrega</b><p>El documento y el PDF del póster se suben a <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a> antes de que empiece la sesión. La fecha, la hora y el salón son los de la programación de finales que publica la Universidad. Por cada 15 minutos de demora, el documento pierde una unidad de la nota. La coevaluación 5, que cubre las dos entregas, se hace después de la sesión.</p></div>
+      </div>
+    </section>
+
+    <!-- 2. DE LAS BITÁCORAS AL DOCUMENTO -->
+    <section id="documento">
+      <div class="eyebrow">Documento final · 10&nbsp;% de la nota</div>
+      <h2 class="sec"><span class="secnum">2.</span> De las bitácoras al documento</h2>
+
+      <p>Las bitácoras siguieron el orden en que se aprendió cada tema. El documento final presenta la planta completa, con un solo caudal de diseño, los mismos supuestos de principio a fin y un solo PFD. Se escribe para un ingeniero que no leyó las bitácoras y que tiene que poder revisar el diseño, o continuarlo, con lo que encuentra ahí.</p>
+
+      <div class="tbl-wrap">
+        <table class="ou apila t-corta">
+          <thead>
+            <tr><th>Aspecto</th><th>Bitácoras</th><th>Documento final</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Alcance</td><td data-l="Bitácoras">Un bloque del proceso por entrega</td><td data-l="Documento final">La planta completa, de la cáscara al aceite rectificado</td></tr>
+            <tr><td>Cálculos</td><td data-l="Bitácoras">La memoria va en el cuerpo</td><td data-l="Documento final">En el cuerpo, el criterio y el resultado; la memoria, corregida, en el Anexo A</td></tr>
+            <tr><td>Diagramas</td><td data-l="Bitácoras">PBD en la primera y PFD desde la segunda</td><td data-l="Documento final">PBD y PFD en su última revisión</td></tr>
+            <tr><td>Extensión</td><td data-l="Bitácoras">12 páginas por entrega, sin anexos</td><td data-l="Documento final">25 páginas, sin anexos</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Cambios que pasan de una sección a otra</h3>
+      <p>Una corrección pocas veces se queda en su sección. Si en la Bitácora 4 cambió el número de lotes de arrastre que llenan el calderín, cambian también el tanque donde se junta el aceite, las horas de la caldera y el consumo de vapor que se calcularon en la Bitácora 3. Antes de escribir, ponga en una hoja los números que usan varias secciones (la capacidad, los lotes por día, los caudales principales, el vapor y el agua de enfriamiento) y que todo el equipo los tome de ahí.</p>
+
+      <h3 class="sub">Las correcciones de las retroalimentaciones</h3>
+      <p>El Anexo E lleva una tabla corta con lo que se les señaló en las cuatro retroalimentaciones y lo que hicieron con cada observación. Si el equipo no estuvo de acuerdo con una, la fila lo dice y da la razón. Estas dos filas son un ejemplo.</p>
+
+      <div class="tbl-wrap">
+        <table class="ou apila t-corr">
+          <thead>
+            <tr><th>Bitácora</th><th>Qué nos dijeron</th><th>Qué cambiamos</th><th>Dónde se ve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="solo-cel">Bitácora </span>2</td><td data-l="Qué nos dijeron">El NPSH disponible de la bomba de hidrolato se calculó con agua a 20&nbsp;°C</td><td data-l="Qué cambiamos">Se calculó con la presión de vapor a la temperatura del hidrolato, y se subió el tanque de succión</td><td data-l="Dónde se ve">Sección 6.2 y hoja de la bomba</td></tr>
+            <tr><td><span class="solo-cel">Bitácora </span>3</td><td data-l="Qué nos dijeron">El coeficiente del condensador no tenía fuente</td><td data-l="Qué cambiamos">Se citó la fuente y se tomó un valor menor, por el aire que llega con el vapor. El área y el costo subieron</td><td data-l="Dónde se ve">Secciones 6.4 y 9, y hoja del condensador</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
     <!-- 3. ESTRUCTURA -->
     <section id="estructura">
-      <div class="eyebrow">De portada a anexos</div>
-      <h2 class="sec"><span class="secnum">3.</span> Estructura del documento final</h2>
+      <div class="eyebrow">Documento final · 12 secciones y sus anexos</div>
+      <h2 class="sec"><span class="secnum">3.</span> Estructura del documento</h2>
 
-      <p>El documento final debe contener las siguientes secciones, organizadas de forma lógica y coherente:</p>
+      <h3 class="sub">Portada, resumen y tablas de contenido</h3>
+      <p>La portada lleva el título del proyecto, los nombres completos y los códigos de los integrantes, la fecha y los logos institucionales. El nombre de una empresa ficticia es opcional. Sigue el resumen ejecutivo, de una página como máximo, con el producto y la capacidad, los resultados principales del diseño, el CAPEX, el indicador de decisión y la recomendación del equipo. Se escribe al final y se entiende sin leer lo demás. Después van la tabla de contenido, la lista de figuras y la de tablas, generadas por el procesador de texto.</p>
 
-      <h3 class="sub">Portada</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Título del proyecto</li>
-        <li>Nombre de la empresa ficticia (opcional)</li>
-        <li>Nombres completos y códigos de los integrantes</li>
-        <li>Fecha de entrega</li>
-        <li>Logos institucionales</li>
-      </ul>
+      <h3 class="sub">Las doce secciones</h3>
+      <p>La tabla dice de qué bitácora sale cada sección y qué parte del <a class="platform-link" href="https://libro.luishreyes.com/" target="_blank" rel="noopener">libro del curso</a> ayuda a cerrarla.</p>
 
-      <h3 class="sub">Resumen ejecutivo (máximo 1 página)</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Descripción breve del proyecto</li>
-        <li>Capacidad de producción y producto final</li>
-        <li>Principales resultados de diseño</li>
-        <li>Inversión estimada (CAPEX)</li>
-        <li>Conclusiones y recomendaciones clave</li>
-      </ul>
-
-      <div class="callout callout--tip">
-        <span class="ic">i</span>
-        <div><b>El resumen ejecutivo es lo primero que leerá el evaluador</b><p>Debe ser autosuficiente: alguien que lea solo esta página debe entender el alcance y los resultados principales del proyecto.</p></div>
+      <div class="tbl-wrap">
+        <table class="ou apila t-secc">
+          <thead>
+            <tr><th>Sección</th><th>Qué lleva</th><th>Bitácora</th><th>Libro</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Introducción</td><td>El problema de la cáscara que deja la juguera, los objetivos del diseño y su alcance, con lo que quedó por fuera</td><td data-l="Bitácora">ninguna</td><td></td></tr>
+            <tr><td>2. Bases de diseño</td><td>Capacidad asignada y horas de operación al año; materia prima, con su humedad, su contenido de aceite, su disponibilidad y su costo; especificación del aceite rectificado; presión atmosférica del sitio; factores de diseño y normas aplicadas</td><td data-l="Bitácora">1</td><td data-l="Libro"><a href="https://libro.luishreyes.com/balances-propiedades-y-datos.html#sec-bpd-calidad" target="_blank" rel="noopener">3.5</a> y <a href="https://libro.luishreyes.com/apendice-como-buscar-datos-y-citarlos.html#sec-dat-registro" target="_blank" rel="noopener">F.5</a></td></tr>
+            <tr><td>3. Descripción del proceso</td><td>El recorrido de la cáscara al aceite rectificado, con la temperatura, la presión y la duración de cada etapa; la razón de esa ruta; los lazos de control principales, y el programa de lotes, con los tanques que separan una etapa de la siguiente</td><td data-l="Bitácora">1, 2 y 4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#sec-dg-lotes" target="_blank" rel="noopener">2.4.6</a> y <a href="https://libro.luishreyes.com/destilacion-por-lotes.html#sec-dl-escala" target="_blank" rel="noopener">31.8.6</a></td></tr>
+            <tr><td>4. Diagramas de proceso</td><td>El PBD final y el PFD completo, con su tabla de corrientes, sus servicios y sus lazos. El P&amp;ID no se entrega</td><td data-l="Bitácora">1, 2 y 4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#sec-dg-pfd" target="_blank" rel="noopener">2.4</a> y <a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#sec-dg-revision-pfd" target="_blank" rel="noopener">2.11.5</a></td></tr>
+            <tr><td>5. Balances de materia y energía</td><td>Balance de masa global y por etapa, balance de energía global y tabla de las corrientes principales, todo en la misma base: por lote, por día o por año. Un diagrama de Sankey es opcional</td><td data-l="Bitácora">1 y 4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/balances-propiedades-y-datos.html#sec-bpd-materia" target="_blank" rel="noopener">3.2</a>, <a href="https://libro.luishreyes.com/balances-propiedades-y-datos.html#sec-bpd-energia" target="_blank" rel="noopener">3.3</a> y <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#sec-av-balance" target="_blank" rel="noopener">32.6</a></td></tr>
+            <tr><td>6. Diseño de equipos</td><td>Los seis apartados de la tabla que sigue</td><td data-l="Bitácora">1 a 4</td><td></td></tr>
+            <tr><td>7. Lista de equipos</td><td>La lista maestra: código, nombre, material, dimensiones principales, capacidad y potencia de cada equipo</td><td data-l="Bitácora">4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#sec-dg-tabla-equipos" target="_blank" rel="noopener">2.11.2</a></td></tr>
+            <tr><td>8. Servicios auxiliares</td><td>Vapor, agua de enfriamiento, refrigeración y electricidad, con el consumo de cada equipo y el total; el calor que se recupera; el destino de la cáscara agotada, del hidrolato y de los efluentes</td><td data-l="Bitácora">3</td><td data-l="Libro"><a href="https://libro.luishreyes.com/servicios-de-planta.html#sec-sp-servicios" target="_blank" rel="noopener">28.1</a>, <a href="https://libro.luishreyes.com/servicios-de-planta.html#sec-sp-agua" target="_blank" rel="noopener">28.10</a> y <a href="https://libro.luishreyes.com/integracion-energetica.html#sec-ie-compuestas" target="_blank" rel="noopener">27.2</a></td></tr>
+            <tr><td>9. Estimación de costos</td><td>El método; el CAPEX por equipo, con la fuente de cada correlación y el año de su índice; el costo de operación anual; el ingreso por el aceite rectificado, con la fuente del precio; el margen anual o el tiempo de recuperación de la inversión, y la incertidumbre de todo eso</td><td data-l="Bitácora">4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/integracion-energetica.html#sec-ie-costo-equipo" target="_blank" rel="noopener">27.9.4</a>, con un intercambiador</td></tr>
+            <tr><td>10. Simulación en ASPEN</td><td>El lote de la rectificación con BatchSep y la planta en <a class="platform-link" href="https://www.aspentech.com/en/products/engineering/aspen-plus" target="_blank" rel="noopener">ASPEN Plus</a>; el modelo termodinámico y el origen de sus parámetros binarios; los resultados junto a los cálculos a mano, con la explicación de las diferencias, y lo que el simulador no representa, como la hidrodifusión del arrastre</td><td data-l="Bitácora">4</td><td></td></tr>
+            <tr><td>11. Análisis y discusión</td><td>Si la planta cumple la capacidad y la especificación, qué etapa limita la producción, qué supuesto mueve más el resultado, cómo se compara con plantas o datos publicados, y los riesgos de seguridad y los efectos en el ambiente</td><td data-l="Bitácora">ninguna</td><td data-l="Libro"><a href="https://libro.luishreyes.com/vacio-azeotropos-y-destilacion-especial.html#sec-ve-rehervidor" target="_blank" rel="noopener">35.7</a>, sobre el aire en la columna</td></tr>
+            <tr><td>12. Conclusiones y recomendaciones</td><td>Las decisiones que definen la planta, lo que falta por resolver y lo que el equipo mediría antes de construirla</td><td data-l="Bitácora">ninguna</td><td></td></tr>
+          </tbody>
+        </table>
       </div>
 
-      <h3 class="sub">Tabla de contenido</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Generada automáticamente</li>
-        <li>Incluir lista de figuras</li>
-        <li>Incluir lista de tablas</li>
-      </ul>
+      <h3 class="sub">El diseño de equipos</h3>
+      <p>La sección 6 es la más larga del documento. En cada apartado van los datos de entrada, el criterio con que se dimensionó el equipo, el resultado y la alternativa que se descartó, con su razón. El paso a paso va en el Anexo A.</p>
 
-      <h3 class="sub">Secciones principales del cuerpo</h3>
+      <div class="tbl-wrap">
+        <table class="ou apila t-secc">
+          <thead>
+            <tr><th>Apartado</th><th>Qué lleva</th><th>Bitácora</th><th>Libro</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>6.1 Preparación de la cáscara</td><td>Tanque de lavado, con su potencia y su tiempo de mezcla; desgarrador o molino de cuchillas, con el tamaño de 5 a&nbsp;10&nbsp;mm y su consumo específico; transporte hasta el extractor</td><td data-l="Bitácora">1 y 2</td><td data-l="Libro"><a href="https://libro.luishreyes.com/reduccion-de-tamano.html#sec-red-cortar" target="_blank" rel="noopener">7.8</a>, <a href="https://libro.luishreyes.com/agitacion.html#sec-agi-solidos" target="_blank" rel="noopener">14.6</a> y <a href="https://libro.luishreyes.com/mezclado-y-escalado-de-tanques-agitados.html#sec-mez-tiempo" target="_blank" rel="noopener">15.4</a></td></tr>
+            <tr><td>6.2 Transporte de fluidos</td><td>Tabla de líneas, con diámetro, velocidad y caída de presión; bombas de catálogo, con su punto de operación y el NPSH del hidrolato caliente; válvulas, y el C<sub>v</sub> de la válvula de control</td><td data-l="Bitácora">2</td><td data-l="Libro"><a href="https://libro.luishreyes.com/bombas.html#sec-bombas-seleccion" target="_blank" rel="noopener">11.13</a> y <a href="https://libro.luishreyes.com/valvulas-tuberias-y-medicion-de-flujo.html#sec-val-control" target="_blank" rel="noopener">13.3</a></td></tr>
+            <tr><td>6.3 Extractor de arrastre de vapor</td><td>Carga por lote y altura del lecho; caudal y presión del vapor; caída de presión en el lecho; tiempo de lote, ajustado a los datos del piloto y contrastado con el Laboratorio 1</td><td data-l="Bitácora">3</td><td data-l="Libro"><a href="https://libro.luishreyes.com/arrastre-de-vapor.html#sec-av-rendimiento" target="_blank" rel="noopener">32.4</a> y <a href="https://libro.luishreyes.com/arrastre-de-vapor.html#sec-av-extractor" target="_blank" rel="noopener">32.5</a></td></tr>
+            <tr><td>6.4 Condensador y decantador florentino</td><td>Carga, coeficiente, área y agua de enfriamiento del condensador, con los incondensables y su venteo; dimensiones del florentino</td><td data-l="Bitácora">3</td><td data-l="Libro"><a href="https://libro.luishreyes.com/condensacion-y-ebullicion.html#sec-co-arrastre" target="_blank" rel="noopener">23.6</a> y <a href="https://libro.luishreyes.com/sedimentacion-y-decantacion.html#sec-sed-decantador" target="_blank" rel="noopener">17.6</a></td></tr>
+            <tr><td>6.5 Winterización y filtración</td><td>Enfriamiento del aceite, con su tanque y su refrigeración; tipo y área del filtro de profundidad, y cada cuánto se cambia el medio</td><td data-l="Bitácora">3</td><td data-l="Libro"><a href="https://libro.luishreyes.com/refrigeracion-y-congelacion.html#sec-rf-cycle" target="_blank" rel="noopener">26.3</a> y <a href="https://libro.luishreyes.com/filtracion.html#sec-fil-profundidad" target="_blank" rel="noopener">18.7</a></td></tr>
+            <tr><td>6.6 Rectificación por lotes al vacío</td><td>Carga del calderín y cortes; presión de la cima y temperatura del fondo; política de reflujo, tiempo y calor del lote; empaque, altura y diámetro; condensador, calderín y sistema de vacío; contraste con el Laboratorio 3</td><td data-l="Bitácora">4</td><td data-l="Libro"><a href="https://libro.luishreyes.com/vacio-azeotropos-y-destilacion-especial.html#sec-ve-vacio" target="_blank" rel="noopener">35.1</a> a <a href="https://libro.luishreyes.com/vacio-azeotropos-y-destilacion-especial.html#sec-ve-rehervidor" target="_blank" rel="noopener">35.7</a>, <a href="https://libro.luishreyes.com/columnas-empacadas.html#sec-em-hetp" target="_blank" rel="noopener">37.7</a> y <a href="https://libro.luishreyes.com/ventiladores-compresores-y-vacio.html#sec-gas-vacio" target="_blank" rel="noopener">12.7</a></td></tr>
+          </tbody>
+        </table>
+      </div>
 
-      <details>
-        <summary>1. Introducción</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Contexto del proyecto</li>
-            <li>Objetivos del diseño</li>
-            <li>Alcance y limitaciones</li>
-            <li>Estructura del documento</li>
-          </ul>
-        </div>
-      </details>
+      <h3 class="sub">Referencias y anexos</h3>
+      <p>Después de la sección 12 va la lista de referencias, con 15 como mínimo, entre libros, artículos, normas y catálogos. Los anexos no tienen límite de páginas, pero llevan solo lo que el documento usa.</p>
 
-      <details>
-        <summary>2. Bases de diseño</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Capacidad de producción</li>
-            <li>Especificaciones de materia prima (composición, disponibilidad, costo)</li>
-            <li>Especificaciones de producto (pureza, normas aplicables)</li>
-            <li>Condiciones de operación generales</li>
-            <li>Horas de operación anuales</li>
-            <li>Factores de seguridad aplicados</li>
-            <li>Normas y estándares utilizados</li>
-          </ul>
-        </div>
-      </details>
+      <div class="tbl-wrap">
+        <table class="ou apila t-corta">
+          <thead>
+            <tr><th>Anexo</th><th>Qué lleva</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A. Memoria de cálculo</td><td>Los cálculos de las cuatro bitácoras, por sección y ya corregidos</td></tr>
+            <tr><td>B. Hojas de especificación</td><td>Una por equipo principal</td></tr>
+            <tr><td>C. Archivos de simulación</td><td>Qué trae cada archivo, qué bloques usa y con qué versión se abre</td></tr>
+            <tr><td>D. Catálogos y hojas de datos</td><td>Las páginas consultadas, con el modelo escogido señalado</td></tr>
+            <tr><td>E. Correcciones</td><td>La tabla de la <a href="#documento">sección 2 de esta guía</a></td></tr>
+            <tr><td>F. Uso de IA generativa</td><td>La declaración, siempre en el último anexo</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-      <details>
-        <summary>3. Descripción del proceso</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Descripción narrativa del proceso completo</li>
-            <li>Justificación de la ruta de proceso seleccionada</li>
-            <li>Condiciones de operación por sección</li>
-            <li>Variables críticas de control</li>
-          </ul>
-        </div>
-      </details>
+      <h3 class="sub">La hoja de especificación</h3>
+      <p>Con ella se cotiza y se compra el equipo, así que tiene que entenderse sin el resto del documento. El libro trae la de una bomba (<a href="https://libro.luishreyes.com/bombas.html#sec-bombas-hoja-datos" target="_blank" rel="noopener">11.16.23</a>), la de un agitador (<a href="https://libro.luishreyes.com/agitacion.html#sec-agi-hoja-datos" target="_blank" rel="noopener">14.12.9</a>) y la de un extractor de arrastre (<a href="https://libro.luishreyes.com/arrastre-de-vapor.html#sec-av-hoja" target="_blank" rel="noopener">32.9.7</a>). Las del <a href="/classroom/iqya-2031-2027-10/talleres/Taller_03/Taller_03_Hojas_de_datos.html" target="_blank" rel="noopener">Taller 3</a> y el <a href="/classroom/iqya-2031-2027-10/talleres/Taller_04/Taller_04_Hojas_de_datos.html" target="_blank" rel="noopener">Taller 4</a> sirven de formato para la bomba, la válvula de control, el florentino y el filtro.</p>
 
-      <details>
-        <summary>4. Diagramas de proceso</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Diagrama de bloques (PBD) final</li>
-            <li>Diagrama de flujo de proceso (PFD) completo con tablas de corrientes</li>
-            <li>Todos los diagramas deben seguir simbología ISA</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>5. Balances de materia y energía</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Balance de masa global</li>
-            <li>Balance de masa por sección</li>
-            <li>Balance de energía global</li>
-            <li>Tabla resumen de corrientes principales</li>
-            <li>Diagrama Sankey (opcional)</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>6. Diseño de equipos</summary>
-        <div class="detail-body">
-          <h4>6.1 Preparación de la cáscara</h4>
-          <ul>
-            <li>Tanque de lavado y su agitación</li>
-            <li>Desgarrador o molino de cuchillas, con el tamaño de 5 a 10 mm justificado</li>
-            <li>Transporte de la cáscara hasta el extractor</li>
-          </ul>
-          <h4>6.2 Transporte de fluidos y servicios</h4>
-          <ul>
-            <li>Resumen de tuberías principales y tabla de líneas</li>
-            <li>Especificaciones de bombas, con el NPSH del hidrolato caliente</li>
-            <li>Generación de vapor vivo y agua de enfriamiento</li>
-          </ul>
-          <h4>6.3 Extractor de arrastre de vapor</h4>
-          <ul>
-            <li>Carga por lote, altura del lecho y caudal de vapor</li>
-            <li>Tiempo de lote ajustado a los datos de rendimiento</li>
-            <li>Caída de presión del vapor en el lecho</li>
-          </ul>
-          <h4>6.4 Condensador y decantador florentino</h4>
-          <ul>
-            <li>Especificaciones del condensador y su agua de enfriamiento</li>
-            <li>Dimensiones del decantador y destino del hidrolato</li>
-            <li>Red de integración energética</li>
-          </ul>
-          <h4>6.5 Winterización y filtración</h4>
-          <ul>
-            <li>Tanque de enfriamiento y su sistema de frío</li>
-            <li>Especificaciones del filtro de profundidad</li>
-            <li>Manejo de la cáscara agotada y del agua que se separa del aceite</li>
-          </ul>
-          <h4>6.6 Columna de rectificación al vacío</h4>
-          <ul>
-            <li>Presión de operación y temperatura de fondo</li>
-            <li>Altura de empaque por HETP y diámetro</li>
-            <li>Condensador, rehervidor y sistema de vacío</li>
-            <li>Relación de reflujo y pureza del producto</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>7. Lista de equipos</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Tabla maestra con todos los equipos</li>
-            <li>Incluir: tag, descripción, material, dimensiones principales, capacidad, potencia</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>8. Servicios auxiliares</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Requerimientos de vapor</li>
-            <li>Requerimientos de agua de enfriamiento</li>
-            <li>Requerimientos eléctricos</li>
-            <li>Tratamiento de efluentes</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>9. Estimación de costos</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Metodología utilizada (factorial, correlaciones)</li>
-            <li>Costo de equipos principales</li>
-            <li>Factor de Lang o similar</li>
-            <li>CAPEX total estimado</li>
-            <li>Limitaciones de la estimación</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>10. Simulación en ASPEN</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Descripción del modelo</li>
-            <li>Paquete termodinámico seleccionado y justificación</li>
-            <li>Comparación de resultados: cálculos manuales vs. simulación</li>
-            <li>Capturas de pantalla relevantes</li>
-            <li>Análisis de sensibilidad (si aplica)</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>11. Análisis y discusión</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Evaluación del cumplimiento de especificaciones</li>
-            <li>Comparación con procesos industriales similares</li>
-            <li>Identificación de cuellos de botella</li>
-            <li>Oportunidades de mejora</li>
-            <li>Consideraciones de seguridad</li>
-            <li>Aspectos ambientales</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>12. Conclusiones y recomendaciones</summary>
-        <div class="detail-body">
-          <ul>
-            <li>Resumen de logros del diseño</li>
-            <li>Decisiones críticas tomadas</li>
-            <li>Recomendaciones para etapas posteriores</li>
-            <li>Áreas que requieren mayor desarrollo</li>
-          </ul>
-        </div>
-      </details>
-
-      <h3 class="sub">Referencias</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Formato IEEE o APA consistente</li>
-        <li>Mínimo 15 referencias técnicas</li>
-        <li>Incluir libros, artículos, normas, catálogos</li>
-      </ul>
-
-      <h3 class="sub">Anexos</h3>
-      <div class="blocks">
-        <div class="block">
-          <b>Anexo A</b>
-          <span>Memoria de cálculo detallada por sección</span>
-        </div>
-        <div class="block">
-          <b>Anexo B</b>
-          <span>Hojas de especificación de equipos</span>
-        </div>
-        <div class="block">
-          <b>Anexo C</b>
-          <span>Archivos de simulación (descripción)</span>
-        </div>
-        <div class="block">
-          <b>Anexo D</b>
-          <span>Catálogos y datasheets consultados</span>
-        </div>
-        <div class="block block-full">
-          <b>Anexo E</b>
-          <span>Declaración de uso de IA generativa</span>
-        </div>
+      <div class="tbl-wrap">
+        <table class="ou apila t-corta">
+          <thead>
+            <tr><th>Parte de la hoja</th><th>Qué se escribe</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Identificación</td><td>Código del PFD, servicio y cantidad de equipos</td></tr>
+            <tr><td>Condiciones</td><td>Fluido, caudal, y temperatura y presión de operación y de diseño</td></tr>
+            <tr><td>Equipo</td><td>Tipo y modelo, dimensiones principales, material, capacidad y potencia, y un fabricante si lo hay</td></tr>
+            <tr><td>Notas</td><td>La página del Anexo A donde está el cálculo, y lo que el proveedor tiene que saber: limpieza, vacío, atmósfera inflamable</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
     <!-- 4. FORMATO -->
     <section id="formato">
-      <div class="eyebrow">Presentación profesional</div>
-      <h2 class="sec"><span class="secnum">4.</span> Formato y estilo</h2>
-
-      <h3 class="sub">Formato del documento</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Tamaño carta (Letter)</li>
-        <li>Márgenes de 2.5 cm en todos los lados</li>
-        <li>Fuente Times New Roman 12</li>
-        <li>Interlineado 1.5 líneas</li>
-        <li>Páginas numeradas (inferior derecha)</li>
-        <li>Encabezado con título del proyecto y número de página</li>
-      </ul>
-
-      <h3 class="sub">Extensión</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Máximo <strong>25 páginas</strong> para el cuerpo del documento (sin anexos)</li>
-        <li>Los anexos no tienen límite de extensión pero deben ser pertinentes</li>
-      </ul>
-
-      <h3 class="sub">Ecuaciones</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Numeradas consecutivamente en todo el documento</li>
-        <li>En el cuerpo principal incluir solo las ecuaciones fundamentales</li>
-        <li>Desarrollo detallado en anexos</li>
-      </ul>
-
-      <h3 class="sub">Figuras y tablas</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Numeradas por sección (ej. Figura 6.1, Tabla 4.2)</li>
-        <li>Título descriptivo</li>
-        <li>Fuente si no es propia</li>
-        <li>Calidad suficiente para lectura clara</li>
-      </ul>
-
-      <h3 class="sub">Diagramas de ingeniería</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Tamaño mínimo A3 o que permita lectura clara</li>
-        <li>Pueden incluirse como páginas desplegables o en anexos</li>
-        <li>Deben seguir estándares ISA</li>
-        <li>Incluir leyenda de simbología</li>
-      </ul>
-
-      <h3 class="sub">Declaración de uso de IA generativa</h3>
-      <ul style="font-size:17px; margin: 0 0 20px; padding-left: 22px; line-height: 1.7;">
-        <li>Incluir como último anexo</li>
-        <li>Seguir los lineamientos de la Escala AIAS (Nivel 3)</li>
-        <li>Especificar: herramientas utilizadas, propósito del uso, evaluación crítica de resultados</li>
-      </ul>
-
-      <div class="callout callout--nota">
-        <span class="ic">i</span>
-        <div><b>Uso de IA generativa</b><p>El uso de herramientas de IA generativa está permitido bajo el Nivel 3 de la escala AIAS. Lo importante es la transparencia: documentar qué herramientas usaron, para qué las usaron y cómo evaluaron críticamente los resultados obtenidos.</p></div>
-      </div>
-    </section>
-
-    <!-- 5. HOJAS DE ESPECIFICACIÓN -->
-    <section id="hojas-especificacion">
-      <div class="eyebrow">Data sheets de equipos</div>
-      <h2 class="sec"><span class="secnum">5.</span> Hojas de especificación de equipos</h2>
-
-      <p>Cada equipo principal debe tener una hoja de especificación que incluya la siguiente información:</p>
-
-      <div class="blocks-3">
-        <div class="block">
-          <b>Información general</b>
-          <ul>
-            <li>Tag del equipo</li>
-            <li>Servicio/función</li>
-            <li>Cantidad</li>
-          </ul>
-        </div>
-        <div class="block">
-          <b>Condiciones de operación</b>
-          <ul>
-            <li>Temperatura de diseño y operación</li>
-            <li>Presión de diseño y operación</li>
-            <li>Fluido manejado</li>
-          </ul>
-        </div>
-        <div class="block">
-          <b>Características del equipo</b>
-          <ul>
-            <li>Tipo y modelo</li>
-            <li>Dimensiones principales</li>
-            <li>Material de construcción</li>
-            <li>Capacidad/potencia</li>
-            <li>Fabricante sugerido (si aplica)</li>
-          </ul>
-        </div>
-        <div class="block block-full">
-          <b>Notas adicionales</b>
-          <ul>
-            <li>Consideraciones especiales</li>
-            <li>Referencias a cálculos</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="callout callout--tip">
-        <span class="ic">i</span>
-        <div><b>Referencia de formato industrial</b><p>Las hojas de especificación son documentos estándar de la industria. Un buen ejercicio es buscar plantillas reales de «equipment datasheet» para usar como referencia de formato.</p></div>
-      </div>
-    </section>
-
-    <!-- 6. EVALUACIÓN -->
-    <section id="evaluacion">
-      <div class="eyebrow">Cómo se califica</div>
-      <h2 class="sec"><span class="secnum">6.</span> Criterios de evaluación</h2>
-
-      <p>El documento final será evaluado de acuerdo con los siguientes criterios y ponderaciones:</p>
+      <div class="eyebrow">Documento final · 25 páginas como máximo</div>
+      <h2 class="sec"><span class="secnum">4.</span> Formato</h2>
 
       <div class="tbl-wrap">
-        <table class="ou">
+        <table class="ou apila t-corta">
           <thead>
-            <tr><th>Criterio</th><th style="width:18%">Porcentaje</th></tr>
+            <tr><th>Elemento</th><th>Cómo va</th></tr>
           </thead>
           <tbody>
-            <tr><td>Integración y coherencia del diseño</td><td class="mag">20%</td></tr>
-            <tr><td>Calidad técnica de los cálculos</td><td class="mag">20%</td></tr>
-            <tr><td>Diagramas de ingeniería (PFD completo)</td><td class="mag">15%</td></tr>
-            <tr><td>Simulación en ASPEN y validación</td><td class="mag">15%</td></tr>
-            <tr><td>Análisis crítico y discusión</td><td class="mag">10%</td></tr>
-            <tr><td>Estimación de costos</td><td class="mag">10%</td></tr>
-            <tr><td>Presentación, formato y redacción</td><td class="mag">10%</td></tr>
+            <tr><td>Extensión</td><td>Máximo 25 páginas, sin contar los anexos</td></tr>
+            <tr><td>Hoja</td><td>Tamaño carta, con márgenes de 2,5&nbsp;cm en todos los lados. El título del proyecto va en el encabezado y el número de página, abajo a la derecha</td></tr>
+            <tr><td>Letra</td><td>Times New Roman 12, con interlineado de 1,5</td></tr>
+            <tr><td>Ecuaciones</td><td>En el cuerpo, solo las que sostienen una decisión, numeradas y con sus variables definidas. El desarrollo va en el Anexo A</td></tr>
+            <tr><td>Figuras y tablas</td><td>Numeradas por sección (figura 6.1, tabla 4.2), citadas en el texto antes de que aparezcan y con su fuente si no son propias</td></tr>
+            <tr><td>Diagramas</td><td>Equipos con la simbología de ISO 10628 e instrumentos con la de ISA-5.1, y la leyenda. El PFD va en A3 o en el tamaño en que se lea, en una página desplegable o en los anexos</td></tr>
+            <tr><td>Unidades</td><td>Sistema internacional, tres o cuatro cifras significativas, y las presiones, absolutas o manométricas, dichas en cada caso</td></tr>
+            <tr><td>Referencias</td><td>IEEE o APA, uno solo en todo el documento. De un libro o un manual se cita también la página o la tabla de donde sale el dato (<a href="https://libro.luishreyes.com/apendice-como-buscar-datos-y-citarlos.html#sec-dat-citas" target="_blank" rel="noopener">F.6</a>)</td></tr>
+            <tr><td>Uso de IA</td><td>Nivel 3 de la escala AIAS: sirve para mejorar la claridad del texto y para buscar, leer y resumir fuentes, si cada una se verifica. Los cálculos, el diseño y el texto son del equipo. La declaración dice qué herramientas se usaron, para qué y cómo se revisó lo que entregaron</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div class="callout callout--tip">
-        <span class="ic">i</span>
-        <div><b>Lo que más pesa</b><p>Noten que <strong>integración y coherencia</strong> y <strong>calidad técnica</strong> suman el 40% de la nota. El documento final se trata fundamentalmente de demostrar que el proceso funciona como un todo, no como partes aisladas.</p></div>
+      <p style="margin-top:28px">Para las figuras y las tablas, siga el apéndice <a href="https://libro.luishreyes.com/apendice-comunicacion-visual-de-resultados.html" target="_blank" rel="noopener">Comunicación visual de resultados</a> del libro. Trae las reglas de los ejes, el color y el pie, con ejemplos, y termina con una lista de chequeo para cada figura (<a href="https://libro.luishreyes.com/apendice-comunicacion-visual-de-resultados.html#sec-vis-revision" target="_blank" rel="noopener">G.8</a>).</p>
+    </section>
+
+    <!-- 5. RÚBRICA -->
+    <section id="rubrica">
+      <div class="eyebrow">Documento final · en equipo, con coevaluación</div>
+      <h2 class="sec"><span class="secnum">5.</span> Rúbrica del documento</h2>
+
+      <div class="tbl-wrap">
+        <table class="ou rub apila">
+          <thead>
+            <tr><th>Criterio</th><th>Qué se mira</th><th>Peso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Integración y coherencia del diseño</td><td>Un solo caudal de diseño en todo el documento, un programa de lotes que une las etapas y las correcciones de las cuatro retroalimentaciones incorporadas</td><td data-l="Peso">20&nbsp;%</td></tr>
+            <tr><td>Calidad técnica de los cálculos</td><td>Balances que cierran, equipos dimensionados con el modelo que les corresponde, datos con su fuente y una memoria que permite repetir las cuentas</td><td data-l="Peso">20&nbsp;%</td></tr>
+            <tr><td>Diagramas de ingeniería (PFD completo)</td><td>Equipos con su código, corrientes numeradas con su tabla, servicios, lazos principales y leyenda</td><td data-l="Peso">15&nbsp;%</td></tr>
+            <tr><td>Simulación en ASPEN y validación</td><td>El lote en BatchSep y la planta, comparados con los cálculos a mano, y las diferencias explicadas</td><td data-l="Peso">15&nbsp;%</td></tr>
+            <tr><td>Análisis crítico y discusión</td><td>La etapa que limita la producción, el supuesto que más pesa, la seguridad, el ambiente y los límites del diseño</td><td data-l="Peso">10&nbsp;%</td></tr>
+            <tr><td>Estimación de costos</td><td>CAPEX, costo de operación, ingreso e indicador, con su método y sus fuentes</td><td data-l="Peso">10&nbsp;%</td></tr>
+            <tr><td>Presentación, formato y redacción</td><td>El formato de la sección 4, las figuras con su pie, las referencias completas y un texto claro</td><td data-l="Peso">10&nbsp;%</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 7. ERRORES COMUNES -->
-    <section id="errores">
-      <div class="eyebrow">Qué no hacer</div>
-      <h2 class="sec"><span class="secnum">7.</span> Errores comunes por evitar</h2>
+    <!-- 6. REVISIÓN FINAL -->
+    <section id="revision">
+      <div class="eyebrow">Documento final · antes de entregar</div>
+      <h2 class="sec"><span class="secnum">6.</span> Revisión final</h2>
 
-      <div class="blocks">
-        <div class="block">
-          <b style="color:#DC2626">Falta de integración</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> Copiar y pegar secciones de bitácoras sin actualizar.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Reescribir con visión integrada del proceso.</p>
-        </div>
-        <div class="block">
-          <b style="color:#DC2626">Inconsistencias entre secciones</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> Flujos diferentes en PFD y balances.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Verificar coherencia de datos en todo el documento.</p>
-        </div>
-        <div class="block">
-          <b style="color:#DC2626">Diagramas incompletos</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> PFD sin tabla de corrientes.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Incluir toda la información requerida por estándares.</p>
-        </div>
-        <div class="block">
-          <b style="color:#DC2626">Ignorar retroalimentación</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> Mantener errores señalados en bitácoras.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Incorporar todas las correcciones recibidas.</p>
-        </div>
-        <div class="block">
-          <b style="color:#DC2626">Simulación desconectada</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> Resultados de ASPEN sin análisis comparativo.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Discutir diferencias entre cálculos manuales y simulación.</p>
-        </div>
-        <div class="block">
-          <b style="color:#DC2626">Costos sin sustento</b>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:6px 0 0; line-height:1.45;"><span style="color:#DC2626;font-weight:600">Error:</span> Números sin metodología clara.</p>
-          <p style="font-size:14.5px; color:var(--gris-2); margin:4px 0 0; line-height:1.45;"><span style="color:var(--verde-osc);font-weight:600">Solución:</span> Documentar fuentes y método de estimación.</p>
-        </div>
-      </div>
+      <p>Reserve medio día para esta lista, con el documento impreso o en dos pantallas. Conviene que cada sección la revise alguien que no la escribió.</p>
 
-      <div class="callout callout--warn">
-        <span class="ic">!</span>
-        <div><b>El error más frecuente</b><p>El error más frecuente y costoso es <strong>no integrar</strong>. Si el documento final lee como cuatro bitácoras pegadas, la nota de «Integración y coherencia del diseño» (20%) se verá severamente afectada. Dediquen tiempo a reescribir cada sección pensando en el proceso completo.</p></div>
-      </div>
-    </section>
-
-    <!-- 8. SUSTENTACIÓN -->
-    <section id="sustentacion">
-      <div class="eyebrow">La presentación oral</div>
-      <h2 class="sec"><span class="secnum">8.</span> Preparación para la sustentación</h2>
-
-      <p>El documento final se complementa con una presentación oral tipo póster. Algunas recomendaciones:</p>
-
-      <ul style="font-size:17px; margin: 0 0 24px; padding-left: 22px; line-height: 1.7;">
-        <li>Conocer <strong>todos</strong> los aspectos del proyecto, no solo la sección que cada quien desarrolló</li>
-        <li>Preparar respuestas para preguntas típicas sobre decisiones de diseño</li>
-        <li>Tener claridad sobre las limitaciones y supuestos del diseño</li>
-        <li>Poder explicar diferencias entre cálculos manuales y simulación</li>
-        <li>Dominar los órdenes de magnitud de las variables principales</li>
+      <h3 class="sub">Números</h3>
+      <ul class="chequeo">
+        <li><label><input type="checkbox"><span>El caudal de cada corriente principal es el mismo en el PFD, en el balance y en la hoja de su equipo.</span></label></li>
+        <li><label><input type="checkbox"><span>Lo que entra a la planta es igual a lo que sale, y el balance, la tabla de corrientes y los consumos usan la misma base.</span></label></li>
+        <li><label><input type="checkbox"><span>El vapor, el agua, el frío y la electricidad que se cobran en la sección 9 son los de la sección 8.</span></label></li>
+        <li><label><input type="checkbox"><span>El tamaño y la potencia de cada equipo coinciden en la sección 6, en la lista de equipos, en su hoja y en el CAPEX.</span></label></li>
+        <li><label><input type="checkbox"><span>Todo número lleva su unidad, en un solo sistema, y las cifras que el dato permite.</span></label></li>
       </ul>
 
-      <div class="callout callout--nota">
-        <span class="ic">i</span>
-        <div><b>Dominio completo del proyecto</b><p>Durante la sustentación se evaluará que <strong>todos</strong> los miembros del equipo dominen el proyecto completo. No es suficiente conocer solo «su parte». Cada persona debe ser capaz de responder preguntas sobre cualquier sección del diseño.</p></div>
+      <h3 class="sub">Correcciones</h3>
+      <ul class="chequeo">
+        <li><label><input type="checkbox"><span>Cada observación de las cuatro retroalimentaciones tiene su fila en el Anexo E.</span></label></li>
+        <li><label><input type="checkbox"><span>Lo que cambió por una corrección cambió también en las demás secciones que usan ese número.</span></label></li>
+      </ul>
+
+      <h3 class="sub">Diagramas y figuras</h3>
+      <ul class="chequeo">
+        <li><label><input type="checkbox"><span>Cada equipo tiene un solo código, igual en el PFD, en la lista, en las hojas y en el texto.</span></label></li>
+        <li><label><input type="checkbox"><span>El PFD pasa la revisión del libro (<a href="https://libro.luishreyes.com/los-diagramas-de-ingenieria.html#sec-dg-revision-pfd" target="_blank" rel="noopener">2.11.5</a>).</span></label></li>
+        <li><label><input type="checkbox"><span>Cada figura pasa la lista de chequeo del apéndice de comunicación visual (<a href="https://libro.luishreyes.com/apendice-comunicacion-visual-de-resultados.html#sec-vis-revision" target="_blank" rel="noopener">G.8</a>) y está citada en el texto.</span></label></li>
+      </ul>
+
+      <h3 class="sub">Texto y referencias</h3>
+      <ul class="chequeo">
+        <li><label><input type="checkbox"><span>El resumen se entiende solo, y sus números son los del documento.</span></label></li>
+        <li><label><input type="checkbox"><span>Cada referencia existe, alguien del equipo la abrió y dice lo que el documento le atribuye. Las que propone una herramienta de IA se revisan una por una.</span></label></li>
+        <li><label><input type="checkbox"><span>Hay 15 referencias o más, todas citadas en el texto y en un solo formato.</span></label></li>
+        <li><label><input type="checkbox"><span>La declaración de uso de IA está completa.</span></label></li>
+        <li><label><input type="checkbox"><span>El PDF abre, tiene 25 páginas o menos antes de los anexos, y el PFD se lee hasta la última corriente.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- 7. EL PÓSTER -->
+    <section id="poster">
+      <div class="eyebrow">Póster · 5&nbsp;% de la nota</div>
+      <h2 class="sec"><span class="secnum">7.</span> El póster</h2>
+
+      <p>Lo lee otro ingeniero, que no conoce el proyecto, de pie, a un metro y medio y durante un par de minutos. En ese tiempo tiene que saber qué hace la planta, cuánto produce, qué decidió el equipo y si vale la pena construirla. Los detalles están en el documento final.</p>
+      <p>Es un póster por equipo, impreso, vertical, de 90&nbsp;cm de ancho por 120&nbsp;cm de alto.</p>
+
+      <h3 class="sub">Contenido y composición</h3>
+      <div class="poster">
+        <figure>
+<svg viewBox="0 0 980 1264" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pt-t pt-d">
+  <title id="pt-t">Composición de un póster de 90 por 120 cm</title>
+  <desc id="pt-d">De arriba a abajo: el título con el producto, la capacidad y los nombres; el problema y el balance global; el diagrama de flujo simplificado, a todo el ancho; tres decisiones de diseño, cada una con su figura; y el costo, los límites y las referencias.</desc>
+  <defs><marker id="pt-fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7A848C"/></marker></defs>
+  <rect x="74" y="6" width="900" height="1200" fill="#fff" stroke="#19222F" stroke-width="3"/>
+  <g stroke="#19222F" stroke-width="2.5" fill="none"><path d="M36 6 V536 M36 676 V1206 M24 6 H48 M24 1206 H48"/><path d="M74 1246 H456 M592 1246 H974 M74 1234 V1258 M974 1234 V1258"/></g>
+  <text x="36" y="606" font-size="36" fill="#19222F" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 36 606)">120 cm</text>
+  <text x="524" y="1258" font-size="36" fill="#19222F" text-anchor="middle">90 cm</text>
+  <rect x="104" y="34" width="54" height="54" fill="#FFF500"/>
+  <text x="131.0" y="73" font-size="44" font-weight="700" fill="#19222F" text-anchor="middle">1</text>
+  <text x="172" y="75" font-size="48" font-weight="600" fill="#19222F">El producto y la capacidad</text>
+  <text x="104" y="128" font-size="31" fill="#19222F">Nombres · Proyecto de Operaciones Unitarias</text>
+  <rect x="104" y="148" width="840" height="5" fill="#19222F"/>
+  <rect x="104" y="174" width="42" height="42" fill="#FFF500"/>
+  <text x="125.0" y="204" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">2</text>
+  <text x="160" y="206" font-size="34" font-weight="600" fill="#19222F">El problema</text>
+  <rect x="104" y="232" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="246" width="248" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="260" width="260" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="274" width="236" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="288" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="302" width="150" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="174" width="42" height="42" fill="#FFF500"/>
+  <text x="413.0" y="204" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">3</text>
+  <text x="448" y="206" font-size="34" font-weight="600" fill="#19222F">Balance global</text>
+  <rect x="392" y="230" width="176" height="92" fill="#EEF1F4"/>
+  <text x="408" y="264" font-size="30" fill="#19222F">Entra</text>
+  <rect x="408" y="280" width="104" height="26" fill="#7A848C"/>
+  <rect x="580" y="230" width="176" height="92" fill="#EEF1F4"/>
+  <text x="596" y="264" font-size="30" fill="#19222F">Sale</text>
+  <rect x="596" y="280" width="128" height="26" fill="#7A848C"/>
+  <rect x="768" y="230" width="176" height="92" fill="#FFF500"/>
+  <text x="784" y="264" font-size="30" fill="#19222F">Queda</text>
+  <rect x="784" y="280" width="86" height="26" fill="#19222F"/>
+  <rect x="104" y="346" width="840" height="344" fill="#EEF1F4"/>
+  <rect x="122" y="362" width="42" height="42" fill="#FFF500"/>
+  <text x="143.0" y="392" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">4</text>
+  <text x="178" y="394" font-size="34" font-weight="600" fill="#19222F">Diagrama de flujo simplificado</text>
+  <path d="M128 520 V604 H198 V520" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M128 538 H198 M163 492 V582 M146 582 H180" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M198 560 H222" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><circle cx="246" cy="560" r="17" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="281" cy="560" r="17" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M228 528 L246 542 M299 528 L281 542" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M298 560 H318" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><rect x="324" y="478" width="60" height="136" rx="24" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="327" y="514" width="54" height="66" fill="#C3CAD1"/><path d="M324 582 H384" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/><path d="M354 650 V618" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/>
+  <path d="M354 478 V446 H452 V464" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><circle cx="452" cy="498" r="30" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M416 498 H436 L444 484 L458 512 L466 498 H488" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M452 528 V562" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><rect x="420" y="568" width="64" height="72" rx="8" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M420 592 H484" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/><path d="M420 624 H396" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/>
+  <path d="M484 582 H524" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><path d="M530 562 V640 H594 V562" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M530 578 H594" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/><path d="M562 536 V622 M548 622 H576" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M594 604 H622" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><rect x="628" y="576" width="42" height="56" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M628 632 L670 576" stroke="#7A848C" stroke-width="3.5" stroke-dasharray="7 6" fill="none"/>
+  <path d="M670 604 H706" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><rect x="712" y="586" width="90" height="56" rx="24" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="736" y="440" width="42" height="146" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M736 462 H778 M736 560 H778 M736 462 L778 560 M778 462 L736 560" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M757 440 V420 H868 V436" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><circle cx="868" cy="466" r="25" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M836 466 H854 L862 454 L874 478 L882 466 H900" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round"/><path d="M868 491 V514" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/>
+  <rect x="842" y="520" width="52" height="46" rx="6" fill="#fff" stroke="#19222F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M802 614 H834" fill="none" stroke="#7A848C" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#pt-fl)"/><rect x="842" y="588" width="52" height="54" rx="6" fill="#FFF500" stroke="#19222F" stroke-width="3.5"/>
+  <rect x="130" y="662" width="66" height="8" fill="#7A848C"/>
+  <rect x="232" y="662" width="62" height="8" fill="#7A848C"/>
+  <rect x="324" y="662" width="60" height="8" fill="#7A848C"/>
+  <rect x="422" y="662" width="60" height="8" fill="#7A848C"/>
+  <rect x="530" y="662" width="64" height="8" fill="#7A848C"/>
+  <rect x="626" y="662" width="46" height="8" fill="#7A848C"/>
+  <rect x="716" y="662" width="82" height="8" fill="#7A848C"/>
+  <rect x="842" y="662" width="52" height="8" fill="#7A848C"/>
+  <rect x="104" y="712" width="42" height="42" fill="#FFF500"/>
+  <text x="125.0" y="742" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">5</text>
+  <text x="160" y="744" font-size="34" font-weight="600" fill="#19222F">El lote</text>
+  <path d="M116 772 V888 H366" stroke="#19222F" stroke-width="3" fill="none"/>
+  <rect x="104" y="908" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="922" width="250" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="936" width="170" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="712" width="42" height="42" fill="#FFF500"/>
+  <text x="413.0" y="742" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">5</text>
+  <text x="448" y="744" font-size="34" font-weight="600" fill="#19222F">La columna</text>
+  <path d="M404 772 V888 H654" stroke="#19222F" stroke-width="3" fill="none"/>
+  <rect x="392" y="908" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="922" width="250" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="936" width="170" height="7" fill="#C3CAD1"/>
+  <rect x="680" y="712" width="42" height="42" fill="#FFF500"/>
+  <text x="701.0" y="742" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">5</text>
+  <text x="736" y="744" font-size="34" font-weight="600" fill="#19222F">El calor</text>
+  <path d="M692 772 V888 H942" stroke="#19222F" stroke-width="3" fill="none"/>
+  <rect x="680" y="908" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="680" y="922" width="250" height="7" fill="#C3CAD1"/>
+  <rect x="680" y="936" width="170" height="7" fill="#C3CAD1"/>
+  <path d="M116 888 C158 802 218 787 360 779" stroke="#7A848C" stroke-width="5" fill="none"/>
+  <circle cx="134" cy="858" r="5" fill="#7A848C"/>
+  <circle cx="156" cy="836" r="5" fill="#7A848C"/>
+  <circle cx="186" cy="806" r="5" fill="#7A848C"/>
+  <circle cx="286" cy="779" r="5" fill="#7A848C"/>
+  <circle cx="330" cy="785" r="5" fill="#7A848C"/>
+  <path d="M232 888 V806" stroke="#19222F" stroke-width="3" stroke-dasharray="7 6"/><circle cx="232" cy="794" r="11" fill="#FFF500" stroke="#19222F" stroke-width="3.5"/>
+  <rect x="436" y="780" width="66" height="108" fill="#7A848C"/>
+  <rect x="550" y="862" width="66" height="26" fill="#FFF500" stroke="#19222F" stroke-width="3.5"/><path d="M404 836 H654" stroke="#19222F" stroke-width="3" stroke-dasharray="7 6"/>
+  <path d="M762 834.6 L800 820 L924 780 L924 822 L850 852 L762 876 Z" fill="#FFF500"/><path d="M706 856 L800 820 L924 780" stroke="#19222F" stroke-width="5" fill="none"/><path d="M762 876 L850 852 L940 815" stroke="#7A848C" stroke-width="5" fill="none"/>
+  <rect x="104" y="982" width="42" height="42" fill="#FFF500"/>
+  <text x="125.0" y="1012" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">6</text>
+  <text x="160" y="1014" font-size="34" font-weight="600" fill="#19222F">Costo</text>
+  <rect x="104" y="1040" width="150" height="26" fill="#7A848C"/>
+  <rect x="104" y="1082" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="1096" width="246" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="1110" width="258" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="1124" width="232" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="1138" width="262" height="7" fill="#C3CAD1"/>
+  <rect x="104" y="1152" width="140" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="982" width="42" height="42" fill="#FFF500"/>
+  <text x="413.0" y="1012" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">7</text>
+  <text x="448" y="1014" font-size="34" font-weight="600" fill="#19222F">Límites</text>
+  <rect x="392" y="1040" width="258" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1054" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1068" width="238" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1082" width="262" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1096" width="250" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1110" width="264" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1124" width="232" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1138" width="256" height="7" fill="#C3CAD1"/>
+  <rect x="392" y="1152" width="120" height="7" fill="#C3CAD1"/>
+  <rect x="680" y="982" width="42" height="42" fill="#FFF500"/>
+  <text x="701.0" y="1012" font-size="30" font-weight="700" fill="#19222F" text-anchor="middle">8</text>
+  <text x="736" y="1014" font-size="34" font-weight="600" fill="#19222F">Referencias</text>
+  <rect x="680" y="1040" width="264" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1054" width="240" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1068" width="254" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1082" width="264" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1096" width="226" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1110" width="250" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1124" width="190" height="6" fill="#C3CAD1"/>
+  <rect x="680" y="1152" width="236" height="6" fill="#C3CAD1"/>
+</svg>
+          <figcaption>Una composición posible en tres columnas. Los bloques están a escala; sus nombres se dibujaron más grandes para que se lean aquí. Los renglones claros tienen el paso de un texto de 28&nbsp;pt, y las figuras son esquemas sin datos. El amarillo marca lo que se destaca, y lo demás va en azul noche y grises.</figcaption>
+        </figure>
+        <ol class="piezas">
+          <li><span><b>Título</b>El producto y la capacidad de la planta, los nombres del equipo y el curso.</span></li>
+          <li><span><b>El problema</b>Dos frases: qué se bota hoy y qué se propone hacer con eso.</span></li>
+          <li><span><b>Balance global</b>Pocos números: cuánta cáscara y cuánto vapor entran, qué sale y cuánto aceite rectificado queda.</span></li>
+          <li><span><b>Diagrama de flujo simplificado</b>La figura principal. Las etapas con su nombre y las cuatro o cinco condiciones que hacen falta para entenderlas, sin tabla de corrientes.</span></li>
+          <li><span><b>Decisiones de diseño</b>Dos o tres, cada una con su figura y sus números. Por ejemplo, el tiempo del lote de arrastre, la presión y el interno de la columna o la recuperación de calor.</span></li>
+          <li><span><b>Costo</b>El CAPEX, el costo de operación y el indicador de decisión.</span></li>
+          <li><span><b>Límites</b>Los supuestos que más pesan y hasta dónde vale el diseño.</span></li>
+          <li><span><b>Referencias</b>Las que se citan en el póster y, en una línea, la declaración de uso de IA.</span></li>
+        </ol>
       </div>
+
+      <h3 class="sub">Texto y letra</h3>
+      <p>Unas 400 palabras alcanzan, sin contar los rótulos ni las referencias, en dos o tres columnas. Los tamaños son los del póster impreso y son mínimos.</p>
+      <div class="tbl-wrap angosta">
+        <table class="ou t-letra">
+          <thead>
+            <tr><th>Elemento</th><th class="num">Tamaño mínimo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Título</td><td class="num">85&nbsp;pt</td></tr>
+            <tr><td>Títulos de los bloques</td><td class="num">48&nbsp;pt</td></tr>
+            <tr><td>Texto</td><td class="num">28&nbsp;pt</td></tr>
+            <tr><td>Pies y rótulos de las figuras</td><td class="num">24&nbsp;pt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:24px">Para probarlos sin gastar en la impresión grande, imprima el PDF ajustado a una hoja carta y sosténgala a 35&nbsp;cm de los ojos: se ve del mismo tamaño que el póster a un metro y medio. Si algo no se lee, está muy pequeño. Si arma el archivo a la mitad del tamaño, 45&nbsp;×&nbsp;60&nbsp;cm, los puntos también van a la mitad.</p>
+
+      <h3 class="sub">Figuras y títulos</h3>
+      <p>Las figuras se rehacen para el póster a partir de los mismos datos. Las del informe tienen más series, más rótulos y una letra que a un metro y medio no se lee; el apéndice de comunicación visual compara la misma figura en los dos soportes (<a href="https://libro.luishreyes.com/apendice-comunicacion-visual-de-resultados.html#sec-vis-soporte" target="_blank" rel="noopener">G.7</a>). Un solo color señala lo que se quiere destacar, y lo demás va en grises.</p>
+      <p>El título y los nombres de los bloques dicen de qué tratan, en pocas palabras: «Presión de la columna», «Balance global». Lo que el equipo concluyó va en el pie de la figura o en la primera frase del texto.</p>
+    </section>
+
+    <!-- 8. LA SESIÓN -->
+    <section id="sesion">
+      <div class="eyebrow"><span>Póster · <span data-crono="sesion-33">martes 25 de mayo</span></span></div>
+      <h2 class="sec"><span class="secnum">8.</span> La sesión de pósters</h2>
+
+      <p>Cada equipo está de pie junto a su póster. A cada uno llegan dos evaluadores, uno después del otro, y cada visita dura unos diez minutos. Entre una y otra, el equipo recorre los pósters de los demás.</p>
+
+      <div class="tbl-wrap">
+        <table class="ou apila t-corta">
+          <thead>
+            <tr><th>Parte de la visita</th><th>Minutos</th><th>Quién habla</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Recorrido por el póster</td><td data-l="Minutos">3</td><td data-l="Quién habla">Una persona del equipo, escogida por el evaluador</td></tr>
+            <tr><td>Preguntas</td><td data-l="Minutos">7</td><td data-l="Quién habla">Todos: las preguntas se reparten entre los integrantes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Preparación</h3>
+      <ul class="lista">
+        <li>Cada integrante ensaya el recorrido completo en tres minutos, porque a cualquiera le puede tocar. Empieza por el problema y lo que produce la planta, sigue el diagrama y se detiene en las decisiones, señalando las figuras en vez de leer el texto.</li>
+        <li>Cada quien le explica a los demás una parte que no calculó, y los demás le preguntan de dónde sale el número y qué se descartó.</li>
+        <li>El equipo repasa los supuestos que más pesan, la diferencia entre sus cálculos y la simulación, y el orden de magnitud de los resultados principales.</li>
+        <li>Si no saben algo, dicen hasta dónde llegó el diseño y cómo lo averiguarían.</li>
+      </ul>
+
+      <h3 class="sub">Rúbrica del póster</h3>
+      <div class="tbl-wrap angosta">
+        <table class="ou t-letra">
+          <thead>
+            <tr><th>Criterio</th><th class="num">Peso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>El resultado y las decisiones del diseño</td><td class="num">30&nbsp;%</td></tr>
+            <tr><td>Las figuras y el diagrama</td><td class="num">25&nbsp;%</td></tr>
+            <tr><td>Las respuestas a las preguntas</td><td class="num">30&nbsp;%</td></tr>
+            <tr><td>La lectura y la organización</td><td class="num">15&nbsp;%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:24px">Su equipo recibe el detalle de cada criterio antes de empezar el póster.</p>
     </section>
 
     <!-- 9. PREGUNTAS FRECUENTES -->
     <section id="preguntas">
-      <div class="eyebrow">Consultas frecuentes</div>
+      <div class="eyebrow">Consultas</div>
       <h2 class="sec"><span class="secnum">9.</span> Preguntas frecuentes</h2>
 
       <details>
-        <summary>¿Debo incluir todos los cálculos de las bitácoras?</summary>
+        <summary>¿Van todos los cálculos de las bitácoras?</summary>
         <div class="detail-body">
-          <p>En el cuerpo del documento solo los resultados principales. El desarrollo detallado va en anexos, actualizado según las correcciones recibidas.</p>
+          <p>En el cuerpo van las ecuaciones que sostienen una decisión y los resultados. El desarrollo va en el Anexo A, con las correcciones ya hechas.</p>
         </div>
       </details>
 
       <details>
-        <summary>¿Puedo cambiar decisiones de diseño respecto a las bitácoras?</summary>
+        <summary>¿Se puede cambiar una decisión de una bitácora?</summary>
         <div class="detail-body">
-          <p>Sí, siempre que esté justificado. El documento final debe presentar la mejor versión del diseño.</p>
+          <p>Sí, si se justifica. El documento presenta la mejor versión del diseño. Explique el cambio en la sección del equipo y, si salió de una retroalimentación, en el Anexo E.</p>
         </div>
       </details>
 
       <details>
-        <summary>¿Qué nivel de detalle debe tener el PFD?</summary>
+        <summary>¿Qué precisión se le pide al costo?</summary>
         <div class="detail-body">
-          <p>Debe incluir todos los equipos principales con sus tags, las corrientes numeradas con sus condiciones de operación (temperatura, presión, flujo), y una tabla de corrientes completa. También deben mostrarse los servicios auxiliares (vapor, agua de enfriamiento) y los lazos de control principales de manera simplificada.</p>
+          <p>La de una estimación de orden de magnitud, entre ±30 y ±50&nbsp;%. Sirven los factores de Lang o las correlaciones de Turton, con el índice de costos llevado al año de su estimación.</p>
         </div>
       </details>
 
       <details>
-        <summary>¿Cómo presento los resultados de ASPEN?</summary>
+        <summary>¿Qué se hace si la simulación no coincide con los cálculos a mano?</summary>
         <div class="detail-body">
-          <p>Incluir capturas de pantalla del flowsheet, tablas de resultados principales y una comparación cuantitativa con los cálculos manuales.</p>
-        </div>
-      </details>
-
-      <details>
-        <summary>¿Es obligatorio el análisis económico?</summary>
-        <div class="detail-body">
-          <p>Sí, aunque sea una estimación de orden de magnitud (±30-50%). Utilizar metodologías reconocidas como factores de Lang o correlaciones de Turton.</p>
+          <p>Se reportan los dos resultados y se busca de dónde sale la diferencia: el modelo termodinámico, la caída de presión que se le dio a la columna, el líquido que retiene el empaque. Explicarla vale más que ajustar los datos hasta que coincidan.</p>
         </div>
       </details>
     </section>
@@ -848,17 +827,23 @@
 
 <script>
 (function () {
-  /* ---- Barra de progreso de lectura ---- */
+  /* ---- Barra de progreso de lectura y sección activa en el riel ---- */
   var bar = document.getElementById('progress');
+  var secciones = Array.prototype.slice.call(document.querySelectorAll('.doc-body section[id]')).filter(function (s) { return s.id !== 's0'; });
+  var enlaces = document.querySelectorAll('.sn-item');
   function onScroll() {
     var h = document.documentElement;
     var max = h.scrollHeight - h.clientHeight;
     bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    var cual = '';
+    secciones.forEach(function (s) { if (s.getBoundingClientRect().top <= 180) cual = s.id; });
+    enlaces.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + cual); });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  /* Al imprimir, las preguntas salen abiertas. */
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });
 })();
-
 </script>
 
 </body>
