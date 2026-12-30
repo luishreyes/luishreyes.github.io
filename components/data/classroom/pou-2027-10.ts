@@ -203,6 +203,12 @@ const SIMULADOR: Record<string, { title: string; file: string; bannerImg: string
     ['explorador-intercambiadores', 'intercambiadores', 'Simulador de intercambiadores y condensación', 9, 18,
       'Abre en el tren de condensación del arrastre, E-201 y E-202, con el modelo del capítulo 23 del libro: la curva de condensación, las dos zonas de E-201, el subenfriador, los coeficientes con sus caídas de presión y el venteo del aire con lo que se lleva de aceite. Las salidas las da el equipo instalado, y lo que pide el proceso va aparte. Trae también los otros cuatro equipos del capítulo 22, abiertos para ver por dónde va cada fluido: tubos y coraza, placas, doble tubo y aeroenfriador.',
       ['condensador', 'E-201', 'E-202', 'arrastre de vapor', 'curva de condensación', 'incondensables', 'ε-NTU', 'Bell-Delaware', 'tubos y coraza', 'placas', 'doble tubo', 'aeroenfriador']],
+    ['explorador-equilibrio-flash', 'flash', 'Simulador de equilibrio y flash', undefined, undefined,
+      'Los capítulos 29 y 30 del libro en tres equipos. En un matraz con su condensador se ve el equilibrio entre un líquido y su vapor: el diagrama de temperatura y composición, el azeótropo del etanol con cuatro modelos, el agua y el limoneno que hierven juntos por debajo de 100 °C, y la volatilidad relativa de un aceite al vacío. Después, el preflash del licor de la pectina, con calentador o solo por la válvula, su fracción vaporizada y su calor. Al final, el separador V-103 de la planta de benceno, con la ecuación de Rachford-Rice paso a paso y el tamaño del tambor, horizontal o vertical.',
+      ['equilibrio de fases', 'Raoult', 'Wilson', 'azeótropo', 'líquidos inmiscibles', 'flash', 'Rachford-Rice', 'tambor separador']],
+    ['explorador-mccabe-thiele', 'continua', 'Simulador de destilación continua', 13, 25,
+      'La columna del capítulo 33 del libro, que recupera el etanol del licor de la pectina, completa y abierta para ver sus platos: los dos balances, la condición de la alimentación y la recta q, el reflujo mínimo con su pellizco, los escalones de McCabe y Thiele marcados a la vez en la columna y en el diagrama, el reflujo de diseño con el vapor y el agua que pide, y los platos reales con la altura. Tiene también una columna de mosto, con rehervidor o con vapor vivo, y la de benceno y tolueno del capítulo 2. En POU sirve para repasar McCabe-Thiele antes de llevarlo al lote de la Bitácora 4.',
+      ['destilación continua', 'McCabe-Thiele', 'recta q', 'reflujo mínimo', 'pellizco', 'etapas de equilibrio', 'Fenske', 'O’Connell', 'vapor vivo']],
     ['explorador-destilacion-lotes', 'lotes', 'Simulador de destilación por lotes', 13, 25,
       'Abre en el alambique de 10 L del capítulo 31 del libro y corre el lote: lo que queda en el calderín, lo que gotea y lo que se junta en cada recibo, la integral de Rayleigh con trapecios, el calor, el tiempo y los cortes. Después le pone una columna a la misma carga, con los escalones de cada instante y las dos maneras de manejar el reflujo. Termina en el lote del aceite esencial al vacío del capítulo 35: cuánto linalol se va con el limoneno según el reflujo y las etapas. Los dos modos del Laboratorio 3 están entre los casos.',
       ['destilación por lotes', 'ecuación de Rayleigh', 'alambique', 'cortes', 'reflujo constante', 'composición constante', 'McCabe-Thiele', 'aceite esencial al vacío']],
@@ -219,7 +225,6 @@ const SIMULADOR: Record<string, { title: string; file: string; bannerImg: string
 );
 // La semana de 2027-10 de lo heredado que se queda, según su cronograma.
 const SEMANA_2027: Record<string, number> = {
-  'explorador-mccabe-thiele': 13,
   'explorador-graficos': 16,
 };
 // La sesión de 2027-10 de lo que conserva la entrada de 2026-20. El Explorador de gráficos
@@ -227,7 +232,7 @@ const SEMANA_2027: Record<string, number> = {
 const SESION_2027: Record<string, number | undefined> = {
   'diagramas-ingenieria': 3, 'pid-instrumentacion': 3, 'manual-diagramas': 3,
   'propiedades-solidos-particulados': 5, 'reduccion-de-tamano': 5,
-  'explorador-mccabe-thiele': 25, 'explorador-graficos': undefined,
+  'explorador-graficos': undefined,
 };
 const sesion2027 = (id: string, heredada?: number) => (id in SESION_2027 ? SESION_2027[id] : heredada);
 
@@ -705,7 +710,7 @@ export const pou202710Course: Course = {
         file: 'Vacio_y_Azeotropos/Presentacion_Vacio_y_Azeotropos.html',
       },
     ]),
-  // Las nueve operaciones con capítulo en el libro van en el simulador de una sola página (SIMULADOR, arriba), cada una
+  // Las once operaciones con capítulo en el libro van en el simulador de una sola página (SIMULADOR, arriba), cada una
   // en su semana. Los demás se sirven desde 2026-20; el Manual de diagramas es el de 2027-10, con sus ejemplos en la
   // unidad HDS o en el proyecto de cada equipo.
   simulations: (pou202620Course.simulations ?? []).filter((sim) => !SIMULADORES_RETIRADOS.has(sim.id)).map((sim) =>
@@ -715,10 +720,10 @@ export const pou202710Course: Course = {
       ? { ...sim, sessionNumber: sesion2027(sim.id, sim.sessionNumber) }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week, sessionNumber: sesion2027(sim.id, sim.sessionNumber) },
   ).sort((a, b) => (a.week ?? 99) - (b.week ?? 99)),
-  // Las dos operaciones del simulador que no tienen sesión en 2027-10, porque las da Fenómenos: solo las lee la
+  // Las tres operaciones del simulador que no tienen sesión en 2027-10: solo las lee la
   // página pública de simuladores, que muestra esta versión y no la de 2026-20.
   simulacionesFueraDelAula: (pou202620Course.simulations ?? [])
-    .filter((sim) => ['explorador-bernoulli', 'explorador-ecofiltro'].includes(sim.id))
+    .filter((sim) => ['explorador-bernoulli', 'explorador-equilibrio-flash', 'explorador-ecofiltro'].includes(sim.id))
     .map((sim) => ({ ...sim, ...SIMULADOR[sim.id] })),
 
   // La metodología es la misma; solo cambia de qué planta se habla.

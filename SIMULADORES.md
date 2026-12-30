@@ -89,21 +89,21 @@ corre antes de publicar cualquier cambio en un simulador.
 
 ## El simulador de operaciones unitarias (2027-10)
 
-Decisión del profesor, 30 dic 2026: los nueve exploradores de operaciones de POU pasan a una sola página, con un selector
+Decisión del profesor, 30 dic 2026: los exploradores de operaciones de POU pasan a una sola página, con un selector
 de la operación y la planta en tres dimensiones en el centro, y todo va sobre el azul de la planta, sin fondos blancos
 («creo que los fondos podrían ser de color idéntico al del simulador, al de la planta 3D y no blanco»; «Pase todos»).
-Reemplaza la imagen de los exploradores del 28 nov 2026. Los modelos, los casos, las escenas, las predicciones y los pasos
-del cálculo son los mismos; cambió la página que los muestra.
+Reemplaza la imagen de los exploradores del 28 nov 2026. En las nueve operaciones que ya
+tenían la versión de 2027-10, los modelos, los casos, las escenas, las predicciones y los pasos del cálculo son los mismos.
+La destilación continua y el equilibrio y flash se escribieron de nuevo, con el modelo de los capítulos 33, 29 y 30 del libro.
 
 - **La página:** `public/classroom/iqya-2031-2027-10/simulaciones/Simulador.html`. Cada escena tiene su dirección,
   `Simulador.html#operación/escena` (`#bombas/npsh`).
-- **Las operaciones:** `tuberia`, `bombas`, `agitacion`, `molienda`, `filtracion`, `intercambiadores`, `lotes`, `platos` y
-  `ecofiltro`, cada una en su carpeta de `simulaciones/simulador/`, que se carga solo al escogerla.
+- **Las operaciones:** `tuberia`, `bombas`, `agitacion`, `molienda`, `filtracion`, `intercambiadores`, `flash`, `continua`,
+  `lotes`, `platos` y `ecofiltro`, cada una en su carpeta de `simulaciones/simulador/`, que se carga solo al escogerla.
 - **Las direcciones de antes siguen vivas:** los nueve `Explorador_*.html` de 2027-10 son páginas de unas líneas que llevan
   a su operación (`data-lleva="bombas"`), porque el libro, las guías y las presentaciones enlazan a ellas.
-- **Lo que falta por pasar:** McCabe-Thiele (capítulo 33 del libro) y equilibrio y flash (29 y 30) siguen en su versión de
-  2026-20. Sus capítulos ya están escritos, así que pueden pasar cuando el profesor lo pida. El de gráficos no es una
-  operación y se queda aparte. Una operación pasa solo cuando su tema ya tiene capítulo (decisión del profesor, 28 nov 2026).
+- **Los que se quedan aparte:** el Explorador de gráficos y el Manual de diagramas, que no son operaciones. Una operación
+  nueva entra solo cuando su tema ya tiene capítulo (decisión del profesor, 28 nov 2026).
 
 Cómo se arma una operación (`operacion.js`, `planta.js`, los rótulos, el avance en el tiempo) está en
 [`simulador/LEEME.md`](public/classroom/iqya-2031-2027-10/simulaciones/simulador/LEEME.md). Aquí va la declaración de
@@ -114,7 +114,7 @@ de los controles, de movimiento y de foco.
 ### La pantalla
 
 En el computador, todo cabe en una pantalla sin desplazar la página, a 1440 × 900 y a 1366 × 768. Arriba, el nombre, el
-capítulo del libro, «¿Cómo se calcula?» y las nueve operaciones. A la izquierda, el equipo (si la operación tiene varios), los
+capítulo del libro, «¿Cómo se calcula?» y las once operaciones. A la izquierda, el equipo (si la operación tiene varios), los
 casos y la predicción. En el centro, el título de la escena y su pregunta de diseño, cuatro vistas (Planta 3D, Planta y
 gráfica, Gráfica y Comparación), los botones de las escenas, tres cifras y el dictamen en una línea. A la derecha, el
 control que se recorre con su botón «Recorrer», las condiciones, los resultados y los botones para comparar con otro estado.
@@ -132,7 +132,7 @@ La letra es la Dax del curso, con Archivo de respaldo. KaTeX y three.js salen de
 | `figuras.js` | Lo que usan las gráficas y el cálculo (`window.XL`): los números, el dibujo en SVG con la paleta sobre azul, KaTeX, las ranuras de las figuras y su ciclo de vida. |
 | `piezas3d.js` y `bombeo.js` | Las piezas de las plantas y el visor; la línea de bombeo que comparten Tubería y Bombas. |
 
-Un cambio en ellos vale para las nueve operaciones, así que después se prueban las nueve.
+Un cambio en ellos vale para las once operaciones, así que después se prueban las once.
 
 ### Una operación nueva
 
@@ -220,6 +220,7 @@ Cada control cambia solo su clave. Hay tres tipos:
 | `opciones` | | `['K 250', 'EKS']` o `[{ valor, texto }, …]`; el valor puede ser número, texto o booleano | |
 | `menos`, `mas` | | | lo que dicen los botones a un lector de pantalla («Una placa menos») |
 | `salida(v)` | | | el texto a la derecha de la etiqueta (el área de las placas, por ejemplo) |
+| `valor(v, r)` | | | opcional: lo que se lee entre los botones, si no es el número que se guarda (la etapa de la alimentación guarda lo que se corre de la que conviene) |
 | `formato(v)` | opcional | opcional | opcional: el texto del valor y de «caso: …» |
 | `nota` | opcional: una nota corta bajo el control («ilustrativa», «la del florentino») | opcional | opcional |
 | `columnas` | | opcional: 2 o 3; las opciones van en una rejilla en vez de una fila, y la última ocupa lo que sobra de su fila | |

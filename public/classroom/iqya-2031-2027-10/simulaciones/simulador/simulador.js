@@ -13,7 +13,7 @@ Object.assign(XL.dib.C, { tinta: '#E6EDF3', sec: '#C6D3DF', guia: '#AEBDCB', eje
   metal: '#8896A4', metalM: '#A9B5C0', metalO: '#6B7A88', metalC: '#5A6A79' });
 
 const OPS = [['tuberia', 'Tubería'], ['bombas', 'Bombas'], ['agitacion', 'Agitación'], ['molienda', 'Molienda'], ['filtracion', 'Filtración'], ['intercambiadores', 'Intercambiadores'],
-  ['lotes', 'Destilación por lotes'], ['platos', 'Platos y empaques'], ['ecofiltro', 'Ecofiltro']];
+  ['flash', 'Equilibrio y flash'], ['continua', 'Destilación continua'], ['lotes', 'Destilación por lotes'], ['platos', 'Platos y empaques'], ['ecofiltro', 'Ecofiltro']];
 
 const igual = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-9 : a === b;
 const entre = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -169,7 +169,7 @@ function control(k, cont, donde) {
     const x = st[k], ref = refDe(k), cb = n.querySelector('[data-caso]'), cam = !igual(x, ref); n.classList.toggle('cam', cam);
     const t = 'caso: ' + fmt(k, ref); if (cb.innerHTML !== t) cb.innerHTML = t; cb.hidden = !cam;
     if (c.tipo === 'opciones') n.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', igual(valorDe(c.opciones[+b.dataset.i]), x)));
-    else if (c.tipo === 'contador') { n.querySelector('output').textContent = XL.num(x, c.decimales || 0); n.querySelector('.sal').innerHTML = c.salida ? c.salida(x) : ''; n.querySelector('[data-d="-1"]').disabled = x <= lim(c, 'min'); n.querySelector('[data-d="1"]').disabled = x >= lim(c, 'max'); }
+    else if (c.tipo === 'contador') { n.querySelector('output').textContent = c.valor ? c.valor(x, R) : XL.num(x, c.decimales || 0); n.querySelector('.sal').innerHTML = c.salida ? c.salida(x) : ''; n.querySelector('[data-d="-1"]').disabled = x <= lim(c, 'min'); n.querySelector('[data-d="1"]').disabled = x >= lim(c, 'max'); }
     else { const i = n.querySelector('input'), a = lim(c, 'min'), b = lim(c, 'max'); if (+i.min !== a) i.min = a; if (+i.max !== b) i.max = b; if (document.activeElement !== i || Math.abs(+i.value - x) > c.paso / 2) i.value = x; i.style.setProperty('--f', 100 * (entre(x, a, b) - a) / (b - a || 1) + '%'); const f = fmt(k, x), o = n.querySelector('output'); if (o.innerHTML !== f) o.innerHTML = f; i.setAttribute('aria-valuetext', o.textContent); }
   } };
   vivos.push(v); v.refrescar(); return v;
@@ -233,7 +233,7 @@ function pintarInstante() {
   }
   if (tm) {
     const t = tm, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b ? ' ' + String(b).trim() : ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
-    if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').min = 0; $('avance').max = 1000; $('avance').step = 1; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
+    $('avance').min = 0; $('avance').max = 1000; $('avance').step = 1; if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
   } else if (rk) {
     const [a, b, s] = rango(), c = CTRL[rk], i = $('avance'), x = st[rk], cam = !igual(x, refDe(rk)), z = recDe(), w = z && z.reloj ? z.reloj(R, st) : null, y = z && z.inverso ? a + b - x : x;
     $('reloj').innerHTML = w ? w[0] : fmt(rk, x); $('relojde').innerHTML = w ? (w[1] ? ' ' + String(w[1]).trim() : '') : ' ' + (c.etiqueta.charAt(0).toLowerCase() + c.etiqueta.slice(1));
@@ -385,10 +385,14 @@ $('fijar').addEventListener('click', () => { fijo = { R, st: { ...st }, eq: eq.i
 $('comparar').addEventListener('click', () => mostrar('comparar'));
 const nombreCaso = () => { const c = cfgDe(activa[pi()].id); return c ? c.titulo : ''; };
 const plano = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+let nFoto = 0;
 function foto(r, R0, s0) {   // la primera gráfica de la escena con otro estado, como un dibujo quieto
   const f = r.actual(); if (f.estado === 'vacia') f.montar(); if (f.estado !== 'lista') return null;
-  const g = [R, st, RF]; R = R0; st = s0; RF = null; try { f.poner(R0, 'fijo'); } finally { [R, st, RF] = g; }
-  const c = f.cuerpo.cloneNode(true); c.removeAttribute('hidden'); return c;
+  const g = [R, st, RF, q]; R = R0; st = s0; try { alInstante(); f.poner(RF || R0, 'fijo'); } finally { [R, st, RF, q] = g; }   // con su propio instante, no con el de la pantalla
+  // los recortes llevan identificador, y la copia necesita los suyos: si no, usaría los de la gráfica original
+  const c = f.cuerpo.cloneNode(true), n = ++nFoto, ids = new Set(); c.removeAttribute('hidden'); c.querySelectorAll('[id]').forEach(x => { ids.add(x.id); x.id += '-f' + n; });
+  if (ids.size) [c, ...c.querySelectorAll('*')].forEach(x => { for (const a of [...x.attributes]) { const v = a.value.replace(/url\((["']?)#([^)"']+)\1\)/g, (t, q, id) => ids.has(id) ? `url(#${id}-f${n})` : t); if (v !== a.value) x.setAttribute(a.name, v); } });
+  return c;
 }
 // si la escena no tiene una gráfica quieta (son animaciones), la planta de cada lado; la del estado fijado se guarda mientras sirva
 let retK = '', retC = null;
@@ -397,15 +401,19 @@ function retrato(z, guardar) {
   const fr = x => P0.firma ? P0.firma(x.R, x.st, e) : '', otra = fr(z) !== plF ? P0.armar(z.R, z.st, e) : null, B = otra || A, F = P0.focos && P0.focos[focoDe()] || {}, qz = tm ? tm.en(z.R, p, z.st) : null;
   const c = visor.retrato(560, 420, { partes: F.partes || null, dir: F.dir, margen: F.margen, alto: F.alto }, () => { B.poner(z.R, z.st, qz, e); B.mover(0); }, otra && otra.G); if (!otra) ponerPlanta(); if (k) { retK = k; retC = c; } return c;
 }
+// cinco renglones por lado (tres en una pantalla baja, en estilo.css), para que el dibujo quepa: los demás resultados, con su diferencia, están en el panel de la derecha
 function comparar() {
-  if (!fijo || fijo.eq !== eq.id) {      // sin nada fijado, se compara con el caso; si está en pantalla, con otro
+  if (!fijo || fijo.eq !== eq.id || (fijo.auto && fijo.auto !== ESC[ie].id)) {      // sin nada fijado, se compara con el caso; si está en pantalla, con otro
     const a = activa[pi()], cl = clavesDe(pi()), mod = Object.keys(a.ref).some(k => (!cl || cl(k)) && !igual(st[k], a.ref[k])); let c = cfgDe(a.id), s = a.ref;
-    if (!mod) { const o = casosDe(eq).find(x => x.id !== a.id && (!op.equipoDe || op.equipoDe({ ...M.caso, ...x.cambios }, ESC[ie].id) === eq.id)); if (o) { c = o; s = estadoCfg(o); } }
-    fijo = { R: M.calcular(s), st: { ...s }, eq: eq.id, nombre: c.titulo }; pintarResultados();
+    if (!mod) {                           // con el primero que cambie algo en esta escena
+      const K = ESC[ie].kpis, ver = z => K ? K(z).map(x => x.valor).join() : '', ya = ver(R), L = casosDe(eq).filter(x => x.id !== a.id && (!op.equipoDe || op.equipoDe({ ...M.caso, ...x.cambios }, ESC[ie].id) === eq.id)).sort((x, y) => (y.escena === ESC[ie].id) - (x.escena === ESC[ie].id));
+      const o = L.find(x => ver(M.calcular(estadoCfg(x))) !== ya) || L[0]; if (o) { c = o; s = estadoCfg(o); }
+    }
+    fijo = { R: M.calcular(s), st: { ...s }, eq: eq.id, nombre: c.titulo, auto: ESC[ie].id }; pintarResultados();
   }
   const e = ESC[ie], r = ranurasDe(ie).find(x => /^(svg|html)$/.test(x.actual().spec.tipo || 'svg')), dif = Object.keys(CTRL).filter(k => k in st && !igual(st[k], fijo.st[k]) && (!CTRL[k].ver || CTRL[k].ver(st) || CTRL[k].ver(fijo.st)));
   const lado = (z, n, cls) => { const s = document.createElement('article'); s.className = cls; const L = resumen(z.R, z.st), ks = e.kpis ? e.kpis(z.R) : [], ya = new Set(L.map(x => x.et));
-    s.innerHTML = `<h3><i></i>${n}<span>${z.nombre}</span></h3><ul>${dif.length ? dif.slice(0, 6).map(k => `<li>${CTRL[k].etiqueta}: <b>${fmt(k, z.st[k])}</b></li>`).join(' ') + (dif.length > 6 ? ` <li>y ${dif.length - 6} más</li>` : '') : '<li>Las dos tienen las mismas condiciones.</li>'}</ul><div class="dibujo"></div><dl>${ks.filter(x => !ya.has(x.etiqueta)).map(x => [x.etiqueta, x.valor, x.unidad, x.alerta]).concat(L.map(x => [x.et, x.t, x.u, x.alerta])).map(([a, b, u, m]) => `<div${m ? ' class="mal"' : ''}><dt>${a}</dt><dd>${b}${u ? NB + u : ''}</dd></div>`).join('')}</dl>`;
+    s.innerHTML = `<h3><i></i>${n}<span>${z.nombre}</span></h3><ul>${dif.length ? dif.slice(0, 6).map(k => `<li>${CTRL[k].etiqueta}: <b>${fmt(k, z.st[k])}</b></li>`).join(' ') + (dif.length > 6 ? ` <li>y ${dif.length - 6} más</li>` : '') : '<li>Las dos tienen las mismas condiciones. Mueva un control para ver qué cambia.</li>'}</ul><div class="dibujo"></div><dl>${ks.filter(x => !ya.has(x.etiqueta)).map(x => [x.etiqueta, x.valor, x.unidad, x.alerta]).concat(L.map(x => [x.et, x.t, x.u, x.alerta])).slice(0, 5).map(([a, b, u, m]) => `<div${m ? ' class="mal"' : ''}><dt>${a}</dt><dd>${b}${u ? NB + u : ''}</dd></div>`).join('')}</dl>`;
     const c = r ? foto(r, z.R, z.st) : retrato(z, cls === 'a'); if (c) s.querySelector('.dibujo').appendChild(c); return s; };
   const caja = document.createElement('div'); caja.className = 'cmp'; caja.append(lado(fijo, 'Fijado', 'a'), lado({ R, st, nombre: nombreCaso() }, 'En pantalla', 'b')); const y = $('hoja').scrollTop; $('hoja').replaceChildren(caja); $('hoja').scrollTop = y;
 }
