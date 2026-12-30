@@ -61,7 +61,7 @@ const RESUMENES: Record<string, string> = {
   'taller-01-analisis-de-pfd':
     'Se hace en papel, en la sesión del jueves 4 de febrero, en parejas que asigna el profesor. Cada pareja recibe su propio plano de una planta de ron a partir de melaza, con quince errores de dibujo y de ingeniería, una hoja de respuesta con el enunciado y la hoja de consulta con las reglas del capítulo 2 del libro. La pareja dibuja el diagrama de bloques, sigue la melaza hasta el ron, encuentra y corrige ocho errores, explica el reflujo de la columna y dibuja el fermentador como en un P&ID; al final, cada uno responde solo un boleto de salida sobre un plano limpio. La página trae un plano de práctica con su visor.',
   'taller-02-analisis-granulometrico':
-    'Se resuelve en un cuaderno de Google Colab dentro de la sesión del jueves 11 de febrero, en parejas que asigna el profesor, y cada pareja trabaja con sus propios datos, que salen del número que recibe al comenzar. En la Parte A juzga una arena para el lecho de un filtro rápido contra tres criterios de la planta; en la Parte B compara un molino de martillos y una trituradora de rodillos para el maíz de un alimento balanceado, donde ninguno gana en todo. El cuaderno trae la teoría, las funciones y un ejemplo resuelto con harina de trigo, y se sube a Bloque Neón antes de salir. Al final, cada uno responde solo un boleto de salida en papel.',
+    'Se resuelve en un cuaderno de Google Colab dentro de la sesión del jueves 11 de febrero, en parejas que asigna el profesor, y cada pareja trabaja con sus propios datos, que salen del número que recibe al comenzar. En la Parte A compara una arena para el lecho de un filtro rápido con tres criterios de la planta y, si no los cumple, dice qué operación la corrige; en la Parte B compara un molino de martillos y uno de rodillos para el maíz de un alimento balanceado, recomienda uno y dice qué concede. El cuaderno trae los símbolos, las funciones y un ejemplo resuelto con harina de trigo, que se corre antes de clase, y se sube a Bloque Neón en la sesión. Al final, cada uno responde solo un boleto de salida en papel.',
 };
 
 // Lecturas reescritas para 2027-10: su tiempo real de lectura y la fecha de la revisión.
@@ -76,7 +76,7 @@ const REVISADAS: Record<string, { readingMinutes: number; date: string; tags?: s
     tags: ['PFD', 'P&ID', 'errores de dibujo', 'Turton', 'ISA-5.1', 'taller en papel'],
   },
   'taller-02-analisis-granulometrico': {
-    readingMinutes: 10, date: '2026-11-22',
+    readingMinutes: 10, date: '2026-12-30',
     tags: ['tamizado', 'distribución de tamaño', 'D80', 'molienda', 'Colab', 'datos por pareja'],
   },
 };

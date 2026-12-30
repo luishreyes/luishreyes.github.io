@@ -255,12 +255,13 @@
   .abrir p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--gris-2); }
   .abrir .botones { display: flex; flex-direction: column; gap: 9px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--tipo); font-size: 13.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none !important; border-radius: 5px; padding: 12px 22px; white-space: nowrap; }
-  .btn--primario { background: var(--verde); color: #fff; }
-  .btn--primario:hover { background: var(--verde-osc); }
+  .doc-body .btn--primario { background: var(--navy); color: #fff; }
+  .doc-body .btn--primario:hover { background: var(--verde-osc); color: #fff; }
   .btn--secundario { border: 2px solid var(--gris-4); color: var(--gris-1); background: var(--blanco); }
   .btn--secundario:hover { border-color: var(--gris-2); }
   @media (max-width: 700px) { .abrir { grid-template-columns: 1fr; } }
-  @media print { .abrir { break-inside: avoid; } .btn { border: 1px solid var(--gris-4); } }
+  @media (max-width: 520px) { .doc-body table.ou { min-width: 0; } .doc-body table.ou th, .doc-body table.ou td { padding: 11px 9px; } }
+  @media print { .abrir { break-inside: avoid; } .doc-body .btn { border: 1px solid var(--navy); } }
   /* Impresión como la del Taller 1: las secciones pueden partirse entre hojas. */
   @media print {
     .side-nav { display: none !important; }
@@ -268,6 +269,7 @@
     .doc-head { padding: 28px 32px 26px; }
     .doc-body { padding: 0 32px 24px; }
     .doc-body section { padding-top: 26px; break-inside: auto; }
+    .eyebrow { display: flex; }
     .eyebrow, h2.sec, h3.sub { break-after: avoid; }
     .doc-body li, .callout, .tbl-wrap { break-inside: avoid; }
   }
@@ -284,8 +286,8 @@
 
 <nav class="side-nav" aria-label="Secciones">
   <p class="sn-label">Contenido</p>
-  <a class="sn-item" href="#que-hay"><span class="sn-num">01</span>Qué va a hacer</a>
-  <a class="sn-item" href="#como"><span class="sn-num">02</span>Cómo se trabaja</a>
+  <a class="sn-item" href="#partes"><span class="sn-num">01</span>Partes A y B</a>
+  <a class="sn-item" href="#sesion"><span class="sn-num">02</span>Trabajo en la sesión</a>
   <a class="sn-item" href="#boleto"><span class="sn-num">03</span>Boleto de salida</a>
   <a class="sn-item" href="#entrega"><span class="sn-num">04</span>Entrega</a>
 </nav>
@@ -299,12 +301,12 @@
     </div>
     <div class="badge">Taller 2 · Proyecto de Operaciones Unitarias</div>
     <h1>Análisis granulométrico de sólidos particulados</h1>
-    <p class="subtitle">La arena de un filtro de agua y dos molinos que compiten por moler el maíz de un alimento balanceado, con datos propios para cada pareja. Todo se resuelve en un cuaderno de Python, en Colab, dentro de la sesión.</p>
+    <p class="subtitle">La arena de un filtro de agua y dos molinos para el maíz de un alimento balanceado, con datos propios para cada pareja. Se resuelve en un cuaderno de Python, en Colab, dentro de la sesión.</p>
     <div class="doc-meta">
       <div><b>Curso</b>Proyecto de Operaciones Unitarias · IQYA-2031 · 2027-10</div>
       <div><b>Modalidad</b>En parejas que asigna el profesor; la pareja cambia en cada taller</div>
       <div><b>Sesión</b>Jueves 11 de febrero, la segunda de la semana 3: 80 minutos</div>
-      <div><b>Entrega</b>Al final de la sesión, por <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a></div>
+      <div><b>Entrega</b>El <code>.ipynb</code> en la sesión y su PDF el mismo día, por <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a></div>
       <div><b>Puntaje</b>100 puntos: 50 del cuaderno de la pareja y 50 del boleto de salida, individual</div>
     </div>
   </header>
@@ -312,12 +314,12 @@
   <div class="doc-body">
 
     <section id="s0">
-      <p class="lead">Este taller se resuelve en un <b>cuaderno de Google Colab</b>. No hay que instalar nada: se abre en el navegador, se ejecuta celda por celda y se entrega el mismo cuaderno con todo corrido. El cuaderno trae la teoría, las funciones ya escritas y un ejemplo resuelto con harina de trigo; su trabajo empieza en la Parte A. <b>Cada pareja tiene sus propios datos</b>, que salen del número que le da el profesor al comenzar: no hay dos parejas con la misma arena ni con los mismos molinos, y las conclusiones cambian de una a otra.</p>
+      <p class="lead">Este taller se resuelve en un cuaderno de <a class="platform-link" href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a>: se abre en el navegador, se ejecuta celda por celda y se entrega el mismo cuaderno con todo corrido. Trae los símbolos y las ecuaciones, las funciones ya escritas y un ejemplo resuelto con harina de trigo. Cada pareja tiene sus propios datos, que salen del número que le da el profesor al comenzar, y las conclusiones cambian de una pareja a otra.</p>
 
       <div class="abrir">
         <div>
-          <h3>El cuaderno del taller</h3>
-          <p>Ábralo en <a class="platform-link" href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a> y guarde de una vez una copia en su Drive, con <i>Archivo, Guardar una copia en Drive</i>. Si trabaja sobre el original no va a poder guardar los cambios. Puede abrirlo antes de la sesión, correr el ejemplo de la harina y conocer las funciones.</p>
+          <h3>Cuaderno del taller</h3>
+          <p>Ábralo y guarde de una vez una copia en su Drive, con <i>Archivo, Guardar una copia en Drive</i>. Si trabaja sobre el original, Colab no guarda los cambios.</p>
         </div>
         <div class="botones">
           <a class="btn btn--primario" href="https://colab.research.google.com/github/luishreyes/luishreyes.github.io/blob/main/public/classroom/iqya-2031-2027-10/talleres/Taller_02/Taller_02_Analisis_Granulometrico.ipynb" target="_blank" rel="noopener">Abrir en Colab</a>
@@ -325,102 +327,120 @@
         </div>
       </div>
 
+      <div class="callout callout--nota">
+        <span class="ic">i</span>
+        <div>
+          <b>Preparación</b>
+          <p>Antes de la sesión, cada uno guarda su copia del cuaderno, lee la sección 2 y ejecuta las secciones 3 a 5, hasta el ejemplo de la harina, que no se repite en clase. Hasta ahí el cuaderno no pide el número de la pareja: si ejecuta todo de una vez, se detiene en la celda de los datos, que es lo que debe pasar.</p>
+          <p style="margin-top:8px">Lleve leídas las secciones del libro: la <a href="https://libro.luishreyes.com/caracterizacion-de-solidos-particulados.html#sec-cs-distribucion" target="_blank" rel="noopener">5.3</a>, la curva de un tamizado y sus percentiles; la <a href="https://libro.luishreyes.com/caracterizacion-de-solidos-particulados.html#sec-cs-modelos" target="_blank" rel="noopener">5.8.4</a>, los modelos; la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#sec-tam-analisis" target="_blank" rel="noopener">6.3</a>, el ensayo; la <a href="https://libro.luishreyes.com/particulas-en-un-fluido.html#sec-par-idea" target="_blank" rel="noopener">16.1</a>, el tamaño efectivo de una arena y su coeficiente de uniformidad; y la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#sec-red-equipos" target="_blank" rel="noopener">7.4</a>, las máquinas de la Parte B, donde el molino de rodillos aparece como trituradora de rodillos.</p>
+        </div>
+      </div>
+
       <div class="callout callout--tip">
         <span class="ic">i</span>
         <div>
-          <b>Nivel de uso de IA generativa: 2</b>
-          <p>La inteligencia artificial se usa para hacer lluvia de ideas, estructurar el trabajo y orientar la búsqueda de fuentes. Usted parte de esas sugerencias y desarrolla el trabajo con su propio juicio. El contenido final debe estar desarrollado por usted: no se entrega texto generado por IA. La declaración de uso va al final del cuaderno. El boleto de salida se responde sin computador.</p>
+          <b>Uso de IA generativa: nivel 2</b>
+          <p>La IA sirve para tener ideas y organizar el trabajo. Durante la sesión puede pedirle ideas para organizar un cálculo o una respuesta y que le explique un mensaje de error de Python. El código de cada paso, la lectura de los números y las respuestas los escribe la pareja: no se entrega código ni texto generado por IA. Colab trae un asistente, Gemini, que propone código mientras usted escribe; apáguelo antes de empezar, en <i>Herramientas, Configuración</i>, en la sección de asistencia de IA. La declaración de uso va al final del cuaderno, y el boleto se responde sin computador.</p>
         </div>
       </div>
 
       <div class="callout callout--nota">
         <span class="ic">i</span>
         <div>
-          <b>Cómo se trabaja esta sesión</b>
-          <p>Al comenzar, el profesor le da a cada pareja su número. La pareja lo escribe en la primera celda y en la variable <code>PAREJA</code>, y ejecuta el cuaderno desde el principio. Tiene unos 60 minutos para resolver las Partes A y B y subir los dos archivos a Bloque Neón. Los últimos 10 minutos son para el boleto de salida, que cada integrante responde solo, en papel y con el computador cerrado.</p>
-        </div>
-      </div>
-
-      <div class="callout callout--nota">
-        <span class="ic">i</span>
-        <div>
-          <b>La pareja cambia en cada taller</b>
-          <p>Las parejas las asigna el profesor y cambian en cada taller: a lo largo del semestre usted trabaja con varias personas distintas antes de la sesión de pósters.</p>
+          <b>Parejas</b>
+          <p>Las asigna el profesor y cambian en cada taller, para que usted trabaje con varias personas distintas antes de la sesión de pósters.</p>
         </div>
       </div>
     </section>
 
-    <section id="que-hay">
-      <div class="eyebrow">Contenido</div>
-      <h2 class="sec"><span class="secnum">1.</span> Qué va a hacer</h2>
+    <section id="partes">
+      <div class="eyebrow">En pareja · 50 puntos</div>
+      <h2 class="sec"><span class="secnum">1.</span> Partes A y B</h2>
 
-      <h3 class="sub">Parte A · Arena para el lecho de un filtro rápido <span class="pts">29 pts</span></h3>
-      <p>Una planta de potabilización va a reponer la arena de sus filtros y recibe una muestra del proveedor. Usted procesa el tamizado, calcula los parámetros y compara contra tres criterios de la planta: tamaño efectivo, uniformidad y contenido de finos. La conclusión no es un número: es decir si la arena sirve y, si no, qué operación la arregla.</p>
+      <h3 class="sub">Parte A · Arena para el lecho de un filtro rápido <span class="pts">29 puntos</span></h3>
+      <p>Una planta de potabilización va a reponer la arena de sus filtros y recibe una muestra del proveedor. Usted procesa el tamizado, calcula los parámetros y los compara con los tres criterios de la planta: el tamaño efectivo, la uniformidad y el contenido de finos. Al final usted dice si la arena sirve y, si no, qué operación la arregla.</p>
       <div class="tbl-wrap">
       <table class="ou">
-        <thead><tr><th>Paso</th><th>Puntos</th></tr></thead>
+        <thead><tr><th>Paso</th><th>Qué se pide</th><th>Puntos</th></tr></thead>
         <tbody>
-          <tr><td>A.1 Procesar los datos</td><td>4</td></tr>
-          <tr><td>A.2 Calcular los parámetros</td><td>4</td></tr>
-          <tr><td>A.3 Tabla del análisis</td><td>4</td></tr>
-          <tr><td>A.4 Gráficas</td><td>7</td></tr>
-          <tr><td>A.5 Evaluación de aptitud</td><td>10</td></tr>
+          <tr><td>A.1 Tamizado y parámetros</td><td>El D<sub>10</sub>, el C<sub>U</sub> y los finos, con las funciones del cuaderno</td><td>4</td></tr>
+          <tr><td>A.2 Tabla y cuenta propia</td><td>La tabla del análisis, y un pasante y el D<sub>10</sub> con operaciones escritas por la pareja</td><td>6</td></tr>
+          <tr><td>A.3 Curvas</td><td>Las cuatro gráficas y una frase sobre dónde se lee el D<sub>10</sub></td><td>4</td></tr>
+          <tr><td>A.4 Criterios de la planta</td><td>Una tabla para llenar y una frase</td><td>6</td></tr>
+          <tr><td>A.5 Operación</td><td>La que corrige la arena, entre qué mallas y por qué, o cómo proteger la que ya cumple</td><td>9</td></tr>
         </tbody>
       </table>
       </div>
 
-      <h3 class="sub">Parte B · Dos molinos para maíz <span class="pts">21 pts</span></h3>
-      <p>Un molino de martillos y una trituradora de rodillos compiten por moler el maíz de una planta de alimento balanceado, que pide D80 = 1,00&nbsp;mm y la menor cantidad posible de finos. Ninguno de los dos es mejor en todo. Hay que compararlos con las curvas en una misma figura, escoger uno y decir explícitamente qué se concede al escogerlo.</p>
+      <h3 class="sub">Parte B · Dos molinos para maíz <span class="pts">21 puntos</span></h3>
+      <p>Una planta de alimento balanceado evalúa un molino de martillos y un molino de rodillos. Pide D<sub>80</sub> = 1,00&nbsp;mm y la menor cantidad posible de finos bajo 0,150&nbsp;mm. Usted compara las dos muestras en una misma figura, recomienda una máquina y dice qué concede al escogerla.</p>
       <div class="tbl-wrap">
       <table class="ou">
-        <thead><tr><th>Paso</th><th>Puntos</th></tr></thead>
+        <thead><tr><th>Paso</th><th>Qué se pide</th><th>Puntos</th></tr></thead>
         <tbody>
-          <tr><td>B.1 Procesar las dos muestras</td><td>5</td></tr>
-          <tr><td>B.2 Calcular el D80 de cada una</td><td>4</td></tr>
-          <tr><td>B.3 Curvas comparativas</td><td>6</td></tr>
-          <tr><td>B.4 Análisis y recomendación</td><td>6</td></tr>
+          <tr><td>B.1 Las dos muestras</td><td>El D<sub>80</sub> y los finos de cada una</td><td>4</td></tr>
+          <tr><td>B.2 Figura</td><td>Las dos curvas, el objetivo y los rótulos, sobre un esqueleto ya escrito</td><td>5</td></tr>
+          <tr><td>B.3 Comparación</td><td>Una tabla para llenar y dos preguntas cortas</td><td>5</td></tr>
+          <tr><td>B.4 Recomendación</td><td>El molino que recomienda y lo que concede, con los números de la tabla</td><td>7</td></tr>
         </tbody>
       </table>
       </div>
     </section>
 
-    <section id="como">
-      <div class="eyebrow">En la sesión</div>
-      <h2 class="sec"><span class="secnum">2.</span> Cómo se trabaja</h2>
-      <p>El cuaderno usa lo que se leyó para el Quiz 2 en el libro: la sección <a href="https://libro.luishreyes.com/caracterizacion-de-solidos-particulados.html#sec-cs-distribucion" target="_blank" rel="noopener">5.3</a> explica la curva de un tamizado, sus percentiles y el modelo de Rosin-Rammler; la <a href="https://libro.luishreyes.com/caracterizacion-de-solidos-particulados.html#sec-cs-modelos" target="_blank" rel="noopener">5.8.4</a>, los otros dos modelos; y la <a href="https://libro.luishreyes.com/tamizado-y-analisis-granulometrico.html#sec-tam-analisis" target="_blank" rel="noopener">6.3</a>, cómo se hace el ensayo. El tamaño efectivo de una arena y su coeficiente de uniformidad están en la <a href="https://libro.luishreyes.com/particulas-en-un-fluido.html#sec-par-idea" target="_blank" rel="noopener">16.1</a>, y las máquinas de la Parte B, en la <a href="https://libro.luishreyes.com/reduccion-de-tamano.html#sec-red-equipos" target="_blank" rel="noopener">7.4</a>. Llegue a la sesión con ellas leídas y téngalas abiertas mientras trabaja. El cuaderno llama D<sub>10</sub>, D<sub>50</sub> y D<sub>80</sub> a lo que en el libro es x<sub>10,3</sub>, x<sub>50,3</sub> y x<sub>80,3</sub>, y ajusta los modelos solo con los tamices cuyo pasante está entre 2 y 98&nbsp;%, porque en los extremos un error pequeño de la masa mueve mucho la forma lineal.</p>
-      <p>Antes de seguir, revise que las masas que imprime la celda de datos correspondan a su número. Un cuaderno corrido con otro número trae los datos de otra pareja y no se califica.</p>
-      <p>Dos advertencias que salen del enunciado y conviene tener presentes desde el principio:</p>
+    <section id="sesion">
+      <div class="eyebrow">80 minutos</div>
+      <h2 class="sec"><span class="secnum">2.</span> Trabajo en la sesión</h2>
+      <div class="tbl-wrap">
+      <table class="ou">
+        <thead><tr><th>Momento</th><th>Minutos</th><th>Qué se hace</th></tr></thead>
+        <tbody>
+          <tr><td>Instrucciones</td><td>8</td><td>El profesor le da a cada pareja su número</td></tr>
+          <tr><td>Cuaderno</td><td>55</td><td>La pareja resuelve las Partes A y B, copia en el boleto los números que le pide y sube el <code>.ipynb</code></td></tr>
+          <tr><td>Boleto de salida</td><td>15</td><td>Cada uno responde solo, en papel y con el computador cerrado</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Cuente con unos 25 minutos para la Parte A, 20 para la Parte B y 5 para ejecutar todo, copiar los números y subir el archivo. La pareja trabaja en un solo cuaderno.</p>
+      <p>Escriba el número de la pareja en la primera celda y en <code>PAREJA</code>, y revise que la celda de los datos imprima ese número. Un cuaderno corrido con otro número trae los datos de otra pareja y no se califica.</p>
+      <p>Del tamizado, tenga presente:</p>
       <ul>
-        <li><b>El fondo del tamizado es una fracción más.</b> En todos los conjuntos de datos hay una masa más que aberturas: la última es la bandeja, lo que pasó el tamiz más fino. La función se lo va a exigir y falla si se le olvida.</li>
-        <li><b>La fracción retenida y el acumulado pasante no van contra el mismo eje.</b> La retenida corresponde a un intervalo y se grafica contra su diámetro representativo; el acumulado se refiere a una malla concreta y va contra la abertura. Confundirlos infla todos los diámetros característicos alrededor de un 19&nbsp;%.</li>
+        <li>El fondo es una fracción más. Hay una masa más que aberturas, y la última es la de la bandeja, lo que pasó el tamiz más fino.</li>
+        <li>La fracción retenida es de un intervalo y va contra su diámetro representativo; el pasante es de una malla y va contra la abertura. Los percentiles leídos contra el diámetro representativo salen inflados, cerca de 21&nbsp;% en las mallas del maíz y de 9&nbsp;% en los tamices de la arena.</li>
+        <li>Un percentil que cae por fuera de las mallas no se extrapola: la función devuelve <code>nan</code>, y se escribe así.</li>
       </ul>
-      <p>Un percentil que cae por fuera de las mallas del tamizado, por ejemplo un D10 más fino que el tamiz más fino, no se extrapola: la función devuelve <code>nan</code>, y usted lo reporta así y dice qué parámetro usa en su lugar.</p>
-      <p>Las preguntas se responden <b>en celdas de texto debajo del código</b>. Una respuesta escrita como comentario dentro de una celda de código no se califica.</p>
+      <p>Cada pregunta tiene debajo una celda de texto para la respuesta, que se abre con doble clic. Lo que se escriba como comentario dentro del código no se califica.</p>
     </section>
 
     <section id="boleto">
-      <div class="eyebrow">Individual</div>
+      <div class="eyebrow">Individual · en papel</div>
       <h2 class="sec"><span class="secnum">3.</span> Boleto de salida <span class="pts">50 puntos</span></h2>
-      <p>En los últimos 10 minutos, cada integrante responde solo, sin hablar con su pareja y con el computador cerrado, un boleto en papel con tres preguntas: una sobre los resultados que acaba de calcular su pareja, un percentil que se calcula a mano y una pregunta de concepto sobre el tamizado o la molienda. Puede usar calculadora; el celular no. Los dos integrantes reciben versiones distintas. El boleto vale la mitad de la nota del taller: muestra lo que cada uno entendió, más allá de lo que quedó en el cuaderno de la pareja.</p>
+      <p>El boleto se reparte antes de cerrar el computador. Trae un recuadro, «Números de su pareja», en el que cada uno copia los tres o cuatro valores que pide su versión. Después cada integrante tiene 15 minutos completos para responder, solo, sin hablar con su pareja y con el computador cerrado, tres preguntas: una sobre los resultados de su pareja (17&nbsp;puntos), un percentil calculado a mano (17&nbsp;puntos) y una de concepto sobre el tamizado o la molienda (16&nbsp;puntos).</p>
+      <p>Puede usar la calculadora; el celular no. Los dos integrantes reciben versiones distintas. El boleto vale la mitad de la nota del taller y muestra lo que entendió cada uno.</p>
     </section>
 
     <section id="entrega">
-      <div class="eyebrow">Cierre</div>
+      <div class="eyebrow">Una por pareja</div>
       <h2 class="sec"><span class="secnum">4.</span> Entrega</h2>
       <ol>
-        <li>El cuaderno con <b>todas las celdas ejecutadas</b> y las gráficas visibles. Un cuaderno sin ejecutar no se califica.</li>
-        <li>Las respuestas en celdas de texto.</li>
-        <li>Nombre y código de los dos integrantes y el número de la pareja en la primera celda; el mismo número en <code>PAREJA</code>.</li>
-        <li>La declaración de uso de IA generativa al final, con las instrucciones que usó.</li>
-        <li>Dos archivos con el mismo nombre: <code>Taller_02_Apellido1_Apellido2.pdf</code>, el cuaderno ejecutado e impreso a PDF, y <code>Taller_02_Apellido1_Apellido2.ipynb</code>, el mismo cuaderno. Se suben a <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a> antes de salir de la sesión. Una entrega por pareja, sin prórroga: lo que no se sube en la sesión no se califica.</li>
+        <li>El cuaderno lleva el nombre y el código de los dos, el número de la pareja y la declaración de uso de IA generativa.</li>
+        <li>Todas las celdas van ejecutadas, con las gráficas a la vista y las respuestas en sus celdas de texto. Un cuaderno sin ejecutar no se califica.</li>
+        <li>El <code>.ipynb</code> se sube a <a class="platform-link" href="https://bloqueneon.uniandes.edu.co" target="_blank" rel="noopener">Bloque Neón</a> en la sesión, antes del boleto. El PDF del mismo cuaderno, sin cambios, se sube el mismo día; si los dos no coinciden, vale el <code>.ipynb</code>.</li>
         <li>Cada integrante entrega su boleto de salida, en papel.</li>
       </ol>
 
       <div class="callout callout--nota">
         <span class="ic">i</span>
         <div>
-          <b>Para sacar los dos archivos de Colab</b>
-          <p>El PDF sale con <i>Archivo, Imprimir</i> y la opción de guardar como PDF; el cuaderno, con <i>Archivo, Descargar, Descargar .ipynb</i>. Verifique antes que las gráficas se vean: si abrió el cuaderno y no lo ejecutó, los dos archivos salen sin salidas. Deje cinco minutos para esto antes del boleto.</p>
+          <b>Archivos de la entrega</b>
+          <p>Los dos llevan el mismo nombre: <code>Taller_02_Apellido1_Apellido2.ipynb</code> y <code>Taller_02_Apellido1_Apellido2.pdf</code>. El primero sale con <i>Archivo, Descargar, Descargar .ipynb</i>; el segundo, con <i>Archivo, Imprimir</i> y la opción de guardar como PDF.</p>
+        </div>
+      </div>
+
+      <div class="callout callout--tip">
+        <span class="ic">i</span>
+        <div>
+          <b>Falla de la red</b>
+          <p>Avísele de inmediato al profesor o al monitor, muéstrele el cuaderno en su pantalla antes del boleto y súbalo cuando vuelva la red.</p>
         </div>
       </div>
     </section>
