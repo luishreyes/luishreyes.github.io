@@ -214,7 +214,7 @@ export const teachingChapter = {
   'tch.sim.explorador-filtracion':        { en: 'Filtration explorer', es: 'Explorador de filtración' },
   'tch.sim.explorador-equilibrio-flash':  { en: 'Phase equilibrium and flash explorer', es: 'Explorador de equilibrio y flash' },
   'tch.sim.explorador-mccabe-thiele':     { en: 'McCabe-Thiele explorer', es: 'Explorador McCabe-Thiele' },
-  'tch.sim.explorador-torre-de-platos':   { en: 'Tray tower in 3D', es: 'Torre de platos en 3D' },
+  'tch.sim.explorador-torre-de-platos':   { en: 'Trays and packing explorer', es: 'Explorador de platos y empaques' },
   'tch.sim.explorador-graficos':          { en: 'Chart explorer', es: 'Explorador de gráficos' },
   'tch.sim.explorador-destilacion-lotes': { en: 'Batch distillation explorer', es: 'Explorador de destilación por lotes' },
   'tch.sim.explorador-ecofiltro':        { en: 'Ecofilter (biotrickling filter) explorer', es: 'Explorador del ecofiltro' },

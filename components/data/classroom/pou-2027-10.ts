@@ -12,10 +12,10 @@ import { pou202620Course } from './pou-2026-20';
 // previa mientras se arma el semestre.
 //
 // PENDIENTE antes de abrirlo a estudiantes:
-//   · `presentations` y casi todo `readings` todavía son los de pectina,
-//     heredados de 2026-20. Ya son propios de 2027-10: el reto, los módulos
-//     y el material de las semanas 1 a 3, más la Lectura 12 (filtración y
-//     winterización), que reemplaza a la Lectura 09 de pectina.
+//   · El material de las 16 semanas ya es propio de 2027-10 (30 dic 2026): guías
+//     de lectura que remiten al libro, presentaciones, talleres, laboratorios,
+//     exploradores y la guía del documento final y el póster. Faltan el horario
+//     de taller y la lista de equipos de la presentación de equipos.
 //   · El equipo docente ya está (21 nov 2026): Andrés F. Infante sigue de
 //     asistente y Eduardo Perea Castillo es el monitor. Las fechas
 //     ya siguen el calendario académico de 2027-10 (clases del 25 de enero al
@@ -26,7 +26,6 @@ import { pou202620Course } from './pou-2026-20';
 //     exámenes en papel (un punto individual y uno adicional en pareja), tres laboratorios
 //     y cinco talleres dentro de la sesión. Lo que da Fenómenos de Transporte
 //     Macroscópicos (Bernoulli, LMTD, NTU, McCabe-Thiele) no se enseña de nuevo.
-//   · Falta el banner propio del semestre: mientras tanto usa el de 2026-20.
 // Material ya reescrito para aceite esencial: vive en /classroom/iqya-2031-2027-10/.
 // Cada semana que se migra suma aquí sus ids y slugs.
 const PRESENTACIONES_PROPIAS = new Set([
