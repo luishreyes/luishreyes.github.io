@@ -1,15 +1,13 @@
-/* Reinserta la figura (out/fig.svg, out/fig.js, out/fig.css) en las dos versiones publicadas del Explorador de
-   destilación por lotes, la de 2026-20 y la de 2027-10 (que usa el armazón común y guarda el SVG en una <template>),
-   reemplazando los tres bloques marcados de cada una, y copia la variante con columna (out-col/fig.svg) a
-   simulaciones/fig/alambique/columna.svg de su curso, que la página pide solo cuando hace falta.
-   Uso: node splice.mjs [2026-20 | 2027-10 | ruta del HTML]; sin argumento, las dos. */
+/* Reinserta la figura (out/fig.svg, out/fig.js, out/fig.css) en el Explorador de destilación por lotes de
+   2026-20, reemplazando sus tres bloques marcados, y copia la variante con columna (out-col/fig.svg) a
+   simulaciones/fig/alambique/columna.svg, que la página pide solo cuando hace falta. En 2027-10 el simulador de una
+   sola página tiene la planta en tres dimensiones y no usa esta figura.
+   Uso: node splice.mjs [ruta del HTML]. */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
-const de = (curso) => join(HERE, `../../../public/classroom/iqya-2031-${curso}/simulaciones/Explorador_Destilacion_por_Lotes.html`);
-const CURSOS = ["2026-20", "2027-10"], arg = process.argv[2];
-const paginas = !arg ? CURSOS.map(de) : [CURSOS.includes(arg) ? de(arg) : arg];
+const paginas = [process.argv[2] || join(HERE, "../../../public/classroom/iqya-2031-2026-20/simulaciones/Explorador_Destilacion_por_Lotes.html")];
 const out = (n) => readFileSync(join(HERE, "out", n), "utf8");
 for (const page of paginas) {
   let html = readFileSync(page, "utf8");

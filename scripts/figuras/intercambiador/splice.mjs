@@ -4,9 +4,8 @@
    Si están construidas, mete también la de placas (../placas, marcadores PLFIG_*), la de doble tubo (../doble-tubo,
    marcadores DPFIG_*) y las del aeroenfriador (../aeroenfriador, marcadores ACFIG_*).
    Uso: node splice.mjs [ruta del HTML] [carpeta de los SVG]. Sin argumentos escribe en el explorador de 2026-20;
-   con la ruta de otro explorador (el de 2027-10, por ejemplo), en ese, y los SVG van a fig/intercambiador/ junto a él, salvo que se
-   dé otra carpeta.
-   El de 2027-10 pide sus SVG a la carpeta de 2026-20: para rehacerlos, esa es la carpeta que se le da. */
+   con la ruta de otro explorador, en ese, y los SVG van a fig/intercambiador/ junto a él, salvo que se
+   dé otra carpeta. */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

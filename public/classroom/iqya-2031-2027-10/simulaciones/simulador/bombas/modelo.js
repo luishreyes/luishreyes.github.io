@@ -224,7 +224,7 @@ function compute(s, lite) {
     R.npshReq = margenNPSH(R.npsh3);
     R.uOjo = pw.w * pw.D1 / 2; R.uOjoMax = fl.id === 'aceite' ? 20 : 10;
     // las primeras burbujas, según el libro, con un NPSH entre 4 y 6 veces el NPSH3; el dibujo (las presiones de
-    // innerPressures, el lienzo y la isométrica) las hace nacer bajo 1,3 NPSH3 (R.npshi), una regla del simulador
+    // innerPressures, el lienzo y la planta) las hace nacer bajo 1,3 NPSH3 (R.npshi), una regla del simulador
     R.npshB = 4 * R.npsh3;
     R.drop = cavDrop(R.npsha / R.npsh3);
     R.tri = triangles(pw, qw, pw.H(qw));

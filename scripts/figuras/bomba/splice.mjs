@@ -3,7 +3,7 @@
    los SVG a simulaciones/fig/bomba/, de donde la página los pide cuando hacen falta.
    Correr después de node build.mjs y node build.mjs --lift.
    Uso: node splice.mjs [ruta del HTML] [carpeta de los SVG]. Sin argumentos escribe en el explorador de 2026-20;
-   con la ruta de otro explorador (el de 2027-10, por ejemplo), en ese, y los SVG van a fig/bomba/ junto a él, salvo que se
+   con la ruta de otro explorador, en ese, y los SVG van a fig/bomba/ junto a él, salvo que se
    dé otra carpeta. */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

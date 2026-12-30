@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 /* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
-   configuraciones y las nueve escenas de la bomba del capítulo 11, con sus figuras: la instalación en isométrico,
+   configuraciones y las nueve escenas de la bomba del capítulo 11, con sus figuras:
    la bomba por dentro en un lienzo y las gráficas en SVG con la paleta de las figuras del libro. */
 (function () {
   'use strict';
@@ -212,83 +212,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     cab.insertBefore(box, cab.querySelector('.xl-repetir'));
     box.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) alClic(b, box); });
     return box;
-  }
-
-
-  /* ================= La instalación en isométrico ================= */
-  /* Lo que la figura necesita del modelo: velocidades, presiones, cavitación, lecturas de los manómetros y nivel.
-     Es el stateOf del explorador anterior, sin cambios. */
-  var PB_GEO_R2 = 10.15; // el impulsor máximo del dibujo (cm), el de geo.mjs
-  function gaugeMax(p) { var opts = [100, 160, 250, 400, 600, 1000, 1600, 2500]; for (var i = 0; i < opts.length; i++) if (opts[i] >= 1.25 * p) return opts[i]; return 4000; }
-  function estadoFig(r) {
-    var s = r.s, op = r.op, Patm = r.Patm, rg = r.rg, sub = s.zs >= 0 ? 'inundada' : 'elevacion';
-    var o = { sub: sub, N: r.N, r2: PB_GEO_R2 * r.D / r.Dmax, open: 1 / Math.sqrt(1 + Math.max(0, s.hv) / 1.5) };
-    if (op && r.press) {
-      var p = r.press.pts.map(function (q) { return q.p; }), t = r.tri;
-      o.press = p; o.pv = r.press.pv; o.cm1 = r.press.vs; o.cm2 = t.cm2; o.c2u = t.cu2; o.uThroat = r.press.vd; o.Qrel = r.x;
-      o.cav = r.npsha >= r.npshi ? 0 : (r.npsha >= r.npsh3 ? (r.npshi - r.npsha) / Math.max(1e-6, r.npshi - r.npsh3) : 1 + Math.min(1, 3 * (r.npsh3 - r.npsha) / Math.max(1e-6, r.npsh3)));
-      o.kps = p[0] * rg / 1000 - Patm; o.kpd = p[5] * rg / 1000 - Patm;
-    } else {
-      // sin punto de operación: la bomba gira con la descarga cerrada por la cabeza estática; no hay caudal
-      o.press = [1, 1, 1, 1, 1, 1]; o.pv = 0; o.cm1 = 0; o.cm2 = 0; o.c2u = 0; o.uThroat = 0; o.Qrel = 0; o.cav = 0;
-      o.kps = (s.P1 + rg * s.zs / 1000); o.kpd = o.kps;
-    }
-    o.sMax = gaugeMax(Math.max(150, o.kps)); o.dMax = gaugeMax(Math.max(160, o.kpd)); o.tMax = gaugeMax(Math.max(150, s.P1));
-    o.ps = (o.kps + 100) / (o.sMax + 100); o.pd = Math.max(0, o.kpd) / o.dMax; o.p1 = (s.P1 + 100) / (o.tMax + 100);
-    o.level = sub === 'inundada' ? 0.12 + 0.82 * Math.min(1, s.zs / 10) : 0.9 - 0.8 * Math.min(1, -s.zs / 7);
-    return o;
-  }
-  function rotulosIso(r, o, fig, modo) {
-    var Dd = fig.D, s = r.s, op = r.op, e = Dd.ends, angosto = window.innerWidth < 1100;
-    var bomba = casNom(r.cas) + ' · ' + num(r.D * 1000, 0) + NB + 'mm · ' + num(r.N, 0) + NB + 'r/min';
-    // el motor no lleva rótulo: su tamaño va en los números de arriba de la escena
-    var lista = [
-      { p: e.tank, lado: 'i', l: ['tanque de succión', 'z<sub>s</sub> = ' + fz(s.zs) + ' · ' + (s.P1 === 0 ? 'abierto' : 'P<sub>1</sub> = ' + kPa(s.P1))] },
-      { p: e.ps, lado: 'i', l: ['succión', kPa(o.kps) + ' manométrica'] },
-      { p: e.pd, lado: 'd', l: ['descarga', kPa(o.kpd) + ' manométrica'] },
-      { p: e.gv, lado: 'd', l: ['válvula de regulación', s.hv > 0 ? 'disipa ' + Hu(s.hv) + ' a Q<sub>d</sub>' : 'abierta'] },
-      { p: e.dest, lado: 'i', l: ['al destino', 'z<sub>d</sub> = ' + fz(s.zd) + (s.P2 ? ' · P<sub>2</sub> = ' + kPa(s.P2) : '')] },
-      { p: e.pump, lado: 'd', l: [bomba, op ? Qu(op.q1) + ' a ' + Hu(op.h1) : 'sin caudal'] }
-    ];
-    // en la pantalla angosta, solo lo que lee el estado: el tanque y los dos manómetros
-    if (angosto) lista = lista.slice(0, 3).map(function (q, i) { return { p: q.p, lado: i === 0 ? 'd' : q.lado, l: [q.l[1]] }; });
-    return lista.map(function (q) { var p = fig.f.C.pr(q.p[0], q.p[1], q.p[2]); return { x: p[0], y: p[1], lado: q.lado, lineas: q.l }; });
-  }
-  // el recorte del viewBox de cada variante: [x, y, ancho, alto]; el dibujo ocupa el centro y la derecha queda para
-  // el rótulo del tanque. El acercamiento vuelve a este recorte con «todo».
-  var RECORTE = { inundada: [64, 128, 616, 340], elevacion: [76, 66, 604, 404] };
-  // en el celular van solo tres rótulos cortos: el recorte se ciñe al equipo para que se vea más grande
-  var RECORTE_CEL = { inundada: [118, 150, 424, 312], elevacion: [138, 84, 390, 380] };
-  function recorte(v) { return (window.innerWidth < 1100 || window.innerHeight < 600 ? RECORTE_CEL : RECORTE)[v]; }
-  function figIso(modo, mas) {
-    return Object.assign({
-      titulo: 'La instalación', tipo: 'iso', ancha: true,
-      alt: 'Instalación de bombeo en isométrico: el tanque de succión con su nivel, la línea de succión con su válvula y la reducción excéntrica, la bomba centrífuga con la mitad de arriba de la tapa de succión quitada para ver el impulsor que gira, la caja de rodamientos, el acople y el motor sobre su base, y la descarga con su manómetro, la retención y la válvula de regulación. El líquido lleva el color de su presión; cuando falta NPSH aparecen burbujas en los álabes. Con el tanque por debajo del eje, la bomba sube a un pedestal.',
-      variante: function (r) { return r.s.zs >= 0 ? 'inundada' : 'elevacion'; },
-      svg: function (v) { return 'fig/bomba/bomba-' + v + '.svg'; },
-      vista: function (v) { return recorte(v).slice(2); },
-      origen: function (v) { return recorte(v).slice(0, 2); },
-      // la pausa y las velocidades de la animación, en la cabecera (el armazón multiplica el tiempo)
-      pausa: true, velocidades: [0.5, 1, 3],
-      montar: function (slot, X) {
-        this.D = PB_FIGS[X.variante]; this.f = new FPump(slot, this.D);
-        X.leyenda('<span>presión: baja</span>' + XL.gradiente(['rgb(43,76,126)', 'rgb(89,128,166)', 'rgb(143,184,201)', 'rgb(232,195,90)', 'rgb(217,130,43)']) +
-          '<span>alta</span><em>' + XL.muestra('#FF8A6B') + 'bajo la de vapor</em>', 'abajo');
-      },
-      poner: function (r, modo, X) {
-        var o = this.o = estadoFig(r);
-        o.dt = 0; o.snap = modo !== 'cambio' || reducido();
-        this.f.update(o);
-        X.rotulos(rotulosIso(r, o, this, this.modoRot));
-      },
-      cuadro: function (dt, r, X) {
-        if (!this.o || !this.f) return;
-        var corre = !X.pausada() && !reducido();
-        this.o.dt = corre ? dt : 0; this.o.snap = !corre;
-        this.f.update(this.o);
-      },
-      desmontar: function () { this.f = null; this.o = null; }
-    }, { modoRot: modo }, mas || {});
   }
 
   /* ================= La bomba por dentro, en un lienzo ================= */
@@ -1185,7 +1108,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       base: { zs: 2 }, llevar: { zs: -3 },
       pregunta: function (rb) { return rb.op ? 'Con el tanque 2 m sobre el eje pasan ' + Qu(rb.op.Q) + '. Si el tanque queda 3 m por debajo del eje, ¿cuánto pasa?' : 'Con el tanque 2 m sobre el eje la bomba no mueve nada. Si el tanque queda 3 m por debajo del eje, ¿qué pasa?'; },
       opciones: ['Casi lo mismo', 'Entre 10 y 40 % menos', 'Mucho menos, o nada'],
-      instruccion: 'Lleve el nivel del tanque de succión a −3 m y mire el caudal y la figura.',
+      instruccion: 'Lleve el nivel del tanque de succión a −3 m y mire el caudal y la planta.',
       cumple: function (st) { return Math.abs(st.zs + 3) < 1e-6; },
       correcta: function (rn, rb) { if (!rb.op) return rn.op ? 0 : 2; var q = rn.op ? rn.op.Q / rb.op.Q : 0; return q >= 0.9 ? 0 : q >= 0.6 ? 1 : 2; },
       explica: function (rn, rb) {
@@ -1193,7 +1116,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         return 'El nivel del tanque entra en la cabeza estática: con el tanque bajo el eje la línea pide ' + Hu(rn.sys.Hst) + ', y no ' + Hu(rb.sys.Hst) + ', así que el cruce de las dos curvas se corre a ' + Qu(rn.op.Q) + ', ' + pct(1 - rn.op.Q / rb.op.Q) + ' menos. La figura pasa a la succión con elevación: la bomba sube a su pedestal.';
       }
     },
-    figuras: [figIso('', { peso: 3 }), CABEZA],
+    figuras: [CABEZA],
     calculo: function (r) {
       var s = r.s, sys = r.sys, op = r.op, rho = r.P.rho, Qd = sys.Qd, Hd = s.hfs + s.hfd + s.hv, pasos = [];
       pasos.push({ titulo: 'La cabeza que pide la línea',
@@ -1628,7 +1551,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           fuente: 'Es la forma de Gülich con coeficientes del simulador; el corchete solo cuenta por debajo del 60 % del caudal sin choque del impulsor, Q<sub>sf</sub>. La curva del modelo es más plana que la de una bomba real, que cavita algo antes.',
           libro: L('sec-bombas-npsh', 'Libro, sección 11.9') });
         pasos.push({ titulo: 'El inicio de las burbujas',
-          texto: 'En el NPSH3 la bomba ya cavita, tanto que pierde cabeza. Las burbujas aparecen mucho antes: según el libro, en un diseño normal las primeras se ven con un NPSH entre 4 y 6 veces el NPSH3. Para dibujarlas, en la figura y en el lienzo de la bomba por dentro, el simulador las hace nacer más tarde, por debajo de 1,3 veces el NPSH3, para que se vean solo cerca de la cavitación que cuesta cabeza.',
+          texto: 'En el NPSH3 la bomba ya cavita, tanto que pierde cabeza. Las burbujas aparecen mucho antes: según el libro, en un diseño normal las primeras se ven con un NPSH entre 4 y 6 veces el NPSH3. Para dibujarlas, en la planta y en el dibujo de la bomba por dentro, el simulador las hace nacer más tarde, por debajo de 1,3 veces el NPSH3, para que se vean solo cerca de la cavitación que cuesta cabeza.',
           ec: '\\mathrm{NPSH}_i \\approx (4\\ \\text{a}\\ 6)\\,\\mathrm{NPSH_3}\\ \\text{(libro)} \\qquad \\mathrm{NPSH}_i = 1{,}3\\,\\mathrm{NPSH_3}\\ \\text{(dibujo del simulador)}',
           num: '4\\times ' + kn(r.npsh3, 3) + ' = ' + kn(r.npshB, 2) + '\\ \\mathrm{m}\\ ' + (r.npsha >= r.npshB ? '\\le' : '>') + '\\ \\mathrm{NPSH_a} = ' + kn(r.npsha, 2) + '\\ \\mathrm{m} \\\\ 1{,}3\\times ' + kn(r.npsh3, 3) + ' = ' + kn(r.npshi, 2) + '\\ \\mathrm{m}\\ ' + (r.npsha >= r.npshi ? '\\le' : '>') + '\\ \\mathrm{NPSH_a}',
           res: r.npsha >= r.npshB ? 'Ni el libro espera burbujas aquí.' : r.npsha >= r.npshi ? 'Puede haber algunas burbujas, que la regla del margen acepta; el dibujo no las muestra.' : 'Hay burbujas, y el dibujo las muestra.',

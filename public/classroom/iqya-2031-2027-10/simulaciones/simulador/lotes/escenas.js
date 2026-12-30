@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 /* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
-   y las nueve escenas, con sus figuras: el alambique y la columna en isométrico y las gráficas con la paleta del libro. */
+   y las nueve escenas, con sus gráficas. */
 (function () {
   'use strict';
   var M = Modelo, D = XL.dib, C = D.C, entre = D.entre;
@@ -200,7 +200,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     });
   }
 
-  /* ================= El alambique en isométrico ================= */
   // el color de un líquido según su grado: del agua (azul) al etanol (ámbar), con los tonos del libro
   var RAMPA = [[0, [143, 176, 207]], [18, [188, 208, 230]], [38, [243, 233, 190]], [65, [227, 207, 122]], [95, [224, 146, 47]]];
   function colorVol(v) {
@@ -209,77 +208,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     return RAMPA[RAMPA.length - 1][1];
   }
   function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
-  var GRAD = XL.gradiente(RAMPA.map(function (q) { return rgb(q[1]); }));
-  // los rótulos en vivo: se reescriben solo cuando cambia un texto y a lo sumo cinco veces por segundo
-  function rotularVivo(F, X, lista, forzar) {
-    var clave = lista.map(function (q) { return q.lineas.join('|'); }).join('||'), ahora = performance.now();
-    if (!forzar && (clave === F.claveRot || ahora - (F.tRot || 0) < 200)) return;
-    F.claveRot = clave; F.tRot = ahora; X.rotulos(lista);
-  }
 
   /* ================= 1. El lote en marcha ================= */
   function enEscena(id) { var a = window.Explorador; return !!a && !!a.escenas && !!a.escenas[a.escena()] && a.escenas[a.escena()].id === id; }
   var LOTE = { p: 0, corre: false };       // la fracción destilada que se ve: la comparten el alambique y las curvas
-  var DUR = 6;                             // segundos que dura la animación de un lote completo
+                             // segundos que dura la animación de un lote completo
   // el instante que muestran los números y el veredicto: el de la animación mientras corre, y si no, el del avance
   function instanteLote(r) { return enEscena('lote') && LOTE.vivo ? M.enPsi(r.o, Math.min(LOTE.p, r.o.psi), r.s.Q) : r.q; }
-  // los números siguen a la animación cinco veces por segundo; el lector de pantalla solo oye el final
-  function contarLote(X, forzar) {
-    var t = performance.now(); if (!forzar && t - (LOTE.tk || 0) < 200) return;
-    LOTE.tk = t; LOTE.vivo = LOTE.corre;
-    ['kpis', 'veredicto'].forEach(function (id) { document.getElementById(id).setAttribute('aria-live', LOTE.corre ? 'off' : 'polite'); });
-    X.app.repintar();
-  }
-  // los tres recibos cuando se ha destilado p: cabezas, corazón y colas
-  function recibos(r, p) {
-    var k = r.cor, o = r.o, s = r.s, c = function (a, b, id) { return b - a > 1e-9 ? M.corte(o, s, a, b, id) : { L: 0, vol: 0 }; };
-    return [c(0, Math.min(p, k.pc), 'cab'), c(k.pc, entre(p, k.pc, k.ph), 'cor'), c(k.ph, Math.max(p, k.ph), 'col')];
-  }
-  function estadoAlambique(r, p) {
-    var q = M.enPsi(r.o, p, r.s.Q), J = recibos(r, p), k = r.cor, may = Math.max(k.cab.L, k.cor.L, k.col.L, 1e-6);
-    var toca = p < k.pc ? 0 : p < k.ph ? 1 : 2, fin = p >= r.o.psi - 1e-9;
-    return { q: q, J: J, toca: toca, fin: fin,
-      o: { wr: 1 - p, T: q.T, Pst: 3, run: true, xd: entre(vx(q.y) / 95, 0, 1), jars: J.map(function (j, i) { return { fill: j.L > 0 ? Math.max(0.05, 0.82 * j.L / may) : 0, on: i === toca }; }) },
-      col: { w: colorVol(vx(q.x)), d: colorVol(vx(q.y)), jars: J.map(function (j) { return j.L > 0 ? colorVol(j.vol) : null; }) } };
-  }
   var NOM_CORTE = ['cabezas', 'corazón', 'colas'], COL_CORTE = [S3, S1, S2];
-  function rotAlambique(e) {
-    var q = e.q;
-    if (window.innerWidth < 600) return [{ x: 228, y: 428, lado: 'i', lineas: ['calderín', num(vx(q.x), 1) + ' %'] }, { x: 645, y: 236, lado: 'd', lineas: ['gotea', num(vx(q.y), 1) + ' %'] }];
-    return [
-      { x: 236, y: 428, lado: 'i', lineas: ['calderín', un(q.T, 1, '°C'), gv(vx(q.x))] },
-      { x: 645, y: 236, lado: 'd', lineas: ['gotea', gv(vx(q.y))] }
-    ];
-  }
-  function leyAlambique(e) {
-    return '<span class="dl-fila"><span>agua</span>' + GRAD + '<span>etanol</span></span><span class="dl-fila">' + NOM_CORTE.map(function (n, i) { return '<em>' + XL.muestra(COL_CORTE[i]) + n + '</em>'; }).join('') + '</span>';
-  }
-  var ALAMBIQUE = {
-    titulo: 'El alambique', tipo: 'iso', ancha: true, peso: 1.35, plantilla: 'fig-alambique',
-    alt: 'Alambique de cobre en isométrico. El calderín, en su camisa de vapor, lleva un visor de nivel que baja a medida que el lote avanza, una mirilla y un termómetro. El vapor pasa por el cuello de cisne al serpentín, sumergido en agua. El destilado cae por el loro, donde flota el densímetro, y va a uno de tres recibos: cabezas, corazón y colas. El color de cada líquido va del azul, casi agua, al ámbar, casi etanol.',
-    vista: function () { return [ST_VISTA[2], ST_VISTA[3]]; }, origen: function () { return [ST_VISTA[0], ST_VISTA[1]]; },
-    pausa: true, repetirTexto: 'Repetir el lote',
-    montar: function (slot) { this.f = new FStill(slot, ST_DATA); },
-    pintar: function (r, dt, snap, X, forzar) {
-      var e = estadoAlambique(r, LOTE.p); e.o.dt = dt; e.o.snap = snap;
-      this.f.colors(e.col); this.f.update(e.o);
-      rotularVivo(this, X, rotAlambique(e), forzar);
-      var ley = leyAlambique(e); if (ley !== this.ley && (forzar || performance.now() - (this.tLey || 0) > 200)) { this.ley = ley; this.tLey = performance.now(); X.leyenda(ley, 'abajo'); }
-    },
-    poner: function (r, modo, X) {
-      if (modo === 'entrar' && !reducido()) { LOTE.p = 0; LOTE.corre = true; } else if (modo !== 'fijo' || !LOTE.corre) { LOTE.p = r.q.psi; LOTE.corre = false; }
-      this.pintar(r, 0, true, X, true);
-      if (LOTE.corre || LOTE.vivo) contarLote(X, true);
-    },
-    repetir: function (r, X) { if (!reducido()) { LOTE.p = 0; LOTE.corre = true; contarLote(X, true); } },
-    cuadro: function (dt, r, X) {
-      if (!this.f) return;
-      var quieto = X.pausada() || reducido();
-      if (LOTE.corre && !quieto) { LOTE.p += dt * r.o.psi / DUR; if (LOTE.p >= r.q.psi) { LOTE.p = r.q.psi; LOTE.corre = false; } contarLote(X, !LOTE.corre); }
-      this.pintar(r, quieto ? 0 : dt, quieto, X, false);
-    },
-    desmontar: function () { this.f = null; }
-  };
   // el instante que muestra la planta, si el lote va corriendo: una línea en las gráficas
   function instante() { var a = window.Explorador; return a && a.instante ? a.instante() : null; }
   var AHORA = { stroke: C.amarillo || '#FFF500', 'stroke-width': 1.6 };
@@ -342,7 +278,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       correcta: function (rn, rb) { var q = vx(rn.o.y0) / vx(rb.o.y0); return q > 1.9 ? 0 : q > 1.03 ? 1 : 2; },
       explica: function (rn, rb) { return 'Sale con ' + gv(vx(rn.o.y0)) + ', apenas ' + num(vx(rn.o.y0) / vx(rb.o.y0), 2) + ' veces los ' + gv(vx(rb.o.y0)) + ' de antes. La curva de equilibrio sube muy rápido con poco etanol en el líquido y después se acuesta.'; }
     },
-    figuras: [ALAMBIQUE, CURVAS],
+    figuras: [CURVAS],
     calculo: function (r) {
       var o = r.o, q = r.q, c = o.c, I = -Math.log(1 - q.psi), P = [pasoCarga(c, o.p, o.T0, o.y0)];
       P.push({ titulo: 'El líquido que queda', texto: 'Lo que pierde el calderín en cada instante se lo lleva el vapor, que está en equilibrio con el líquido. Al integrar ese balance entre la carga y el instante, la ecuación de Rayleigh dice cuánto queda cuando el calderín llega a una composición.',
@@ -691,28 +627,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       return h;
     }
   });
-  function rotColumna(i) {
-    if (!i.posible) return [{ x: 114, y: 138, lado: 'd', lineas: ['cabeza', gv(vx(i.xDtot))] }];
-    return [{ x: 114, y: 138, lado: 'd', lineas: ['cabeza', un(i.Ttop, 1, '°C'), gv(vx(i.xD))] }];
-  }
-  var COLUMNA = {
-    titulo: 'La columna', tipo: 'iso', svg: 'fig/alambique/columna.svg', peso: 0.86,
-    alt: 'El mismo calderín con una columna de cobre encima, abierta por delante para ver los platos. Cada plato lleva el color de su líquido, del ámbar de arriba, casi etanol, al azul de abajo, casi agua. En la cabeza de vidrio, un embudo reparte el condensado: casi siempre lo devuelve a la columna y a ratos lo echa a la copa del destilado, según la razón de reflujo.',
-    vista: function () { return [COL_VISTA[2], COL_VISTA[3]]; }, origen: function () { return [COL_VISTA[0], COL_VISTA[1]]; },
-    pausa: true,
-    montar: function (slot, X) { this.f = new FStill(slot, ST_COL_DATA); X.leyenda('<span class="dl-pila"><span>etanol</span><i style="background:linear-gradient(to top,' + RAMPA.map(function (q) { return rgb(q[1]) + ' ' + q[0] + '%'; }).join(',') + ')"></i><span>agua</span></span>', 'abajo'); },
-    poner: function (r, modo, X) {
-      var i = r.i, d = colorVol(vx(i.xD));
-      this.f.colors({ w: colorVol(vx(i.xw)), d: d, jars: [null, d, null] });
-      this.o = { wr: 1 - i.psi, T: i.T, Pst: 3, run: true, xd: entre(vx(i.xD) / 95, 0, 1), jars: [{ fill: 0, on: false }, { fill: 0.1 + 0.7 * i.psi / 0.06 > 0.82 ? 0.82 : 0.1 + 0.7 * i.psi / 0.06, on: true }, { fill: 0, on: false }] };
-      this.c = { n: r.s.N - 1, xs: i.esc.x.slice(0, r.s.N - 1).map(function (x) { return colorVol(vx(x)); }), R: i.R, Ttop: i.Ttop, run: true };
-      this.mover(0, modo !== 'cambio' || reducido());
-      X.rotulos(rotColumna(i));
-    },
-    mover: function (dt, snap) { this.o.dt = this.c.dt = dt; this.o.snap = this.c.snap = snap; this.f.update(this.o); this.f.updateCol(this.c); },
-    cuadro: function (dt, r, X) { if (!this.f || !this.o) return; var q = X.pausada() || reducido(); this.mover(q ? 0 : dt, q); },
-    desmontar: function () { this.f = this.o = null; }
-  };
   function pasoGrado(xD, v) { return { titulo: 'El grado que se pide', texto: 'El grado en % vol pasa a fracción molar con la densidad de la mezcla a 20 °C.', num: gvK(v) + ' \\;\\Rightarrow\\; x_D = ' + kn(xD, 4), libro: L31('eq-dl-grado', 'Libro, ecuación 31.1') }; }
   function gvK(v) { return kn(v, 1) + '\\ \\%\\,\\text{vol}'; }
   var ESCALONES = {
@@ -745,7 +659,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       correcta: function (rn) { var v = vx(rn.i.xD); return v > 89 ? 0 : v >= 70 ? 1 : 2; },
       explica: function (rn, rb) { return 'Gotea ' + gv(vx(rn.i.xD)) + '. La recta de operación conserva su pendiente, así que para llegar con cinco escalones a un calderín más pobre tiene que bajar entera, y el destilado baja con ella. Para sostener ' + gv(rn.s.xDo) + ' haría falta, como mínimo, un reflujo de ' + rTx(rn.i.Rm.R) + '; con el calderín de antes, ' + rTx(rb.i.Rm.R) + '.'; }
     },
-    figuras: [MCCABE, COLUMNA],
+    figuras: [MCCABE],
     calculo: function (r) {
       var i = r.i, s = r.s, X = i.esc.x, tb = i.b.tb, f = 1 / (i.R + 1), P = [];
       P.push({ titulo: 'La recta de operación', texto: 'El balance de un tramo de la columna, desde un plato hasta la cabeza, une el líquido que baja de cada plato con el vapor que le llega. Con el mismo caudal molar en todos los platos es una recta que empieza en x<sub>D</sub>.',
@@ -1180,8 +1094,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   };
 
   /* ================= El explorador ================= */
-  // el recorte de cada figura en el viewBox: [x, y, ancho, alto]
-  var ST_VISTA = [10, 62, 645, 545], COL_VISTA = [18, 30, 330, 440];
   XL.explorador({
     id: 'lotes',
     nombre: 'Simulador de destilación por lotes',

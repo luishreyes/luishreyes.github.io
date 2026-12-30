@@ -1,6 +1,6 @@
 # Alambique de cobre en isométrico (skill `anatomy`)
 
-Figuras del Explorador de destilación por lotes: la pestaña «Alambique» de la versión de POU 2026-20 y las escenas 1 (el alambique) y 5 (la columna) de la de POU 2027-10. Son dos, una por equipo:
+Figuras del Explorador de destilación por lotes: la pestaña «Alambique» de la versión de POU 2026-20 (el simulador de 2027-10 tiene su planta en tres dimensiones). Son dos, una por equipo:
 
 - **el alambique simple** (`build.mjs`), cuando el modo es alambique simple. Es un alambique de cobre como el del
   laboratorio. El calderín va en su camisa de vapor sobre cuatro patas, con la línea de vapor (válvula de globo,
@@ -37,7 +37,7 @@ valor (`snap`). Al pasar el puntero se resalta el equipo (calderín, cuello, con
 | `st.css` | Cobre, agua, vidrio, diales y lo vivo; temas papel y blueprint. |
 | `libro.mjs` | Las vistas quietas para el libro web, sin tocar el explorador: arma el isométrico con la persona de 1,75 m (solo con `--libro`), lo deja a mitad del lote (`wr` 0,5; el corazón recibiendo) con los colores de `../paleta-libro.mjs`, le pone los nombres en español y escribe los dos fragmentos `.qmd`. |
 | `rotulos.mjs` | Los nombres de las piezas de cada vista (ancla, lado, texto, posición fija si hace falta). Lo que no está en el dibujo no se nombra. |
-| `splice.mjs` | Reinserta `out/` en las dos versiones publicadas (2026-20 y 2027-10), entre los marcadores `STILL_*_START/END`, y copia `out-col/fig.svg` a `simulaciones/fig/alambique/columna.svg` de cada curso. Con `2026-20`, `2027-10` o la ruta de un HTML, solo esa. |
+| `splice.mjs` | Reinserta `out/` en la versión publicada (2026-20), entre los marcadores `STILL_*_START/END`, y copia `out-col/fig.svg` a `simulaciones/fig/alambique/columna.svg` de ese curso. Con la ruta de un HTML, en ese. |
 
 ```sh
 node columna.mjs --audit   # la columna: settle + audit (unos 15 s); debe terminar en «audit passed»

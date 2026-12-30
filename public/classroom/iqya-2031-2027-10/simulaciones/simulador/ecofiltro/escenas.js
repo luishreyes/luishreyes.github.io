@@ -14,7 +14,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var CEL = XL.celular();
   var UNOM = 2600;               // r/min del V-101 a 60 Hz: la actividad le supone un variador
   var H2S = '#DDA655';           // el H₂S, y nada más, va en ocre
-  var VERDE = '#7FE0B0';         // la biopelícula, como en la isométrica
+  var VERDE = '#7FE0B0';         // la biopelícula, como en la planta
   var AGUA = '#8FB0CF';
   var LIBRO12 = 'ventiladores-compresores-y-vacio.html';
 

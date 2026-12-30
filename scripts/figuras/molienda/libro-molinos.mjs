@@ -2,7 +2,7 @@
 //
 //   node libro-molinos.mjs --salida {libro}/figuras/{capítulo} [--solo bolas] [--cajas]
 //
-// Abre el Explorador de molienda de POU 2026-20 (el de 2027-10 ya usa el armazón común y no tiene estos controles) en Chromium (servido desde public/, porque la página pide sus figuras
+// Abre el Explorador de molienda de POU 2026-20 (2027-10 tiene su planta en tres dimensiones) en Chromium (servido desde public/, porque la página pide sus figuras
 // con fetch; en lugar del SVG de cada máquina le entrega out/molino-{eq}-libro.svg, el de node build.mjs --eq={eq}
 // --libro, que trae la persona de 1,75 m y es igual en todo lo demás), escoge el material y el equipo, deja correr la
 // simulación de partículas (MillAnim) hasta que la carga se asienta, la pausa y saca el SVG de la máquina con lo que la

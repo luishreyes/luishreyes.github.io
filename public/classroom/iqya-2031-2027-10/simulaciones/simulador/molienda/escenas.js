@@ -3,9 +3,8 @@ import { MillAnim, SieveAnim } from './anima.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 /* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
-   configuraciones y las ocho escenas, en tres partes: la máquina, la energía y el producto. Las figuras de las
-   máquinas y de la tamizadora son las isométricas de scripts/figuras/molienda, movidas por las simulaciones de
-   partículas de siempre (MillAnim y SieveAnim), que ahora corren con el reloj del armazón. */
+   configuraciones y las ocho escenas, en tres partes: la máquina, la energía y el producto. Los cortes de las
+   máquinas y el esquema de la tamizadora los mueven las simulaciones de partículas de anima.js. */
 (function () {
   'use strict';
   var M = Modelo;
@@ -97,7 +96,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       resultado: function (r) { return energia(r) + ' Gira a ' + un(r.ball.N, 1, 'r/min') + ' con ' + un(r.ball.mb, 1, 't') + ' de bolas, en un tambor de ' + un(r.ball.L, 2, 'm') + ' de largo.'; } }
   ];
 
-  /* ================= Las máquinas en isométrico y en corte ================= */
+  /* ================= Las máquinas en corte ================= */
   var FIGCAP = {
     cuch: 'Molino de cuchillas con la tapa de adelante quitada. La carcasa, la criba y la transmisión son las del molino de martillos; el rotor es un tambor con tres cuchillas que pasan rozando dos cuchillas fijas de la carcasa. El material entra por el chute de arriba y sale por la criba de abajo hacia la tolva de descarga.',
     bolas: 'Molino de bolas de 3 m con la mitad del tambor que mira al lector quitada entre dos planos: en la artesa de atrás giran los levantadores con la carga de la simulación a lo largo de todo el tambor, y en el corte del lado de la descarga se ve la sección entera de la carga. La corona y el piñón mueven el tambor; el mineral entra por el muñón de la izquierda y sale por el trommel de la derecha.',
@@ -123,42 +122,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     a.resize = function () { this.W = 900; this.H = 490; };
     return a;
   }
-  function rotulosMolino(rr, fm, X) {
-    var angosta = (X.slot && X.slot.clientWidth) < 560, E = fm.D.ends, id = rr.mill.id, feed = 'F₈₀ = ' + tam(rr.F80), prod = 'P₈₀ = ' + tam(rr.P80), c = capTxt(rr.cap), L;
-    if (id === 'bolas') {
-      var b = rr.ball;
-      L = [{ p: E.sec, a: 'd', e: 1, t: ['carga, J = ' + un(b.J, 0, '%'), b.reg.toLowerCase() + ', φ = ' + un(b.phi, 0, '%')] },
-        { p: E.gear, a: 'i', e: 1, t: ['corona y piñón', 'N = ' + un(b.N, 1, 'r/min') + (angosta ? '' : ', N<sub>c</sub> = ' + un(b.Nc, 1, 'r/min'))] },
-        { p: E.feed, a: 'd', t: ['alimentación', feed + ', ' + c] },
-        { p: E.trommel, a: 'i', t: ['descarga por el trommel', prod] },
-        { p: E.motor, a: 'i', t: ['motor', kwMot(rr.motor)] }];
-    } else if (id === 'mand') {
-      L = [{ p: E.gape, a: 'd', t: ['boca de alimentación', feed + ', ' + c] },
-        { p: E.setting, a: 'd', t: ['abertura de descarga', (rr.oss ? 'Oₛₛ = ' + un(rr.oss * 25.4, 0, 'mm') + ', ' : '') + prod] },
-        { p: E.fly, a: 'i', t: ['volante y eje excéntrico', 'mueven la biela'] },
-        { p: E.motor, a: 'i', t: ['motor y correas', kwMot(rr.motor)] }];
-    } else if (id === 'rod') {
-      L = [{ p: E.bin, a: 'd', t: ['producto', prod] },
-        { p: E.spring, a: 'i', t: ['resortes de alivio', 'dejan pasar lo que no se rompe'] },
-        { p: E.motor, a: 'i', t: ['motores', kwMot(rr.motor)] }];
-    } else if (id === 'disc') {
-      L = [{ p: E.feed, a: 'd', t: ['alimentación por el ojo', feed + ', ' + c] },
-        { p: E.gap, a: 'i', t: ['entre los dos discos', 'frotación, sale a ' + un(rr.Tout, 0, '°C')] },
-        { p: E.springs, a: 'i', t: ['resortes de la puerta', 'ceden si entra algo duro'] },
-        { p: E.out, a: 'i', t: ['descarga por la periferia', prod] },
-        { p: E.motor, a: 'i', t: ['motor y correas', kwMot(rr.motor)] }];
-    } else {
-      L = [{ p: E.feed, a: 'd', t: ['alimentación', feed + ', ' + c] },
-        { p: E.rotor, a: 'd', t: [id === 'cuch' ? 'rotor de cuchillas' : 'rotor y martillos', id === 'cuch' ? 'cortan contra las fijas' : 'golpean a alta velocidad'] },
-        { p: E.screen, a: 'i', t: ['por la criba y la tolva', 'sale con ' + prod] },
-        { p: E.motor, a: 'i', t: ['motor', kwMot(rr.motor)] }];
-    }
-    // en la pantalla angosta no caben al lado de la máquina: quedan los de la carga del molino de bolas, que van sobre
-    // el tambor; lo demás está en los números de la escena
-    if (angosta) L = L.filter(function (q) { return q.e; });
-    X.rotulos(L.filter(function (q) { return q.p; }).map(function (q) { var p = fm.C.pr(q.p[0], q.p[1], q.p[2]); return { x: p[0], y: p[1], lado: q.a, lineas: q.t }; }));
-  }
-  // la ranura de la máquina: la isométrica y el corte, con una simulación para las dos vistas
+  // la ranura de la máquina: el corte, movido por la simulación
   // la pausa y las velocidades de la simulación del molino, como en el explorador anterior: la simulación lleva su
   // propia velocidad (MillAnim.speed), así que el armazón no multiplica el tiempo
   var VEL_MOLINO = [{ valor: 0.5, texto: '½×' }, { valor: 1, texto: '1×' }, { valor: 2, texto: '2×' }];
@@ -167,28 +131,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     function sim() { if (!Z.sim) Z.sim = nuevaSimulacion(); return Z.sim; }
     function conf(r, X) { Z.rr = cfg.res(r); sim().configure(Z.rr, { J: X.estado().J }); return Z.rr; }
     function reiniciar() { sim().reset(); }
-    var maquina = {
-      etiqueta: 'Máquina', tipo: 'iso', repetirTexto: 'Reiniciar', repetir: reiniciar, pausa: true, velocidades: VEL_MOLINO,
-      variante: function (r) { return cfg.res(r).mill.id; },
-      svg: function (v) { return 'fig/molienda/molino-' + v + '.svg'; },
-      vista: function (v) { var d = ML_FIGS[v]; return [d.W, d.H]; },
-      montar: function (slot, X) {
-        var cv = document.createElement('canvas'); cv.className = 'ml-live'; cv.setAttribute('aria-hidden', 'true'); slot.appendChild(cv);
-        this.fm = new FMill(slot, ML_FIGS[X.variante]);
-      },
-      poner: function (r, modo, X) { var rr = conf(r, X); this.dibujar(); rotulosMolino(rr, this.fm, X); },
-      // con movimiento reducido o en pausa la máquina queda quieta: solo se vuelve a pintar si cambia el acercamiento
-      cuadro: function (dt, r, X) {
-        if (X.reducido() || X.pausada()) { var vb = X.svg && X.svg.getAttribute('viewBox'); if (vb === this.vb) return; this.vb = vb; } else { this.vb = null; sim().speed = X.velocidad(); sim().step(dt); }
-        this.dibujar();
-      },
-      dibujar: function () {
-        var a = sim(), rr = Z.rr;
-        if (!this.fm || !rr || !a.geo || (a.cuch ? 'cuch' : a.kind) !== rr.mill.id) return;
-        try { this.fm.draw(a, rr); } catch (e) { /* un cuadro que no se pudo pintar no detiene la página */ }
-      },
-      desmontar: function () { this.fm = null; }
-    };
     var corte = {
       etiqueta: 'Corte', tipo: 'canvas', vista: [900, 490], repetirTexto: 'Reiniciar', repetir: reiniciar, pausa: true, velocidades: VEL_MOLINO,
       montar: function () {},
@@ -196,7 +138,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       cuadro: function (dt, r, X) { if (X.pausada()) return; if (!X.reducido()) { sim().speed = X.velocidad(); sim().step(dt); } this.dibujar(X); },
       dibujar: function (X) { var a = sim(); if (!a.W) return; X.limpiar(); a.ctx = X.ctx; a.fs = X.letra(15); a.draw(); }
     };
-    return { titulo: cfg.titulo, ancha: true, alt: cfg.alt, vistas: [maquina, corte] };
+    return { titulo: cfg.titulo, ancha: true, alt: cfg.alt, vistas: [corte] };
   }
 
   /* ================= 1. La máquina ================= */
@@ -241,7 +183,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       }
     },
     figuras: [ranuraMolino({ titulo: 'La máquina en operación', res: function (r) { return r; },
-      alt: 'La máquina de reducción escogida, en isométrico con una parte de la carcasa quitada para ver por dentro, o en corte, movida por una simulación de partículas: el material entra, se rompe según el mecanismo de la máquina y sale con el tamaño del producto.' })],
+      alt: 'La máquina de reducción escogida, en corte, movida por una simulación de partículas: el material entra, se rompe según el mecanismo de la máquina y sale con el tamaño del producto.' })],
     calculo: function (r) {
       var m = r.mill;
       return {
@@ -384,7 +326,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       explica: function (rn, rb) { return 'A 105 % el tambor gira a ' + un(rn.ball.N, 1, 'r/min') + ', por encima de la velocidad crítica de ' + un(rn.ball.Nc, 1, 'r/min') + ': arriba del tambor el peso de una bola ya no alcanza para despegarla de la pared, y la carga centrifuga. A 75 % giraba a ' + un(rb.ball.N, 1, 'r/min') + ', en ' + rb.ball.reg.toLowerCase() + '.'; }
     },
     figuras: [ranuraMolino({ titulo: 'El molino de bolas', res: deBolas,
-      alt: 'El molino de bolas en isométrico, con la mitad del tambor quitada, o en corte: las bolas suben con los levantadores y caen según la fracción de la velocidad crítica; con la velocidad cambian el hombro y el pie de la carga.' })],
+      alt: 'El molino de bolas en corte: las bolas suben con los levantadores y caen según la fracción de la velocidad crítica; con la velocidad cambian el hombro y el pie de la carga.' })],
     calculo: function (r) {
       var B = deBolas(r), b = B.ball, cs = b.phi / 100, Jf = b.J / 100, Lft = b.L / 0.3048, seco = !B.wet;
       return {
@@ -1064,42 +1006,10 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     if (otra || key !== T8.key || !a.rows) { T8.key = key; a.configure(r); if (XL.reducido()) completar(a); }
     return a;
   }
-  function nPila(r) { return String(Math.max(3, Math.min(9, r.rows.length))); }
   var TAMIZADORA = {
     titulo: 'La tamizadora de golpeteo', ancha: true,
-    alt: 'La tamizadora de golpeteo con los tamices del análisis, abierta por la mitad que mira al lector, o en esquema: cada partícula de la muestra cae hasta el tamiz que la retiene, y lo retenido en cada tamiz se compara con la tabla.',
+    alt: 'La tamizadora de golpeteo con los tamices del análisis, en esquema: cada partícula de la muestra cae hasta el tamiz que la retiene, y lo retenido en cada tamiz se compara con la tabla.',
     vistas: [{
-      etiqueta: 'Máquina', tipo: 'iso', repetirTexto: 'Otra muestra', repetirReducido: true, repetir: function (r) { tamizar(r, true); },
-      variante: nPila,
-      svg: function (v) { return 'fig/molienda/tamiz-' + v + '.svg'; },
-      vista: function (v) { var d = ML_TAMIZ[v]; return [d.W, d.H]; },
-      montar: function (slot, X) { this.fs = new window.FSieve(slot, ML_TAMIZ[X.variante]); this.t = 0; this.rk = ''; },
-      poner: function (r, modo, X) { tamizar(r); this.r = r; if (this.ok()) this.fs.setRows(r); this.mover(0, X); },
-      cuadro: function (dt, r, X) { if (!X.reducido()) simTamiz().step(dt); this.mover(dt, X); },
-      ok: function () { return this.fs && this.r && this.r.rows.length === this.fs.D.n; },
-      mover: function (dt, X) {
-        var r = this.r;
-        if (!this.ok()) { if (this.rk !== 'x') { this.rk = 'x'; X.rotulos([{ x: this.fs.D.W / 2, y: 40, lado: 'b', lineas: ['la pila del análisis tiene ' + r.rows.length + (r.rows.length === 1 ? ' tamiz' : ' tamices'), 'véala en el esquema'] }]); } return; }
-        try { this.fs.update({ sim: simTamiz(), dt: X.reducido() ? 0 : dt, snap: X.reducido() }); } catch (e) { /* un cuadro que no se pudo pintar no detiene la página */ }
-        this.t += dt;
-        if (dt && this.t < 0.25) return;
-        this.t = 0;
-        var a = simTamiz(), D = this.fs.D, n = D.n, pr = this.fs.C.pr, tot = Math.max(1, (a.counts || []).reduce(function (p, q) { return p + q; }, 0)), L = [];
-        if (X.slot.clientWidth >= 500) {
-          for (var k = 0; k <= n; k++) {
-            var i = k === 0 ? n : n - k, nom = k === 0 ? 'Fondo' : r.rows[i].m, ret = k === 0 ? r.fondo : r.rows[i].ret, got = 100 * ((a.counts || [])[i] || 0) / tot;
-            var e = D.ends.levels[k], izq = k % 2 === 0, p = izq ? pr(e[0], e[1], e[2]) : pr(-1.45 * e[0], -1.45 * e[1], e[2]);
-            L.push({ x: p[0], y: p[1], lado: izq ? 'd' : 'i', lineas: [esc(nom) + ' · ' + num(got, 1) + NB + '% <span class="ml-tab">(tabla ' + num(ret, 1) + NB + '%)</span>'] });
-          }
-          var pm = pr(0, 1.5, D.arm + 1), pp = pr(0, 12.5, 28.6);
-          L.push({ x: pm[0], y: pm[1], lado: 'd', lineas: ['martillo de 2,44 kg', '150 golpes por minuto'] });
-          L.push({ x: pp[0], y: pp[1], lado: 'i', lineas: ['plato portatamices', '278 órbitas por minuto'] });
-        }
-        var key = L.map(function (q) { return q.lineas.join('/'); }).join('|');
-        if (key !== this.rk) { this.rk = key; X.rotulos(L); }
-      },
-      desmontar: function () { this.fs = null; }
-    }, {
       etiqueta: 'Esquema', tipo: 'canvas', vista: [560, 420], repetirTexto: 'Otra muestra', repetirReducido: true, repetir: function (r) { tamizar(r, true); },
       montar: function () {},
       poner: function (r, modo, X) { tamizar(r); this.dibujar(X); },

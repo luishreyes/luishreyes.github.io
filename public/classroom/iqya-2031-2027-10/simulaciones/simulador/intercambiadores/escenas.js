@@ -1091,80 +1091,6 @@ function escenasGen(q) {
   function E(r) { return r[q]; }
   var LIB = LIBRO_HX;
 
-  /* ---------- la isométrica de cada equipo ---------- */
-  var BASE = '/classroom/iqya-2031-2026-20/simulaciones/fig/intercambiador/';
-  var KI = {
-    st: { svg: function (v) { return BASE + 'tc-' + v + '.svg'; }, data: function (v) { return HX_FIGS[v]; }, hacer: function (s, D) { return new FTube(s, D); }, variante: function (R) { return R.s.head + '-' + R.Ns; } },
-    pl: { svg: function () { return BASE + 'placas.svg'; }, data: function () { return PL_FIG; }, hacer: function (s, D) { return new FPlate(s, D); }, variante: function () { return 'placas'; } },
-    dp: { svg: function () { return BASE + 'doble.svg'; }, data: function () { return DP_FIG; }, hacer: function (s, D) { return new FDouble(s, D); }, variante: function () { return 'doble'; } },
-    ac: { svg: function (v) { return BASE + 'aero-' + v + '.svg'; }, data: function (v) { return AC_FIGS[v]; }, hacer: function (s, D) { return new FAir(s, D); }, variante: function (R) { return R.geo.Np % 2 ? 'impar' : 'par'; } }
-  }[q];
-  // lo que el código en vivo de cada figura necesita, como HxFig.frame del explorador anterior
-  function estadoFig(R) {
-    var pr = perfil(R), g = R.geo, Tlo = Math.min(R.Tci, R.Thi), Thi = Math.max(R.Thi, R.Tci), u = pr.units[0];
-    if (AC) return { prof: { shell: u.shell, tubes: u.tubes }, Np: g.Np, Tlo: Tlo, Thi: Thi, tTube: R.tube.u ? clamp(g.Lt / Math.max(R.tube.u, 1e-3), 0.8, 14) : 4, vFace: R.shell.u };
-    if (DP) return { prof: { shell: u.shell, tubes: u.tubes }, Tlo: Tlo, Thi: Thi, steam: R.steam, contra: R.arr !== 'paralelo', tLegIn: clamp(g.Lleg / Math.max(R.tube.u, 1e-3), 0.8, 14), tLegAn: clamp(g.Lleg / Math.max((R.shell && R.shell.u) || 0.5, 1e-3), 0.8, 14) };
-    if (PL) { var vmin = Math.min(R.tube.u || 1, R.shell.u || R.tube.u || 1); return { prof: { shell: u.shell, tubes: u.tubes }, hotShell: R.hotShell, Tlo: Tlo, Thi: Thi, steam: R.steam, tPass: clamp(g.Lp / Math.max(vmin, 1e-3), 0.8, 14) }; }
-    return { Np: R.Np, prof: pr, Tlo: Tlo, Thi: Thi, steam: R.steam, tPass: clamp(g.L / Math.max(R.tube.u, 1e-3), 0.8, 14), tComp: clamp((0.75 * g.Ds + g.B) / Math.max((R.shell && R.shell.u) || 0.3, 1e-3), 0.25, 8) };
-  }
-  // los rótulos de entrada y salida junto a sus boquillas, como HxFig.tags (los puntos son de los datos del splice)
-  function rotulosFig(R, f, D) {
-    var pr = perfil(R), tF = R.tubeF, sF = R.shellF, fT = function (T) { return T1(T); };
-    var sIn = R.hotShell ? R.Thi : R.Tci, tIn = R.hotShell ? R.Tci : R.Thi, sOut = pr.shellOut, tOut = pr.tubeOut, par = R.arr === 'paralelo';
-    var vap = function (t) { return R.steam ? 'vapor, ' + num(R.s.pSteam, 1) + ' bar' : t; };
-    var l = AC ? [
-      { p: D.ends.pIn, a: 'r', t: [vap('proceso, ' + tF.short), 'entra a ' + fT(tIn)], T: tIn },
-      { p: D.ends.pOut, a: D.odd ? 'l' : 'b', t: [R.steam ? 'condensado' : 'proceso', (R.steam ? '' : 'sale a ') + fT(tOut)], T: tOut },
-      { p: D.ends.aIn, a: 'l', t: ['aire', 'entra a ' + fT(sIn)], T: sIn },
-      { p: D.ends.aOut, a: 'l', t: ['aire', 'sale a ' + fT(sOut) + ', media'], T: sOut }
-    ] : DP ? [
-      { p: D.ends.inIn, a: 'r', t: ['tubo interior, ' + tF.short, 'entra a ' + fT(tIn)], T: tIn },
-      { p: D.ends.inOut, a: 'r', t: ['tubo interior', 'sale a ' + fT(tOut)], T: tOut },
-      { p: D.ends[par ? 'anBot' : 'anTop'], a: par ? 'l' : 'r', t: [vap('ánulo, ' + sF.short), 'entra a ' + fT(sIn)], T: sIn },
-      { p: D.ends[par ? 'anTop' : 'anBot'], a: par ? 'r' : 'b', t: [R.steam ? 'condensado' : 'ánulo', (R.steam ? '' : 'sale a ') + fT(sOut)], T: sOut }
-    ] : PL ? [
-      { p: D.noz.hIn, a: 'r', t: [vap('caliente, ' + R.hf.short), 'entra a ' + fT(R.Thi)], T: R.Thi },
-      { p: D.noz.hOut, a: 'r', t: [R.steam ? 'condensado' : 'caliente', (R.steam ? '' : 'sale a ') + fT(pr.units[0].shell[pr.units[0].shell.length - 1])], T: R.bal.Tho },
-      { p: D.noz.cIn, a: 'b', t: ['frío, ' + R.cf.short, 'entra a ' + fT(R.Tci)], T: R.Tci },
-      { p: D.noz.cOut, a: 'b', t: ['frío', 'sale a ' + fT(pr.units[0].tubes[0][0])], T: R.bal.Tco }
-    ] : [
-      { p: D.ends.sIn, a: 'l', t: [vap('coraza, ' + sF.short), 'entra a ' + fT(sIn)], T: sIn },
-      { p: D.ends.tOut, a: 'r', t: ['tubos', 'sale a ' + fT(tOut)], T: tOut },
-      { p: D.ends.sOut, a: 'l', t: [R.steam ? 'condensado' : 'coraza', (R.steam ? '' : 'sale a ') + fT(sOut)], T: sOut },
-      { p: D.ends.tIn, a: 'r', t: ['tubos, ' + tF.short, 'entra a ' + fT(tIn)], T: tIn }
-    ];
-    if (ST) (D.links || []).forEach(function (lk, i) { var md = pr.mids && pr.mids[i]; if (!md) return; l.push({ p: lk.s, a: 'l', t: ['coraza ' + 'ABC'.charAt(i) + ' → ' + 'ABC'.charAt(i + 1), fT(md.shell)], T: md.shell }); l.push({ p: lk.t, a: 'r', t: ['tubos', fT(md.tube)], T: md.tube }); });
-    var angosta = window.innerWidth < 700;
-    return l.filter(function (x) { return x.p; }).map(function (x) {
-      var s = f.C.pr(x.p[0], x.p[1], x.p[2]);
-      return { x: s[0], y: s[1], lado: x.a === 'r' ? 'd' : (x.a === 'b' ? 'b' : 'i'), lineas: angosta ? [fT(x.T)] : x.t.filter(Boolean) };
-    });
-  }
-  var ISO = {
-    etiqueta: 'Equipo', tipo: 'iso',
-    alt: {
-      st: 'Intercambiador de tubos y coraza en isométrico, abierto por el plano de su eje: el haz de tubos coloreado por temperatura, los bafles, las placas de tubos, las particiones del cabezal y las boquillas, con una persona de referencia.',
-      pl: 'Intercambiador de placas en isométrico, abierto por el plano de su eje: los canales del caliente y del frío entre placas, coloreados por temperatura, el bastidor y los puertos.',
-      dp: 'Banco de horquillas de doble tubo en isométrico, cada rama abierta: el tubo interior y el ánulo coloreados por temperatura, los cabezales de retorno y las curvas.',
-      ac: 'Aeroenfriador en isométrico: el haz de tubos aleteados coloreado por temperatura, los cabezales, la cámara con los ventiladores y el aire que sube.'
-    }[q],
-    variante: function (r) { return KI.variante(r[q]); },
-    svg: function (v) { return KI.svg(v); },
-    vista: function (v) { var Dd = KI.data(v); return [Dd.W, Dd.H]; },
-    montar: function (slot, X) { this.D = KI.data(X.variante); this.f = KI.hacer(slot, this.D); },
-    poner: function (r, modo, X) {
-      var R = r[q];
-      if (!R.bal.physical) { this.o = null; X.rotulos([]); X.leyenda(''); return; }
-      this.o = estadoFig(R); this.o.dt = 0; this.o.snap = true; this.f.update(this.o);
-      X.rotulos(rotulosFig(R, this.f, this.D));
-      var Tlo = Math.min(R.Tci, R.Thi), Thi = Math.max(R.Thi, R.Tci);
-      // la leyenda del color de la temperatura, la del armazón
-      X.leyenda('<span>' + num(Tlo, 0) + NB + '°C</span>' + XL.gradiente(['rgb(47, 109, 181)', 'rgb(111, 168, 220)', 'rgb(233, 227, 211)', 'rgb(236, 154, 96)', 'rgb(200, 69, 43)']) +
-        '<span>' + num(Thi, 0) + NB + '°C</span><em>temperatura local</em>');
-    },
-    cuadro: function (dt, r, X) { if (!this.o) return; this.o.dt = X.reducido() ? 0 : dt; this.o.snap = X.reducido(); this.f.update(this.o); },
-    desmontar: function () { this.f = null; this.o = null; }
-  };
 
   /* ---------- el perfil de temperatura ---------- */
   var SP = {};
@@ -1207,12 +1133,12 @@ function escenasGen(q) {
     montar: function (div) { SP.d = div; },
     poner: function (r) { var R = E(r); diagnostico(SP.d, M.criteria(R), R.warn, R.s.Umode === 'dato' && R.s.Amode === 'dato'); }
   };
-  function leer(R) {   // cómo leer la isométrica, del explorador anterior
+  function leer(R) {   // cómo leer la planta
     var g = R.geo;
-    if (PL) return 'El paquete va abierto por el plano de su eje: entre placa y placa se alternan los canales del caliente y del frío, cada uno con el color de su temperatura local, del perfil de contracorriente con el F de McCabe. ' + (R.steam ? 'El vapor condensa en sus canales y gotea; ' : 'El caliente entra arriba y baja; ') + 'el frío entra abajo y sube. Los puntos tardan lo que tarda el líquido en recorrer la placa, ' + un(g.Lp / Math.max(Math.min(R.tube.u || 1, R.shell.u || R.tube.u || 1), 1e-3), 1, 's') + '. La figura es un equipo tipo: dibuja 15 placas con la separación exagerada; el de este caso tiene ' + g.Npl + ' placas de ' + num(g.w, 2) + ' × ' + un(g.Lp, 2, 'm') + (g.nSec > 1 ? ' en ' + g.nSec + ' secciones en serie' : '') + ', a ' + un(g.b * 1000, 0, 'mm') + ' entre sí.';
-    if (AC) { var tT = R.tube.u ? g.Lt / Math.max(R.tube.u, 1e-3) : null; return 'Al haz le falta el bastidor del lado del lector y a la cámara su panel de adelante: el aire entra por debajo de los anillos, los ventiladores lo empujan a la cámara y sube a través de las filas de tubos aleteados. ' + (R.steam ? 'El vapor entra por la fila de arriba en el cabezal de adelante y condensa adentro de los tubos' : 'El proceso entra por la fila de arriba en el cabezal de adelante y baja en ' + (g.Np === 1 ? 'un solo paso' : g.Np + ' pasos, en contra-cruce') + '; cada fila lleva el color de su temperatura local') + '. ' + (tT != null ? 'Los trazos blancos tardan en recorrer un tubo lo que tarda el líquido, ' + un(tT, 1, 's') + '. ' : '') + 'El aire sale en promedio a la temperatura del balance, y las aspas giran más rápido con más aire, aunque más despacio que las reales. La figura es un equipo tipo, con 4 filas de 16 tubos cortos y 2 ventiladores; el de este caso tiene ' + g.nRows + ' filas de ' + g.nPer + ' tubos de ' + un(g.Lt, 1, 'm') + ' y ' + g.fans + (g.fans === 1 ? ' ventilador' : ' ventiladores') + '.'; }
-    if (DP) { var tLi = g.Lleg / Math.max(R.tube.u, 1e-3), tLa = R.shell && R.shell.u ? g.Lleg / Math.max(R.shell.u, 1e-3) : null; return 'Cada rama va abierta por el plano de su eje: adentro se ve el tubo interior entero, pintado con la temperatura local de su fluido, y alrededor el ánulo con la del suyo, del perfil en ' + (R.arr === 'paralelo' ? 'paralelo' : 'contracorriente') + '. Atrás, el cabezal de retorno de cada horquilla une los dos ánulos y lleva adentro la curva del tubo interior; adelante, el tubo interior sale por el prensaestopas y pasa a la horquilla siguiente por una curva por fuera. ' + (R.steam ? 'El vapor condensa en el ánulo y el condensado baja por la pared. ' : '') + 'Los trazos blancos tardan lo que tarda el líquido en recorrer una rama, ' + un(tLi, 1, 's') + (tLa != null ? '; los puntos del ánulo, ' + un(tLa, 1, 's') : '') + '. La figura es un equipo tipo, con tres horquillas de ramas cortas y el ánulo exagerado; el de este caso tiene ' + g.nhp + (g.nhp === 1 ? ' horquilla' : ' horquillas') + ' de ' + g.size.name + ' con ramas de ' + un(g.Lleg, 2, 'm') + '.'; }
-    return 'Cada coraza va abierta por el plano de su eje. Cada tubo lleva el color de su temperatura local, del mismo modelo del que salen F y ε, con la coraza bien mezclada en cada sección y U constante; las placas del cabezal reparten los ' + R.Np + ' pasos' + (g.head.id === 'BEU' ? ' y las curvas en U hacen las vueltas de atrás' : (g.head.id === 'AES' ? ' y el cabezal flotante, adentro de la tapa de la coraza, hace las vueltas de atrás' : '')) + '. Los trazos blancos de los tubos tardan lo que tarda el líquido en recorrer un paso, ' + un(g.L / Math.max(R.tube.u, 1e-3), 1, 's') + '; los puntos de la coraza, lo que tarda el flujo cruzado entre dos bafles. La figura es una coraza tipo, con 6 bafles y las cuatro columnas de tubos más cercanas al corte; la real mide ' + un(g.Ds * 1000, 0, 'mm') + ' por ' + un(g.L, 2, 'm') + ', con ' + g.Nb + ' bafles y ' + g.Nt + ' tubos.';
+    if (PL) return 'Las primeras placas van separadas para ver los canales del caliente y del frío, que se alternan; el resto del paquete va apretado y en corte. ' + (R.steam ? 'El vapor condensa en sus canales y ' : 'El caliente entra arriba y baja; ') + 'el frío entra abajo y sube. Cada canal lleva el color de su temperatura en ese punto, del perfil de contracorriente con el F de McCabe. El equipo tiene ' + g.Npl + ' placas de ' + num(g.w, 2) + ' × ' + un(g.Lp, 2, 'm') + (g.nSec > 1 ? ' en ' + g.nSec + ' secciones en serie' : '') + ', a ' + un(g.b * 1000, 0, 'mm') + ' entre sí; en la planta, cada franja del paquete junta varios canales, y la separación entre placas está exagerada. ';
+    if (AC) return 'El aire entra por debajo, los ventiladores lo empujan a la cámara y sube a través de las filas de tubos aleteados. ' + (R.steam ? 'El vapor entra por la fila de arriba y condensa adentro de los tubos' : 'El proceso entra por la fila de arriba y baja en ' + (g.Np === 1 ? 'un solo paso' : g.Np + ' pasos, en contra-cruce') + '; cada fila lleva el color de su temperatura en ese punto') + '. El aire sale en promedio a la temperatura del balance. Son ' + g.nRows + ' filas de ' + g.nPer + ' tubos de ' + un(g.Lt, 1, 'm') + ' con ' + g.fans + (g.fans === 1 ? ' ventilador' : ' ventiladores') + '; las aletas dibujadas son una muestra de las que hay. ';
+    if (DP) return 'El tubo exterior es de vidrio y deja ver el interior. Cada fluido lleva el color de su temperatura en ese punto, del perfil en ' + (R.arr === 'paralelo' ? 'paralelo' : 'contracorriente') + '. ' + (R.steam ? 'El vapor condensa en el ánulo. ' : '') + 'En cada horquilla los dos fluidos dan la vuelta, y el tubo interior pasa a la siguiente por una curva por fuera. ' + (g.nhp === 1 ? 'Es una horquilla' : 'Son ' + g.nhp + ' horquillas') + ' de ' + g.size.name + ' con ramas de ' + un(g.Lleg, 2, 'm') + '; el ánulo está exagerado. ';
+    return 'La mitad de adelante de cada coraza es de vidrio y deja ver el haz completo. Cada tubo lleva el color de su temperatura en ese punto, del mismo modelo del que salen F y ε, con la coraza bien mezclada en cada sección y U constante. Los tubos se reparten en ' + (g.Np === 1 ? 'un paso' : g.Np + ' pasos') + (g.head.id === 'BEU' ? ', y las curvas en U hacen las vueltas de atrás' : (g.head.id === 'AES' ? ', y el cabezal flotante, adentro de la tapa de la coraza, hace las vueltas de atrás' : '')) + '. Cada coraza mide ' + un(g.Ds * 1000, 0, 'mm') + ' por ' + un(g.L, 2, 'm') + ', con ' + g.Nb + ' bafles y ' + g.Nt + ' tubos; en la planta su diámetro está exagerado. ';
   }
 
   /* ---------- 1. El equipo por dentro ---------- */
@@ -1253,7 +1179,7 @@ function escenasGen(q) {
       correcta: function (rn, rb) { var x = E(rn).bal.Q / E(rb).bal.Q; return x < 0.55 ? 0 : (x > 0.98 ? 2 : 1); },
       explica: function (rn, rb) { var a = E(rb), b = E(rn); return 'El calor pasa de ' + kWu(a.bal.Q) + ' a ' + kWu(b.bal.Q) + ', ' + pct(b.bal.Q / a.bal.Q) + ' de lo de antes. Con menos caudal ' + frio + ' sale más caliente (' + T1(a.bal.Tco) + ' y ' + T1(b.bal.Tco) + '), la diferencia de temperatura se achica y la efectividad sube de ' + num(a.rate.eps, 3) + ' a ' + num(b.rate.eps, 3) + ': por eso el calor no baja en proporción.'; }
     },
-    figuras: [{ titulo: { st: 'El intercambiador por dentro', pl: 'Las placas por dentro', dp: 'Las horquillas por dentro', ac: 'El aeroenfriador por dentro' }[q], ancha: true, alt: 'El equipo por dentro: la isométrica, las temperaturas, el corte y el diagnóstico.', vistas: [ISO, PERFIL, CORTE, DIAG] }],
+    figuras: [{ titulo: { st: 'El intercambiador por dentro', pl: 'Las placas por dentro', dp: 'Las horquillas por dentro', ac: 'El aeroenfriador por dentro' }[q], ancha: true, alt: 'El equipo por dentro: las temperaturas, el corte y el diagnóstico.', vistas: [PERFIL, CORTE, DIAG] }],
     calculo: function (r) {
       var R = E(r), b = R.bal, rt = R.rate;
       if (!b.physical) return { intro: 'Sin una diferencia de temperatura a favor del caliente no hay nada que calcular.', pasos: [{ titulo: 'Sin intercambio', texto: sinIntercambio(R), libro: [LIB + '#sec-hx-idea', 'Libro, sección 22.1'] }], libro: [[LIB + '#sec-hx-idea', 'Sección 22.1']] };
@@ -1261,7 +1187,7 @@ function escenasGen(q) {
       return {
         intro: 'Con las entradas, los caudales y el equipo instalado, las salidas son una consecuencia: las da la efectividad con el área y el U del equipo. El balance cierra siempre; lo que pide el proceso se compara aparte, en la escena siguiente.',
         pasos: [
-          { titulo: 'Cómo se lee la figura', texto: leer(R) + ' Se acerca con pellizco, ctrl + rueda o los botones + −, y la vista «Temperaturas» trae el perfil a lo largo del equipo.' },
+          { titulo: 'La planta', texto: leer(R) + 'Los fluidos van más lentos que en el equipo. La gráfica «Temperaturas» trae el perfil a lo largo.' },
           { titulo: 'La efectividad del equipo instalado',
             texto: 'El calor máximo es el que cabría si la corriente de menor capacidad calorífica cambiara toda la diferencia de entradas. La efectividad del arreglo, con el NTU del equipo, dice qué fracción pasa.',
             ec: '\\dot Q = \\varepsilon\\,C_{mín}\\,(T_{h,in} - T_{c,in}) \\qquad \\mathrm{NTU} = \\frac{UA}{C_{mín}}',

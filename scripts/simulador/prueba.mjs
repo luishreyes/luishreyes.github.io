@@ -1,29 +1,22 @@
-// La prueba de una operación del simulador único contra su explorador anterior: en cada caso y en cada escena, los mismos
-// números y el mismo dictamen; sin errores; la planta en 3D se arma; nada se desborda a 1440 × 900, 1366 × 768 y en un
+// La prueba de una operación del simulador: en cada caso y en cada escena, los mismos números y el mismo dictamen que la
+// referencia de numeros/{operación}.json (salió del explorador anterior de cada operación, antes de retirarlo); sin errores; la planta en 3D se arma; nada se desborda a 1440 × 900, 1366 × 768 y en un
 // celular; los textos de las gráficas y de las tablas se leen sobre el azul (contraste de al menos 3,5) y no hay fondos claros.
-//   node scripts/simulador/prueba.mjs bombas [--rapida 1 (solo números y errores)] [--guardar (escribe la referencia desde el explorador anterior)]
-//   --actualizar 1: imprime lo que cambió frente a la referencia y la reescribe con los números de hoy (después de un cambio querido del modelo o de un texto)
+//   node scripts/simulador/prueba.mjs bombas [--rapida 1 (solo números y errores)]
+//   Sin referencia, escribe la primera. --actualizar 1: imprime lo que cambió frente a la referencia y la reescribe con los números de hoy (después de un cambio querido del modelo o de un texto)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { abrir, SIMS } from './comun.mjs';
+import { abrir } from './comun.mjs';
 const id = process.argv[2], rapida = process.argv.includes('--rapida');
-const VIEJO = { tuberia: 'Bernoulli', bombas: 'Bombas_Centrifugas', agitacion: 'Agitacion', molienda: 'Molienda', filtracion: 'Filtracion', intercambiadores: 'Intercambiadores', lotes: 'Destilacion_por_Lotes', platos: 'Torre_de_Platos', ecofiltro: 'Ecofiltro' };
-const { base, url, nav } = await abrir(), males = [], mal = m => { if (males.length < 60) males.push(m); };
+const { url, nav } = await abrir(), males = [], mal = m => { if (males.length < 60) males.push(m); };
 const numeros = async p => p.evaluate(() => {
-  const a = window.SIM ? SIM.api : window.Explorador, t = h => { const d = document.createElement('div'); d.innerHTML = h == null ? '' : h; return d.textContent.replace(/\s+/g, ' ').trim(); }, X = {}, cfgs = window.__cfgs;
-  for (const c of cfgs) { a.cargarCfg(c); a.escenas.forEach((e, i) => { const R = window.SIM ? SIM.R : a.R(); const k = e.kpis ? e.kpis(R).map(x => t(x.etiqueta) + '=' + t(x.valor) + ' ' + t(x.unidad) + (x.alerta ? '!' : '')).join(' | ') : ''; const v = e.veredicto ? e.veredicto(R) : null; X[c + ' · ' + e.id] = k + ' || ' + (v ? t(v.html) : ''); }); }
+  const a = SIM.api, t = h => { const d = document.createElement('div'); d.innerHTML = h == null ? '' : h; return d.textContent.replace(/\s+/g, ' ').trim(); }, X = {}, cfgs = window.__cfgs;
+  for (const c of cfgs) { a.cargarCfg(c); a.escenas.forEach((e, i) => { const R = SIM.R; const k = e.kpis ? e.kpis(R).map(x => t(x.etiqueta) + '=' + t(x.valor) + ' ' + t(x.unidad) + (x.alerta ? '!' : '')).join(' | ') : ''; const v = e.veredicto ? e.veredicto(R) : null; X[c + ' · ' + e.id] = k + ' || ' + (v ? t(v.html) : ''); }); }
   return X;
 });
 const p = await nav.pagina(1440, 900); await p.goto(url + '#' + id); await p.waitForFunction(i => document.body.dataset.op === i, id, { timeout: 40000 }).catch(() => mal('no cargó'));
 const cfgs = await p.evaluate(() => SIM.op.def.configuraciones.map(c => c.id)), esc = await p.evaluate(() => SIM.api.escenas.map(e => e.id)); await p.evaluate(c => { window.__cfgs = c; }, cfgs);
-// los números de referencia: los del explorador anterior, guardados en numeros/{operación}.json con --guardar antes de retirarlo
-const REF = new URL('./numeros/' + id + '.json', import.meta.url); let n = 0, B = null;
-if (process.argv.includes('--guardar') || !existsSync(REF)) {
-  const v = await nav.pagina(1440, 900); await v.emulateMedia({ reducedMotion: 'reduce' });   // sin movimiento, el explorador anterior no echa a andar solo sus corridas
-  await v.goto(base + SIMS + 'Explorador_' + VIEJO[id] + '.html'); if (await v.evaluate(() => !!window.Explorador && !window.SIM).catch(() => false)) { await v.evaluate(c => { window.__cfgs = c; }, cfgs); B = await numeros(v); for (const k in B) B[k] = B[k].replace('en la vista Lecturas', 'en «Lo que leería la planta»'); }
-  if (B && process.argv.includes('--guardar')) { mkdirSync(new URL('./numeros/', import.meta.url), { recursive: true }); writeFileSync(REF, JSON.stringify(B, null, 1) + '\n'); console.log('referencia guardada'); }
-} else B = JSON.parse(readFileSync(REF, 'utf8'));
-if (B) { await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
-  const A = await numeros(p); await p.emulateMedia({ reducedMotion: null }); if (process.argv.includes('--actualizar')) { for (const k in B) if (A[k] !== B[k]) console.log('cambia ' + k + '\n   antes: ' + B[k].slice(0, 400) + '\n   ahora: ' + (A[k] || '').slice(0, 400)); writeFileSync(REF, JSON.stringify(A, null, 1) + '\n'); B = A; } for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   referencia: ' + B[k].slice(0, 260) + '\n   hoy:        ' + (A[k] || '').slice(0, 260)); } } else console.log('(no hay referencia: no se comparan los números)');
+const REF = new URL('./numeros/' + id + '.json', import.meta.url); let n = 0, B = existsSync(REF) ? JSON.parse(readFileSync(REF, 'utf8')) : null;
+await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => SIM.op.equipos.forEach(e => e.corrida && e.corrida.repetir()));   // una corrida se calcula entera
+  const A = await numeros(p); await p.emulateMedia({ reducedMotion: null }); if (!B) { mkdirSync(new URL('./numeros/', import.meta.url), { recursive: true }); writeFileSync(REF, JSON.stringify(A, null, 1) + '\n'); B = A; console.log('primera referencia guardada'); } if (process.argv.includes('--actualizar')) { for (const k in B) if (A[k] !== B[k]) console.log('cambia ' + k + '\n   antes: ' + B[k].slice(0, 400) + '\n   ahora: ' + (A[k] || '').slice(0, 400)); writeFileSync(REF, JSON.stringify(A, null, 1) + '\n'); B = A; } for (const k in B) { n++; if (A[k] !== B[k]) mal('números distintos en ' + k + '\n   referencia: ' + B[k].slice(0, 260) + '\n   hoy:        ' + (A[k] || '').slice(0, 260)); }
 console.log(id + ': ' + n + ' combinaciones de caso y escena comparadas');
 const espera = ms => p.waitForTimeout(ms);
 /* cada escena en cada caso: que la planta se arme sin errores y con algo a la vista */

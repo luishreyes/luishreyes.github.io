@@ -23,8 +23,6 @@ function MillAnim(canvas) {
   this.prm = {};
 }
 MillAnim.prototype.resize = function () {
-  // con la máquina en isométrico a la vista, la simulación corre en un lienzo virtual del tamaño que la figura espera
-  if (this.virt) { this.W = this.virt[0]; this.H = this.virt[1]; return; }
   var r = this.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (!r.width) return;
   this.W = r.width; this.H = r.height;
@@ -438,7 +436,7 @@ function ballSprite(bp) {
 }
 function mixHex(a, b, t) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); var r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t), g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t), bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t); return 'rgb(' + r + ',' + g + ',' + bl + ')'; }
 MillAnim.prototype.draw = function () {
-  var c = this.ctx, W = this.W, H = this.H; if (!W || this.virt) return;
+  var c = this.ctx, W = this.W, H = this.H; if (!W) return;
   var bp = true;   // en el simulador único el lienzo va siempre sobre el azul de la página
   var ink = bp ? '#e6eef7' : '#19222F', paper = bp ? '#1c2c3c' : '#ffffff', steel = bp ? '#9fb6cc' : '#7c8796';
   c.clearRect(0, 0, W, H);
@@ -559,7 +557,7 @@ SieveAnim.prototype.step = function (dt) {
   });
 };
 SieveAnim.prototype.draw = function () {
-  var c = this.ctx, W = this.W, H = this.H; if (!W || !this.rows || this.virt) return;
+  var c = this.ctx, W = this.W, H = this.H; if (!W || !this.rows) return;
   var bp = true, ink = bp ? '#e6eef7' : '#19222F';
   c.clearRect(0, 0, W, H); if (!bp) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
   var n = this.rows.length + 1, top = 34, hTray = (H - top - 16) / n, shake = this.done < this.total || this.parts.some(function (p) { return !p.settled; }) ? Math.sin(this.t * 38) * 3 : 0;

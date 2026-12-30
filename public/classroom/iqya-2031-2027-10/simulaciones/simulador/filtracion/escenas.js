@@ -3,7 +3,7 @@ let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 /* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las siete escenas: las tres de la winterización y las cuatro de la torta, cada una con sus dos
-   figuras (en SVG; la prensa y el tambor, las isométricas del skill anatomy). */
+   gráficas, en SVG. */
 (function () {
   'use strict';
   var M = Modelo;
@@ -761,15 +761,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   function logEsc(a, b, p0, p1) { var la = Math.log10(a), lb = Math.log10(b); return function (v) { return p0 + (Math.log10(v) - la) / (lb - la) * (p1 - p0); }; }
   function rgb(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   function mezclaRgb(a, b, f) { return a.map(function (v, i) { return v + (b[i] - v) * f; }); }
-  // los rótulos de una isométrica cambian con el estado; se escriben solo cuando cambia su texto, a lo sumo cinco veces por segundo
-  function rotularVivo(F, X, lista, forzar) {
-    var sig = lista.map(function (q) { return q.lineas.join('|'); }).join('·');
-    F._dt = (F._dt || 0);
-    if (!forzar && (sig === F._sig || F._dt < 0.2)) return;
-    F._sig = sig; F._dt = 0;
-    X.rotulos(lista);
-  }
-  function angosta(X) { return X.slot && X.slot.clientWidth < 480; }
   // un número grande para los tres números de la escena: la mantisa en grande y la potencia con la unidad
   var SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
   function kpiCient(x, d, u) {
@@ -1170,48 +1161,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ================= 6. La prensa del lodo ================= */
   var PRENSA = (function () {
-    var S = { tau: 0 }, TF = 14;
-    var CAKE = rgb(TORTA), SLURRY = mezclaRgb(rgb(SUSP_M), [210, 222, 232], 0.25);
-    function interp(pts, t) {
-      var a = 0, b = pts.length - 1;
-      if (t <= 0) return pts[0];
-      if (t >= pts[b][0]) return pts[b];
-      while (b - a > 1) { var m = (a + b) >> 1; if (pts[m][0] <= t) a = m; else b = m; }
-      var f = (t - pts[a][0]) / (pts[b][0] - pts[a][0]);
-      return [t, pts[a][1] + f * (pts[b][1] - pts[a][1]), pts[b][2], pts[b][3]];
-    }
-    // el estado de la figura en el instante de la animación: el llenado (fase f) y la descarga (fase d)
-    function instante(r, reduc) {
-      var p = r.pr, F = p.F, Td = FP_T.base, qb = r.s.qB;
-      if (reduc) return { phase: 'f', k: 1, Td: Td, fill: 1, P: F.pFin, P0: F.pts[1][2], qrel: F.qFin / qb, vfrac: 0.85, t: F.t, V: F.V, q: F.qFin };
-      if (S.tau < TF) {
-        var k = S.tau / TF, t = k * F.t, q = interp(F.pts, t);
-        return { phase: 'f', k: k, Td: Td, fill: q[1] / F.V, P: q[2], P0: F.pts[1][2], qrel: q[3] / qb, vfrac: 0.85 * q[1] / F.V, t: t, V: q[1], q: q[3] };
-      }
-      var kd = (S.tau - TF) / Td;
-      return { phase: 'd', k: kd, Td: Td, fill: 1, P: F.pFin, P0: F.pts[1][2], qrel: 0, vfrac: 0.85 * (1 - D.entre(kd * 1.4, 0, 1)), t: F.t + kd * r.s.tM, V: F.V, q: 0 };
-    }
-    function rotulos(r, st, X, forzar) {
-      var pr = S.fp.C.pr, fase = st.phase === 'd' ? 'descarga' : (st.t <= r.pr.F.tc ? 'caudal constante' : 'presión constante');
-      var L = [
-        { p: [-11, 2.4, 106.5], lado: 'd', lineas: ['manómetro', st.phase === 'd' ? fase : un(st.P, 2, 'barg')] },
-        { p: [58.55, -20, 127], lado: 'i', lineas: [r.s.nC + ' cámaras de ' + un(r.s.bC, 0, 'mm'), 'torta: ' + pct(D.entre(st.fill, 0, 1))] },
-        { p: [-14.4, 0.4, 28], lado: 'd', lineas: ['filtrado', un(st.V, 2, 'm³')] }
-      ];
-      if (!angosta(X)) L.push({ p: [128, -8, 30], lado: 'i', lineas: ['tolva', st.phase === 'd' ? 'cae la torta' : fase] });
-      rotularVivo(S, X, L.map(function (q) { var a = pr(q.p[0], q.p[1], q.p[2]); return { x: a[0], y: a[1], lado: q.lado, lineas: q.lineas }; }), forzar);
-    }
-    function paso(dt, r, X, forzar) {
-      var reduc = X.reducido();
-      if (!reduc) S.tau = (S.tau + dt) % (TF + FP_T.base);
-      var st = instante(r, reduc);
-      st.Pset = r.s.pT; st.dt = reduc ? 0 : dt;
-      S.fp.update(st);
-      S.st = st;
-      S._dt = (S._dt || 0) + dt;
-      if (S.cursor) cursor(r);
-      rotulos(r, st, X, forzar);
-    }
+    var S = { tau: 0 };
     function cursor(r) {
       if (!S.st || !S.xg) return;
       var x = S.xg(S.st.t).toFixed(1);
@@ -1221,14 +1171,6 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       set(S.cQ, { cx: x, cy: S.yq(q ? q.q : 0), opacity: q ? 1 : 0 });
     }
 
-    var iso = {
-      titulo: 'La prensa de cámaras', ancha: true, peso: 2, tipo: 'iso', plantilla: 'fig-prensa', clase: 'fp-fig',
-      alt: 'Filtro prensa de placas de cámara en isométrico, en media sección: la bomba neumática de doble diafragma lleva el lodo del tanque al canal central, la torta crece en las cámaras desde las dos telas, el filtrado sale por el canal de abajo al tanque con mirilla y el manómetro marca la presión del modelo. Al final del llenado, el cilindro retira el cabezal móvil, las placas se corren una por una y cada torta cae a la tolva.',
-      montar: function (slot) { S.fp = new FPress(slot, FP_DATA); S.fp.colors(CAKE, SLURRY); S.tau = 0; },
-      poner: function (r, modo, X) { if (modo === 'entrar') { S.tau = 0; S.fp.reset(); } paso(0, r, X, true); },
-      cuadro: function (dt, r, X) { paso(dt, r, X, false); },
-      desmontar: function () { S.fp = null; }
-    };
 
     var grafica = {
       titulo: 'La presión y el caudal', tipo: 'svg', vista: [270, 380],
@@ -1308,7 +1250,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         correcta: function (rn, rb) { var q = rn.pr.F.t / rb.pr.F.t; return q > 1.97 ? 0 : q < 1.03 ? 2 : 1; },
         explica: function (rn, rb) { return 'Con 3 barg tarda ' + horas(rn.pr.F.t) + ', ' + pct(rn.pr.F.t / rb.pr.F.t - 1) + ' más. La presión es la mitad, pero la torta se aprieta menos y resiste ' + hc(rn.pr.alfa, 2) + ' m/kg en lugar de ' + hc(rb.pr.alfa, 2) + '. La bomba llega antes a su presión, a las ' + horas(rn.pr.F.tc) + ' en lugar de las ' + horas(rb.pr.F.tc) + '.'; }
       },
-      figuras: [iso, grafica],
+      figuras: [grafica],
       calculo: function (r) {
         var p = r.pr, T = p.T, F = p.F, f1 = p.fase1, f2 = p.fase2, o = p.optimo, sl = r.s.sL, ref = r.s.acond ? M.LODO.alfaCon : M.LODO.alfaSin;
         var llega = F.tc < F.t - 1e-9, cs = 0.26 * M.LODO.dosis + M.LODO.sstNtu * r.s.ntu + M.LODO.pol;
@@ -1368,43 +1310,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ================= 7. El tambor ================= */
   var TAMBOR = (function () {
-    var S = { ang: 0 }, VUELTA = 14;
-    var CAKE = { carbonato: rgb(TORTA_C), lodo: rgb(TORTA) };
-    function configurar(r) {
-      var ta = r.ta, Lf = Math.max(ta.espesor(Math.min(0.93, ta.phi)), 1e-9), dmax = D.entre(6.5 * Math.sqrt(Lf / 0.04), 1.2, 6.5), sc = dmax / Lf, prof = [];
-      for (var i = 0; i <= 120; i++) { var fr = i / 120, t = fr > 0.94 && ta.sube ? 0 : ta.espesor(fr) * sc; prof.push(isFinite(t) ? D.entre(t, 0, 6.6) : 0); }
-      S.exag = dmax / (Lf * 100);
-      var cake = CAKE[r.s.susp], slurry = mezclaRgb(cake, [210, 222, 232], 0.55);
-      S.fd.colors(cake, slurry);
-      S.fd.configure({ f: D.entre(ta.phi, 0.05, 0.8), prof: prof, peel: ta.sube });
-    }
-    function rotulos(r, X, forzar) {
-      var ta = r.ta, pr = S.fd.C.pr, thK = -Math.PI / 2 + Math.PI * ta.phi - 0.94 * 2 * Math.PI + 2 * Math.PI;
-      var L = [
-        { p: [0, -60, 242], lado: 'i', lineas: ['tambor', rpmTxt(ta.rpm)] },
-        { p: [92 * Math.cos(thK), 0, 150 + 92 * Math.sin(thK)], lado: 'i', lineas: [ta.sube ? 'cuchilla' : 'la cuchilla no la suelta', 'torta de ' + mm(ta.L)] }
-      ];
-      if (!angosta(X)) {
-        L.push({ p: [-88, 0, 150 - 90 * Math.cos(Math.PI * ta.phi) - 12], lado: 'd', lineas: [ta.lodo ? 'lodo de alumbre' : 'suspensión de carbonato', pct(ta.phi) + ' sumergido'] });
-        L.push({ p: [-178, -150, 70], lado: 'd', lineas: ['tanque de filtrado', 'vacío de ' + un(r.s.vac, 1, 'kPa')] });
-      }
-      rotularVivo(S, X, L.map(function (q) { var a = pr(q.p[0], q.p[1], q.p[2]); return { x: a[0], y: a[1], lado: q.lado, lineas: q.lineas }; }), forzar);
-    }
+    var S = { ang: 0 };
 
-    var iso = {
-      titulo: 'El tambor rotatorio a vacío', ancha: true, peso: 2, tipo: 'iso', plantilla: 'fig-tambor', clase: 'fd-fig',
-      alt: 'Filtro de tambor rotatorio a vacío en isométrico, cortado por un plano normal a su eje: el tambor gira con su parte baja en la suspensión de la artesa, la torta crece mientras la tela está sumergida, las regaderas la lavan, el vacío la seca y la cuchilla la pela antes de que vuelva a entrar; la torta cae por la canaleta a la banda. Si la torta es más delgada que la que suelta la descarga, la cuchilla se marca y la torta da la vuelta.',
-      montar: function (slot) { S.fd = new FDrum(slot, FD_DATA); S.ang = 0; },
-      poner: function (r, modo, X) { configurar(r); S.fd.update({ ang: S.ang, dt: 0 }); rotulos(r, X, true); },
-      cuadro: function (dt, r, X) {
-        var red = X.reducido();
-        if (!red) S.ang = (S.ang + dt * 2 * Math.PI / VUELTA) % (2 * Math.PI);
-        S.fd.update({ ang: S.ang, dt: red ? 0 : dt });
-        S._dt = (S._dt || 0) + dt;
-        rotulos(r, X, false);
-      },
-      desmontar: function () { S.fd = null; }
-    };
 
     var grafica = {
       titulo: 'La torta por vuelta', tipo: 'svg', vista: [270, 400],
@@ -1479,7 +1386,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         correcta: function (rn, rb) { var q = rn.ta.L / rb.ta.L; return q < 0.52 ? 0 : q > 0.98 ? 2 : 1; },
         explica: function (rn, rb) { return 'Deja ' + mm(rn.ta.L) + ', el ' + pct(rn.ta.L / rb.ta.L) + ' de antes. Cada pedazo de tela pasa la mitad del tiempo en la suspensión, y la torta crece como la raíz del tiempo. Por eso la producción sube: ' + un(rn.ta.flux * 3600, 1, 'kg/(m²·h)') + ' contra ' + un(rb.ta.flux * 3600, 1, 'kg/(m²·h)') + ', hasta que la torta sale demasiado delgada para descargarla.'; }
       },
-      figuras: [iso, grafica],
+      figuras: [grafica],
       calculo: function (r) {
         var ta = r.ta, K = M.CACO3, lo = ta.lodo, T = M.TORTA_LODO, cn = lo ? 'el lodo' : 'el carbonato';
         return {

@@ -3,7 +3,7 @@
    los SVG a simulaciones/fig/molienda/, de donde la página pide el del equipo que se ve.
    Correr después de node build.mjs --eq=bolas, --eq=mand, --eq=rod, --eq=mart y --eq=disc, y de --eq=tamiz con --n=3 a --n=9.
    Uso: node splice.mjs [ruta del HTML] [carpeta de los SVG]. Sin argumentos escribe en el explorador de 2026-20;
-   con la ruta de otro explorador (el de 2027-10, por ejemplo), en ese, y los SVG van a fig/molienda/ junto a él, salvo que se
+   con la ruta de otro explorador, en ese, y los SVG van a fig/molienda/ junto a él, salvo que se
    dé otra carpeta. */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
