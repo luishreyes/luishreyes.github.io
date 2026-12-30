@@ -348,7 +348,7 @@ function pintarCifras() {
   $('cifras').innerHTML = ks.map(x => `<div${x.alerta ? ' class="mal"' : ''}><dt>${x.etiqueta}</dt><dd>${x.valor}${x.unidad ? `<small>${NB}${x.unidad}</small>` : ''}</dd>${x.nota ? `<dd class="n">${x.nota}</dd>` : ''}</div>`).join('');
   const v = e.veredicto ? e.veredicto(R) : null; $('dictamen').hidden = !v || !v.html; if (v) { $('dictamen').className = 'dictamen' + (v.alerta ? ' mal' : ''); $('dictamen').innerHTML = ico(v.alerta ? 'alerta' : 'ok') + '<span>' + v.html + '</span>'; }
   if (e.info && $('info')) $('info').innerHTML = e.info(R);
-  const s = op.insignia ? op.insignia(R, st, q, eq.id) : null; $('insignia').hidden = !s; if (s) { $('insignia').className = 'insignia ' + s[0]; $('insignia').innerHTML = s[1]; }
+  const s = op.insignia ? op.insignia(R, st, q, eq.id, ESC[ie].id) : null; $('insignia').hidden = !s; if (s) { $('insignia').className = 'insignia ' + s[0]; $('insignia').innerHTML = s[1]; }
 }
 const resumen = (r, s) => eq.resumen ? eq.resumen(r, s) : (ESC[ie].kpis ? ESC[ie].kpis(r) : []).map(x => ({ et: x.etiqueta, t: x.valor, u: x.unidad }));
 function pintarResultados() {

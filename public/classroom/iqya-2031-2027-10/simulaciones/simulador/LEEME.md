@@ -31,7 +31,7 @@ export default {
   }],
   equipoDe(st, escena),                 // si el equipo depende del estado (el tipo de molino): devuelve su id
   rotuloEquipos,                        // el título de la lista de equipos («Equipo» si falta)
-  insignia(R, st, q, equipo),           // → ['bien' | 'ojo' | 'mal', texto] sobre la planta, si hace falta
+  insignia(R, st, q, equipo, escena),   // → ['bien' | 'ojo' | 'mal', texto] sobre la planta, si hace falta
   hojas,                                // las hojas de estilo de la carpeta: ['estilo.css'] si falta; false, ninguna
   figuras: { escena: lista => lista },  // para quitar o cambiar gráficas de una escena
   siempre(dt, api)                      // algo que corre en cada cuadro, aunque no se vea la planta (una simulación dinámica)

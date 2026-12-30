@@ -800,7 +800,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       var s = r.s, f = s.ce / 100, h = TX(12, 22, 'la misma columna y los mismos flujos', 'f-t') + TX(12, 52, 'empaque, y su área', 'f-ts') + TX(290, 52, 'Pa/m', 'f-ts', 'end') + TX(368, 52, 'inundación', 'f-ts', 'end'), mx = 0;
       var F = M.EMPS.map(function (e) { var l = M.lecho(r.pt, s.De, e, f, f * s.lie), q = M.fraccion(r.pt, s.De, e, f, f * s.lie); mx = Math.max(mx, q); return { e: e, l: l, q: q }; });
       F.forEach(function (z, i) {
-        var y = 62 + 56 * i, sel = z.e === s.emp, mal = z.q >= 1; h += RC(8, y, 364, 50, { fill: sel ? '#4A5220' : i % 2 ? '#fff' : '#2C4358' }) + TX(14, y + 21, z.e, sel ? 'f-v' : 'f-t') + TX(290, y + 21, z.l.dP > 9999 ? 'inundado' : num(z.l.dP, 0), 'f-v', 'end', mal ? col(C.alerta) : null) + TX(366, y + 21, pct(z.q), 'f-v', 'end', mal ? col(C.alerta) : null);
+        var y = 62 + 56 * i, sel = z.e === s.emp, mal = z.q >= 1; h += RC(8, y, 364, 50, { fill: sel ? '#4A5220' : i % 2 ? '#24394D' : '#2C4358' }) + TX(14, y + 21, z.e, sel ? 'f-v' : 'f-t') + TX(290, y + 21, z.l.dP > 9999 ? 'inundado' : num(z.l.dP, 0), 'f-v', 'end', mal ? col(C.alerta) : null) + TX(366, y + 21, pct(z.q), 'f-v', 'end', mal ? col(C.alerta) : null);
         h += RC(14, y + 32, 350, 7, { fill: '#43484D' }) + RC(14, y + 32, 350 * Math.min(1, z.q), 7, { fill: mal ? C.alerta : z.q > CARG ? '#E0A35C' : S1 }) + TX(136, y + 21, num(M.EMP[z.e].a, 0) + ' m²/m³', 'f-ts');
       });
       return h;
