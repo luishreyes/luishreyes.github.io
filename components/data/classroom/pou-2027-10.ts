@@ -910,7 +910,7 @@ export const pou202710Course: Course = {
       order: 103,
       title: 'Taller 3 · Hoja de datos de una bomba y su válvula de control',
       summary:
-        'Se hace en papel, en la sesión del martes 16 de marzo, en parejas que asigna el profesor. Cada pareja recibe una línea de agua de la planta de aceite esencial, el catálogo impreso de bombas centrífugas y válvulas de control y la hoja de consulta. Arma la curva de la línea, calcula el NPSH disponible, escoge la bomba, el impulsor y el motor, dimensiona la válvula de igual porcentaje, revisa si cavita al caudal mínimo y deja todo en dos hojas de datos. Al final, cada integrante responde un boleto de salida. La página trae el catálogo, la hoja de consulta, las hojas de datos en blanco y un servicio de práctica.',
+        'Se hace en papel, en la sesión del martes 16 de marzo, en parejas que asigna el profesor. Cada pareja recibe una línea de agua de la planta de aceite esencial, un catálogo impreso de bombas centrífugas y válvulas de control y la hoja de consulta. Arma la curva de la línea, calcula el NPSH disponible, escoge la bomba, el impulsor y el motor, dimensiona la válvula de igual porcentaje y revisa si cavita al caudal mínimo. Los resultados van en dos hojas de datos cortas. Al final, cada integrante responde un boleto de salida. La página trae el catálogo, la hoja de consulta y un servicio de práctica con sus hojas de datos.',
       date: '2026-11-23',
       readingMinutes: 15,
       tags: ['bombas', 'válvula de control', 'hoja de datos', 'NPSH', 'Cv', 'cavitación', 'catálogo', 'taller en papel'],
@@ -926,7 +926,7 @@ export const pou202710Course: Course = {
       order: 104,
       title: 'Taller 4 · El filtro de la winterización y el florentino',
       summary:
-        'Se hace en papel, en la sesión del martes 13 de abril, en parejas que asigna el profesor. Cada pareja recibe el caso de su planta: el condensado que llega al florentino, el lote de la winterización y dos ensayos de la placa del filtro, uno con agua y otro de capacidad. Dimensiona el florentino con la regla del área, ubica la pierna del agua, encuentra la gota de agua que se lleva el aceite, sigue el lote por el reposo, calcula el agua que llega al filtro y escoge el área de placa por tres criterios, y deja todo en dos hojas de datos. Al final, cada integrante responde un boleto de salida. La página trae la hoja de consulta, las hojas de datos en blanco y un caso de práctica.',
+        'Se hace en papel, en la sesión del martes 13 de abril, en parejas que asigna el profesor. Cada pareja recibe el caso de su planta: el condensado que llega al florentino, el lote de la winterización y dos ensayos de la placa del filtro, uno con agua y otro de capacidad. Dimensiona el florentino con la regla del área, encuentra la gota de agua que se lleva el aceite y ubica la pierna del agua; después sigue el lote por el reposo, calcula el agua que llega al filtro y escoge el área de placa. Los resultados van en dos hojas de datos cortas. Al final, cada integrante responde un boleto de salida. La página trae la hoja de consulta, las hojas de datos en blanco y un caso de práctica.',
       date: '2026-11-28',
       readingMinutes: 15,
       tags: ['florentino', 'winterización', 'filtración de profundidad', 'decantación', 'hoja de datos', 'taller en papel'],

@@ -25,7 +25,7 @@ header.cab .entrada { margin: 0; font-size: 15px; letter-spacing: 0; text-transf
 h2 { margin: 18px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 650; display: flex; gap: .45em; align-items: baseline; }
 h2 span { color: var(--oliva); }
 h3 { margin: 12px 0 4px; font-size: 15.5px; font-weight: 650; }
-p { margin: 0 0 6px; }
+p { margin: 0 0 6px; } sub, sup { line-height: 0; }
 ul { margin: 0 0 6px; padding-left: 1.2em; } li { margin: 0 0 3px; } li::marker { color: var(--oliva); }
 table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; border-top: 1.5px solid var(--navy); border-bottom: 1px solid var(--navy); }
@@ -47,8 +47,8 @@ svg text { font-family: "Archivo Variable", "Liberation Sans", sans-serif; }
   table { font-size: 8.6pt; margin: 2pt 0 5pt; } th, td { padding: 1.4pt 5pt 1.4pt 0; }
   .pdf { display: none; } section { break-inside: avoid; } .salto { break-before: page; } .pie { font-size: 7.8pt; }
 }
-@page { size: letter; margin: 12mm 14mm; }
-.formula { font-size: 14.5px; } .agua { font-size: 12.5px; } .agua th, .agua td { padding: 3px 4px; text-align: right; } .agua th:first-child, .agua td:first-child { text-align: left; white-space: nowrap; } @media print { body { font-size: 8.9pt; line-height: 1.3; } .formula { font-size: 8.9pt; padding: 2.5pt 7pt; margin: 2pt 0 3pt; } .dos { gap: 0 16pt; } .agua { font-size: 7.6pt; } .agua th, .agua td { padding: 1.2pt 2pt; } li { margin-bottom: 1.5pt; } .nota { font-size: 7.6pt; margin: 0; } .pie { margin-top: 5pt; padding-top: 3pt; } header.cab { margin-bottom: 5pt; } }
+@page { size: letter; margin: 10mm 14mm; }
+.formula { font-size: 14.5px; } .agua { font-size: 12.5px; } .agua th, .agua td { padding: 3px 4px; text-align: right; } .agua th:first-child, .agua td:first-child { text-align: left; white-space: nowrap; } @media print { body { font-size: 8.8pt; line-height: 1.29; } h2 { margin: 6pt 0 2.5pt; } h3 { margin: 4pt 0 1.5pt; } p { margin-bottom: 3.5pt; } .formula { font-size: 8.9pt; padding: 2.5pt 7pt; margin: 2pt 0 3pt; } .dos { gap: 0 16pt; grid-template-columns: 1.1fr 1fr; } .agua { font-size: 7.6pt; } .agua th, .agua td { padding: 1.2pt 2pt; } li { margin-bottom: 1.5pt; } .nota { font-size: 7.6pt; margin: 0; } .pie { margin-top: 5pt; padding-top: 3pt; } header.cab { margin-bottom: 5pt; } }
 </style>
 </head>
 <body>
@@ -58,41 +58,45 @@ svg text { font-family: "Archivo Variable", "Liberation Sans", sans-serif; }
 <div class="dos">
 <div>
 <section><h2><span>1</span>La línea</h2>
-<p>Sin la válvula de control, con las válvulas manuales abiertas y la fricción proporcional al cuadrado del caudal. H<sub>est</sub> es la cabeza estática y h<sub>f,máx</sub>, la fricción de toda la línea al caudal máximo:</p>
+<p>La cabeza que pide la línea sin la válvula de control, con las válvulas manuales abiertas y la fricción proporcional al cuadrado del caudal:</p>
 <div class="formula">H<sub>línea</sub>(Q) = H<sub>est</sub> + h<sub>f,máx</sub> (Q/Q<sub>máx</sub>)²&nbsp;&nbsp;&nbsp;&nbsp;H<sub>est</sub> = Δz + p<sub>destino</sub>/(ρg)</div>
-<p>La bomba tiene que dar, al caudal máximo, lo que pide la línea más la caída que el proceso le reserva a la válvula: H<sub>req</sub> = H<sub>línea</sub>(Q<sub>máx</sub>) + Δp<sub>v,mín</sub>/(ρg).</p></section>
+<p>H<sub>est</sub> es la cabeza estática, con el tanque de succión abierto a la atmósfera. Δz es la altura desde el nivel mínimo de ese tanque hasta el punto de llegada, y p<sub>destino</sub>, la presión manométrica en el destino, en kPa. h<sub>f,máx</sub> es la fricción de toda la línea al caudal máximo. ρg va en kPa/m, de la tabla del agua.</p>
+<p>La bomba tiene que dar, al caudal máximo, lo que pide la línea más la caída que el proceso le reserva a la válvula, Δp<sub>válv,mín</sub>, en kPa:</p>
+<div class="formula">H<sub>req</sub> = H<sub>línea</sub>(Q<sub>máx</sub>) + Δp<sub>válv,mín</sub>/(ρg)</div></section>
 <section><h2><span>2</span>El NPSH</h2>
-<div class="formula">NPSH<sub>a</sub> = (p<sub>atm</sub> + p<sub>tanque</sub> − p<sub>v</sub>)/(ρg) + z<sub>s</sub> − h<sub>fs</sub></div>
-<p>En el peor caso: la temperatura máxima, el nivel mínimo y el caudal máximo. p<sub>atm</sub> = 73,7 kPa en Bogotá (2600 m); p<sub>tanque</sub> es manométrica (cero si el tanque está abierto); z<sub>s</sub>, el nivel sobre el eje de la bomba, y h<sub>fs</sub>, la fricción de la succión.</p>
-<div class="formula">NPSH<sub>a</sub> ≥ el mayor entre 1,25 NPSH3 y NPSH3 + 0,6 m</div></section>
+<p>Con el tanque de succión abierto a la atmósfera y las presiones absolutas en kPa:</p>
+<div class="formula">NPSH<sub>a</sub> = (p<sub>atm</sub> − p<sub>v</sub>)/(ρg) + z<sub>s</sub> − h<sub>fs</sub></div>
+<p>p<sub>atm</sub> = 73,7 kPa en Bogotá (2600 m); p<sub>v</sub> es la presión de vapor del agua; z<sub>s</sub>, la altura del nivel mínimo del tanque sobre el eje de la bomba, negativa si el nivel queda por debajo, y h<sub>fs</sub>, la fricción de la succión. La regla del NPSH, con el NPSH3 de la bomba al mismo caudal:</p>
+<div class="formula">NPSH<sub>a</sub> ≥ el mayor entre 1,25 NPSH3 y NPSH3 + 0,6&nbsp;m</div></section>
 <section><h2><span>3</span>La selección</h2><ul>
-<li>El modelo, en la carta de cobertura; el impulsor, el menor que da H<sub>req</sub> al caudal máximo. Si el punto cae entre dos curvas, el que da más cabeza.</li>
-<li>El caudal normal entre el <b>70 y el 110 %</b> del caudal de máxima eficiencia del impulsor escogido, y el máximo antes del final de la curva publicada.</li>
-<li>Si dos modelos cumplen, el que pide menos potencia al caudal normal: la cabeza de más la disipa la válvula de control. Sobredimensionar «por si acaso» empuja la bomba a la izquierda de su punto de máxima eficiencia.</li>
-<li>Potencia al freno: P = ρgQH/η, con η la eficiencia y Q en m³/s; la de la tabla, por ρ/998.</li>
-<li>Motor: que no se sobrecargue con la potencia del final de la curva, con la densidad real, dividida por lo que el motor da a 2600 m: <b>0,95</b> con aire de menos de 30 °C y <b>0,89</b> entre 30 y 40 °C. El factor de servicio de 1,15 queda de reserva y no se usa para escoger el motor.</li>
-<li>Tamaños de motor (kW): 0,18 · 0,25 · 0,37 · 0,55 · 0,75 · 1,1 · 1,5 · 2,2 · 3 · 4 · 5,5 · 7,5 · 11 · 15 · 18,5 · 22 · 30 · 37 · 45 · 55.</li>
-<li>Presión máxima de descarga: la de succión sin caudal más ρgH<sub>0</sub>, con H<sub>0</sub> la cabeza a caudal cero.</li>
-<li>Leyes de afinidad, con la velocidad: Q ∝ N, H ∝ N², P ∝ N³.</li></ul></section>
+<li>El modelo se busca en la carta de cobertura, con Q<sub>máx</sub> y H<sub>req</sub>; si el punto queda justo por fuera de todas las zonas, se prueba con la más cercana. El impulsor es el menor que da H<sub>req</sub> o más al caudal máximo.</li>
+<li>El caudal normal queda entre el <b>70 y el 110 %</b> del caudal de máxima eficiencia del impulsor escogido, y el máximo no pasa del final de la curva publicada.</li>
+<li>El NPSH disponible cumple la regla al caudal máximo.</li>
+<li>Si dos modelos cumplen todo, se escoge el que pide menos potencia al caudal normal, leída en sus tablas.</li>
+<li>Motor: el primer tamaño igual o mayor que la potencia al final de la curva del impulsor, la de la tabla del catálogo, dividida por <b>0,95</b> si el aire del motor no pasa de 30 °C o por <b>0,89</b> si está entre 31 y 40 °C. El factor corrige lo que el motor pierde por la altitud de Bogotá.</li>
+<li>Tamaños de motor (kW): 0,18 · 0,25 · 0,37 · 0,55 · 0,75 · 1,1 · 1,5 · 2,2 · 3 · 4 · 5,5 · 7,5 · 11 · 15 · 18,5 · 22 · 30.</li>
+<li>Leyes de afinidad al cambiar la velocidad: Q ∝ N, H ∝ N², P ∝ N³.</li></ul></section>
 </div>
 <div>
 <section><h2><span>4</span>La válvula de control</h2>
-<p>Lo que le queda a la válvula es lo que la bomba da de más: Δp<sub>v</sub>(Q) = ρg [H<sub>bomba</sub>(Q) − H<sub>línea</sub>(Q)].</p>
-<div class="formula">C<sub>v</sub> = (Q/N<sub>1</sub>) √[(ρ/ρ<sub>0</sub>)/Δp]</div>
-<p>Con Q en m³/h y Δp en kPa, N<sub>1</sub> = 0,0865; ρ<sub>0</sub> = 999,0 kg/m³, el agua a 60 °F. En el taller la válvula va del tamaño del tubo: F<sub>p</sub> = 1. Se escoge la válvula de igual porcentaje más pequeña cuyo C<sub>v</sub> a plena carrera cubre el del caudal máximo.</p>
-<div class="formula">Igual porcentaje: C<sub>v</sub>(ℓ) = C<sub>v,máx</sub> R<sub>v</sub><sup>ℓ−1</sup>&nbsp;&nbsp;→&nbsp;&nbsp;ℓ = 1 + ln(C<sub>v</sub>/C<sub>v,máx</sub>)/ln R<sub>v</sub></div>
-<p>ℓ es la carrera, de 0 a 1, y R<sub>v</sub> = 30, la rangeabilidad. En una lineal, ℓ = C<sub>v</sub>/C<sub>v,máx</sub>. Las carreras que se buscan: el caudal máximo cerca del 90 %, el normal entre el 60 y el 70 % y el mínimo no por debajo del 10 %.</p>
-<h3>Bloqueo y cavitación, en presiones absolutas</h3>
-<div class="formula">Δp<sub>b</sub> = F<sub>L</sub>² (p<sub>1</sub> − F<sub>F</sub> p<sub>v</sub>)&nbsp;&nbsp;&nbsp;&nbsp;F<sub>F</sub> = 0,96 − 0,28 √(p<sub>v</sub>/p<sub>c</sub>)</div>
-<p>p<sub>1</sub> y p<sub>2</sub> son las presiones a la entrada y a la salida de la válvula, p<sub>1</sub> = p<sub>2</sub> + Δp<sub>v</sub>; F<sub>L</sub>, su factor de recuperación, del catálogo; F<sub>F</sub>, el factor de la razón crítica de presión; y p<sub>c</sub>, la presión crítica, 22 064 kPa en el agua. El caudal se bloquea si Δp<sub>v</sub> llega a Δp<sub>b</sub>.</p>
-<div class="formula">x<sub>F</sub> = Δp<sub>v</sub>/(p<sub>1</sub> − p<sub>v</sub>)&nbsp;&nbsp;&nbsp;&nbsp;x<sub>FZ</sub> = 0,90 / √[1 + 3 F<sub>d</sub> √(C<sub>v</sub>/(N<sub>34</sub> F<sub>L</sub>))]</div>
-<div class="formula">x<sub>FZ,p1</sub> = x<sub>FZ</sub> (600/p<sub>1</sub>)<sup>0,125</sup>, con p<sub>1</sub> en kPa</div>
-<p>x<sub>F</sub> es la razón de presiones a la que trabaja la válvula y x<sub>FZ</sub>, la de la cavitación incipiente. N<sub>34</sub> = 1,17; F<sub>d</sub>, el modificador de estilo, del catálogo; C<sub>v</sub>, el del punto. La válvula cavita de forma incipiente si x<sub>F</sub> pasa de x<sub>FZ,p1</sub>, mucho antes de que el caudal se bloquee. Es la estimación de la IEC 60534-8-4 que usa el capítulo 13.</p>
-<h3>Posición de falla</h3>
-<p>Sale de lo que la válvula protege: sin aire, el resorte la lleva a la posición que deja la planta segura. Si esa posición deja algo sin proteger, el diseño agrega la protección que falta.</p></section>
+<p>A cada caudal la bomba trabaja sobre su curva, y la válvula gasta la diferencia con la línea. Con ρg en kPa/m, la caída queda en kPa:</p>
+<div class="formula">Δp<sub>válv</sub> = ρg [H<sub>bomba</sub>(Q) − H<sub>línea</sub>(Q)]</div>
+<p>El C<sub>v</sub> que pide el servicio, con Q en m³/h y Δp<sub>válv</sub> en kPa:</p>
+<div class="formula">C<sub>v</sub> = (Q/N<sub>1</sub>) √[(ρ/ρ<sub>0</sub>)/Δp<sub>válv</sub>]</div>
+<p>N<sub>1</sub> = 0,0865 y ρ<sub>0</sub> = 999,0 kg/m³, el agua a 60 °F. Se desprecia el efecto de las reducciones: F<sub>p</sub> = 1. Se escoge la válvula de igual porcentaje más pequeña cuyo C<sub>v</sub> a plena carrera, C<sub>v,máx</sub>, cubre el del caudal máximo.</p>
+<p>La carrera ℓ va de 0, cerrada, a 1, abierta del todo. En una válvula de igual porcentaje, con la rangeabilidad R<sub>v</sub> = 30:</p>
+<div class="formula">ℓ = 1 + ln(C<sub>v</sub>/C<sub>v,máx</sub>)/ln R<sub>v</sub></div>
+<p>En una lineal, ℓ = C<sub>v</sub>/C<sub>v,máx</sub>. Las metas son cerca del 90 % al caudal máximo (entre 85 y 95), entre el 60 y el 70 % al normal y no menos del 10 % al mínimo.</p>
+<h3>El bloqueo y la cavitación</h3>
+<p>Con presiones absolutas en kPa, p<sub>1</sub> a la entrada de la válvula y p<sub>2</sub> a la salida:</p>
+<div class="formula">p<sub>1</sub> = p<sub>2</sub> + Δp<sub>válv</sub>&nbsp;&nbsp;&nbsp;&nbsp;Δp<sub>b</sub> = F<sub>L</sub>² (p<sub>1</sub> − F<sub>F</sub> p<sub>v</sub>)</div>
+<p>Δp<sub>b</sub> es la caída que bloquea el caudal: si Δp<sub>válv</sub> llega a ella, el caudal ya no crece. F<sub>L</sub>, el factor de recuperación de la válvula, está en el catálogo, y F<sub>F</sub>, el factor de la presión crítica, en la tabla del agua.</p>
+<div class="formula">x<sub>F</sub> = Δp<sub>válv</sub>/(p<sub>1</sub> − p<sub>v</sub>)</div>
+<p>La válvula cavita si x<sub>F</sub> pasa de x<sub>FZ</sub>, el coeficiente de cavitación incipiente. Esta tabla da el x<sub>FZ</sub> de la jaula de igual porcentaje según el C<sub>v</sub> del punto y p<sub>1</sub> (IEC 60534‑8‑4, ya corregido por p<sub>1</sub>). Se toma el valor más cercano, sin interpolar.</p>
+<table class="num agua xfz"><tbody><tr><th>C<sub>v</sub></th><th>150 kPa</th><th>200 kPa</th><th>250 kPa</th><th>300 kPa</th><th>400 kPa</th><th>500 kPa</th><th>600 kPa</th></tr><tr><td>3</td><td>0,67</td><td>0,65</td><td>0,63</td><td>0,61</td><td>0,59</td><td>0,58</td><td>0,56</td></tr><tr><td>5</td><td>0,62</td><td>0,60</td><td>0,58</td><td>0,57</td><td>0,55</td><td>0,53</td><td>0,52</td></tr><tr><td>7</td><td>0,58</td><td>0,56</td><td>0,55</td><td>0,53</td><td>0,52</td><td>0,50</td><td>0,49</td></tr><tr><td>10</td><td>0,55</td><td>0,53</td><td>0,51</td><td>0,50</td><td>0,48</td><td>0,47</td><td>0,46</td></tr><tr><td>15</td><td>0,51</td><td>0,49</td><td>0,47</td><td>0,46</td><td>0,45</td><td>0,44</td><td>0,43</td></tr><tr><td>20</td><td>0,48</td><td>0,46</td><td>0,45</td><td>0,44</td><td>0,42</td><td>0,41</td><td>0,40</td></tr></tbody></table></section>
 </div></div>
 <section><h2><span>5</span>El agua</h2>
-<div class="ancho"><table class="num agua"><tbody><tr><th>T (°C)</th><th>10</th><th>15</th><th>20</th><th>25</th><th>30</th><th>35</th><th>40</th><th>45</th><th>50</th><th>55</th><th>60</th><th>65</th><th>70</th><th>75</th><th>80</th><th>85</th><th>90</th><th>95</th></tr><tr><td>ρ (kg/m³)</td><td>999,9</td><td>999,3</td><td>998,4</td><td>997,2</td><td>995,8</td><td>994,2</td><td>992,4</td><td>990,4</td><td>988,2</td><td>985,9</td><td>983,4</td><td>980,7</td><td>977,9</td><td>975,0</td><td>972,0</td><td>968,8</td><td>965,5</td><td>962,1</td></tr><tr><td>p<sub>v</sub> (kPa)</td><td>1,23</td><td>1,71</td><td>2,34</td><td>3,17</td><td>4,25</td><td>5,63</td><td>7,38</td><td>9,59</td><td>12,4</td><td>15,8</td><td>19,9</td><td>25,0</td><td>31,2</td><td>38,6</td><td>47,4</td><td>57,9</td><td>70,2</td><td>84,6</td></tr><tr><td>p<sub>v</sub>/ρg (m)</td><td>0,13</td><td>0,17</td><td>0,24</td><td>0,32</td><td>0,43</td><td>0,58</td><td>0,76</td><td>0,99</td><td>1,27</td><td>1,63</td><td>2,07</td><td>2,60</td><td>3,25</td><td>4,04</td><td>4,97</td><td>6,09</td><td>7,41</td><td>8,96</td></tr></tbody></table></div>
+<div class="ancho"><table class="num agua"><tbody><tr><th>T (°C)</th><th>10</th><th>15</th><th>20</th><th>25</th><th>30</th><th>35</th><th>40</th><th>45</th><th>50</th><th>55</th><th>60</th><th>65</th><th>70</th><th>75</th><th>80</th><th>85</th><th>90</th><th>95</th></tr><tr><td>ρ (kg/m³)</td><td>999,9</td><td>999,3</td><td>998,4</td><td>997,2</td><td>995,8</td><td>994,2</td><td>992,4</td><td>990,4</td><td>988,2</td><td>985,9</td><td>983,4</td><td>980,7</td><td>977,9</td><td>975,0</td><td>972,0</td><td>968,8</td><td>965,5</td><td>962,1</td></tr><tr><td>p<sub>v</sub> (kPa)</td><td>1,23</td><td>1,71</td><td>2,34</td><td>3,17</td><td>4,25</td><td>5,63</td><td>7,38</td><td>9,59</td><td>12,4</td><td>15,8</td><td>19,9</td><td>25,0</td><td>31,2</td><td>38,6</td><td>47,4</td><td>57,9</td><td>70,2</td><td>84,6</td></tr><tr><td>ρg (kPa/m)</td><td>9,81</td><td>9,80</td><td>9,79</td><td>9,78</td><td>9,77</td><td>9,75</td><td>9,74</td><td>9,72</td><td>9,69</td><td>9,67</td><td>9,65</td><td>9,62</td><td>9,59</td><td>9,56</td><td>9,54</td><td>9,50</td><td>9,47</td><td>9,44</td></tr><tr><td>F<sub>F</sub></td><td>0,958</td><td>0,958</td><td>0,957</td><td>0,957</td><td>0,956</td><td>0,956</td><td>0,955</td><td>0,954</td><td>0,953</td><td>0,953</td><td>0,952</td><td>0,951</td><td>0,949</td><td>0,948</td><td>0,947</td><td>0,946</td><td>0,944</td><td>0,943</td></tr></tbody></table></div>
 <p class="nota">Formulación IAPWS-95 y su ecuación de saturación. En Bogotá el agua hierve a 91,3 °C. g = 9,81 m/s².</p></section>
 
 </body>
