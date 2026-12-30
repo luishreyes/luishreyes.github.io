@@ -219,7 +219,7 @@ const DESCRIPCIONES: Record<string, string> = {
   'destilacion-por-lotes':
     'Qué cambia en un alambique mientras trabaja y qué se gana cuando se le pone una columna, con el alambique de 10 L del capítulo 31 del libro y sus figuras: la destilación diferencial y la ecuación de Rayleigh, la integral con trapecios, la composición que gotea y la del recibo, la temperatura del calderín, el calor y el tiempo del lote, los cortes, la doble destilación, la columna sobre el calderín con sus escalones, el reflujo mínimo, y el reflujo constante frente a la composición constante. Cierra con lo que pide la Bitácora 4 y con el Laboratorio 3.',
   'vacio-y-azeotropos': 'Por qué el aceite se rectifica al vacío y cómo se diseña esa columna, con el lote de 500 kg del capítulo 35 del libro y sus figuras: la volatilidad relativa a baja presión, la temperatura máxima del calderín, las etapas que caben con platos y con empaque, el diámetro, la altura por el HETP, el linalol que se pierde, el aire que entra y el líquido del calderín. Después, los azeótropos y cuatro maneras de separarlos: dos columnas a dos presiones, la destilación extractiva, el arrastrador con decantador y el tamiz molecular. Cierra con lo que pide la Bitácora 4 y las secciones del capítulo en el libro en línea. Con tres animaciones.',
-  'platos-y-empaques': 'PENDIENTE',
+  'platos-y-empaques': 'Los platos y el empaque con la columna de etanol de los capítulos 36 y 37 del libro. Primero el plato perforado por dentro, sus áreas, los cuatro tipos de plato y los límites de la ventana de operación; con el parámetro de flujo y la carta de Fair salen la velocidad de inundación y el diámetro, y después la caída de presión, la eficiencia de Murphree y los platos reales. Sigue el empaque: el área y los factores, la caída del lecho, la inundación, el diámetro, el HETP y el distribuidor. Al final, la misma columna con los dos internos y la del aceite al vacío. Cierra con lo que pide la Bitácora 4 y con el Taller 5. Con cinco animaciones.',
   'comunicacion-visual-y-poster': 'PENDIENTE',
   'trabajo-en-equipo':
     'La sesión del quiz de práctica: qué distingue a un equipo que funciona, cuánto pesa el equipo en la nota, cómo la coevaluación convierte la nota del equipo en una nota individual para cada integrante, con un ejemplo que se mueve en vivo, y las ocho secciones del contrato que cada equipo firma en clase y sube a Bloque Neón.',
@@ -1010,12 +1010,12 @@ export const pou202710Course: Course = {
       week: 15,
       order: 105,
       title: 'Taller 5 · Platos o empaque para una columna al vacío',
-      summary: 'PENDIENTE',
+      summary: 'Se hace en papel, en la sesión del jueves 13 de mayo, en parejas que asigna el profesor. Cada pareja recibe una columna que destila aceites esenciales al vacío, calcula cuánta presión puede gastar sin que el residuo se degrade, la dimensiona con platos perforados y con empaque estructurado, escoge uno de los dos y llena su hoja de datos. Al final, cada integrante responde un boleto de salida. La página trae la hoja de consulta, la hoja de datos en blanco y un caso de práctica.',
       date: '2026-12-30',
       readingMinutes: 15,
       tags: ['columna al vacío', 'platos perforados', 'empaque', 'caída de presión', 'HETP', 'hoja de datos', 'taller en papel'],
       category: 'taller',
-      href: '/classroom/iqya-2031-2027-10/talleres/Taller_05/TALLER5',
+      href: '/classroom/iqya-2031-2027-10/talleres/Taller_05/Taller_05_Platos_o_Empaque.html',
       bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/taller05.jpg',
     },
   ],
