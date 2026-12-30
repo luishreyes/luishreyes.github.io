@@ -902,6 +902,10 @@
     this.app._actividad();
   };
 
+  // Lo que usa el simulador único (simulador/simulador.js) para mostrar estas mismas figuras y cálculos en su página.
+  XL.piezas = { Ranura: Ranura, partir: partir, ajustarEcuaciones: ajustarEcuaciones, limpiarViejo: limpiarViejo,
+    sprite: function () { if (!sprite) { sprite = el('svg', { width: 0, height: 0, style: 'position:absolute', 'aria-hidden': 'true', focusable: 'false' }); pintarSprite(); } return sprite; } };
+
   /* ================= El explorador ================= */
   XL.explorador = function (def) {
     if (XL._app) throw new Error('La página ya tiene un explorador');

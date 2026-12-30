@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de operaciones unitarias · POU 2027-10</title>
+<meta name="description" content="Nueve operaciones en una sola página, cada una con su planta en tres dimensiones, sus condiciones, sus gráficas y su cálculo paso a paso.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/zyg3ceo.css">
+<link rel="stylesheet" href="/classroom/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="simulador/estilo.css">
+<script type="importmap">{"imports":{"three":"/classroom/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<header class="barra">
+  <h1>Simulador de operaciones unitarias</h1>
+  <div class="prefs" id="prefs"></div>
+  <a class="btn" id="capitulo" target="_blank" rel="noopener"></a>
+  <button class="btn claro" id="calculo">¿Cómo se calcula?</button>
+</header>
+<nav class="ops" id="ops" aria-label="Operación"></nav>
+<main class="cuerpo" id="cuerpo">
+  <aside class="izq" aria-label="Equipo, casos y predicción">
+    <section id="equipos" hidden></section>
+    <h2>Casos</h2><div id="casos"></div>
+    <section class="predice" id="predice" aria-live="polite"></section>
+  </aside>
+  <section class="centro">
+    <div class="cab"><div><h2 id="titulo"></h2><p id="sub"></p></div><span id="insignia" class="insignia" role="status" hidden></span></div>
+    <div class="vistas" id="vistas" role="group" aria-label="Qué se ve"></div>
+    <div class="escena" id="escena">
+      <div class="visor" id="visor"><canvas id="lienzo" role="img"></canvas><div id="rotulos" aria-hidden="true"></div><div id="punta" class="punta" hidden></div>
+        <div class="zoom"><button id="mas" aria-label="Acercar" title="Acercar">+</button><button id="menos" aria-label="Alejar" title="Alejar">−</button><button id="todo" aria-label="Ver toda la planta" title="Ver toda la planta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div>
+        <div class="ley" id="ley" hidden></div><p class="espera" id="espera">Armando la planta…</p></div>
+      <div class="figs" id="figs" hidden></div>
+      <div class="hoja" id="hoja" hidden></div>
+    </div>
+    <div class="partes" id="partes" role="group" aria-label="Qué quiere mirar"></div>
+    <dl class="cifras" id="cifras" aria-live="polite"></dl>
+    <p class="dictamen" id="dictamen" aria-live="polite"></p>
+  </section>
+  <aside class="der" aria-label="Condiciones y resultados">
+    <section class="instante" id="instante"><p class="reloj"><b id="reloj"></b><span id="relojde"></span></p><p id="momento"></p>
+      <input type="range" id="avance" min="0" max="1000" step="any" value="0">
+      <div class="play"><button id="atras" aria-label="Retroceder">‹</button><button id="play"></button><button id="adelante" aria-label="Adelantar">›</button></div></section>
+    <section class="cond"><h2>Condiciones <button id="volver" hidden>Volver al caso</button></h2><div id="controles"></div></section>
+    <section class="res"><h2 id="restit">Resultados</h2><dl id="resultados"></dl>
+      <div class="dos"><button class="btn" id="fijar">Fijar para comparar</button><button class="btn" id="comparar">Comparar lado a lado</button></div></section>
+  </aside>
+</main>
+<dialog id="capa" aria-labelledby="capat"><div class="capa-cab"><h2 id="capat">¿Cómo se calcula?</h2><button id="cerrar" class="btn">Cerrar</button></div>
+  <div class="capa-cuerpo"><div class="capa-lado"><div class="capa-tabs" id="capatabs" role="group" aria-label="Cálculo"></div><div class="capa-datos" id="capadatos"></div></div><div class="capa-txt" id="capatxt" tabindex="-1"></div></div></dialog>
+<script src="/classroom/vendor/katex/katex.min.js"></script>
+<script src="/classroom/explorador-libro.js"></script>
+<script type="module" src="simulador/simulador.js"></script>
+</body>
+</html>

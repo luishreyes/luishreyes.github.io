@@ -1,0 +1,210 @@
+/* Lo propio de este explorador: las isométricas de las máquinas y de la tamizadora (su CSS va entre sus marcadores,
+   como lo escribe el splice), la capa de partículas sobre la máquina y las tablas de la selección, de la cadena de la
+   energía y del tamizado. */
+.xl-iso canvas.ml-live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xl-rot .ml-tab { color: var(--sec); font-weight: 400; }
+
+/* la serie de tamices: dos nombres largos en una fila */
+.xl-seg[aria-labelledby^="c-series"] button { font-size: var(--t-xs); }
+
+/* las tablas, como las del libro: filetes finos, cabeceras en versalitas oliva */
+.ml-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-xs); line-height: 1.3; }
+.ml-tabla th { padding: 6px 6px; text-align: left; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--oliva-osc); border-bottom: 1.5px solid var(--navy); vertical-align: bottom; }
+.ml-tabla td { padding: 5px 6px; border-bottom: 1px solid var(--zona); vertical-align: middle; }
+.ml-tabla small { display: block; color: var(--sec); font-weight: 400; }
+.ml-tabla tr.tot td { font-weight: 600; border-top: 1.5px solid var(--navy); }
+.ml-nota { margin: 10px 0 0; font-size: var(--t-xs); line-height: 1.45; color: var(--sec); }
+
+.ml-sel { padding: 6px 12px 12px; }
+.ml-maq td:first-child { padding: 0; }
+.ml-maq td button { display: block; width: 100%; min-height: 40px; padding: 4px 6px; border: 0; border-left: 4px solid transparent; background: none; text-align: left; font-size: var(--t-xs); }
+.ml-maq td button:hover { background: var(--amarillo-claro); }
+.ml-maq tr.sel td { background: var(--papel); }
+.ml-maq tr.sel td button { border-left-color: var(--navy); }
+.ml-maq td.mal { color: var(--alerta); font-weight: 600; }
+.ml-sel-pie { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-top: 12px; }
+.ml-sel-pie h3 { margin: 0 0 6px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--oliva-osc); }
+.ml-avisos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ml-avisos li { display: flex; gap: 8px; font-size: var(--t-xs); line-height: 1.4; }
+.ml-avisos li span { display: grid; place-items: center; flex: none; width: 19px; height: 19px; border: 1.5px solid var(--navy); font-weight: 600; font-size: 13px; }
+.ml-avisos li.c { color: var(--alerta); }
+.ml-avisos li.c span { border-color: var(--alerta); }
+.ml-ok { margin: 0; font-size: var(--t-xs); line-height: 1.45; }
+.ml-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: var(--t-xs); line-height: 1.35; }
+.ml-ficha dt { color: var(--sec); }
+.ml-ficha dd { margin: 0; font-weight: 600; }
+
+.ml-cad { padding: 6px 14px 12px; }
+.ml-flujo td { font-size: var(--t-s); padding: 6px 6px; }
+.ml-flujo td:first-child { width: 60%; }
+.ml-flujo td.op { width: 28px; text-align: center; color: var(--sec); }
+.ml-flujo td:last-child { text-align: right; white-space: nowrap; font-weight: 600; }
+
+.ml-tam { padding: 4px 14px 12px; }
+.ml-serie { margin: 4px 0 6px; font-size: var(--t-xs); font-weight: 600; color: var(--oliva-osc); }
+.ml-tamiz td:nth-child(n+2), .ml-tamiz th:nth-child(n+2) { text-align: right; }
+
+@media (max-width: 1099px), (max-height: 599px) {
+  .ml-sel-pie { grid-template-columns: minmax(0, 1fr); }
+  .ml-maq { font-size: var(--t-xs); }
+}
+.ml-tamiz th { letter-spacing: 0; text-transform: none; font-size: var(--t-xs); }
+.ml-tamiz th, .ml-tamiz td { padding-left: 4px; padding-right: 4px; }
+
+@media (max-height: 820px) and (min-width: 1100px) { .ml-flujo td { font-size: var(--t-xs); padding: 4px 6px; } }
+.ml-tabla th.sym { text-transform: none; font-style: italic; letter-spacing: 0; }
+
+/* las máquinas y la tamizadora en isométrico (scripts/figuras/molienda): lo escribe su splice */
+/*MLFIG_CSS_START*/
+.iso{
+  --anatomy-page:#D1D1D1;--anatomy-card:#D1D1D1;--anatomy-text:#A3A3A3;--anatomy-strong:#484848;--anatomy-muted:#BFBFBF;
+  --anatomy-paper:#D1D1D1;--anatomy-face:#D1D1D1;--anatomy-top:#D1D1D1;
+  --anatomy-shade-0:#D1D1D1;--anatomy-shade-1:#D1D1D1;--anatomy-shade-2:#D1D1D1;--anatomy-shade-3:#D1D1D1;
+  --anatomy-lit-top:#D1D1D1;--anatomy-lit-shade:#D1D1D1;
+  --anatomy-hi:#565656;--anatomy-mid:#C2C2C2;--anatomy-lo:#D1D1D1;--anatomy-faint:#D1D1D1;--anatomy-lit:#24384B;
+  --anatomy-halo:#D1D1D1;--anatomy-halo-opacity:.9;--anatomy-dot:#484848;
+  --anatomy-red:#FF6B6B;--anatomy-green:#2F724E;--anatomy-blue:#6B9BFF;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#3F3F3C;--anatomy-card:#383837;--anatomy-text:#D0D0D4;--anatomy-strong:#D0D1D3;--anatomy-muted:#8C8C90;
+  --anatomy-paper:#383837;--anatomy-face:#24384B;--anatomy-top:#24384B;
+  --anatomy-shade-0:#50504D;--anatomy-shade-1:#494946;--anatomy-shade-2:#434340;--anatomy-shade-3:#3E3E3B;
+  --anatomy-lit-top:#24384B;--anatomy-lit-shade:#42423F;
+  --anatomy-hi:#D0D0D6;--anatomy-mid:#8A8A8F;--anatomy-lo:#B4B4B8;--anatomy-faint:#565658;--anatomy-lit:#D1D1D1;
+  --anatomy-halo:#8A8A80;--anatomy-halo-opacity:.32;--anatomy-dot:#D0D0D5;
+  --anatomy-red:#E5484D;--anatomy-green:#30A46C;--anatomy-blue:#98BAFF;
+  --anatomy-lift:inset 0 1px 0 0 #24384B,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+/* los equipos de molienda: fundición, acero, concreto, corte y lo vivo */
+.ml-cast{--anatomy-paper:#46494D;--anatomy-top:#3F4245;--anatomy-face:#46494D;--anatomy-shade-0:#5A6168;--anatomy-shade-1:#545A61;--anatomy-shade-2:#4F545A;--anatomy-shade-3:#4A4E53}
+.ml-steel{--anatomy-paper:#434547;--anatomy-top:#3E4040;--anatomy-face:#434547;--anatomy-shade-0:#595D61;--anatomy-shade-1:#53575C;--anatomy-shade-2:#4E5154;--anatomy-shade-3:#494B4E}
+.ml-conc{--anatomy-paper:#524E45;--anatomy-top:#49463F;--anatomy-face:#524E45;--anatomy-shade-0:#C6C1B6;--anatomy-shade-1:#655F54;--anatomy-shade-2:#5C584E;--anatomy-shade-3:#575249}
+.ml-motor{--anatomy-paper:#444A51;--anatomy-top:#3F4449;--anatomy-face:#444A51;--anatomy-shade-0:#596470;--anatomy-shade-1:#545D68;--anatomy-shade-2:#4E575F;--anatomy-shade-3:#4A5058}
+.ml-gear{--anatomy-paper:#4D5154;--anatomy-top:#484A4C;--anatomy-face:#4D5154;--anatomy-shade-0:#B5BBC1;--anatomy-shade-1:#BEC3C9;--anatomy-shade-2:#5A5E64;--anatomy-shade-3:#54585C}
+.ml-screen{--anatomy-paper:#46484A;--anatomy-top:#404244;--anatomy-face:#46484A;--anatomy-shade-0:#5D6166;--anatomy-shade-1:#565B5E;--anatomy-shade-2:#515558;--anatomy-shade-3:#4C4F52}
+.ml-inside{--anatomy-paper:#575C62;--anatomy-face:#575C62;--anatomy-top:#515559;--anatomy-shade-0:#A7AEB6;--anatomy-shade-1:#B1B8BF;--anatomy-shade-2:#BCC2C8;--anatomy-shade-3:#5A6066}
+.ml-cutface{fill:#5D6269;stroke:var(--anatomy-mid,#666);stroke-width:.35}
+.ml-liner{fill:#C3CAD2;stroke:var(--anatomy-mid,#666);stroke-width:.3}
+.ml-dark{fill:#A8B1BA}
+.ml-dial .ml-tick{fill:none;stroke:var(--anatomy-mid,#666);stroke-width:.32;stroke-linecap:round}
+.ml-needle{fill:none;stroke:var(--redline,#FF8A6B);stroke-width:.42;stroke-linecap:round}
+.ml-hub{fill:var(--anatomy-hi,#222)}
+.ml-dot{fill:var(--anatomy-mid,#666)}
+.ml-teeth{fill:none;stroke:var(--anatomy-mid,#666);stroke-width:.32;stroke-linecap:round}
+.ml-hole{fill:#B4BCC4;stroke:var(--anatomy-mid,#666);stroke-width:.18}
+canvas.ml-live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ml-belt{--anatomy-paper:#CCD0D6;--anatomy-top:#C1C6CB;--anatomy-face:#CCD0D6;--anatomy-shade-0:#CDD2D6;--anatomy-shade-1:#CDD2D6;--anatomy-shade-2:#CDD1D7;--anatomy-shade-3:#CDD1D7}
+.ml-bush{fill:#C9A86A;stroke:var(--anatomy-mid,#666);stroke-width:.3}
+.ml-journal{fill:#9AA2AB;stroke:var(--anatomy-mid,#666);stroke-width:.3}
+.ml-keyway{fill:#B4BCC4}
+.ml-coil{fill:none;stroke:var(--anatomy-mid,#555);stroke-width:.55;stroke-linecap:round}
+.ds-groove{fill:none;stroke:rgba(28,30,34,.55);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
+.ds-grain{stroke:rgba(48,40,32,.8);stroke-width:.45}
+.ds-speck{fill:rgba(40,32,24,.35)}
+/* la tamizadora: pintura de la caja, acero inoxidable de los tamices, caucho, corcho, la malla y lo vivo */
+.tz-paint{--anatomy-paper:#434A50;--anatomy-top:#3E4347;--anatomy-face:#434A50;--anatomy-shade-0:#55636F;--anatomy-shade-1:#505C66;--anatomy-shade-2:#4B555E;--anatomy-shade-3:#464F57}
+.tz-steel{--anatomy-paper:#404244;--anatomy-top:#3C3D3E;--anatomy-face:#404244;--anatomy-shade-0:#575B60;--anatomy-shade-1:#525559;--anatomy-shade-2:#4C4F52;--anatomy-shade-3:#47494C}
+.tz-rubber{--anatomy-paper:#C8CCD2;--anatomy-top:#BDC2C7;--anatomy-face:#C8CCD2;--anatomy-shade-0:#CDD2D6;--anatomy-shade-1:#CDD2D6;--anatomy-shade-2:#CDD2D6;--anatomy-shade-3:#CBD0D4}
+.tz-bezel{--anatomy-paper:#CCD2D9;--anatomy-top:#C8CDD4;--anatomy-face:#CCD2D9;--anatomy-shade-0:#CCD1D8;--anatomy-shade-1:#CCD1D8;--anatomy-shade-2:#CDD1D7;--anatomy-shade-3:#CCD2D8}
+.tz-knob{--anatomy-paper:#CDD1D8;--anatomy-top:#CDD1D7;--anatomy-face:#CDD1D8;--anatomy-shade-0:#CDD1D6;--anatomy-shade-1:#CDD1D6;--anatomy-shade-2:#CDD1D6;--anatomy-shade-3:#CDD1D7}
+.tz-hammer{--anatomy-paper:#505357;--anatomy-top:#484B4E;--anatomy-face:#505357;--anatomy-shade-0:#AEB4BA;--anatomy-shade-1:#B8BDC3;--anatomy-shade-2:#5D6268;--anatomy-shade-3:#565B5F}
+.tz-cork{--anatomy-paper:#C9A274;--anatomy-top:#D4B083;--anatomy-face:#C9A274;--anatomy-shade-0:#A7835A;--anatomy-shade-1:#B18D63;--anatomy-shade-2:#BB976B;--anatomy-shade-3:#C39F70}
+.tz-green{--anatomy-paper:#4F9A62;--anatomy-top:#5AA96E;--anatomy-face:#4F9A62;--anatomy-shade-0:#93D4A0;--anatomy-shade-1:#8BCE9A;--anatomy-shade-2:#82C893;--anatomy-shade-3:#7BC48C}
+.tz-red{--anatomy-paper:#FB937D;--anatomy-top:#D1634C;--anatomy-face:#FB937D;--anatomy-shade-0:#FFAA93;--anatomy-shade-1:#FFA28C;--anatomy-shade-2:#FF9D87;--anatomy-shade-3:#FF9882}
+.tz-cordc{--anatomy-paper:#CDD2D6;--anatomy-top:#CDD1D7;--anatomy-face:#CDD2D6}
+.tz-mesh{opacity:.55}
+.tz-slot{fill:#C3CBD7;stroke:var(--anatomy-mid,#666);stroke-width:.3}
+.tz-lcdwin{fill:#C7D5CD;stroke:#CBD2D8;stroke-width:.12}
+.tz-seg{fill:#346A3E}.tz-seg.off{fill:#C4D6CB}
+.tz-runled{fill:#FFB5A5;stroke:var(--anatomy-hi,#222);stroke-width:.4}.tz-runled.on{fill:#FF4A2A}
+.tz-wire{fill:none;stroke:#C2CBD6;stroke-width:.32;stroke-opacity:.75;vector-effect:non-scaling-stroke}
+.tz-grain{stroke:rgba(48,40,32,.75);stroke-width:.35px;vector-effect:non-scaling-stroke}
+/*MLFIG_CSS_END*/

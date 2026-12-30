@@ -1,0 +1,187 @@
+/* Solo lo propio de este explorador: el CSS de la instalación en isométrico (entre sus marcadores, lo escribe
+   scripts/figuras/bomba/splice.mjs), el botón de las islas en la cabecera de la carta y las dos figuras en HTML (la
+   comparación de arreglos y la selección). */
+/*PBFIG_CSS_START*/
+.iso{
+  --anatomy-page:#D1D1D1;--anatomy-card:#D1D1D1;--anatomy-text:#A3A3A3;--anatomy-strong:#484848;--anatomy-muted:#BFBFBF;
+  --anatomy-paper:#D1D1D1;--anatomy-face:#D1D1D1;--anatomy-top:#D1D1D1;
+  --anatomy-shade-0:#D1D1D1;--anatomy-shade-1:#D1D1D1;--anatomy-shade-2:#D1D1D1;--anatomy-shade-3:#D1D1D1;
+  --anatomy-lit-top:#D1D1D1;--anatomy-lit-shade:#D1D1D1;
+  --anatomy-hi:#565656;--anatomy-mid:#C2C2C2;--anatomy-lo:#D1D1D1;--anatomy-faint:#D1D1D1;--anatomy-lit:#24384B;
+  --anatomy-halo:#D1D1D1;--anatomy-halo-opacity:.9;--anatomy-dot:#484848;
+  --anatomy-red:#FF6B6B;--anatomy-green:#2F724E;--anatomy-blue:#6B9BFF;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#3F3F3C;--anatomy-card:#383837;--anatomy-text:#D0D0D4;--anatomy-strong:#D0D1D3;--anatomy-muted:#8C8C90;
+  --anatomy-paper:#383837;--anatomy-face:#24384B;--anatomy-top:#24384B;
+  --anatomy-shade-0:#50504D;--anatomy-shade-1:#494946;--anatomy-shade-2:#434340;--anatomy-shade-3:#3E3E3B;
+  --anatomy-lit-top:#24384B;--anatomy-lit-shade:#42423F;
+  --anatomy-hi:#D0D0D6;--anatomy-mid:#8A8A8F;--anatomy-lo:#B4B4B8;--anatomy-faint:#565658;--anatomy-lit:#D1D1D1;
+  --anatomy-halo:#8A8A80;--anatomy-halo-opacity:.32;--anatomy-dot:#D0D0D5;
+  --anatomy-red:#E5484D;--anatomy-green:#30A46C;--anatomy-blue:#98BAFF;
+  --anatomy-lift:inset 0 1px 0 0 #24384B,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+/* la instalación de bombeo: fundición, concreto, motor, guarda y lo vivo */
+.pb-items .pb-cast{--anatomy-paper:#494C4F;--anatomy-face:#494C4F;--anatomy-top:#434547;--anatomy-shade-0:#5E6369;--anatomy-shade-1:#565C60;--anatomy-shade-2:#515558;--anatomy-shade-3:#4D5053}
+.pb-items .pb-conc{--anatomy-paper:#4A4843;--anatomy-face:#4A4843;--anatomy-top:#44423E;--anatomy-shade-0:#5D5A52;--anatomy-shade-1:#57544E;--anatomy-shade-2:#514F49;--anatomy-shade-3:#4D4B45}
+.pb-items [data-live]{pointer-events:none}
+.fl-dial .fl-tick{fill:none;stroke:var(--anatomy-mid,#666);stroke-width:.32;stroke-linecap:round}
+.fl-needle{fill:none;stroke:var(--redline,#FF8A6B);stroke-width:.42;stroke-linecap:round}
+.fl-redarc{fill:none;stroke:var(--redline,#FF8A6B);stroke-opacity:.55;stroke-width:.5}
+.fl-hub{fill:var(--anatomy-hi,#222)}
+.pb-items .pb-motor{--anatomy-paper:#44484A;--anatomy-face:#44484A;--anatomy-top:#3E4142;--anatomy-shade-0:#575E62;--anatomy-shade-1:#52575A;--anatomy-shade-2:#4D5154;--anatomy-shade-3:#494C4E}
+.pb-items .pb-glass{--anatomy-paper:#383D41;--anatomy-top:#363A3B;--anatomy-face:#383D41;--anatomy-shade-0:#3E4951;--anatomy-shade-1:#3C444A;--anatomy-shade-2:#3B4145;--anatomy-shade-3:#383D41}
+/* el impulsor (vivo): disco, álabes, cubo y tuerca */
+.pb-imp-e{fill:#9AA3AB;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px;stroke-linejoin:round}
+.pb-imp-f{fill:#545C62;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px;stroke-linejoin:round}
+.pb-vane-s{fill:#8E979F;stroke:none}
+.pb-vane{fill:#44484B;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px;stroke-linejoin:round}
+.pb-hub{fill:#4D5358;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px}
+.pb-nut{fill:#B6BDC4;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px;stroke-linejoin:round}
+/* el líquido, las burbujas, el vidrio del tanque, el vástago y el acople */
+.pb-p{stroke:none;opacity:.92}
+.pb-bub{fill:#fff;stroke:#ABD5FF;stroke-width:.18px;opacity:.95}
+.pb-col{fill:#5B8FC9;opacity:.85}
+.pb-rod{fill:#414548;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.25px}
+.pb-wheel{fill:#4E555A;fill-rule:evenodd;stroke:var(--anatomy-ink,#D1D1D1);stroke-width:.3px}
+.pb-spoke{fill:none;stroke:#8E979F;stroke-width:.9px;stroke-linecap:round}
+.pb-bolt{fill:var(--anatomy-ink,#D1D1D1);opacity:.75}
+/*PBFIG_CSS_END*/
+
+/* El botón de las islas en la cabecera de la carta: con la misma línea que las vistas del armazón */
+.bc-mandos { display: flex; align-items: center; gap: 6px; flex: none; }
+.bc-uno { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 30px; padding: 0 9px; border: 1.5px solid var(--navy); background: var(--nieve); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
+.bc-uno:hover { background: var(--amarillo-claro); }
+.bc-uno[aria-pressed="false"] { color: var(--sec); }
+
+/* Figuras en HTML: la comparación de los arreglos, la lista de chequeo y el motor */
+.bc-html { padding: 8px 14px 12px; font-size: var(--t-s); line-height: 1.35; }
+.bc-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bc-tabla th, .bc-tabla td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--zona); vertical-align: baseline; }
+.bc-tabla th:first-child, .bc-tabla td:first-child { text-align: left; padding-left: 0; }
+.bc-tabla thead th { font-size: var(--t-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--oliva-osc); }
+.bc-tabla tbody th { font-weight: 400; color: var(--sec); }
+.bc-tabla .sel { background: var(--amarillo-claro); }
+.bc-tabla .mal { color: var(--alerta); font-weight: 600; }
+.bc-tabla small { display: block; font-size: var(--t-xs); color: var(--sec); }
+.bc-nota { margin: 10px 0 0; font-size: var(--t-xs); color: var(--sec); line-height: 1.4; }
+.bc-lista { list-style: none; margin: 0; padding: 0; }
+.bc-lista li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--zona); }
+.bc-lista .ic { display: grid; place-items: center; height: 20px; color: var(--navy); }
+.bc-lista .ic .xl-ico { width: 17px; height: 17px; }
+.bc-lista .w .ic, .bc-lista .c .ic { color: var(--alerta); }
+.bc-lista .i .ic { color: var(--sec); }
+.bc-lista .v { font-weight: 600; white-space: nowrap; text-align: right; }
+.bc-lista .w .v, .bc-lista .c .v { color: var(--alerta); }
+.bc-lista small { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--sec); }
+.bc-spec { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0; }
+.bc-spec dt, .bc-spec dd { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--zona); }
+.bc-spec dt { color: var(--sec); }
+.bc-spec dd { font-weight: 600; text-align: right; white-space: nowrap; }
+.bc-t { margin: 14px 0 6px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--oliva-osc); }
+.bc-t:first-child { margin-top: 2px; }
+.bc-ns { position: relative; display: flex; height: 34px; margin: 34px 0 0; border: 1.5px solid var(--navy); font-size: var(--t-xs); }
+.bc-ns > div { display: grid; place-items: center; border-right: 1px solid var(--borde); color: var(--sec); text-align: center; line-height: 1.1; overflow: hidden; }
+.bc-ns > div:nth-child(2) { background: var(--zona); }
+.bc-ns > div:nth-child(4) { background: var(--zona); border-right: 0; }
+.bc-ns .mk { position: absolute; top: -28px; transform: translateX(-50%); font-weight: 600; color: var(--navy); white-space: nowrap; }
+.bc-ns .mk::after { content: ""; position: absolute; left: 50%; top: 20px; margin-left: -7px; border: 7px solid transparent; border-top: 8px solid var(--navy); border-bottom: 0; }
+.bc-escala { position: relative; height: 20px; margin: 2px 0 4px; font-size: var(--t-xs); color: var(--sec); }
+.bc-escala span { position: absolute; top: 0; transform: translateX(-50%); }
+.bc-escala span:first-child { transform: none; }
+.bc-escala span:last-child { transform: translateX(-100%); }
+
+@media (max-width: 1099.98px), (max-height: 599.98px) {
+  .bc-uno { min-height: 44px; min-width: 44px; }
+}
+@media (pointer: coarse) {
+  .bc-uno { min-height: 44px !important; }
+}
