@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de operaciones unitarias (prueba)</title>
+<meta name="claude:search" content="Prueba de un simulador de operaciones unitarias en una sola página, con un selector de la operación. Funciona la destilación por lotes: una planta en 3D que se gira y se acerca, con el lote que avanza en el tiempo, los controles, los resultados, la comparación de dos lotes y el cálculo paso a paso. Fondo oscuro con amarillo.">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<header class="barra">
+  <h1>Simulador de operaciones unitarias</h1>
+  <p class="prueba">Prueba. Funciona una operación</p>
+  <button class="btn claro" id="calculo">¿Cómo se calcula?</button>
+</header>
+<nav class="ops" id="ops" aria-label="Operación"></nav>
+<main class="cuerpo">
+  <aside class="izq" aria-label="Casos y predicción">
+    <h2>Casos</h2><div id="casos"></div>
+    <section class="predice" id="predice" aria-live="polite"></section>
+  </aside>
+  <section class="centro">
+    <div class="cab"><div><h2 id="titulo"></h2><p id="sub"></p></div><span id="insignia" class="insignia" role="status"></span></div>
+    <div class="vistas" id="vistas" role="group" aria-label="Qué se ve"></div>
+    <div class="escena" id="escena">
+      <div class="visor" id="visor"><canvas id="lienzo" role="img" aria-label="Planta de destilación por lotes en tres dimensiones"></canvas><div id="rotulos" aria-hidden="true"></div><div id="punta" class="punta" hidden></div>
+        <div class="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button></div>
+        <div class="ley" id="ley"></div></div>
+      <div class="hoja" id="hoja" hidden></div>
+    </div>
+    <div class="partes" id="partes" role="group" aria-label="Parte de la planta"></div>
+    <dl class="cifras" id="cifras"></dl>
+  </section>
+  <aside class="der" aria-label="Condiciones y resultados">
+    <section class="instante"><p class="reloj"><b id="reloj"></b><span id="relojde"></span></p><p id="momento"></p>
+      <input type="range" id="avance" min="0" max="1000" value="600" aria-label="Avance del lote">
+      <div class="play"><button id="atras" aria-label="Retroceder">‹</button><button id="play"></button><button id="adelante" aria-label="Adelantar">›</button></div></section>
+    <section class="cond"><h2>Condiciones <button id="volver" hidden>Volver al caso</button></h2><div id="controles"></div></section>
+    <section class="res"><h2 id="restit">Resultado del lote</h2><dl id="resultados"></dl><p id="veredicto" class="veredicto"></p>
+      <div class="dos"><button class="btn" id="fijar">Fijar para comparar</button><button class="btn" id="comparar">Comparar lado a lado</button></div></section>
+  </aside>
+</main>
+<dialog id="capa"><div class="capa-cab"><h2>¿Cómo se calcula?</h2><button id="cerrar" class="btn">Cerrar</button></div><div class="capa-tabs" id="capatabs"></div><div class="capa-txt" id="capatxt"></div></dialog>
+<script src="katex/katex.min.js"></script>
+<script src="explorador-libro.js"></script>
+<script>/* el armazón de hoy, solo como biblioteca: en lugar de pintar su página, guarda la declaración del explorador */
+window.DEFS = {}; XL.explorador = function (d) { DEFS[d.id] = d; };</script>
+<script src="lotes-modelo.js"></script>
+<script src="lotes-explorador.js"></script>
+<script type="module" src="simulador.js"></script>
+</body>
+</html>
