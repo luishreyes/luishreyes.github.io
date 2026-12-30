@@ -36,7 +36,7 @@ const PRESENTACIONES_PROPIAS = new Set([
   'arrastre-de-vapor', 'bombas', 'valvulas-control-vacio',
   'agitacion-y-mezclado', 'condensacion-y-decantacion', 'refrigeracion',
   'filtracion-y-winterizacion', 'servicios-e-integracion-energetica',
-  'destilacion-por-lotes',
+  'destilacion-por-lotes', 'vacio-y-azeotropos', 'platos-y-empaques', 'comunicacion-visual-y-poster',
 ]);
 const LECTURAS_PROPIAS = new Set([
   'lectura-01-operaciones-unitarias',
@@ -135,6 +135,16 @@ const GUIAS_LECTURA: Record<string, Partial<Reading>> = {
     href: GUIA + 'Guia_Semana_13.html',
     bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/destilacion-por-lotes.jpg',
   },
+  'lectura-14-comunicacion-visual': {
+    week: 16, order: 16,
+    title: 'Guía de lectura · Semana 16: figuras y póster',
+    summary:
+      'Qué leer del apéndice de comunicación visual del libro para rehacer las figuras del documento final y armar el póster: qué figura hacer según la pregunta, cómo se lee y se rotula, y las que engañan sin querer. No hay quiz: sirve para los últimos días del proyecto.',
+    date: '2026-12-30', readingMinutes: 30,
+    tags: ['guía de lectura', 'libro', 'comunicación visual', 'figuras', 'póster', 'documento final'],
+    href: GUIA + 'Guia_Semana_16.html',
+    bannerImg: '/classroom/iqya-2031-2026-20/lecturas-banners/l14.jpg',
+  },
 };
 
 // Lecturas de pectina que no tienen lugar en 2027-10: el mezclado y el escalado
@@ -157,6 +167,8 @@ const PRESENTACIONES_RETIRADAS = new Set([
   'equilibrio-de-fases', 'destilacion-flash', 'destilacion-continua',
   // La de agitación y mezclado de 2027-10 junta en una las dos de pectina.
   'mezclado-de-fluidos',
+  // La de platos y empaques junta el diseño de platos, las eficiencias y el empaque.
+  'eficiencias-en-destilacion',
 ]);
 // El Explorador del ecofiltro es una actividad de flujo de fluidos. Siguen en
 // la página pública de estrategias de docencia, que junta los de todos los
@@ -166,18 +178,9 @@ const SIMULADORES_RETIRADOS = new Set([
 ]);
 // La semana de 2027-10 de lo heredado que se queda, según su cronograma.
 const SEMANA_2027: Record<string, number> = {
-  'diseno-de-platos': 15,
-  'eficiencias-en-destilacion': 15, 'comunicacion-visual': 16,
   'explorador-intercambiadores': 9,
   'explorador-filtracion': 10, 'explorador-mccabe-thiele': 13,
-  'explorador-torre-de-platos': 15,
   'explorador-graficos': 16,
-  'lectura-14-comunicacion-visual': 16,
-};
-// La sesión de 2027-10 de las presentaciones heredadas, para que el Material las ordene
-// con las nuevas.
-const SESION_2027: Record<string, number> = {
-  'diseno-de-platos': 29, 'eficiencias-en-destilacion': 29,
 };
 
 // Descripciones que en 2026-20 hablaban de la planta de pectina.
@@ -210,6 +213,9 @@ const DESCRIPCIONES: Record<string, string> = {
     'De dónde sale el calor que gasta la planta de aceite esencial y cuánto se puede recuperar, con sus servicios de los capítulos 28 y 27 del libro y sus figuras: la temperatura de cada servicio y el manómetro en Bogotá, la casa de calderas en isométrico, el calor, el gas y el costo del vapor, el diámetro de la línea y su condensado, las trampas, la presión que las hace drenar y el estancamiento, la torre de enfriamiento con su purga, su reposición y sus ciclos; después las corrientes calientes y frías, las curvas compuestas, el pliegue y sus tres reglas, y el agua de la caldera calentada con el vapor del arrastre, con cuatro animaciones. Cierra con lo que pide la Bitácora 3.',
   'destilacion-por-lotes':
     'Qué cambia en un alambique mientras trabaja y qué se gana cuando se le pone una columna, con el alambique de 10 L del capítulo 31 del libro y sus figuras: la destilación diferencial y la ecuación de Rayleigh, la integral con trapecios, la composición que gotea y la del recibo, la temperatura del calderín, el calor y el tiempo del lote, los cortes, la doble destilación, la columna sobre el calderín con sus escalones, el reflujo mínimo, y el reflujo constante frente a la composición constante. Cierra con lo que pide la Bitácora 4 y con el Laboratorio 3.',
+  'vacio-y-azeotropos': 'PENDIENTE',
+  'platos-y-empaques': 'PENDIENTE',
+  'comunicacion-visual-y-poster': 'PENDIENTE',
   'trabajo-en-equipo':
     'La sesión del quiz de práctica: qué distingue a un equipo que funciona, cuánto pesa el equipo en la nota, cómo la coevaluación convierte la nota del equipo en una nota individual para cada integrante, con un ejemplo que se mueve en vivo, y las ocho secciones del contrato que cada equipo firma en clase y sube a Bloque Neón.',
 };
@@ -256,6 +262,23 @@ const REEMPLAZOS: Record<string, Presentation> = {
     description: DESCRIPCIONES['destilacion-por-lotes'],
     sessionNumber: 25,
     file: 'Destilacion_por_Lotes/Presentacion_Destilacion_por_Lotes.html',
+  },
+  // Las de diseño de platos y eficiencias de 2026-20 eran de la columna de pectina; la de 2027-10 junta
+  // los platos, la eficiencia y el empaque de los capítulos 36 y 37.
+  'diseno-de-platos': {
+    id: 'platos-y-empaques',
+    week: 15,
+    title: 'Platos y empaques',
+    description: DESCRIPCIONES['platos-y-empaques'],
+    sessionNumber: 29,
+    file: 'Platos_y_Empaques/Presentacion_Platos_y_Empaques.html',
+  },
+  'comunicacion-visual': {
+    id: 'comunicacion-visual-y-poster',
+    week: 16,
+    title: 'Comunicación visual y póster',
+    description: DESCRIPCIONES['comunicacion-visual-y-poster'],
+    file: 'Comunicacion_Visual/Presentacion_Comunicacion_Visual.html',
   },
 };
 
@@ -577,7 +600,7 @@ export const pou202710Course: Course = {
         : PRESENTACIONES_PROPIAS.has(p.id)
         ? { ...p, description: DESCRIPCIONES[p.id] ?? p.description }
         : { ...p, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[p.id] ?? p.week,
-            sessionNumber: SESION_2027[p.id] ?? p.sessionNumber },
+            sessionNumber: p.sessionNumber },
     )
     // La clase de válvulas, control y vacío no tenía presentación en 2026-20.
     .concat([
@@ -615,6 +638,15 @@ export const pou202710Course: Course = {
         description: DESCRIPCIONES['servicios-e-integracion-energetica'],
         sessionNumber: 22,
         file: 'Servicios_e_Integracion_Energetica/Presentacion_Servicios_e_Integracion_Energetica.html',
+      },
+      // La clase de vacío y azeótropos tampoco tenía presentación en 2026-20.
+      {
+        id: 'vacio-y-azeotropos',
+        week: 14,
+        title: 'Vacío y azeótropos',
+        description: DESCRIPCIONES['vacio-y-azeotropos'],
+        sessionNumber: 28,
+        file: 'Vacio_y_Azeotropos/Presentacion_Vacio_y_Azeotropos.html',
       },
     ]),
   // Los simuladores se sirven desde 2026-20, salvo los que ya tienen versión
@@ -682,6 +714,17 @@ export const pou202710Course: Course = {
           description:
             'Abre en el alambique de 10 L del capítulo 31 del libro y sigue el lote: lo que queda en el calderín, lo que gotea y lo que se junta, la integral de Rayleigh con trapecios, el calor y el tiempo, y los cortes. Después le pone una columna a la misma carga, con los escalones de cada instante, el reflujo mínimo y las dos maneras de manejar el reflujo, comparadas por destilado, tiempo y calor. La última parte es el lote del aceite esencial al vacío del capítulo 35: cuánto linalol se va con el limoneno según el reflujo y las etapas. Los dos modos del Laboratorio 3 están entre las configuraciones. Cada escena hace una pregunta de diseño, pide una predicción antes de mover los controles y abre «¿Cómo se calcula?», con las ecuaciones, los números que hay en pantalla y los enlaces al libro.',
           tags: ['destilación por lotes', 'ecuación de Rayleigh', 'alambique', 'cortes', 'reflujo constante', 'composición constante', 'McCabe-Thiele', 'aceite esencial al vacío'],
+        }
+      : sim.id === 'explorador-torre-de-platos'
+      ? {
+          // La versión de 2027-10, con el armazón y la imagen del libro: los platos del capítulo 36, el empaque del 37 y la columna al vacío del 35.
+          ...sim,
+          title: 'Explorador de platos y empaques',
+          week: 15,
+          sessionNumber: 29,
+          bannerImg: '/classroom/iqya-2031-2027-10/simuladores-banners/explorador-torre-de-platos.jpg',
+          description: 'PENDIENTE',
+          tags: ['platos perforados', 'ventana de operación', 'inundación', 'lloriqueo', 'carta de Fair', 'eficiencia de Murphree', 'empaque', 'HETP', 'caída de presión', 'columna al vacío'],
         }
       : { ...sim, carpeta: 'iqya-2031-2026-20', week: SEMANA_2027[sim.id] ?? sim.week },
   ),
@@ -914,6 +957,53 @@ export const pou202710Course: Course = {
       category: 'lectura',
       href: GUIA + 'Guia_Semana_11.html',
       bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/servicios-de-planta.jpg',
+    },
+    {
+      // La clase de vacío y azeótropos no tenía lectura en 2026-20. El banner es la columna de
+      // rectificación al vacío del capítulo 35 del libro, una figura propia, sin sus rótulos.
+      slug: 'guia-semana-14',
+      week: 14,
+      order: 14,
+      title: 'Guía de lectura · Semana 14: vacío y azeótropos',
+      summary:
+        'Qué leer del capítulo 35 del libro: por qué una columna va al vacío, la presión del calderín y la de la cima, la caída de presión que cabe entre las dos y las etapas que se logran con ella, el diámetro y la altura del empaque, y el lote del aceite con su reflujo y su linalol. Después, los azeótropos: cómo se mueven con la presión y las tres maneras de pasarlos. Con las preguntas de la semana. De ahí sale el Quiz 12, y es la base de la rectificación en la Bitácora 4.',
+      date: '2026-12-30',
+      readingMinutes: 55,
+      tags: ['guía de lectura', 'libro', 'destilación al vacío', 'caída de presión', 'aceite esencial', 'linalol', 'azeótropos', 'destilación extractiva'],
+      category: 'lectura',
+      href: GUIA + 'Guia_Semana_14.html',
+      bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/columna-al-vacio.jpg',
+    },
+    {
+      // La clase de platos y empaques no tenía lectura en 2026-20. El banner es el tramo con dos platos
+      // perforados del capítulo 36 del libro, una figura propia, sin sus rótulos.
+      slug: 'guia-semana-15',
+      week: 15,
+      order: 15,
+      title: 'Guía de lectura · Semana 15: platos y empaques',
+      summary:
+        'Qué leer de los capítulos 36 y 37 del libro: el plato perforado por dentro y sus límites, la inundación con la carta de Fair y el diámetro, y después el empaque, con su caída de presión, su punto de carga, los dos techos del diámetro y la altura equivalente a una etapa. Con las preguntas de la semana. De ahí sale el Quiz 13, y es la base del Taller 5 y del interno de la columna en la Bitácora 4.',
+      date: '2026-12-30',
+      readingMinutes: 85,
+      tags: ['guía de lectura', 'libro', 'platos perforados', 'inundación', 'lloriqueo', 'empaque estructurado', 'HETP', 'diámetro de una columna'],
+      category: 'lectura',
+      href: GUIA + 'Guia_Semana_15.html',
+      bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/platos-perforados.jpg',
+    },
+    {
+      // Nuevo en 2027-10: ocupa el lugar de los talleres de destilación de 2026-20.
+      // El banner es la columna empacada del capítulo 37 del libro, una figura propia, sin sus rótulos.
+      slug: 'taller-05-platos-o-empaque',
+      week: 15,
+      order: 105,
+      title: 'Taller 5 · Platos o empaque para una columna al vacío',
+      summary: 'PENDIENTE',
+      date: '2026-12-30',
+      readingMinutes: 15,
+      tags: ['columna al vacío', 'platos perforados', 'empaque', 'caída de presión', 'HETP', 'hoja de datos', 'taller en papel'],
+      category: 'taller',
+      href: '/classroom/iqya-2031-2027-10/talleres/Taller_05/TALLER5',
+      bannerImg: '/classroom/iqya-2031-2027-10/lecturas-banners/taller05.jpg',
     },
   ],
 };
