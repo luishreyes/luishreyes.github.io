@@ -105,7 +105,7 @@ let fig = null;
 function hoja() {
   if (modo === 'comparar') { fig = null; return comparar(); }
   const g = op.graficas[modo]; if (!fig || fig.modo !== modo) {
-    const v = g.spec.vista; $('hoja').innerHTML = `<figure class="papel"><svg viewBox="0 0 ${v[0]} ${v[1]}" role="img" aria-label="${g.spec.alt}"></svg><figcaption>${g.pie}</figcaption></figure>`;
+    const v = g.spec.vista; $('hoja').innerHTML = `<figure class="lamina"><svg viewBox="0 0 ${v[0]} ${v[1]}" role="img" aria-label="${g.spec.alt}"></svg><figcaption>${g.pie}</figcaption></figure>`;
     fig = { modo, spec: Object.create(g.spec) }; fig.spec.montar($('hoja').querySelector('svg'), {});
   }
   grafica();
