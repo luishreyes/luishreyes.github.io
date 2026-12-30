@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: la página es simulador.js; aquí van los controles, las
    configuraciones y las siete escenas: las tres de la winterización y las cuatro de la torta, cada una con sus dos
    gráficas, en SVG. */
 (function () {

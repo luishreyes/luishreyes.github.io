@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 import Flujo from './anima.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
+/* El simulador: la página es simulador.js; aquí van los controles, las configuraciones
    y las nueve escenas, con el tanque en corte (un lienzo movido por el flujo del dibujo) y las gráficas en SVG. */
 (function () {
   'use strict';
@@ -265,8 +265,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* Vista lateral con una perspectiva ligera y vista en planta. Las partículas viven en 3D (r, θ, z): siguen la circulación
      media del flujo del dibujo, el giro u_θ y una dispersión turbulenta (un proceso de Ornstein-Uhlenbeck con la
      difusividad local). El trazador es el campo de volúmenes finitos y se dibuja en el corte que pasa por el eje, reflejado
-     a los dos lados. Es el TankScene del explorador anterior, sin su reloj, sus escuchas ni el fondo papel o blueprint: el
-     armazón le da los cuadros y el tamaño. */
+     a los dos lados. Es el TankScene del explorador anterior, sin su reloj, sus escuchas ni el fondo papel o blueprint: la
+     página le da los cuadros y el tamaño. */
   var PAL = [[46, 94, 158], [143, 176, 207], [227, 207, 122], [176, 138, 30]];   // lenta → rápida, con la paleta del libro
   function palRGB(t) { t = entre(t, 0, 1) * (PAL.length - 1); var i = Math.min(PAL.length - 2, Math.floor(t)), f = t - i, a = PAL[i], b = PAL[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
   function palAt(t) { var c = palRGB(t); return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
@@ -817,7 +817,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     if (this.view.gas && (this.bub.length || this.gasB.length) && y < lim) { c.strokeStyle = col.ink; c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 4, y - 4, 3.5, 0, 6.2832); c.fill(); c.stroke(); c.fillStyle = col.muted; c.fillText(this.gasB.length ? (L.compact ? 'gas' : 'burbujas de gas' + (this.R.gas && this.R.gas.reg ? ' · ' + this.R.gas.reg : '')) : (L.compact ? 'aire' : 'aire que arrastra el vórtice'), x + 12, y); }
   };
 
-  /* La figura del armazón que lleva un tanque: el lienzo, las lecturas de arriba y los mandos de abajo (pausa, velocidad
+  /* La figura de la página que lleva un tanque: el lienzo, las lecturas de arriba y los mandos de abajo (pausa, velocidad
      de la animación, reiniciar, el trazador y las capas que se ven). Cada escena que la usa la declara con sus capas. */
   var VEL = ['auto', 0.25, 1, 4, 16], VEL_TX = { auto: 'auto', 0.25: '¼×', 1: '1×', 4: '4×', 16: '16×' };
   var CAPAS = [['parts', 'Líquido'], ['sol', 'Sólidos'], ['gas', 'Burbujas'], ['dye', 'Trazador'], ['stream', 'Líneas de corriente'], ['map', 'Mapa de velocidad'], ['dims', 'Cotas']];
@@ -853,7 +853,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
           var st = X.estado();
           MEAS.push({ key: measKey(st), rpm: Math.pow(10, st.lrpm), th: th }); if (MEAS.length > 60) MEAS.shift();
           alMedir.forEach(function (fn) { fn(); });
-          // la nota de la escena y la capa leen la medición: el armazón las vuelve a pintar sin cambiar el estado
+          // la nota de la escena y la capa leen la medición: la página las vuelve a pintar sin cambiar el estado
           X.app.repintar();
         };
         t.lienzo(X.ctx, X.ancho || cv.clientWidth, X.alto || cv.clientHeight);

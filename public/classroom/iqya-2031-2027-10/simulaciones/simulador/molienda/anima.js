@@ -1,6 +1,6 @@
 import Modelo from './modelo.js';
 const salida = { Modelo };
-/* Las simulaciones de partículas del explorador de siempre. Corren con el reloj del armazón: la página no tiene un
+/* Las simulaciones de partículas del explorador de siempre. Corren con el reloj de la página: la página no tiene un
    requestAnimationFrame propio. */
 var fmtN = salida.Modelo.fmtN, fmtSize = salida.Modelo.fmtSize;
 /* ====================================================================

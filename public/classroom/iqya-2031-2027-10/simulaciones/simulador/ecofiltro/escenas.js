@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def, viva;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El Simulador del ecofiltro: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador del ecofiltro: la página es simulador.js; aquí van los controles, las
    configuraciones y las diez escenas. Las cinco primeras son la planta en el tiempo, la actividad de clase de la versión
    de 2026-20: el modelo dinámico corre con el reloj de las figuras y sigue corriendo mientras el estudiante cambia de
    escena dentro de esa parte. Las cinco últimas son el ecofiltro solo, el simulador completo de esa versión. */

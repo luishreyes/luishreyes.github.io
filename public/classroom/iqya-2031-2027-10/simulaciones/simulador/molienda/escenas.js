@@ -2,7 +2,7 @@ import Modelo from './modelo.js';
 import { MillAnim, SieveAnim } from './anima.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: la página es simulador.js; aquí van los controles, las
    configuraciones y las ocho escenas, en tres partes: la máquina, la energía y el producto. Los cortes de las
    máquinas y el esquema de la tamizadora los mueven las simulaciones de partículas de anima.js. */
 (function () {
@@ -116,7 +116,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     disc: function (r) { return 'El material entra por el ojo del disco fijo y avanza en espiral entre las ranuras del disco rotatorio, reduciéndose por fricción hasta salir por la periferia. Casi toda la energía se vuelve calor: el color del disco sigue la temperatura de salida, ' + un(r.Tout, 0, '°C') + '.'; }
   };
   // una simulación de partículas sin su propio lienzo: corre en las 900 × 490 unidades de la máquina, y la vista
-  // «Corte» le presta el contexto del lienzo del armazón para dibujarla
+  // «Corte» le presta el contexto del lienzo de la página para dibujarla
   function nuevaSimulacion() {
     var a = new MillAnim({ getContext: function () { return null; } });
     a.resize = function () { this.W = 900; this.H = 490; };
@@ -124,7 +124,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   }
   // la ranura de la máquina: el corte, movido por la simulación
   // la pausa y las velocidades de la simulación del molino, como en el explorador anterior: la simulación lleva su
-  // propia velocidad (MillAnim.speed), así que el armazón no multiplica el tiempo
+  // propia velocidad (MillAnim.speed), así que la página no multiplica el tiempo
   var VEL_MOLINO = [{ valor: 0.5, texto: '½×' }, { valor: 1, texto: '1×' }, { valor: 2, texto: '2×' }];
   function ranuraMolino(cfg) {
     var Z = { sim: null, rr: null };

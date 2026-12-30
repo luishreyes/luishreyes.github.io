@@ -33,7 +33,7 @@ const api = {
   estado: () => ({ ...stFig() }), R: () => RF || R, instante: () => q, escena: () => ie, escenas: ESC,
   ir: x => irEscena(indice(x)), cambiar, ponerVarios, repintar, preferencia, volverAlCaso, cargarCfg, abrirCfg: () => $('casos').scrollIntoView({ block: 'nearest' }), cerrarCfg() {}, abrirCapa, cerrarCapa: () => $('capa').close(),
   figura(e, n) { const i = indice(e), r = i >= 0 && ranurasDe(i)[n || 0]; if (!r) return null; const f = r.actual(); return { estado: f.estado, activa: f.activa, pausada: f.pausada, velocidad: f.vel, X: f.X }; },
-  _figLista: f => { if (f.ranura.escena === ESC[ie] && f.ranura.actual() === f) f.poner(api.R(), 'entrar'); }, _actividad() {}, _despertar() {}
+  _figLista: f => { if (f.ranura.escena === ESC[ie] && f.ranura.actual() === f) f.poner(api.R(), 'entrar'); }, _actividad() {}
 };
 window.Explorador = XL._app = api;
 XL.preferencia = k => prefs[op.id] && prefs[op.id][k];
@@ -330,13 +330,10 @@ function rotulos() {
   if (gu._h !== lin) gu.innerHTML = gu._h = lin;
 }
 
-/* ════ Las gráficas: las mismas figuras del explorador, sin las isométricas, que ahora son la planta ════ */
+/* ════ Las gráficas ════ */
 function ranurasDe(i) {
   const e = ESC[i]; if (e._ranuras) return e._ranuras;
-  let F = (e.figuras || []).map(f => {
-    if (!f.vistas) return f.tipo === 'iso' ? null : f; const v = f.vistas.filter(x => x.tipo !== 'iso'); if (!v.length) return null;
-    const g = Object.create(v.length === 1 ? v[0] : f); if (v.length === 1) ['titulo', 'alt', 'ancha', 'peso'].forEach(k => { if (v[0][k] == null && f[k] != null) g[k] = f[k]; }); else Object.defineProperty(g, 'vistas', { value: v }); return g;
-  }).filter(Boolean);
+  let F = e.figuras || [];
   if (op.figuras && op.figuras[e.id]) F = op.figuras[e.id](F);
   e._ranuras = F.map((f, j) => { const r = new P.Ranura(f, j, e, api); r.el.hidden = true; espacio.appendChild(r.el); return r; }); return e._ranuras;
 }

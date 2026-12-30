@@ -352,8 +352,8 @@ function aCeil(Q) { return ceiling(modelOf(Object.assign({}, BASE, { fanMode: 'q
 var A_LIQ = null;
 function aLiq() { if (!A_LIQ) { var m = modelOf(Object.assign({}, BASE)); A_LIQ = { hL: profiles(m, 30).k.hL, QL: m.QL }; } return A_LIQ; }
 
-/* ---------- lo que agrega esta versión: el estado del armazón y el resultado de cada cálculo ----------
-   El estado del armazón lleva las claves del simulador completo (las de BASE), las de la actividad (las que en
+/* ---------- lo que agrega esta versión: el estado de la página y el resultado de cada cálculo ----------
+   El estado de la página lleva las claves del simulador completo (las de BASE), las de la actividad (las que en
    2026-20 guardaba ACTS) y las de vista. calcular() pasa las primeras al modelo de siempre (compute) y le suma lo
    cuasiestacionario de la actividad: la hidráulica con la frecuencia y los ductos escogidos, el piso de la succión,
    la remoción de 200 ppm y el techo de la transferencia con ese caudal. La corrida en el tiempo (plantNew y

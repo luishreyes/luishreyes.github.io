@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: la página es simulador.js; aquí van los controles, las
    configuraciones y las escenas de los cinco equipos, cada una con sus figuras y los pasos del cálculo. */
 (function () {
   'use strict';
@@ -1008,7 +1008,7 @@ function tcolRGB(t) { if (!isFinite(t)) t = 0.5; t = clamp(t, 0, 1) * (TCOLS.len
 function rgbS(c, al) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (al == null ? 1 : al) + ')'; }
 
 /* El corte transversal: el haz real tubo por tubo, la cara de una placa, el ánulo del doble tubo o el haz aleteado del
-   aeroenfriador, coloreados por temperatura. Es el dibujo de drawSection del explorador anterior, en el lienzo del armazón. */
+   aeroenfriador, coloreados por temperatura. Es el dibujo de drawSection del explorador anterior, en el lienzo de la página. */
 function seccion(c, W, H, R, prof) {
   var ink = C.tinta, muted = C.sec, paper = C.blanco, f13 = '400 14px ' + FUENTE, f13b = '600 15px ' + FUENTE;
   c.fillStyle = paper; c.fillRect(0, 0, W, H);
@@ -1591,7 +1591,7 @@ function escenasGen(q) {
       cumple: function (e) { return typeof P.n === 'number' ? Math.abs(e[K(P.k)] - P.n) < 1e-6 : e[K(P.k)] === P.n; } };
   }
   var PRED_C_N = predDe(PRED_C), PRED_C_V = ST ? predDe(PRED_C_VAP) : null;
-  // con vapor en la coraza la pregunta es otra: el armazón acepta una predicción que depende del estado
+  // con vapor en la coraza la pregunta es otra: la página acepta una predicción que depende del estado
   COEF.prediccion = function (e) { return PRED_C_V && e[K('hot')] === 'vapor' ? PRED_C_V : PRED_C_N; };
   function calculoCoef(R) {
     if (!R.bal.physical) return { intro: 'Sin intercambio no hay coeficientes que calcular.', pasos: [{ titulo: 'Sin intercambio', texto: sinIntercambio(R), libro: [LIB + '#sec-hx-lados', 'Libro, sección 22.6'] }], libro: [[LIB + '#sec-hx-lados', 'Sección 22.6']] };

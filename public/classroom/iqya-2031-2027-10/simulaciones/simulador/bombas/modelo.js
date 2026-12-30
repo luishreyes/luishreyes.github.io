@@ -309,7 +309,7 @@ function diagnose(R) {
    (herramientas/carta-bombas.mjs). */
 var BASE = { casing: 'm', N0: 1750, vfd: 100, D: 190, arr: 'una', fluid: 'agua', T: 25, pMu: 4, cRho: 1000, cMuExp: -3, cPv: 2.3, lQd: Math.log10(25), zs: 2, zd: 12, P1: 0, P2: 0, hfs: 0.5, hfd: 5, hv: 0, alt: 2600, aire: 'tibio', FS: 1.15, imotor: IEC_MOTORS.indexOf(3), units: 'si', isl: true, grid: true };
 
-/* Lo que lee el armazón. calcular() es compute() sin cambios; solo deja la regulación (las tres maneras de entregar
+/* Lo que lee la página. calcular() es compute() sin cambios; solo deja la regulación (las tres maneras de entregar
    el caudal de diseño, un segundo largo de cuentas) para cuando alguien la pide, con el mismo resultado, y la guarda
    por sistema para no rehacerla. Los arreglos sí van de una vez: son tres cruces. */
 salida.Modelo = (function () {

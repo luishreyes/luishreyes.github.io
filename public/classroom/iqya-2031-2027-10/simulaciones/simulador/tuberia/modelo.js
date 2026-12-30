@@ -648,8 +648,8 @@ function fmtMu(mu) { return mu >= 0.1 ? fmtN(mu, 2) + ' Pa·s' : fmtN(mu * 1000,
 function fmtQ(Qs) { var h = Qs * 3600; return fmtN(h, h < 10 ? 2 : (h < 100 ? 1 : 0)); }
 function fmtKW(k) { return k < 10 ? fmtN(k, 2) : fmtN(k, 1); }
 
-/* ---------- el estado plano del armazón ----------
-   El armazón guarda un número o un texto por clave; los accesorios y sus aperturas, que el modelo lee anidados
+/* ---------- el estado plano de la página ----------
+   La página guarda un número o un texto por clave; los accesorios y sus aperturas, que el modelo lee anidados
    (fit.s, fit.d, op.s, op.d), van en claves propias: fs_codoR (succión), fd_check (descarga), os_globo, od_compuerta. */
 var OP_IDS = ['compuerta', 'bola', 'globo', 'diafragma'];
 function anidado(e) {

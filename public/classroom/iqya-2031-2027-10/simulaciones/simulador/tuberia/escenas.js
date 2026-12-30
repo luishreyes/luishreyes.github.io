@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: la página es simulador.js; aquí van los controles, las
    configuraciones y las once escenas de la línea de los capítulos 10 y 11 del libro, con sus figuras: la línea en
    operación en un lienzo (el del explorador anterior) y las gráficas en SVG con la paleta de las figuras del libro. */
 (function () {
@@ -241,8 +241,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   /* ================= La línea en operación: el lienzo del explorador anterior ================= */
   var FX = null;
   function F(t, w) { w = Math.min(w || 400, 600); return FX ? FX.fuente(t, w) : w + ' ' + Math.max(13, t) + 'px sans-serif'; }
-  /* El lienzo del explorador anterior: su dibujo y su animación, sin su propio reloj ni sus medidas (las pone el
-     armazón), con la letra y la paleta del libro. */
+  /* El lienzo del explorador anterior: su dibujo y su animación, sin su propio reloj ni sus medidas (las pone la
+     página), con la letra y la paleta del libro. */
   function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
   function randn() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
   function hexA(hex, a) { var h = hex.replace('#', ''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; }

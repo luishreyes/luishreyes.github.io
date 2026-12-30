@@ -1410,7 +1410,7 @@ var CDM = (function () {
 
 
 /* ====================================================================
-   El estado del simulador con el armazón: un solo objeto plano con los cinco equipos a la vez. El condensador usa
+   El estado del simulador en la página: un solo objeto plano con los cinco equipos a la vez. El condensador usa
    sus claves de siempre (cdMw, cdNt…); cada uno de los otros cuatro lleva las suyas con su prefijo (st_, pl_, dp_,
    ac_), así que cada equipo guarda lo que el estudiante le cambió mientras la página está abierta, como el eqMem de
    antes. La campaña de limpieza y los costos (months, tau, cEnergy, hours, life) son comunes a los cuatro, como antes.

@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: la página es simulador.js; aquí van los controles, las
    configuraciones y las nueve escenas de la bomba del capítulo 11, con sus figuras:
    la bomba por dentro en un lienzo y las gráficas en SVG con la paleta de las figuras del libro. */
 (function () {
@@ -14,7 +14,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var S1 = '#8CC0FF', S2 = '#D6E08A', S3 = '#FF9A6B', S4 = C.tinta, S5 = C.guia;
 
   /* ================= Unidades: una preferencia de vista, que no se guarda ================= */
-  // las unidades son una preferencia de vista del armazón (la barra de arriba): m³/h y m, o gpm y pie
+  // las unidades son una preferencia de vista de la página (la barra de arriba): m³/h y m, o gpm y pie
   function esUS() { return !!(XL.preferencia && XL.preferencia('u') === 'us'); }
   function uQ(Qs) { return esUS() ? Qs * 15850.32 : Qs * 3600; }
   function lQ() { return esUS() ? 'gpm' : 'm³/h'; }
@@ -216,7 +216,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ================= La bomba por dentro, en un lienzo ================= */
   /* La escena del explorador anterior (PumpScene): impulsor y voluta de frente en cámara lenta, partículas con la
-     cinemática del modelo, color de la presión estática, burbujas y colapsos. Ahora la mueve el reloj del armazón y
+     cinemática del modelo, color de la presión estática, burbujas y colapsos. Ahora la mueve el reloj de la página y
      toma los colores del libro. */
   var COLV = { '--ink': C.tinta, '--paper': C.blanco, '--muted-ink': C.sec, '--hl': S1, '--redline': C.alerta, '--grid': C.rej };
   function cssVar(n) {
@@ -240,7 +240,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   PumpScene.prototype.reset = function () { this.parts = []; this.bub = []; this.flash = []; this.prime(); };
   PumpScene.prototype.layout = function () {
     var R = this.R, W = this.W, H = this.H; if (!W || !R) return;
-    var pw = R.pw, mob = W < 380;   // el lienzo del armazón mide 400 a 450 px en el computador
+    var pw = R.pw, mob = W < 380;   // el lienzo de la página mide 400 a 450 px en el computador
     var r2m = R.Dmax / 2, rOutMax = r2m * (1.10 + 0.62);
     var avail = Math.min((mob ? W * 0.36 : W * 0.42), (H - 100) / 2.0);   // abajo queda la escala de colores
     var k = avail / rOutMax; // px por metro
@@ -403,13 +403,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   };
   function figLienzo(titulo) { return {
     titulo: titulo, tipo: 'canvas', ancha: true, proporcion: [1, 1],
-    // la escena lleva su propia velocidad (PumpScene.speed): el armazón no multiplica el tiempo
+    // la escena lleva su propia velocidad (PumpScene.speed): la página no multiplica el tiempo
     pausa: true, velocidades: [{ valor: 0.25, texto: '¼×' }, { valor: 1, texto: '1×' }, { valor: 3, texto: '3×' }],
     repetirTexto: 'Reiniciar', repetir: function () { if (this.sc) this.sc.reset(); },
     alt: 'El impulsor y la voluta de frente, en cámara lenta: el líquido entra por el ojo, los álabes lo llevan a la periferia y la voluta lo junta hacia la descarga. El color de cada partícula es su presión estática; donde baja de la presión de vapor nacen burbujas en el borde de ataque de los álabes, que colapsan unos milímetros adelante. A caudal bajo, remolinos de recirculación.',
     montar: function (cv, X) {
       var sc = this.sc = new PumpScene(cv);
-      sc.resize = function () { };          // el armazón mide el lienzo
+      sc.resize = function () { };          // la página mide el lienzo
       sc.ctx = X.ctx; sc.W = X.ancho; sc.H = X.alto;
     },
     redimensionar: function (w, h) { var sc = this.sc; if (!sc) return; sc.W = w; sc.H = h; if (sc.R) sc.layout(); },

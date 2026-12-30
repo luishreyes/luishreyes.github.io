@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las configuraciones
+/* El simulador: la página es simulador.js; aquí van los controles, las configuraciones
    y las nueve escenas, con sus gráficas. */
 (function () {
   'use strict';
