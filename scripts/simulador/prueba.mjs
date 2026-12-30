@@ -19,6 +19,11 @@ console.log(id + ': ' + n + ' combinaciones de caso y escena comparadas');
 const espera = ms => p.waitForTimeout(ms);
 /* cada escena en cada caso: que la planta se arme sin errores y con algo a la vista */
 for (const c of cfgs) { await p.evaluate(c => SIM.api.cargarCfg(c), c); const L = await p.evaluate(() => { const r = []; for (const e of SIM.api.escenas) { if (SIM.op.equipoDe && SIM.op.equipoDe(SIM.st, e.id) == null) continue; SIM.irEscena(e.id); const A = SIM.A; r.push([e.id, !!(A && A.G && A.G.children.length)]); } return r; }); L.forEach(([e, ok]) => { if (!ok) mal('sin planta en ' + c + ' · ' + e); }); await espera(120); }
+/* el peso de la planta: triángulos de cada escena y lo que tarda en acomodarse a un resultado y en cada cuadro */
+const peso = await p.evaluate(async cfgs => {
+  const o = []; for (const c of cfgs) { SIM.api.cargarCfg(c); for (const e of SIM.api.escenas) { if (SIM.op.equipoDe && SIM.op.equipoDe(SIM.st, e.id) == null) continue; SIM.irEscena(e.id); const A = SIM.A; if (!A) continue; let n = 0; A.G.traverse(m => { if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } });
+    let t = performance.now(); for (let i = 0; i < 5; i++) A.poner(SIM.R, SIM.st, SIM.q, e.id); const tp = (performance.now() - t) / 5; t = performance.now(); for (let i = 0; i < 10; i++) A.mover(.016, true); o.push([c + ' · ' + e.id, Math.round(n), tp, (performance.now() - t) / 10]); } } return o; }, cfgs);
+const mx = i => peso.reduce((a, b) => b[i] > a[i] ? b : a, ['', 0, 0, 0]); { const [a, b, c] = [mx(1), mx(2), mx(3)]; console.log(`lo más pesado: ${(a[1] / 1000).toFixed(0)} mil triángulos (${a[0]}), poner ${b[2].toFixed(1)} ms (${b[0]}), mover ${c[3].toFixed(1)} ms (${c[0]})`); if (a[1] > 600000) mal('la planta pesa demasiado: ' + a[1] + ' triángulos en ' + a[0] + ' (máximo 600 000)'); if (b[2] > 40) mal('poner tarda ' + b[2].toFixed(0) + ' ms en ' + b[0]); if (c[3] > 12) mal('mover tarda ' + c[3].toFixed(0) + ' ms por cuadro en ' + c[0]); }
 if (!rapida) {
   await p.evaluate(c => { SIM.api.cargarCfg(c); }, cfgs[0]);
   for (const [w, h] of [[1440, 900], [1366, 768]]) { await p.setViewportSize({ width: w, height: h }); await espera(250);

@@ -132,7 +132,7 @@ function irEscena(i, fuerza) {
   if (antes !== eq) { p = pInicial(); foco = null; }
   $('titulo').textContent = e.titulo; $('sub').textContent = e.pregunta || '';
   pintarEquipos(); pintarCasos(); pintarPartes(); armarInstante(); armarControles(); armarPred();
-  foco = foco === 'todo' && antes === eq ? 'todo' : focoDe(); const corte = planta(true); ver(antes === eq && !corte); pintarTodo('entrar'); mostrar(modo);
+  foco = focoDe(); const corte = planta(true); ver(antes === eq && !corte); pintarTodo('entrar'); mostrar(modo);
   try { history.replaceState(null, '', '#' + op.id + '/' + e.id); } catch { /* sin historial */ }
 }
 function pintarPartes() {

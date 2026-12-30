@@ -14,7 +14,9 @@ export function armar(R) {
   const alta = A.yT - d0[1] > 1.25; A.pv = alta ? v : [A.xs + 1.3, A.yT, A.zd]; A.pc = alta ? c : [A.xs + .7, A.yT, A.zd]; A.dv = alta ? [0, 1, 0] : [1, 0, 0];
   const ch = accesorio('check', A.pc, A.dv, .085 * Math.sqrt(lam)); ch.userData.parte = 'descarga'; A.G.add(ch); A.valv = null; A.ponerValvula = ab => { if (A.valv) A.G.remove(A.valv); A.valv = accesorio('globe', A.pv, A.dv, .085 * Math.sqrt(lam), ab); A.valv.userData.parte = 'valvula'; A.G.add(A.valv); };
   const s = A.bombas[0].en(A.bombas[0].succion); A.ms = A.manometro([s[0] - .32, s[1], s[2]], 'succion'); A.pms = [s[0] - .32, s[1] + .34, s[2]]; const D = A.bombas.at(-1).en(A.bombas.at(-1).descarga); A.md = A.manometro([D[0] - .0, D[1] + .02, D[2] + .1], 'descarga'); A.pmd = [D[0], D[1] + .36, D[2]]; A.ab = null;
-  A.poner = R => {
+  A.poner = (R, s0, q0, e) => {
+    // de frente al ojo, el manómetro de la succión estorba: en esas dos escenas no va
+    A.ms.parent.visible = escenas[e] !== 'ojo';
     const p0 = R.press, pts = p0 && p0.pts || [], hm = Math.max(R.op ? R.op.H : R.sys.Hst, 1), Q = R.op ? R.op.Q : 0, vs = p0 ? p0.vs : 0, pa = z => col(entre(z, 0, 1));
     // la presión de cada zona, de la presión de vapor (0) a la de la descarga (1)
     const T0 = R.npsha, tot = T0 + hm, c = h => pa(.14 + .86 * h / tot - (R.npsha < R.npsh3 ? .14 : 0)), cS = c(Math.max(0, R.npsha)), cE = c(Math.max(0, R.npsha - (R.npshi || 0) - (R.npsha < R.npsh3 ? 1 : 0))), cD = c(tot);
@@ -28,14 +30,13 @@ export function armar(R) {
   };
   return A;
 }
-export const poner = (A, R) => A.poner(R);
 export const alt = 'La instalación de bombeo en tres dimensiones: el tanque de succión, la bomba con su motor, la válvula de regulación y el tanque de destino.';
 const BOM = ['bomba', 'impulsor'];
 export const focos = {
   todo: { dir: [-.42, .26, 1], margen: { x: 1.1, y: 1.1 } },
-  bomba: { partes: ['bomba', 'impulsor', 'motor'], dir: [-.62, .3, 1], margen: { x: 1.25, y: 1.18 } },
+  bomba: { partes: ['bomba', 'impulsor', 'motor', 'succion'], dir: [-.62, .3, 1], margen: { x: 1.08, y: 1.18 } },
   ojo: { partes: BOM, dir: [-1, .22, .42], margen: { x: 1.3, y: 1.12 } },
-  succion: { partes: ['tanque1', 'succion', ...BOM], dir: [-.42, .22, 1], margen: { x: 1.15, y: 1.15 } },
+  succion: { partes: ['tanque1', 'succion', 'motor', ...BOM], dir: [-.42, .22, 1], margen: { x: 1.12, y: 1.15 } },
   valvula: { partes: ['valvula', 'motor', 'descarga', ...BOM], dir: [-.4, .22, 1], margen: { x: 1.1, y: 1.1 } }
 };
 export const escenas = { instalacion: 'todo', impulsor: 'ojo', carta: 'bomba', regulacion: 'valvula', arreglos: 'todo', npsh: 'succion', cavitacion: 'ojo', viscoso: 'bomba', seleccion: 'bomba' };
