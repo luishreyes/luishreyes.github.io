@@ -619,8 +619,11 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     if (L.pump) { st.push(g.LsE - 1e-6); st.push(g.LsE + Math.min(0.6, g.hD1 * 0.6 || g.LdE * 0.02)); }
     if (g.cornersD.length) st.push(g.LsE + g.hD1 + g.vD + 0.1 * g.hD2);
     st.push(g.cornersD.length ? g.LsE + g.hD1 + g.vD + 0.8 * g.hD2 : g.Ltot - 0.2 * g.LdE);
-    var fc = R.fl.color;
+    // en una figura angosta sale una lectura por tramo: las dos de la bomba, la llegada y el codo si le queda sitio
+    if (L.mob && L.pump) { st = st.slice(1); }
+    var fc = R.fl.color, letreros = [];
     st.forEach(function (sv, idx) {
+      if (L.mob && L.pump) idx += 1;
       var prof = profAt(R, sv), yH = Y(prof.hgl), q, th;
       if (L.pump && idx === 1) { q = { x: L.xp - L.rp - 12, y: L.Y0 }; th = L.thS; }
       else { q = self.pointAt(sv); th = q.th; }
@@ -633,7 +636,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       }
       c.font = F(10, 700); c.textAlign = 'center';
       var ty = Math.min(yH, yTop) - 12, txt = fmtN(pg, Math.abs(pg) < 10 ? 1 : 0) + ' kPa';
-      var tw = c.measureText(txt).width + 6; c.fillStyle = col.paper; c.fillRect(x - tw / 2, ty - 9, tw, 12);
+      var tw = c.measureText(txt).width + 6;
+      if (letreros.some(function (o) { return Math.abs(o.x - x) < (o.w + tw) / 2 && Math.abs(o.y - ty) < 14; })) return;
+      letreros.push({ x: x, y: ty, w: tw }); c.fillStyle = col.paper; c.fillRect(x - tw / 2, ty - 9, tw, 12);
       c.fillStyle = col.ink; c.fillText(txt, x, ty);
     });
     // LE y LP
@@ -1685,7 +1690,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ---------- 7. La curva del sistema ---------- */
   var CURVA = {
-    id: 'curva', titulo: 'La curva del sistema', corto: 'Curva',
+    id: 'curva', titulo: 'La curva del sistema', corto: 'Curva', capitulo: ['11', 'bombas.html'],
     pregunta: '¿Dónde se cruzan la curva de la línea y la de la bomba?',
     controles: ['mode', 'lQ', 'eta', 'bomba', 'D'], mas: ['N', 'qB', 'hB', 'eB', 'pArr', 'z2', 'P2', 'z1', 'imotor', 'aire', 'FS'], datos: ['lQ', 'D', 'N'],
     kpis: function (r) {
@@ -1761,7 +1766,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ---------- 8. Serie y paralelo ---------- */
   var ARREGLOS = {
-    id: 'arreglos', titulo: 'Serie y paralelo', corto: 'Arreglos',
+    id: 'arreglos', titulo: 'Serie y paralelo', corto: 'Arreglos', capitulo: ['11', 'bombas.html'],
     pregunta: '¿Cuánto caudal y cuánta cabeza dan dos bombas iguales en serie o en paralelo?',
     controles: ['mode', 'pArr', 'bomba', 'D'], mas: ['qB', 'hB', 'eB', 'N', 'imotor', 'lQ', 'z2'], datos: ['pArr', 'D'],
     kpis: function (r) {
@@ -1813,7 +1818,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ---------- 9. Válvula o variador ---------- */
   var REGULACION = {
-    id: 'regulacion', titulo: 'Válvula o variador', corto: 'Regulación',
+    id: 'regulacion', titulo: 'Válvula o variador', corto: 'Regulación', capitulo: ['11', 'bombas.html'],
     pregunta: '¿Cuánta potencia se ahorra si el caudal se regula con la velocidad y no con la válvula?',
     controles: ['mode', 'lQ', 'N', 'od_globo'], mas: ['fd_globo', 'bomba', 'D', 'qB', 'hB', 'eB', 'pArr'], datos: ['lQ', 'N', 'od_globo'],
     kpis: function (r) {
@@ -1871,7 +1876,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
 
   /* ---------- 10. La succión y el NPSH ---------- */
   var NPSH = {
-    id: 'npsh', titulo: 'La succión y el NPSH', corto: 'NPSH',
+    id: 'npsh', titulo: 'La succión y el NPSH', corto: 'NPSH', capitulo: ['11', 'bombas.html'],
     pregunta: '¿Le queda al líquido presión suficiente en la succión para no hervir en la bomba?',
     controles: ['z1', 'T', 'alt', 'Ls'], mas: ['fluid', 'P1', 'nS', 'ent', 'mode', 'bomba', 'D'].concat(ACC_S, ['os_compuerta', 'os_bola', 'os_globo', 'os_diafragma', 'lQ']), datos: ['z1', 'T', 'alt'],
     kpis: function (r) {
@@ -1981,12 +1986,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'bernoulli',
     nombre: 'Simulador de Bernoulli',
-    capitulo: '10',
-    curso: 'POU · 2027-10',
+    capitulo: ['10', 'flujo-de-fluidos-en-tuberias.html'],
     limpiar: ['pou-bernoulli:'],
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },
-    libro: { pie: 'Las ecuaciones son las de los capítulos 10 y 11 del libro.', enlaces: [[TUB.slice(0, -1), 'Capítulo 10'], [BOM.slice(0, -1), 'Capítulo 11']] },
-    textos: { configuraciones: 'Al cargar una, la línea vuelve al caso con los cambios de la tarjeta. Las tarjetas conservan el líquido que usted escogió, salvo las que traen el suyo; los resultados salen del mismo modelo.' },
     preferencias: [{ clave: 'rejilla', etiqueta: 'Cuadrícula', opciones: [{ valor: 'si', texto: 'Sí' }, { valor: 'no', texto: 'No' }], inicial: 'si' }],
     conserva: CONSERVA,
     controles: CONTROLES,

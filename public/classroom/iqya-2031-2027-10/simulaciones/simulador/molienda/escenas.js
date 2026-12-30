@@ -131,14 +131,13 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     function sim() { if (!Z.sim) Z.sim = nuevaSimulacion(); return Z.sim; }
     function conf(r, X) { Z.rr = cfg.res(r); sim().configure(Z.rr, { J: X.estado().J }); return Z.rr; }
     function reiniciar() { sim().reset(); }
-    var corte = {
-      etiqueta: 'Corte', tipo: 'canvas', vista: [900, 490], repetirTexto: 'Reiniciar', repetir: reiniciar, pausa: true, velocidades: VEL_MOLINO,
+    return {
+      titulo: cfg.titulo, ancha: true, alt: cfg.alt, tipo: 'canvas', vista: [900, 490], repetirTexto: 'Reiniciar', repetir: reiniciar, pausa: true, velocidades: VEL_MOLINO,
       montar: function () {},
       poner: function (r, modo, X) { conf(r, X); this.dibujar(X); },
       cuadro: function (dt, r, X) { if (X.pausada()) return; if (!X.reducido()) { sim().speed = X.velocidad(); sim().step(dt); } this.dibujar(X); },
       dibujar: function (X) { var a = sim(); if (!a.W) return; X.limpiar(); a.ctx = X.ctx; a.fs = X.letra(15); a.draw(); }
     };
-    return { titulo: cfg.titulo, ancha: true, alt: cfg.alt, vistas: [corte] };
   }
 
   /* ================= 1. La máquina ================= */
@@ -939,7 +938,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   };
   function anchura(n) { return n < 1 ? 'amplia' : n < 1.6 ? 'media' : 'estrecha'; }
   var DISTRIBUCION = {
-    id: 'distribucion', titulo: 'La distribución', corto: 'Distribución',
+    id: 'distribucion', titulo: 'La distribución', corto: 'Distribución', capitulo: ['6', 'tamizado-y-analisis-granulometrico.html'],
     pregunta: '¿Qué tamaños salen de la máquina, y cuánto queda en cada tamiz?',
     controles: ['mill', 'lP', 'series'], mas: ['lF'], datos: ['lP', 'series'],
     info: function (r) { return 'La forma de la distribución depende del mecanismo ' + de(r.mill.id) + ': n = ' + num(r.n, 1) + '.'; },
@@ -1009,16 +1008,14 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   var TAMIZADORA = {
     titulo: 'La tamizadora de golpeteo', ancha: true,
     alt: 'La tamizadora de golpeteo con los tamices del análisis, en esquema: cada partícula de la muestra cae hasta el tamiz que la retiene, y lo retenido en cada tamiz se compara con la tabla.',
-    vistas: [{
-      etiqueta: 'Esquema', tipo: 'canvas', vista: [560, 420], repetirTexto: 'Otra muestra', repetirReducido: true, repetir: function (r) { tamizar(r, true); },
-      montar: function () {},
-      poner: function (r, modo, X) { tamizar(r); this.dibujar(X); },
-      cuadro: function (dt, r, X) { if (!X.reducido()) simTamiz().step(dt); this.dibujar(X); },
-      dibujar: function (X) { var a = simTamiz(); X.limpiar(); a.ctx = X.ctx; a.fs = X.letra(15); a.draw(); }
-    }]
+    tipo: 'canvas', vista: [560, 420], repetirTexto: 'Otra muestra', repetirReducido: true, repetir: function (r) { tamizar(r, true); },
+    montar: function () {},
+    poner: function (r, modo, X) { tamizar(r); this.dibujar(X); },
+    cuadro: function (dt, r, X) { if (!X.reducido()) simTamiz().step(dt); this.dibujar(X); },
+    dibujar: function (X) { var a = simTamiz(); X.limpiar(); a.ctx = X.ctx; a.fs = X.letra(15); a.draw(); }
   };
   var TAMIZ = {
-    id: 'tamizadora', titulo: 'La tamizadora', corto: 'Tamizadora',
+    id: 'tamizadora', titulo: 'La tamizadora', corto: 'Tamizadora', capitulo: ['6', 'tamizado-y-analisis-granulometrico.html'],
     pregunta: '¿Cuánto retiene cada tamiz de una muestra del producto?',
     controles: ['series', 'lP'], mas: ['mill', 'lF'], datos: ['series', 'lP'],
     info: function (r) { return 'El producto ' + de(r.mill.id) + ', con P₈₀ = ' + tam(r.P80) + '. <button type="button" data-ir="distribucion">Ver la distribución</button>'; },
@@ -1077,12 +1074,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'molienda',
     nombre: 'Simulador de molienda y tamizado',
-    capitulo: '7',
-    curso: 'POU · 2027-10',
+    capitulo: ['7', 'reduccion-de-tamano.html'],
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: M.ajustar },
-    libro: { pie: 'El modelo es el de los capítulos 6 y 7 del libro.', enlaces: [['reduccion-de-tamano.html', 'Capítulo 7'], ['tamizado-y-analisis-granulometrico.html', 'Capítulo 6']] },
     limpiar: ['pou-molienda:'],
-    textos: { configuraciones: 'Al cargar una, el sistema vuelve al caso del curso con los cambios de la tarjeta. Los resultados de cada tarjeta salen del mismo modelo.' },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
     partes: [

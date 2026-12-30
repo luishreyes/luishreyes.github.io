@@ -51,7 +51,6 @@ async function abrir(id, escena) {
   soltar();
   op = m; def = m.def; M = def.modelo; CTRL = def.controles || {}; CFGS = def.configuraciones; PARTES = def.partes; ESC.length = 0;
   PARTES.forEach(t => t.escenas.forEach(e => { e._parte = t; ESC.push(e); }));
-  if (def.libro && def.libro.base) XL.LIBRO = def.libro.base;
   XL._id = def.id;
   if (!cargadas[id]) {
     P.limpiarViejo([].concat(def.limpiar || []));
@@ -127,7 +126,7 @@ $('volver').addEventListener('click', volverAlCaso);
 /* ════ La escena ════ */
 function irEscena(i, fuerza) {
   if (i < 0 || i >= ESC.length || (i === ie && !fuerza && eq)) return;
-  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); tm = tiempoDe(); cr = corDe(); par = 0; { const c = eq.capitulo || [def.capitulo, def.libro && def.libro.capitulo || '']; $('capitulo').textContent = 'Capítulo ' + c[0] + ' del libro'; $('capitulo').href = XL.LIBRO + c[1]; } anda = cr ? cr.anda(st) : false; RF = null;
+  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); tm = tiempoDe(); cr = corDe(); par = 0; { const c = e.capitulo || eq.capitulo || def.capitulo; $('capitulo').textContent = 'Capítulo ' + c[0] + ' del libro'; $('capitulo').href = XL.LIBRO + c[1]; } anda = cr ? cr.anda(st) : false; RF = null;
   if (antes !== eq) { p = pInicial(); foco = null; }
   $('titulo').textContent = e.titulo; $('sub').textContent = e.pregunta || '';
   pintarEquipos(); pintarCasos(); pintarPartes(); armarInstante(); armarControles(); armarPred();
@@ -233,11 +232,11 @@ function pintarInstante() {
     if ($('momento')._h !== h || !$('recorrer')) $('momento').innerHTML = $('momento')._h = h; i.min = 0; i.max = 1000; i.step = 'any'; i.value = f; i.style.setProperty('--f', f / 10 + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent); return;
   }
   if (tm) {
-    const t = tm, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b || ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
+    const t = tm, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b ? ' ' + String(b).trim() : ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
     if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').min = 0; $('avance').max = 1000; $('avance').step = 1; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
   } else if (rk) {
     const [a, b, s] = rango(), c = CTRL[rk], i = $('avance'), x = st[rk], cam = !igual(x, refDe(rk)), z = recDe(), w = z && z.reloj ? z.reloj(R, st) : null, y = z && z.inverso ? a + b - x : x;
-    $('reloj').innerHTML = w ? w[0] : fmt(rk, x); $('relojde').innerHTML = w ? w[1] || '' : ' ' + (c.etiqueta.charAt(0).toLowerCase() + c.etiqueta.slice(1));
+    $('reloj').innerHTML = w ? w[0] : fmt(rk, x); $('relojde').innerHTML = w ? (w[1] ? ' ' + String(w[1]).trim() : '') : ' ' + (c.etiqueta.charAt(0).toLowerCase() + c.etiqueta.slice(1));
     $('momento').innerHTML = z && z.momento ? z.momento(R, st) : cam ? `<button type="button" class="caso" id="recaso">caso: ${fmt(rk, refDe(rk))}</button>` : c.nota || '';
     if (+i.min !== a) i.min = a; if (+i.max !== b) i.max = b; i.step = z && z.paso ? z.paso : 'any'; if (document.activeElement !== i || anda) i.value = y; i.style.setProperty('--f', 100 * (y - a) / (b - a || 1) + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent);
   }
@@ -302,7 +301,7 @@ $('mas').addEventListener('click', () => visor && visor.acercar(.78)); $('menos'
 $('todo').addEventListener('click', () => { foco = foco === 'todo' && focoDe() !== 'todo' ? focoDe() : 'todo'; ver(true, true); });
 /* Los rótulos siguen a su punto. Cada uno prefiere su lado; si ahí tapa a otro o se sale, prueba los demás y, si queda lejos,
    una línea lo une con lo que nombra. Conserva su sitio mientras le sirva, para no saltar al girar la planta. */
-const SITIOS = { d: [['d', 0], ['d', -1], ['d', 1], ['a', 0], ['b', 0], ['i', 0], ['d', -2], ['d', 2], ['i', -1], ['i', 1], ['a', -1], ['b', 1]], a: [['a', 0], ['a', -1], ['b', 0], ['d', -1], ['i', -1], ['a', -2], ['b', 1], ['d', 0], ['i', 0], ['a', -3]], b: [['b', 0], ['b', 1], ['a', 0], ['d', 1], ['i', 1], ['a', -1], ['b', 2]] };
+const SITIOS = { d: [['d', 0], ['d', -1], ['d', 1], ['a', 0], ['b', 0], ['i', 0], ['d', -2], ['d', 2], ['i', -1], ['i', 1], ['a', -1], ['b', 1], ['i', -2], ['i', 2], ['d', -3], ['d', 3], ['a', -2], ['b', 2]], a: [['a', 0], ['a', -1], ['b', 0], ['d', -1], ['i', -1], ['a', -2], ['b', 1], ['d', 0], ['i', 0], ['a', -3]], b: [['b', 0], ['b', 1], ['a', 0], ['d', 1], ['i', 1], ['a', -1], ['b', 2]] };
 SITIOS.i = SITIOS.d.map(([l, k]) => [l === 'd' ? 'i' : l === 'i' ? 'd' : l, k]);
 // al lado de una gráfica y en el celular van los primeros rótulos de la lista y los de alerta; por eso cada planta los da en orden de importancia
 const caben = () => { let n = modo === 'ambas' ? 4 : $('visor').clientWidth < 480 ? 3 : cel() ? 5 : 99; return r => r.clase === 'mal' || n-- > 0; };
@@ -324,7 +323,10 @@ function rotulos() {
     for (const x of orden) { const b = caja(x), n = choque(b); if (n < nm) { nm = n; mejor = [b, S.indexOf(x)]; if (!n) break; } }
     // si el sitio de siempre volvió a quedar libre, regresa a él
     if (mejor[1] > 0 && !choque(caja(S[0]))) mejor = [caja(S[0]), 0];
-    const b = mejor[0]; b[0] = entre(b[0], 3, Math.max(3, w - W - 3)); b[1] = entre(b[1], 2, Math.max(2, h - H - 2)); e._s = mejor[1]; e._l = s; puestos.push([b[0], b[1], W, H]); e.hidden = false; e.style.transform = `translate(${b[0].toFixed(1)}px,${b[1].toFixed(1)}px)`;
+    const b = mejor[0]; b[0] = entre(b[0], 3, Math.max(3, w - W - 3)); b[1] = entre(b[1], 2, Math.max(2, h - H - 2)); e._s = mejor[1]; e._l = s; 
+    // sin sitio libre, el rótulo que va después en la lista cede: encimado no se lee ninguno de los dos
+    if (r.clase !== 'mal' && puestos.some(o => Math.min(b[0] + W, o[0] + o[2]) - Math.max(b[0], o[0]) > 2 && Math.min(b[1] + H, o[1] + o[3]) - Math.max(b[1], o[1]) > 2)) { e.hidden = true; return; }
+    puestos.push([b[0], b[1], W, H]); e.hidden = false; e.style.transform = `translate(${b[0].toFixed(1)}px,${b[1].toFixed(1)}px)`;
     const px = entre(z.x, b[0], b[0] + W), py = entre(z.y, b[1], b[1] + H); if (Math.hypot(px - z.x, py - z.y) > 11) lin += `<path d="M${px.toFixed(1)} ${py.toFixed(1)}L${z.x.toFixed(1)} ${z.y.toFixed(1)}"/><circle cx="${z.x.toFixed(1)}" cy="${z.y.toFixed(1)}" r="2.5"/>`;
   });
   if (gu._h !== lin) gu.innerHTML = gu._h = lin;

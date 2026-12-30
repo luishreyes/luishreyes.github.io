@@ -1447,10 +1447,8 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'filtracion',
     nombre: 'Simulador de filtración',
-    capitulo: '18',
-    curso: 'POU · 2027-10',
+    capitulo: ['18', 'filtracion.html'],
     modelo: { caso: M.CASO, calcular: M.calcular },
-    libro: { capitulo: 'filtracion.html', pie: 'El modelo es el del capítulo 18 del libro.' },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
     partes: [

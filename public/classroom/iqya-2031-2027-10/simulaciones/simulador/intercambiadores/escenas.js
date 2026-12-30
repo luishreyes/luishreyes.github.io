@@ -1854,14 +1854,11 @@ var PARTES = [{ id: 'cd', titulo: 'El condensador del arrastre', escenas: ESCENA
 XL.explorador({
   id: 'intercambiadores',
   nombre: 'Simulador de intercambiadores',
-  capitulo: '22',
-  curso: 'POU · 2027-10',
+  capitulo: ['22', 'intercambiadores-de-calor.html'],
   limpiar: ['pou-intercambiadores:'],
   modelo: { caso: M.CASO, calcular: M.calcular, ajustar: M.ajustar },
-  libro: { pie: 'El modelo es el de los capítulos 22 y 23 del libro.', enlaces: [[LIBRO_HX, 'Capítulo 22'], [LIBRO_CD, 'Capítulo 23']] },
   controles: CTRL,
   configuraciones: CONFIGS,
-  textos: { configuraciones: 'Cada tarjeta es un equipo completo y dice de dónde sale: el capítulo 23, McCabe o un ejemplo del simulador. Al cargarla, todo vuelve al caso con los cambios de la tarjeta, y el simulador abre en la parte de su equipo.' },
   partes: PARTES
 });
 })();

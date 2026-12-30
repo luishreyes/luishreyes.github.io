@@ -1709,12 +1709,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'bombas',
     nombre: 'Simulador de bombas centrífugas',
-    capitulo: '11',
-    curso: 'POU · 2027-10',
+    capitulo: ['11', 'bombas.html'],
     limpiar: ['pou-bombas:'],
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },
-    libro: { capitulo: 'bombas.html', pie: 'El modelo es el del capítulo 11 del libro.' },
-    textos: { configuraciones: 'Al cargar una, el sistema vuelve al caso del libro con los cambios de la tarjeta. Las que no fijan el líquido conservan el que usted tiene escogido. Los resultados de cada tarjeta salen del mismo modelo.' },
     // las tarjetas que no fijan el líquido lo conservan, con su temperatura y sus propiedades
     conserva: ['fluid', 'T', 'pMu', 'cRho', 'cMuExp', 'cPv'],
     preferencias: [{ clave: 'u', etiqueta: 'Unidades', opciones: [{ valor: 'si', texto: 'm³/h · m' }, { valor: 'us', texto: 'gpm · pie' }] }],

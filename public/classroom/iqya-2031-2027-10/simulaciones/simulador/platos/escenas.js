@@ -1172,12 +1172,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'platos',
     nombre: 'Simulador de platos y empaques',
-    capitulo: '36',
-    curso: 'POU · 2027-10',
+    capitulo: ['36', 'columnas-de-platos.html'],
     limpiar: ['pou-platos:', 'pou-torre:'],
     modelo: { caso: M.CASO, calcular: M.calcular },
-    libro: { pie: 'El modelo es el de los capítulos 35, 36 y 37 del libro.', enlaces: [['columnas-de-platos.html', 'Abrir el 36'], ['columnas-empacadas.html', 'Abrir el 37'], ['vacio-azeotropos-y-destilacion-especial.html', 'Abrir el 35']] },
-    textos: { configuraciones: 'Las seis primeras tarjetas son de los platos; las cuatro siguientes, del empaque, y las cuatro últimas, de la columna al vacío. Al cargar una, las otras dos partes conservan lo que usted tenía. Los resultados salen del mismo modelo.' },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
     partes: [

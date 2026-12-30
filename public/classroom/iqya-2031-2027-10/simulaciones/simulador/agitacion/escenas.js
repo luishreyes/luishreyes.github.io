@@ -1306,7 +1306,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     }
   };
   var MEZCLA = {
-    id: 'mezcla', titulo: 'El tiempo de mezcla', corto: 'Mezcla',
+    id: 'mezcla', titulo: 'El tiempo de mezcla', corto: 'Mezcla', capitulo: ['15', 'mezclado-y-escalado-de-tanques-agitados.html'],
     pregunta: '¿Cuánto tarda en repartirse lo que entra al tanque, y cuánto lo acorta girar más rápido?',
     controles: ['lrpm', 'imp', 'baff', 'HT'], mas: ['DT', 'CT', 'lT', 'fluid', 'Tf', 'pMu', 'cRho', 'cMuExp'], datos: ['lrpm', 'HT', 'DT'],
     info: function (r) { var m = lastMeas(r.s); return (m ? 'Las sondas midieron <b>' + fT(m.th) + '</b> con este sistema. ' : 'Inyecte el trazador desde el menú del tanque o toque el líquido. ') + diagInfo(r); },
@@ -1902,7 +1902,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     }
   };
   var ESCALADO = {
-    id: 'escalado', titulo: 'El escalado', corto: 'Escalado',
+    id: 'escalado', titulo: 'El escalado', corto: 'Escalado', capitulo: ['15', 'mezclado-y-escalado-de-tanques-agitados.html'],
     pregunta: '¿A qué velocidad debe girar el tanque de otro tamaño, y qué se pierde con cada regla?',
     controles: ['lV2', 'crit'], mas: ['lrpm', 'imp', 'DT', 'lT', 'HT', 'baff'], datos: ['lV2', 'crit'],
     info: function (r) { return 'Con semejanza geométrica todo el tanque crece con un solo factor, R = ' + num(r.scale.R, r.scale.R < 1 ? 3 : 2) + ': la otra escala mide ' + fL(r.scale.T2) + ' de diámetro, con un impulsor de ' + fL(r.scale.D2) + '. ' + diagInfo(r); },
@@ -2036,7 +2036,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     }
   };
   var CALOR = {
-    id: 'calor', titulo: 'El calentamiento', corto: 'Calor',
+    id: 'calor', titulo: 'El calentamiento', corto: 'Calor', capitulo: ['15', 'mezclado-y-escalado-de-tanques-agitados.html'],
     pregunta: '¿Cuánto tarda la camisa en llevar el lote a su temperatura, y qué resistencia lo frena?',
     controles: ['pared', 'Tw', 'T0', 'Tgoal'], mas: ['tH', 'lrpm', 'imp', 'fondo', 'lT', 'HT', 'fluid', 'Tf'], datos: ['pared', 'Tw', 'T0', 'Tgoal'],
     info: function (r) { return 'Vapor saturado a ' + un(r.heat.Psat / 100, 2, 'bara') + ', con ' + un(r.heat.hfg / 1000, 1, 'kJ/kg') + ' de calor latente. ' + r.heat.pared.name + ': ' + r.heat.pared.capas.map(function (c) { return c[2] + ' con k = ' + un(c[1], c[1] < 10 ? 2 : 0, 'W/(m·K)'); }).join(' y ') + '. ' + diagInfo(r); },
@@ -2194,15 +2194,11 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'agitacion',
     nombre: 'Simulador de agitación',
-    capitulo: '14',
-    curso: 'POU · 2027-10',
+    capitulo: ['14', 'agitacion.html'],
     limpiar: ['pou-agitacion:'],
-    rielCelular: 'rejilla',   // las nueve escenas, de a tres por fila en el celular
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },
-    libro: { pie: 'El modelo es el de los capítulos 14 y 15 del libro.', enlaces: [[C14, 'Capítulo 14'], [C15, 'Capítulo 15']] },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
-    textos: { configuraciones: 'Al cargar una, el sistema completo cambia al de la tarjeta: impulsor, tanque, velocidad, líquido, sólidos, gotas o gas, escalado y calor. Los resultados de cada tarjeta salen del mismo modelo.' },
     partes: [
       { titulo: 'El tanque', escenas: [TANQUE, POTENCIA] },
       { titulo: 'La mezcla', escenas: [MEZCLA, SOLIDOS, GOTAS, GAS] },

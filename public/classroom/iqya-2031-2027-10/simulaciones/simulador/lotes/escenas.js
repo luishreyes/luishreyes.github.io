@@ -1097,12 +1097,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
   XL.explorador({
     id: 'lotes',
     nombre: 'Simulador de destilación por lotes',
-    capitulo: '31',
-    curso: 'POU · 2027-10',
+    capitulo: ['31', 'destilacion-por-lotes.html'],
     limpiar: ['pou-lotes:'],
     modelo: { caso: M.CASO, calcular: M.calcular, ajustar: ajustar },
-    libro: { pie: 'El modelo es el de los capítulos 31 y 35 del libro.', enlaces: [['destilacion-por-lotes.html', 'Abrir el 31'], ['vacio-azeotropos-y-destilacion-especial.html', 'Abrir el 35']] },
-    textos: { configuraciones: 'Las cinco primeras tarjetas son del alambique; las tres siguientes, de la columna, y las dos últimas, del aceite. Al cargar una, las otras dos partes conservan lo que usted tenía. Los resultados salen del mismo modelo.' },
     controles: CONTROLES,
     configuraciones: CONFIGURACIONES,
     alCambiar: function (r, st) { sitioAntes = st.sitio; },
