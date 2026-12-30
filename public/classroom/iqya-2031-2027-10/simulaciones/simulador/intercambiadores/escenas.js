@@ -1,7 +1,7 @@
 import Modelo from './modelo.js';
 let def;
 const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
-/* El explorador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
+/* El simulador: el armazón (/classroom/explorador-libro.js) pone la página; aquí van los controles, las
    configuraciones y las escenas de los cinco equipos, cada una con sus figuras y los pasos del cálculo. */
 (function () {
   'use strict';
@@ -12,6 +12,8 @@ var fN = M.fmtN, trimN = M.trimN, L10 = M.L10;
 // los colores de las figuras: el caliente en el naranja del libro, el frío en azul, el aceite en ocre; el rojo de alerta
 // queda solo para lo que pasa de un límite
 var CAL = '#FF9A6B', CAL_M = '#E9A57E', CAL_C = '#634634', FRI = C.azul, FRI_M = C.aguaM, ACE = C.aceiteO, SERV = '#6F93C2';
+// el color del texto que va encima de una barra: tinta oscura sobre los claros y blanca sobre los oscuros
+function sobre(c) { var m = /^#(..)(..)(..)$/.exec(c), l = m ? .3 * parseInt(m[1], 16) + .59 * parseInt(m[2], 16) + .11 * parseInt(m[3], 16) : 200; return l > 118 ? '#101B27' : '#fff'; }
 var NOMBRE_EQ = { cd: 'El condensador del arrastre', st: 'Tubos y coraza', pl: 'Placas', dp: 'Doble tubo', ac: 'Aeroenfriador' };
 
 /* ================= Formato ================= */
@@ -25,7 +27,7 @@ function rf(r) { return r === 0 ? '0' : num(r * 1e4, 1) + NB + '× 10⁻⁴'; }
 function usd(x) { return 'US$' + NB + (x >= 1e6 ? num(x / 1e6, 2) + NB + 'millones' : num(Math.round(x / 10) * 10, 0)); }
 function kPa(pa) { return pa < 1000 ? un(pa, 0, 'Pa') : un(pa / 1000, 1, 'kPa'); }
 function signo(f) { return (f >= 0 ? '+' : '') + num(100 * f, 0) + NB + '%'; }
-function texto(t) { return String(t).replace(/\(pestaña 2\)/g, '(escena «El balance»)'); }
+function texto(t) { return String(t); }
 
 /* ================= Dibujo de gráficas en SVG ================= */
 var nClip = 0;
@@ -52,6 +54,13 @@ function ejes(g, o) {
   var id = 'clipX' + (++nClip);
   el('rect', { x: o.x0, y: o.y0, width: o.x1 - o.x0, height: o.y1 - o.y0 }, el('clipPath', { id: id }, el('defs', {}, g)));
   return { X: X, Y: Y, clip: 'url(#' + id + ')', o: o };
+}
+// el ancho del dibujo de una curva a lo ancho: 800, y 440 donde el espacio es angosto («Planta y gráfica» y el celular)
+// el nombre de una resistencia dentro de una frase: «la película del frío», «el ensuciamiento de afuera», «el aire»
+function conArticulo(t) { t = t.replace(/,? (×|x\/k|1\/\().*$/, ''); return (/^(Película|Pared|Placa)/.test(t) ? 'la ' : 'el ') + t.charAt(0).toLowerCase() + t.slice(1); }
+function anchoDe(g) {
+  var q = g.getBoundingClientRect().width || 800, W = q < 620 ? 440 : 800;
+  if (g._W !== W) { g._W = W; g.setAttribute('viewBox', '0 0 ' + W + ' 366'); g.style.setProperty('--ar', W + ' / 366'); } return W;
 }
 function camino(pts) { var d = '', n = 0; pts.forEach(function (p) { if (isFinite(p[0]) && isFinite(p[1])) { d += (n++ ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } }); return d || 'M0 0'; }
 function linea(g, pts, color, w, extra) { var at = { d: camino(pts), fill: 'none', stroke: color, 'stroke-width': w || 2.2, 'stroke-linejoin': 'round' }; for (var k in extra || {}) at[k] = extra[k]; return el('path', at, g); }
@@ -403,18 +412,18 @@ var CD_TREN = (function () {
       ];
       if (ok) pasos.push(
         { titulo: 'La salida que da el equipo',
-          texto: 'El libro diseña: con la salida que se pide, busca el área. Aquí el equipo ya está: el explorador busca la temperatura de salida del condensado con la que las dos zonas llenan justo el área instalada, cada una con su diferencia media logarítmica y su U.',
+          texto: 'El libro diseña: con la salida que se pide, busca el área. Aquí el equipo ya está: el simulador busca la temperatura de salida del condensado con la que las dos zonas llenan justo el área instalada, cada una con su diferencia media logarítmica y su U.',
           ec: 'A_c + A_s = \\frac{\\dot Q_c}{U_c\\,\\Delta T_{lm,c}} + \\frac{\\dot Q_s}{U_s\\,\\Delta T_{lm,s}} = A',
           num: '\\frac{' + kn(z.Q_cond * 1000, 0) + '}{' + kn(z.Uc, 0) + ' \\times ' + kn(z.dT_cond, 2) + '} + \\frac{' + kn(z.Q_sub * 1000, 0) + '}{' + kn(z.Us, 0) + ' \\times ' + kn(z.dT_sub, 2) + '} = ' + kn(z.Ac, 2) + ' + ' + kn(z.As, 2) + ' = ' + kn(z.A, 2) + '\\ \\mathrm{m^2}',
           res: 'Con esa área el condensado sale a ' + T1(R.T_sal) + '.' + (R.tope ? ' Sale casi a la temperatura del agua de torre: el condensador tiene área de sobra.' : ''),
-          fuente: 'La operación del equipo instalado es del explorador; las dos zonas y sus correlaciones son las del libro.', libro: [LIBRO_HX + '#eq-hx-mldt', 'Libro, ecuación 22.1'] },
+          fuente: 'La operación del equipo instalado es del simulador; las dos zonas y sus correlaciones son las del libro.', libro: [LIBRO_HX + '#eq-hx-mldt', 'Libro, ecuación 22.1'] },
         { titulo: 'El agua de torre',
           texto: 'Toda la carga de E-201 la lleva el agua de torre; con su caudal, el balance da la temperatura a la que vuelve.',
           ec: 'T_{ret} = T_{cw} + \\frac{\\dot Q}{\\dot m_{cw}\\,c_p}',
           num: 'T_{ret} = ' + kn(p.Tcw, 1) + ' + \\frac{' + kn(R.Q * 1000, 0) + '}{' + kn(R.m_cw, 2) + ' \\times ' + kn(R.op.cp, 0) + '} = ' + kn(R.T_ret, 1) + '\\ \\mathrm{^\\circ C}',
           res: 'El capítulo 22 nunca devuelve el agua de torre por encima de 45 °C, donde precipitan las sales.',
           fuente: 'El agua sale de las tablas de IAPWS-95 hechas con el mismo paquete del libro.', libro: [LIBRO_HX + '#sec-hx-idea', 'Libro, sección 22.1'] });
-      else pasos.push({ titulo: 'Cuando no condensa todo', texto: noCondensa(R) + ' Cuando el área no alcanza ni para condensar, el explorador trata E-201 como una sola zona con el U de la condensación; ese cálculo es del explorador.', libro: [LIBRO_CD + '#sec-co-arrastre', 'Libro, sección 23.6'] });
+      else pasos.push({ titulo: 'Cuando no condensa todo', texto: noCondensa(R) + ' Cuando el área no alcanza ni para condensar, el simulador trata E-201 como una sola zona con el U de la condensación; ese cálculo es del simulador.', libro: [LIBRO_CD + '#sec-co-arrastre', 'Libro, sección 23.6'] });
       return { intro: 'E-201 es un condensador vertical de tubos y coraza: el vapor del arrastre condensa adentro de los tubos y el agua de torre corre por la coraza. El cálculo responde a qué temperatura sale el condensado con el equipo que hay.',
         pasos: pasos, libro: [[LIBRO_CD + '#sec-co-arrastre', 'Sección 23.6, El condensador del arrastre de vapor'], [LIBRO_CD + '#exm-co-e201', 'Ejemplo 23.3, E-201 y E-202']] };
     }
@@ -744,7 +753,7 @@ var CD_E202 = (function () {
           num: 'h_{tubo} = ' + kn(e.h_tubo, 0) + ' \\qquad h_{ánulo} = ' + kn(e.h_anulo, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\qquad U = ' + kn(e.U, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
           libro: [LIBRO_HT + '#eq-ht-gnielinski', 'Libro, ecuación 21.7'] });
       pasos.push({ titulo: 'Las dos reglas de E-202',
-        texto: 'El condensado baja por gravedad al florentino, sin bomba, así que no puede perder más de 1 psi, 6,9 kPa, en los tubos; y el ánulo se diseña turbulento, con Re de 4000 o más. Entre los pares que cumplen, se escoge el de menos horquillas. El límite de 1 psi es el más bajo que da la sección 23.5 para un condensado que baja por gravedad; el de Reynolds y los tres pares son del explorador, y el ejemplo 23.3 lleva el de 1½ × 2½ in.',
+        texto: 'El condensado baja por gravedad al florentino, sin bomba, así que no puede perder más de 1 psi, 6,9 kPa, en los tubos; y el ánulo se diseña turbulento, con Re de 4000 o más. Entre los pares que cumplen, se escoge el de menos horquillas. El límite de 1 psi es el más bajo que da la sección 23.5 para un condensado que baja por gravedad; el de Reynolds y los tres pares son del simulador, y el ejemplo 23.3 lleva el de 1½ × 2½ in.',
         num: e ? '\\Delta p_{condensado} = ' + kn(e.dp_tubo, 0) + '\\ \\mathrm{Pa} \\qquad \\mathrm{Re}_{ánulo} = ' + kn(e.Re_anulo, 0) : '',
         libro: [LIBRO_CD + '#exm-co-e201', 'Libro, ejemplo 23.3'] });
       if (R.e202_dis) pasos.push({ titulo: 'El agua de servicios del diseño',
@@ -767,7 +776,7 @@ var CD_COEF = (function () {
     tx(g, X0, y, titulo, 'f-v'); tx(g, X1, y, 'U = ' + un(1 / tot, 0, 'W/(m²·K)'), 'f-v', 'end');
     partes.forEach(function (q) {
       var w = (X1 - X0) * q[1] / tot; el('rect', { x: x, y: y + 9, width: Math.max(w, 0.5), height: 24, fill: q[2] }, g);
-      if (w > 38) tx(g, x + w / 2, y + 26, num(100 * q[1] / tot, 0) + NB + '%', 'f-tag', 'middle').style.fill = q[3] || '#fff';
+      if (w > 38) tx(g, x + w / 2, y + 26, num(100 * q[1] / tot, 0) + NB + '%', 'f-tag', 'middle').style.fill = sobre(q[2]);
       x += w;
     });
     partes.forEach(function (q, k) {
@@ -911,7 +920,7 @@ var CD_VENTEO = (function () {
       el('rect', { x: 81, y: 63, width: 218, height: 22, fill: C.aceiteM }, g);
       el('rect', { x: 81, y: 85, width: 218, height: 68, fill: C.agua }, g);
       tx(g, 190, 48, 'gas: ' + pct(c, 2) + ' de limoneno', 'f-ts', 'middle');
-      tx(g, 190, 79, 'aceite', 'f-ts', 'middle');
+      tx(g, 190, 79, 'aceite', 'f-ts', 'middle').style.fill = sobre(C.aceiteM);
       tx(g, 190, 124, 'agua, ' + T1(R.T_flor), 'f-ts', 'middle');
       // la barra contra el límite
       var X0 = 30, X1 = 350, mx = 1.0, X = function (v) { return X0 + (X1 - X0) * Math.min(v, mx) / mx; };
@@ -937,8 +946,8 @@ var CD_VENTEO = (function () {
     kpis: function (r) {
       var R = r.cd, ok = okCd(R);
       return [
-        { etiqueta: 'Aceite en el venteo', valor: R.dalton ? num(1000 * R.dalton.limoneno, 1) : 'sin dato', unidad: 'g/kg', nota: 'por kg de aire, en E-201 a ' + (isFinite(R.T_sal) ? T1(R.T_sal) : 'sin dato') },
-        { etiqueta: 'En el florentino', valor: R.dalton_flor ? num(1000 * R.dalton_flor.limoneno, 1) : 'sin dato', unidad: 'g/kg', nota: 'de aceite por kg de aire, a ' + (isFinite(R.T_flor) ? T1(R.T_flor) : 'sin dato') },
+        { etiqueta: 'Aceite en el venteo', valor: ok && R.dalton ? num(1000 * R.dalton.limoneno, 1) : 'sin dato', unidad: 'g/kg', nota: 'por kg de aire, en E-201 a ' + (isFinite(R.T_sal) ? T1(R.T_sal) : 'sin dato') },
+        { etiqueta: 'En el florentino', valor: ok && R.dalton_flor ? num(1000 * R.dalton_flor.limoneno, 1) : 'sin dato', unidad: 'g/kg', nota: 'de aceite por kg de aire, a ' + (isFinite(R.T_flor) ? T1(R.T_flor) : 'sin dato') },
         { etiqueta: 'Limoneno en la cabeza', valor: ok ? num(100 * R.cabeza, 2) : 'sin dato', unidad: '%', nota: 'inflamable desde 0,7 %', alerta: ok && R.cabeza >= 0.007 }
       ];
     },
@@ -1164,14 +1173,14 @@ function escenasGen(q) {
     alt: 'Temperatura de las dos corrientes a lo largo del equipo, con las entradas y las salidas de cada una.',
     montar: function (g) { SP.g = g; },
     poner: function (r) {
-      var g = SP.g, R = E(r); vaciar(g);
-      if (!R.bal.physical) { mensaje(g, 800, 366, sinIntercambio(R)); return; }
+      var g = SP.g, R = E(r), W = anchoDe(g), an = W < 800, y0 = an ? 82 : 40; vaciar(g);
+      if (!R.bal.physical) { mensaje(g, W, 366, sinIntercambio(R)); return; }
       var pr = perfil(R), Ns = R.Ns, all = [];
       pr.units.forEach(function (u) { all = all.concat(u.shell); u.tubes.forEach(function (t) { all = all.concat(t); }); });
       var tmin = Math.min.apply(null, all), tmax = Math.max.apply(null, all), pad = (tmax - tmin) * 0.1 + 1;
       var xt = PL ? 'posición a lo largo de la placa, x/L' : (DP ? 'posición a lo largo de las horquillas, x/L' : (AC ? 'avance del proceso por los tubos, x/L' : (Ns > 1 ? 'posición a lo largo de las corazas ' + (Ns === 3 ? 'A, B y C' : 'A y B') + ', x/L' : 'posición a lo largo de la coraza, x/L')));
-      var a = ejes(g, { x0: 60, x1: 780, y0: 40, y1: 318, xmin: 0, xmax: Ns, ymin: tmin - pad, ymax: tmax + pad, nx: Ns * 4, xt: xt, yt: 'temperatura, °C' });
-      for (var kb = 1; kb < Ns; kb++) el('line', { x1: a.X(kb), x2: a.X(kb), y1: 40, y2: 318, stroke: C.tinta, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
+      var a = ejes(g, { x0: an ? 46 : 60, x1: W - 20, y0: y0, y1: 318, xmin: 0, xmax: Ns, ymin: tmin - pad, ymax: tmax + pad, nx: Ns * (an ? 2 : 4), xt: xt, yt: 'temperatura, °C' });
+      for (var kb = 1; kb < Ns; kb++) el('line', { x1: a.X(kb), x2: a.X(kb), y1: y0, y2: 318, stroke: C.tinta, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
       var sh = R.hotShell, cS = sh ? CAL : FRI, cT = sh ? FRI : CAL;
       pr.units.forEach(function (u, ui) {
         var xs = function (i) { return a.X(ui + i / (u.shell.length - 1)); };
@@ -1179,12 +1188,13 @@ function escenasGen(q) {
         u.tubes.forEach(function (t, k) { linea(g, t.map(function (T, i) { return [xs(i), a.Y(T)]; }), cT, 2, { 'clip-path': a.clip, 'stroke-dasharray': k % 2 ? '7 4' : 'none', opacity: 0.55 + 0.45 * (k + 1) / u.tubes.length }); });
       });
       var n = pr.units[0].shell.length - 1, Np = R.Np, uA = pr.units[0], uB = pr.units[Ns - 1];
-      var marca = function (ui, i, T, arriba, cls) { var x = a.X(ui + i / n), y = a.Y(T), der = x > 420; punto(g, x, y, false); rotulo(g, x + (der ? -9 : 9), y + (arriba ? -10 : 22), T1(T), cls, der ? 'end' : 'start'); };
+      var marca = function (ui, i, T, arriba, cls) { var x = a.X(ui + i / n), y = a.Y(T), der = x > W / 2 + 20; punto(g, x, y, false); rotulo(g, x + (der ? -9 : 9), y + (arriba ? -10 : 22), T1(T), cls, der ? 'end' : 'start'); };
       marca(0, 0, uA.shell[0], sh, sh ? 'f-v' : 'f-v f-azul'); marca(Ns - 1, n, uB.shell[n], sh, sh ? 'f-v' : 'f-v f-azul');
       var i0 = uB.dirs[0] > 0 ? 0 : n, i1 = uA.dirs[Np - 1] > 0 ? n : 0;
       marca(Ns - 1, i0, uB.tubes[0][i0], !sh, sh ? 'f-v f-azul' : 'f-v'); marca(0, i1, uA.tubes[Np - 1][i1], !sh, sh ? 'f-v f-azul' : 'f-v');
       var lab = R.lab;
-      tx(g, 780, 24, lab.sb + ': ' + (sh ? R.hf : R.cf).short + ' (línea gruesa) · ' + lab.sa + ': ' + (sh ? R.cf : R.hf).short + (ST ? ', un trazo por paso' : ''), 'f-ts', 'end');
+      var l1 = lab.sb + ': ' + (sh ? R.hf : R.cf).short + ' (línea gruesa)', l2 = lab.sa + ': ' + (sh ? R.cf : R.hf).short + (ST ? ', un trazo por paso' : '');
+      if (an) { tx(g, W - 20, 16, l1, 'f-ts', 'end'); tx(g, W - 20, 34, l2, 'f-ts', 'end'); } else tx(g, W - 20, 24, l1 + ' · ' + l2, 'f-ts', 'end');
     }
   };
   var CORTE = {
@@ -1256,7 +1266,7 @@ function escenasGen(q) {
             texto: 'El calor máximo es el que cabría si la corriente de menor capacidad calorífica cambiara toda la diferencia de entradas. La efectividad del arreglo, con el NTU del equipo, dice qué fracción pasa.',
             ec: '\\dot Q = \\varepsilon\\,C_{mín}\\,(T_{h,in} - T_{c,in}) \\qquad \\mathrm{NTU} = \\frac{UA}{C_{mín}}',
             num: '\\mathrm{NTU} = \\frac{' + kn(R.Ud, 0) + ' \\times ' + kn(R.Aav, 2) + '}{' + kn(rt.Cmin, 0) + '} = ' + kn(rt.NTU, 3) + ' \\qquad \\varepsilon = ' + kn(rt.eps, 3) + ' \\\\ \\dot Q = ' + kn(rt.eps, 3) + ' \\times ' + kn(rt.Cmin, 0) + ' \\times (' + kn(R.Thi, 1) + ' - ' + kn(R.Tci, 1) + ') = ' + kn(b.Q / 1000, 1) + '\\ \\mathrm{kW}',
-            res: 'Las propiedades dependen de las salidas, así que el explorador repite el cálculo hasta que la salida con la que evalúa es la misma que devuelve el equipo.',
+            res: 'Las propiedades dependen de las salidas, así que el simulador repite el cálculo hasta que la salida con la que evalúa es la misma que devuelve el equipo.',
             libro: [LIB + '#eq-hx-eps', 'Libro, ecuación 22.7'] },
           { titulo: 'El balance', texto: 'El calor que cede el caliente es el que recibe el frío, y de él salen las dos salidas.' + (R.steam ? ' El vapor condensa a temperatura constante: su capacidad calorífica es infinita y su caudal sale del balance con el latente.' : ''),
             ec: R.steam ? '\\dot Q = \\dot m_c\\,\\lambda = \\dot m_f\\,c_{p,f}\\,(T_{f,s} - T_{f,e})' : '\\dot Q = \\dot m_c\\,c_{p,c}\\,(T_{c,e} - T_{c,s}) = \\dot m_f\\,c_{p,f}\\,(T_{f,s} - T_{f,e})',
@@ -1317,7 +1327,7 @@ function escenasGen(q) {
           ['Bajar el caudal del caliente', 'de ' + num(s.mh, 2) + ' a ' + un(mh4, 2, 'kg/s'), 'A ' + m2(r4.Areq), 'cumple las temperaturas y recorta la producción', 'no'],
           ['Dejar todo como está', 'nada', 'el caliente sale a ' + T1(b.Tho) + ' y el frío vuelve a ' + T1(b.Tco), 'sin inversión, y no cumple ni el objetivo ni el límite', 'no']];
         h += '<p class="tb-t">Las alternativas, con el mismo U y el mismo arreglo</p><ul class="tb-alt">' + alts.map(function (a) { return '<li><b>' + a[0] + '</b><span>' + a[1] + '; ' + a[2] + '.</span><span>' + a[3].charAt(0).toUpperCase() + a[3].slice(1) + '. ¿Viable? ' + a[4] + '.</span></li>'; }).join('') + '</ul>';
-      } else h += '<p class="tb-nota">' + (!lim ? 'Cuando lo que se exige es calentar el frío, o cuando el frío es el aire del ambiente, no hay un límite de retorno que revisar.' : (!sc.physical ? 'El objetivo viola la segunda ley: cambie la salida pedida o los caudales.' : 'El objetivo es posible: el frío tiene ' + pct(s.mc / sc.mcNeed - 1, 1) + ' de caudal sobre el mínimo. Las alternativas aparecen cuando no lo es, como en «La glicerina tal como llega» de las configuraciones.')) + '</p>';
+      } else h += '<p class="tb-nota">' + (!lim ? 'Cuando lo que se exige es calentar el frío, o cuando el frío es el aire del ambiente, no hay un límite de retorno que revisar.' : (!sc.physical ? 'El objetivo viola la segunda ley: cambie la salida pedida o los caudales.' : 'El objetivo es posible: el frío tiene ' + pct(s.mc / sc.mcNeed - 1, 1) + ' de caudal sobre el mínimo. Las alternativas aparecen cuando no lo es, como en «La glicerina tal como llega», en los casos.')) + '</p>';
       pintar(SB.d, h);
     }
   };
@@ -1525,10 +1535,10 @@ function escenasGen(q) {
           num: 'P = ' + kn(sc.P, 3) + ' \\qquad R = ' + kn(sc.R, 3) + (sc.Fr.Ps ? ' \\qquad P_1 = ' + kn(sc.Fr.Ps, 4) : '') + ' \\qquad F = ' + (sc.Fr.ok ? kn(sc.F, 4) : '\\text{imposible}') + ' \\\\ P_{cal,fr} = ' + kn(Pr, 3) + ' \\qquad R_{cal,fr} = ' + kn(Rr, 3),
           res: 'El capítulo 22 mantiene F en 0,80 o más y nunca acepta menos de 0,75.' + (R.Ns < 3 && sc.Fr.ok && sc.F < 0.9 && M.Fshells(sc.P, sc.R, R.Ns + 1).ok ? ' Con ' + M.NCOR[R.Ns + 1] + ' F subiría a ' + num(M.Fshells(sc.P, sc.R, R.Ns + 1).F, 3) + '.' : ''),
           libro: [LIB + (R.Ns > 1 ? '#eq-hx-p1' : '#eq-hx-f12'), R.Ns > 1 ? 'Libro, ecuación 22.5' : 'Libro, ecuación 22.4'] });
-      else if (PL) pasos.push({ titulo: 'El F de las placas', texto: 'F baja con Nₕ porque los canales de los extremos intercambian por un solo lado y el zigzag se aparta del modelo ideal. McCabe da 0,95 con Nₕ = 3 y 0,9 en su ejemplo 15.5, con 5,33; entre los dos valores, la recta es del explorador.',
+      else if (PL) pasos.push({ titulo: 'El F de las placas', texto: 'F baja con Nₕ porque los canales de los extremos intercambian por un solo lado y el zigzag se aparta del modelo ideal. McCabe da 0,95 con Nₕ = 3 y 0,9 en su ejemplo 15.5, con 5,33; entre los dos valores, la recta es del simulador.',
         ec: 'N_H = \\frac{\\Delta T_{corriente}}{\\Delta T_{lm}}', num: 'N_H = ' + kn(sc.NH, 2) + ' \\qquad F = ' + kn(sc.F, 3), fuente: 'McCabe, capítulo 15; el libro no da el F de las placas.', libro: [LIB + '#sec-hx-placas', 'Libro, sección 22.8'] });
       else if (AC && !R.steam) pasos.push({ titulo: 'El F del flujo cruzado', texto: 'El aire cruza el haz y el proceso lo recorre por pasos. F sale de comparar la efectividad del flujo cruzado con la de una contracorriente del mismo NTU; la aproximación del flujo cruzado con los dos fluidos sin mezclar es de Incropera, y los pasos se combinan en contra-cruce como corazas en serie.',
-        ec: '\\varepsilon = 1 - \\exp\\left[\\frac{\\mathrm{NTU}^{0{,}22}}{C_r}\\left(e^{-C_r\\,\\mathrm{NTU}^{0{,}78}} - 1\\right)\\right]', num: 'F = ' + (sc.Fr.ok ? kn(sc.F, 3) : '\\text{imposible}'), fuente: 'La aproximación es del explorador; el libro da la serie exacta del flujo cruzado.', libro: [LIB + '#eq-hx-eps-cruzado', 'Libro, ecuación 22.19'] });
+        ec: '\\varepsilon = 1 - \\exp\\left[\\frac{\\mathrm{NTU}^{0{,}22}}{C_r}\\left(e^{-C_r\\,\\mathrm{NTU}^{0{,}78}} - 1\\right)\\right]', num: 'F = ' + (sc.Fr.ok ? kn(sc.F, 3) : '\\text{imposible}'), fuente: 'La aproximación es del simulador; el libro da la serie exacta del flujo cruzado.', libro: [LIB + '#eq-hx-eps-cruzado', 'Libro, ecuación 22.19'] });
       else pasos.push({ titulo: 'Sin F que corregir', texto: R.steam ? 'Con un lado que condensa a temperatura constante, F = 1 en cualquier arreglo.' : 'En un doble tubo cada fluido hace un solo paso: no hay F que corregir. En paralelo se usa la diferencia media con sus propios extremos.', num: 'F = 1', libro: [LIB + '#eq-hx-f', 'Libro, ecuación 22.2'] });
       pasos.push(
         { titulo: 'El área que pide el objetivo', texto: 'Con el U de diseño, sucio, la ecuación de diseño da el área para llegar al objetivo. La diferencia con el área limpia es lo que compra el ensuciamiento.',
@@ -1538,7 +1548,7 @@ function escenasGen(q) {
         { titulo: 'La efectividad con el área instalada', texto: 'Con el área instalada, el NTU y la efectividad del arreglo dan la operación sin suponer las salidas. Con el área del objetivo devuelven exactamente la salida objetivo: la diferencia media y la efectividad son el mismo modelo, solo cambia qué se despeja.' + (R.arr === 'paralelo' ? ' En paralelo ε nunca pasa de 1/(1 + Cr) = ' + num(1 / (1 + rt.Cr), 3) + '.' : ''),
           ec: ST ? '\\varepsilon_1 = 2\\left\\{1 + C_r + \\sqrt{1 + C_r^2}\\,\\frac{1 + e^{-\\mathrm{NTU}_1\\sqrt{1+C_r^2}}}{1 - e^{-\\mathrm{NTU}_1\\sqrt{1+C_r^2}}}\\right\\}^{-1}' : (AC ? '\\mathrm{NTU} = \\frac{UA}{C_{mín}} \\qquad C_r = \\frac{C_{mín}}{C_{máx}}' : '\\varepsilon_{cf} = \\frac{1 - e^{-\\mathrm{NTU}(1 - C_r)}}{1 - C_r\\,e^{-\\mathrm{NTU}(1 - C_r)}} \\qquad \\varepsilon_{pf} = \\frac{1 - e^{-\\mathrm{NTU}(1 + C_r)}}{1 + C_r}'),
           num: '\\mathrm{NTU} = ' + kn(rt.NTU, 3) + ' \\qquad C_r = ' + kn(rt.Cr, 3) + ' \\qquad \\varepsilon = ' + kn(rt.eps, 3) + (isFinite(R.NTUreq) ? ' \\\\ \\text{con el área del objetivo: } \\mathrm{NTU} = ' + kn(R.NTUreq, 3) + ',\\ \\varepsilon = ' + kn(R.epsReq, 3) : ''),
-          fuente: PL ? 'En placas el explorador aplica el F de McCabe al NTU de la contracorriente.' : '', libro: [LIB + (ST ? '#eq-hx-eps-coraza' : (AC ? '#eq-hx-eps' : '#eq-hx-eps-cc')), ST ? 'Libro, ecuación 22.9' : (AC ? 'Libro, ecuación 22.7' : 'Libro, ecuación 22.8')] });
+          fuente: PL ? 'En placas el simulador aplica el F de McCabe al NTU de la contracorriente.' : '', libro: [LIB + (ST ? '#eq-hx-eps-coraza' : (AC ? '#eq-hx-eps' : '#eq-hx-eps-cc')), ST ? 'Libro, ecuación 22.9' : (AC ? 'Libro, ecuación 22.7' : 'Libro, ecuación 22.8')] });
       return { intro: 'Dos maneras de mirar la misma ecuación: con la salida que pide el proceso, la diferencia media y F dan el área que hace falta; con el área que hay, la efectividad da la salida que resulta.', pasos: pasos,
         libro: [[LIB + '#sec-hx-mldt', 'Sección 22.3, La diferencia media de temperatura y el factor F'], [LIB + '#sec-hx-ntu', 'Sección 22.4, La efectividad y el número de unidades de transferencia']] };
     }
@@ -1557,7 +1567,7 @@ function escenasGen(q) {
   function pilaU(g, y, titulo, partes, alto) {
     var tot = partes.reduce(function (s, p) { return s + p[1]; }, 0), X0 = 20, X1 = 400, x = X0;
     tx(g, X0, y, titulo, 'f-v'); tx(g, X1, y, 'U = ' + un(1 / tot, 0, 'W/(m²·K)'), 'f-v', 'end');
-    partes.forEach(function (p) { var w = (X1 - X0) * p[1] / tot; el('rect', { x: x, y: y + 9, width: Math.max(w, 0.5), height: 24, fill: p[2] }, g); if (w > 38) tx(g, x + w / 2, y + 26, num(100 * p[1] / tot, 0) + NB + '%', 'f-tag', 'middle').style.fill = p[3] || '#fff'; x += w; });
+    partes.forEach(function (p) { var w = (X1 - X0) * p[1] / tot; el('rect', { x: x, y: y + 9, width: Math.max(w, 0.5), height: 24, fill: p[2] }, g); if (w > 38) tx(g, x + w / 2, y + 26, num(100 * p[1] / tot, 0) + NB + '%', 'f-tag', 'middle').style.fill = sobre(p[2]); x += w; });
     if (alto === false) return;
     partes.forEach(function (p, k) { var yy = y + 52 + k * 19; el('rect', { x: X0, y: yy - 11, width: 12, height: 12, fill: p[2] }, g); tx(g, X0 + 20, yy, p[0], 'f-ts'); tx(g, X1, yy, num(p[1] * 1e4, 2) + ' × 10⁻⁴', 'f-ts', 'end'); });
   }
@@ -1637,7 +1647,7 @@ function escenasGen(q) {
       var p = partesU(R), tot = 0, mx = p[0]; p.forEach(function (x) { tot += x[1]; if (x[1] > mx[1]) mx = x; });
       var mal = reglas(R).filter(function (q2) { return q2.v > q2.hi + 1e-9 && q2.u !== 'm/s'; })[0];
       if (mal) return { alerta: true, html: mal.nombre + ': <b>' + un(mal.v, mal.d, mal.u) + '</b>, sobre ' + mal.sub.replace('hasta ', '') + ' que admite el libro.' };
-      return { alerta: false, html: (R.s.Umode === 'dato' ? 'U es un dato; en la geometría ' : 'En 1/U ') + 'manda <b>' + mx[0].toLowerCase() + '</b>, con ' + pct(mx[1] / tot) + ' del total.' };
+      return { alerta: false, html: (R.s.Umode === 'dato' ? 'U es un dato; en la geometría ' : 'En 1/U ') + 'manda <b>' + conArticulo(mx[0]) + '</b>, con ' + pct(mx[1] / tot) + ' del total.' };
     },
     figuras: [FIG_R, FIG_V],
     calculo: function (r) { return calculoCoef(E(r)); }
@@ -1665,11 +1675,11 @@ function escenasGen(q) {
       num: '\\frac{1}{U} = ' + p.map(function (x) { return kn(x[1] * 1e4, 2); }).join(' + ') + ' = ' + kn(tot * 1e4, 2) + '\\times10^{-4} \\qquad U = ' + kn(1 / tot, 0) + '\\ \\mathrm{W/(m^2\\,K)}' + (R.s.Umode === 'dato' ? ' \\\\ U_{dato} = \\frac{1}{1/' + kn(R.Uc, 0) + ' + ' + kc(R.s.Rd, 2) + '} = ' + kn(R.Ud, 0) : ''),
       fuente: AC ? 'La eficiencia de aleta es la de McCabe (ec. 15.18).' : '', libro: [LIBRO_HT + '#eq-ht-uo', 'Libro, ecuación 21.17'] });
     if (!t.steam) pasos.push({ titulo: PL ? 'Los canales del frío' : 'El lado de ' + (DP ? 'el tubo interior' : 'los tubos'),
-      texto: PL ? 'Cada lado de las placas usa la correlación de McCabe con Dₑ = 2b; las corrugaciones dan flujo turbulento desde Re de 100 a 400.' : 'En turbulento, la correlación de Gnielinski; en laminar, el explorador usa Sieder y Tate, y el libro, la de Hausen.',
+      texto: PL ? 'Cada lado de las placas usa la correlación de McCabe con Dₑ = 2b; las corrugaciones dan flujo turbulento desde Re de 100 a 400.' : 'En turbulento, la correlación de Gnielinski; en laminar, el simulador usa Sieder y Tate, y el libro, la de Hausen.',
       ec: PL ? '\\mathrm{Nu} = \\frac{h\\,D_e}{k} = 0{,}37\\,\\mathrm{Re}^{0{,}67}\\,\\mathrm{Pr}^{0{,}33} \\qquad f = 2{,}5\\,\\mathrm{Re}^{-0{,}3}' : '\\mathrm{Nu} = \\frac{(f/8)(\\mathrm{Re} - 1000)\\,\\mathrm{Pr}}{1 + 12{,}7\\sqrt{f/8}\\,(\\mathrm{Pr}^{2/3} - 1)} \\qquad f = (0{,}790\\ln\\mathrm{Re} - 1{,}64)^{-2}',
       num: 'v = ' + kn(t.u, 2) + '\\ \\mathrm{m/s} \\qquad \\mathrm{Re} = ' + kn(t.Re, 0) + ' \\qquad \\mathrm{Pr} = ' + kn(t.Pr, 2) + ' \\\\ \\mathrm{Nu} = ' + kn(t.Nu, 1) + ' \\qquad h = ' + kn(t.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
-      fuente: PL ? 'McCabe, ec. 15.15; el libro usa la de Kumar.' : (t.Re < 2300 ? 'Sieder y Tate es del explorador en laminar.' : ''), libro: PL ? [LIB + '#sec-hx-placas', 'Libro, sección 22.8'] : [LIBRO_HT + '#eq-ht-gnielinski', 'Libro, ecuación 21.7'] });
-    if (sh.steam) pasos.push({ titulo: 'El vapor que condensa', texto: 'Del lado del vapor el explorador usa el h de condensación que se da como dato.', num: 'h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}', libro: [LIBRO_CD + '#sec-co-pelicula', 'Libro, sección 23.2'] });
+      fuente: PL ? 'McCabe, ec. 15.15; el libro usa la de Kumar.' : (t.Re < 2300 ? 'Sieder y Tate es del simulador en laminar.' : ''), libro: PL ? [LIB + '#sec-hx-placas', 'Libro, sección 22.8'] : [LIBRO_HT + '#eq-ht-gnielinski', 'Libro, ecuación 21.7'] });
+    if (sh.steam) pasos.push({ titulo: 'El vapor que condensa', texto: 'Del lado del vapor el simulador usa el h de condensación que se da como dato.', num: 'h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)}', libro: [LIBRO_CD + '#sec-co-pelicula', 'Libro, sección 23.2'] });
     else if (ST) pasos.push({ titulo: 'El lado de la coraza', texto: 'Kern usa el área de flujo cruzado entre bafles y un diámetro equivalente; Donohue, la media de las masas velocidad en la ventana y en el flujo cruzado, y no está en el libro. El capítulo 22 diseña la coraza con Bell-Delaware, que aquí no se usa.',
       ec: '\\frac{h_o D_e}{k} = 0{,}36\\,\\mathrm{Re}_s^{0{,}55}\\,\\mathrm{Pr}^{1/3}\\left(\\frac{\\mu}{\\mu_w}\\right)^{0{,}14} \\qquad A_s = \\frac{D_s\\,(p_t - d_o)\\,B}{p_t}',
       num: 'A_s = ' + kn(sh.As * 1e4, 1) + '\\ \\mathrm{cm^2} \\qquad D_e = ' + kn(sh.de * 1000, 2) + '\\ \\mathrm{mm} \\qquad \\mathrm{Re}_s = ' + kn(sh.Re, 0) + ' \\\\ h_{Kern} = ' + kn(sh.hK, 0) + ' \\qquad h_{Donohue} = ' + kn(sh.hD, 0) + '\\ \\mathrm{W/(m^2\\,K)}',
@@ -1679,8 +1689,8 @@ function escenasGen(q) {
     else pasos.push({ titulo: 'El aire sobre las aletas', texto: 'El coeficiente del aire sale de la correlación de Briggs y Young con la velocidad máxima entre tubos; el libro trae otras dos para el aire. La eficiencia de aleta es la de una aleta recta con el largo corregido por la punta.',
       ec: '\\mathrm{Nu} = 0{,}134\\,\\mathrm{Re}^{0{,}681}\\,\\mathrm{Pr}^{1/3}\\left(\\frac{s}{l}\\right)^{0{,}2}\\left(\\frac{s}{t}\\right)^{0{,}1134} \\qquad \\eta_F = \\frac{\\tanh(a_F x_F)}{a_F x_F}',
       num: 'v_{frente} = ' + kn(sh.u, 2) + '\\ \\mathrm{m/s} \\qquad \\mathrm{Re} = ' + kn(sh.Re, 0) + ' \\qquad h = ' + kn(sh.h, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\\\ \\eta_F = ' + kn(100 * sh.etaF, 1) + '\\ \\% \\qquad \\eta_o = ' + kn(100 * sh.etaO, 1) + '\\ \\%',
-      fuente: 'Briggs y Young es del explorador.', libro: [LIB + '#eq-hx-aire', 'Libro, ecuación 22.24'] });
-    pasos.push({ titulo: 'Las caídas de presión', texto: ST ? 'En los tubos, la de Sinnott con 2,5 cabezas de velocidad por paso para los cabezales, donde el libro usa 4; en la coraza, la de Kern con el f de Kakaç y Liu.' : (PL ? 'Con el f de Fanning de McCabe en el largo de la placa. La caída global es mayor: se suman los puertos y las tuberías.' : (DP ? 'Fanning en el largo total, más una cabeza y media de velocidad por curva de retorno en el tubo y una en el ánulo, un supuesto del explorador.' : 'En los tubos, la de Sinnott; en el aire, Robinson y Briggs, Δp = Eu·N·G²/ρ con Eu por fila, que es del explorador.')),
+      fuente: 'Briggs y Young es del simulador.', libro: [LIB + '#eq-hx-aire', 'Libro, ecuación 22.24'] });
+    pasos.push({ titulo: 'Las caídas de presión', texto: ST ? 'En los tubos, la de Sinnott con 2,5 cabezas de velocidad por paso para los cabezales, donde el libro usa 4; en la coraza, la de Kern con el f de Kakaç y Liu.' : (PL ? 'Con el f de Fanning de McCabe en el largo de la placa. La caída global es mayor: se suman los puertos y las tuberías.' : (DP ? 'Fanning en el largo total, más una cabeza y media de velocidad por curva de retorno en el tubo y una en el ánulo, un supuesto del simulador.' : 'En los tubos, la de Sinnott; en el aire, Robinson y Briggs, Δp = Eu·N·G²/ρ con Eu por fila, que es del simulador.')),
       ec: ST ? '\\Delta p_t = N_s N_p\\left[f\\,\\frac{L}{d_i}\\left(\\frac{\\mu}{\\mu_w}\\right)^{-0{,}14} + 2{,}5\\right]\\frac{\\rho v^2}{2} \\qquad \\Delta p_s = \\frac{f_s\\,G_s^2\\,(N_b + 1)\\,D_s}{2\\rho\\,D_e\\,(\\mu/\\mu_w)^{0{,}14}}' : (PL ? '\\frac{\\Delta p}{L} = \\frac{2 f \\rho v^2}{D_e}' : '\\Delta p = \\left[f\\,\\frac{L}{d} + K\\right]\\frac{\\rho v^2}{2}'),
       num: '\\Delta p_{' + (PL ? 'frío' : 'tubo') + '} = ' + (R.dPt != null ? kn(R.dPt / 1000, 1) + '\\ \\mathrm{kPa}' : '\\text{no aplica}') + ' \\qquad \\Delta p_{' + (PL ? 'caliente' : (AC ? 'aire' : (DP ? 'ánulo' : 'coraza'))) + '} = ' + (R.dPs != null ? (AC ? kn(R.dPs, 0) + '\\ \\mathrm{Pa}' : kn(R.dPs / 1000, 1) + '\\ \\mathrm{kPa}') : '\\text{no aplica}'),
       res: 'El libro admite 35 kPa por debajo de 1 mPa·s y entre 50 y 70 kPa entre 1 y 10 mPa·s' + (PL ? '; en placas, cerca de 30 kPa por unidad de transferencia de cada lado.' : '.') + ' Una caída menor no es un problema: es presión que sobra.',
@@ -1704,15 +1714,15 @@ function escenasGen(q) {
     alt: 'La salida del proceso contra los meses de operación: tres campañas en diente de sierra con la limpieza al final de cada una, la línea del objetivo y, punteada, la salida si nunca se limpia.',
     montar: function (g) { SE.g = g; },
     poner: function (r) {
-      var g = SE.g, R = E(r), s = M.estadoDe(r.s, q); vaciar(g);
-      if (!R.bal.physical) { mensaje(g, 800, 366, sinIntercambio(R)); return; }
+      var g = SE.g, R = E(r), s = M.estadoDe(r.s, q), W = anchoDe(g), x0 = W < 800 ? 46 : 60, x1 = W - 20; vaciar(g);
+      if (!R.bal.physical) { mensaje(g, W, 366, sinIntercambio(R)); return; }
       var c = campana(R, s), vals = c.libre.map(function (p) { return p[c.key]; }).concat([c.tgt]), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.15 + 0.5;
-      var a = ejes(g, { x0: 60, x1: 780, y0: 40, y1: 318, xmin: 0, xmax: c.tmax, ymin: lo - pad, ymax: hi + pad, xt: 'meses de operación', yt: c.hot ? 'salida ' + (AC ? 'del proceso' : 'del caliente') + ', °C' : 'salida del frío, °C' });
+      var a = ejes(g, { x0: x0, x1: x1, y0: 40, y1: 318, xmin: 0, xmax: c.tmax, ymin: lo - pad, ymax: hi + pad, xt: 'meses de operación', yt: c.hot ? 'salida ' + (AC ? 'del proceso' : 'del caliente') + ', °C' : 'salida del frío, °C' });
       var yt = a.Y(c.tgt);
-      el('rect', { x: 60, y: c.hot ? 40 : yt, width: 720, height: Math.max(0, c.hot ? yt - 40 : 318 - yt), fill: C.fuera, opacity: 0.45, 'clip-path': a.clip }, g);
-      el('line', { x1: 60, x2: 780, y1: yt, y2: yt, stroke: C.tinta, 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }, g);
-      rotulo(g, 66, yt + (c.hot ? 22 : -10), 'objetivo, ' + T1(c.tgt), 'f-v');
-      for (var k = 1; k <= c.nC; k++) { var xk = a.X(k * s.months); el('line', { x1: xk, x2: xk, y1: 40, y2: 318, stroke: C.guia, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g); rotulo(g, xk - 6, 58, 'limpieza', 'f-ts', 'end'); }
+      el('rect', { x: x0, y: c.hot ? 40 : yt, width: x1 - x0, height: Math.max(0, c.hot ? yt - 40 : 318 - yt), fill: C.fuera, opacity: 0.45, 'clip-path': a.clip }, g);
+      el('line', { x1: x0, x2: x1, y1: yt, y2: yt, stroke: C.tinta, 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }, g);
+      rotulo(g, x0 + 6, yt + (c.hot ? 22 : -10), 'objetivo, ' + T1(c.tgt), 'f-v');
+      for (var k = 1; k <= c.nC; k++) { var xk = a.X(k * s.months); el('line', { x1: xk, x2: xk, y1: 40, y2: 318, stroke: C.guia, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g); rotulo(g, xk - 6, c.hot ? 308 : 58, 'limpieza', 'f-ts', 'end'); }
       linea(g, c.libre.map(function (p) { return [a.X(p.t), a.Y(p[c.key])]; }), C.guia, 1.8, { 'clip-path': a.clip, 'stroke-dasharray': '6 4' });
       for (k = 0; k < c.nC; k++) linea(g, c.camp.map(function (p) { return [a.X(p.t + k * s.months), a.Y(p[c.key])]; }), c.hot ? CAL : FRI, 2.8, { 'clip-path': a.clip });
       var fl = c.libre[c.libre.length - 1]; rotulo(g, a.X(fl.t) - 6, a.Y(fl[c.key]) + (c.hot ? -12 : 22), 'si nunca se limpia', 'f-ts', 'end');
@@ -1744,10 +1754,10 @@ function escenasGen(q) {
       return {
         intro: 'El equipo arranca limpio y se ensucia: la resistencia crece hasta acercarse a un valor asintótico. El Rd de diseño es la reserva para el final de la campaña; mientras el área alcance, el equipo cumple.',
         pasos: [
-          { titulo: 'El ensuciamiento en el tiempo', texto: 'El libro escribe el ensuciamiento asintótico de Kern y Seaton. El explorador lo escala para que el ensuciamiento de diseño se alcance justo en el mes de la limpieza.',
+          { titulo: 'El ensuciamiento en el tiempo', texto: 'El libro escribe el ensuciamiento asintótico de Kern y Seaton. El simulador lo escala para que el ensuciamiento de diseño se alcance justo en el mes de la limpieza.',
             ec: 'R_f(t) = R_{f,d}\\,\\frac{1 - e^{-t/\\tau}}{1 - e^{-t_c/\\tau}}',
             num: 'R_{f,d} = ' + kc(Rd, 2) + '\\ \\mathrm{m^2\\,K/W} \\qquad t_c = ' + kn(s.months, 0) + '\\ \\text{meses} \\qquad \\tau = ' + kn(s.tau, 1) + ' \\\\ 1 - e^{-t_c/\\tau} = ' + kn(norm, 3),
-            fuente: 'La escala con el mes de la limpieza es del explorador.', libro: [LIB + '#eq-hx-ensuciamiento', 'Libro, ecuación 22.14'] },
+            fuente: 'La escala con el mes de la limpieza es del simulador.', libro: [LIB + '#eq-hx-ensuciamiento', 'Libro, ecuación 22.14'] },
           { titulo: 'El U y la salida en cada mes', texto: 'Con el ensuciamiento de cada mes, el U limpio se ensucia y la efectividad da la salida del equipo, con el área que tiene.',
             ec: 'U(t) = \\frac{1}{1/U_{limpio} + R_f(t)}',
             num: 'U(0) = ' + kn(c.camp[0].U, 0) + ' \\qquad U(t_c) = ' + kn(c.fin.U, 0) + '\\ \\mathrm{W/(m^2\\,K)} \\\\ T(0) = ' + kn(c.camp[0][c.key], 1) + ' \\qquad T(t_c) = ' + kn(c.fin[c.key], 1) + '\\ \\mathrm{^\\circ C}',
@@ -1842,11 +1852,11 @@ function escenasGen(q) {
         intro: 'El área instalada se paga una vez; el bombeo, todos los años. Las correlaciones de costo no están en el libro: sirven para comparar alternativas, no para cotizar.',
         pasos: [
           { titulo: 'La compra', texto: e.note.replace(/^Compra: /, '').replace(/^./, function (c) { return c.toUpperCase(); }),
-            num: 'C = ' + kn(e.buy, 0) + '\\ \\mathrm{US\\$} \\qquad f_m = ' + kn(e.fm, 2) + ' \\qquad S = ' + kn(e.Au, 1) + '\\ \\mathrm{m^2}', fuente: 'Towler y Sinnott, fuera del libro; la estimación del aeroenfriador es propia del explorador.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'] },
+            num: 'C = ' + kn(e.buy, 0) + '\\ \\mathrm{US\\$} \\qquad f_m = ' + kn(e.fm, 2) + ' \\qquad S = ' + kn(e.Au, 1) + '\\ \\mathrm{m^2}', fuente: 'Towler y Sinnott, fuera del libro; la estimación del aeroenfriador es propia del simulador.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'] },
           { titulo: 'El bombeo', texto: 'La potencia de bombeo de cada lado es el caudal volumétrico por su caída de presión, sobre la eficiencia de la bomba' + (AC ? ', o del ventilador, 0,60' : ', 0,70') + '.',
             ec: 'P = \\frac{\\dot V\\,\\Delta p}{\\eta}', fuente: 'La potencia hidráulica es el caudal por la caída de presión, como en el capítulo 11.', libro: ['bombas.html#eq-potencia-eje', 'Libro, ecuación 11.5'], num: 'P = ' + kn(e.Wt / 1000, 3) + ' + ' + kn(e.Ws / 1000, 3) + ' = ' + kn((e.Wt + e.Ws) / 1000, 3) + '\\ \\mathrm{kW} \\qquad ' + kn((e.Wt + e.Ws) / 1000 * s.hours * s.cEnergy, 0) + '\\ \\text{US\\$ al año}' },
           { titulo: 'El capital anualizado', texto: 'La compra se reparte en la vida útil con el factor de recuperación de capital al 12 %.',
-            ec: '\\mathrm{FRC} = \\frac{i\\,(1 + i)^n}{(1 + i)^n - 1}', fuente: 'El factor de recuperación de capital y la tasa del 12 % son del explorador.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'], num: '\\mathrm{FRC} = ' + kn(e.crf, 4) + ' \\qquad C\\,\\mathrm{FRC} = ' + kn(e.capY, 0) + '\\ \\text{US\\$ al año} \\\\ \\text{total} = ' + kn(e.totY, 0) + '\\ \\text{US\\$ al año}' }
+            ec: '\\mathrm{FRC} = \\frac{i\\,(1 + i)^n}{(1 + i)^n - 1}', fuente: 'El factor de recuperación de capital y la tasa del 12 % son del simulador.', libro: [LIB + '#sec-hx-eleccion', 'Libro, sección 22.2'], num: '\\mathrm{FRC} = ' + kn(e.crf, 4) + ' \\qquad C\\,\\mathrm{FRC} = ' + kn(e.capY, 0) + '\\ \\text{US\\$ al año} \\\\ \\text{total} = ' + kn(e.totY, 0) + '\\ \\text{US\\$ al año}' }
         ],
         libro: [[LIB + '#sec-hx-eleccion', 'Sección 22.2, La elección del intercambiador']]
       };
@@ -1880,22 +1890,22 @@ function alertaCd(r) { var s = M.cdStatus(r)[0]; return s === 'inv'; }
 var TEXTOS_CFG = {
   e201: ['Capítulo 23, ejemplo 23.3', 'E-201 y E-202 del capítulo 23', '1600 kg/h de vapor con 20,8 kg/h de aceite llegan del extractor en Bogotá. E-201 tiene 174 tubos de ¾ in de 8 ft con agua de torre a 22 °C, y E-202, cinco horquillas de 1½ × 2½ in con agua de servicios a 15 °C. El libro pide 18,90 m² y 1,81 m de tubo para dejar el condensado a 32 °C.'],
   'e201-6': ['Capítulo 23, el largo de catálogo', 'E-201 de 6 ft', 'Los mismos tubos con el largo de catálogo más corto que cabe sobre los 1,81 m que pide el diseño: 6 ft, 1,83 m.'],
-  'e201-20': ['El tren del capítulo 23, con más tubos', 'El vapor a 20 m/s', 'A 20 m/s el diseño pediría 261 tubos de 1,19 m, más y más cortos, con casi la misma área. Aquí van 261 tubos de 4 ft, un largo que escoge el explorador.'],
+  'e201-20': ['El tren del capítulo 23, con más tubos', 'El vapor a 20 m/s', 'A 20 m/s el diseño pediría 261 tubos de 1,19 m, más y más cortos, con casi la misma área. Aquí van 261 tubos de 4 ft, un largo que escoge el simulador.'],
   charco: ['Capítulo 23, el subenfriamiento', 'El charco', 'El mismo equipo de 8 ft con el subenfriamiento del charco, 200 W/(m²·K), que es la cota baja.'],
   sin202: ['Capítulo 23, la salida (c)', 'Sin subenfriador', 'E-201 de 6 ft y E-202 fuera de servicio: el condensado llega al florentino con la temperatura que trae de E-201.'],
   helada: ['Capítulo 23, agua helada', 'E-202 con agua helada', 'E-201 de 6 ft y E-202 con agua helada a 2 °C y 1,92 m³/h, el caudal que calcula el libro para el agua helada.'],
   mar: ['Capítulo 23, la altitud', 'La planta a nivel del mar', 'El mismo tren a 101,3 kPa. El agua de torre sigue en 22 °C para comparar solo la presión, aunque a nivel del mar el bulbo húmedo suele ser más alto.'],
-  media: ['Ejemplo del explorador', 'La mitad del agua de torre', 'El equipo del libro con la mitad del agua de torre, 48,6 m³/h.'],
-  grande: ['Ejemplo del explorador', 'Vapor de 2400 kg/h', 'La batería manda 50 % más vapor, con los mismos 13 g/kg de aceite, al mismo E-201 y con 50 % más agua de torre.'],
-  taller: ['Tubos y coraza, ejemplo del explorador', 'Glicerina rediseñada: 13 kg/s de agua', 'Glicerina a 140 °C por la coraza de un 2-4 y 13 kg/s de agua de torre a 28 °C por los tubos, en 24,41 m². Se pide la glicerina a 85 °C o menos, con el agua de vuelta a 42 °C como máximo.'],
-  taller0: ['Tubos y coraza, ejemplo del explorador', 'La glicerina tal como llega', 'El mismo enfriador con los 3,8 kg/s de agua de la especificación del cliente.'],
-  diap1: ['Tubos y coraza, ejemplo del explorador', 'El área de un 2-4 que enfría aceite', '3 kg/s de aceite a 90 °C y 2 kg/s de agua a 20 °C en dos corazas con cuatro pasos por tubos, U = 350 W/(m²·K) y los 61,4 m² que pide el diseño.'],
-  vapor: ['Tubos y coraza, ejemplo del explorador', 'Agua calentada con vapor', 'Vapor saturado a 2 bar condensa en la coraza de un 1-4 de inoxidable y calienta 5 kg/s de agua de proceso que entra a 25 °C. Se pide el agua a 85 °C o más.'],
-  aceite: ['Tubos y coraza, ejemplo del explorador', 'Enfriador de aceite con U de la geometría', '5 kg/s de aceite ligero a 150 °C por la coraza de un AES 1-4 y 14 kg/s de agua de torre a 25 °C. U sale de las dos películas, la pared y el ensuciamiento.'],
+  media: ['Ejemplo del simulador', 'La mitad del agua de torre', 'El equipo del libro con la mitad del agua de torre, 48,6 m³/h.'],
+  grande: ['Ejemplo del simulador', 'Vapor de 2400 kg/h', 'La batería manda 50 % más vapor, con los mismos 13 g/kg de aceite, al mismo E-201 y con 50 % más agua de torre.'],
+  taller: ['Tubos y coraza, ejemplo del simulador', 'Glicerina rediseñada: 13 kg/s de agua', 'Glicerina a 140 °C por la coraza de un 2-4 y 13 kg/s de agua de torre a 28 °C por los tubos, en 24,41 m². Se pide la glicerina a 85 °C o menos, con el agua de vuelta a 42 °C como máximo.'],
+  taller0: ['Tubos y coraza, ejemplo del simulador', 'La glicerina tal como llega', 'El mismo enfriador con los 3,8 kg/s de agua de la especificación del cliente.'],
+  diap1: ['Tubos y coraza, ejemplo del simulador', 'El área de un 2-4 que enfría aceite', '3 kg/s de aceite a 90 °C y 2 kg/s de agua a 20 °C en dos corazas con cuatro pasos por tubos, U = 350 W/(m²·K) y los 61,4 m² que pide el diseño.'],
+  vapor: ['Tubos y coraza, ejemplo del simulador', 'Agua calentada con vapor', 'Vapor saturado a 2 bar condensa en la coraza de un 1-4 de inoxidable y calienta 5 kg/s de agua de proceso que entra a 25 °C. Se pide el agua a 85 °C o más.'],
+  aceite: ['Tubos y coraza, ejemplo del simulador', 'Enfriador de aceite con U de la geometría', '5 kg/s de aceite ligero a 150 °C por la coraza de un AES 1-4 y 14 kg/s de agua de torre a 25 °C. U sale de las dos películas, la pared y el ensuciamiento.'],
   mc155: ['Placas, McCabe, ejemplo 15.5', 'Agua helada con agua del lago', '252 kg/s de agua que entra a 15,6 °C se enfrían con un caudal igual de agua del lago Cayuga a 5 °C, en dos secciones de 337 placas de inoxidable de 1 m de ancho.'],
-  diap2: ['Doble tubo, ejemplo del explorador', 'Flujo paralelo de 30 m²', '1,2 kg/s de aceite a 110 °C y 1 kg/s de agua a 15 °C en flujo paralelo, con U = 500 W/(m²·K) en nueve horquillas de 4″ × 3″ que dan unos 30 m².'],
-  dpcc: ['Doble tubo, ejemplo del explorador', 'Doble tubo con U de la geometría', '0,8 kg/s de etanol a 70 °C se enfrían con 1,7 kg/s de agua de torre en cinco horquillas de 2½″ × 1¼″, en contracorriente.'],
-  aero: ['Aeroenfriador, ejemplo del explorador', 'Aeroenfriador de agua de proceso', '8 kg/s de agua de proceso a 80 °C se enfrían con 48 kg/s de aire a 30 °C en cuatro filas de 22 tubos aleteados de 26 ft, con cuatro pasos.']
+  diap2: ['Doble tubo, ejemplo del simulador', 'Flujo paralelo de 30 m²', '1,2 kg/s de aceite a 110 °C y 1 kg/s de agua a 15 °C en flujo paralelo, con U = 500 W/(m²·K) en nueve horquillas de 4″ × 3″ que dan unos 30 m².'],
+  dpcc: ['Doble tubo, ejemplo del simulador', 'Doble tubo con U de la geometría', '0,8 kg/s de etanol a 70 °C se enfrían con 1,7 kg/s de agua de torre en cinco horquillas de 2½″ × 1¼″, en contracorriente.'],
+  aero: ['Aeroenfriador, ejemplo del simulador', 'Aeroenfriador de agua de proceso', '8 kg/s de agua de proceso a 80 °C se enfrían con 48 kg/s de aire a 30 °C en cuatro filas de 22 tubos aleteados de 26 ft, con cuatro pasos.']
 };
 var CONFIGS = [{
   id: 'caso', ceja: 'Capítulos 22 y 23 del libro', titulo: 'El caso de cada equipo', cambios: {},
@@ -1917,7 +1927,7 @@ var PARTES = [{ id: 'cd', titulo: 'El condensador del arrastre', escenas: ESCENA
 }));
 XL.explorador({
   id: 'intercambiadores',
-  nombre: 'Explorador de intercambiadores',
+  nombre: 'Simulador de intercambiadores',
   capitulo: '22',
   curso: 'POU · 2027-10',
   limpiar: ['pou-intercambiadores:'],
@@ -1925,7 +1935,7 @@ XL.explorador({
   libro: { pie: 'El modelo es el de los capítulos 22 y 23 del libro.', enlaces: [[LIBRO_HX, 'Capítulo 22'], [LIBRO_CD, 'Capítulo 23']] },
   controles: CTRL,
   configuraciones: CONFIGS,
-  textos: { configuraciones: 'Cada tarjeta es un equipo completo y dice de dónde sale: el capítulo 23, McCabe o un ejemplo del explorador. Al cargarla, todo vuelve al caso con los cambios de la tarjeta, y el explorador abre en la parte de su equipo.' },
+  textos: { configuraciones: 'Cada tarjeta es un equipo completo y dice de dónde sale: el capítulo 23, McCabe o un ejemplo del simulador. Al cargarla, todo vuelve al caso con los cambios de la tarjeta, y el simulador abre en la parte de su equipo.' },
   partes: PARTES
 });
 })();

@@ -45,7 +45,8 @@ async function abrir(id, escena) {
   if (op && op.id === id) { if (escena) irEscena(indice(escena)); return; }
   if (op) guardar();
   pintarOps(id); $('cuerpo').classList.add('cargando');
-  const m = (await import('./' + id + '/operacion.js')).default;
+  // todo lo que espera va antes de cambiar de operación: después, el ciclo del dibujo ya no encuentra nada a medias
+  const m = (await import('./' + id + '/operacion.js')).default; if (!cargadas[id] && m.hojas !== false) await hoja(id, m.hojas);
   if (pedida !== id) return;
   soltar();
   op = m; def = m.def; M = def.modelo; CTRL = def.controles || {}; CFGS = def.configuraciones; PARTES = def.partes; ESC.length = 0;
@@ -54,7 +55,6 @@ async function abrir(id, escena) {
   XL._id = def.id;
   if (!cargadas[id]) {
     P.limpiarViejo([].concat(def.limpiar || []));
-    if (m.hojas !== false) await hoja(id, m.hojas);
     CFGS.forEach(c => { c._pi = parteIdx(c.parte); });
     prefs[id] = {}; (def.preferencias || []).forEach(x => { const g = XL.pref(x.clave), ok = x.opciones.some(o => igual(valorDe(o), g)); prefs[id][x.clave] = g !== undefined && ok ? g : x.inicial !== undefined ? x.inicial : valorDe(x.opciones[0]); });
     cargadas[id] = { st: { ...M.caso }, ie: 0, p: null, fijo: null, activa: PARTES.map((_, i) => { const c = casoDe(i); return { id: c.id, ref: { ...M.caso, ...c.cambios } }; }), preds: ESC.map(() => ({ elegida: null, revelada: false, P: null })) };

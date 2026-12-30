@@ -1,8 +1,8 @@
 const salida = {};
-/* El modelo del Explorador de intercambiadores, el mismo del explorador anterior, sin cambiar una ecuación.
+/* El modelo del Simulador de intercambiadores, el mismo del explorador anterior, sin cambiar una ecuación.
    · Tubos y coraza, placas, doble tubo y aeroenfriador: el balance, la diferencia media logarítmica con F y ε-NTU del
      capítulo 22 del libro; las salidas las da el equipo instalado (compute itera ε-NTU) y lo que pide el proceso va
-     aparte, en R.spec. Las correlaciones de cada lado dicen de dónde salen; las que el libro no trae, son del explorador.
+     aparte, en R.spec. Las correlaciones de cada lado dicen de dónde salen; las que el libro no trae, son del simulador.
    · El condensador del arrastre: E-201 y E-202 del capítulo 23, traducido de herramientas/condensacion.py del libro.
    Este bloque no toca la página: la prueba de los números lo carga solo. */
 salida.Modelo = (function () {
@@ -73,7 +73,7 @@ function fmtMu(mu) { return mu >= 0.1 ? fmtN(mu, 2) + ' Pa·s' : fmtN(mu * 1000,
 function fmtQ(Qs) { var h = Qs * 3600; return fmtN(h, h < 10 ? 2 : (h < 100 ? 1 : 0)); }
 function fmtKW(k) { return k < 10 ? fmtN(k, 2) : fmtN(k, 1); }
 /* ====================================================================
-   Explorador de intercambiadores · modelo (SI interno)
+   Simulador de intercambiadores · modelo (SI interno)
    · Balance y diseño por MLDT con F (Bowman-Mueller-Nagle; N corazas con
      el P* por coraza) y verificación por ε-NTU, como en el capítulo 22 del libro.
    · Coeficientes de película (cada uno dice en la interfaz de dónde sale): tubos, Sieder-Tate en laminar y
@@ -363,9 +363,9 @@ function econ(R, s) {
   } else if (R.eq === 'dp') { // doble tubo (Towler y Sinnott): 1 900 + 2 500·S, de 1 a 80 m²
     buy = (1900 + 2500 * Math.max(Au, 1)) * 1.6 * fm; range = '1 a 80 m²'; outRange = Au < 1 || Au > 80;
     note = 'Compra: correlación de Towler y Sinnott para doble tubo (C = 1 900 + 2 500·S US$, base 2010) llevada a 2026 con ×1,6 y multiplicada por el factor del material: crece casi lineal con el área, por eso solo conviene en equipos pequeños.';
-  } else if (R.eq === 'ac') { // aeroenfriador: sin correlación en el libro; estimación por área desnuda (supuesto del explorador)
+  } else if (R.eq === 'ac') { // aeroenfriador: sin correlación en el libro; estimación por área desnuda (supuesto del simulador)
     var Ab = R.geo.Abare; buy = (30000 + 1500 * Math.pow(Math.max(Ab, 10), 0.9)) * fm; range = 'supuesto'; outRange = false; Au = R.Aav;
-    note = 'Compra: estimación propia del explorador sobre el área de tubo desnudo (C ≈ 30 000 + 1 500·S_desnuda⁰·⁹ US$ de 2026), porque ni el curso ni Towler y Sinnott traen una correlación para aeroenfriadores. Tómela como orden de magnitud. El ventilador consume V̇·ΔP/η con η = 0,60.';
+    note = 'Compra: estimación propia del simulador sobre el área de tubo desnudo (C ≈ 30 000 + 1 500·S_desnuda⁰·⁹ US$ de 2026), porque ni el libro ni Towler y Sinnott traen una correlación para aeroenfriadores. Tómela como orden de magnitud. El ventilador consume V̇·ΔP/η con η = 0,60.';
   } else {
     buy = Ns * (28000 + 54 * Math.pow(Math.max(Au, 5), 1.2)) * 1.6 * fm; range = '10 a 1000 m²'; outRange = Au < 10 || Au > 1000;
     note = 'Compra: correlación de Towler y Sinnott para tubos y coraza (C = 28 000 + 54·S¹·² US$ por coraza, base 2010) llevada a 2026 con ×1,6 y multiplicada por el factor del material.';
@@ -420,7 +420,7 @@ function diagnose(R) {
   // lo que pide el proceso: primero si es posible, después si este equipo llega
   if (b.physical && !sc.physical) add('c', 'Lo que pide el proceso viola la segunda ley: ' + (hotT ? 'para que el caliente salga a ' + fmtN(sc.goal, 1) + ' °C, el frío tendría que salir a ' + fmtN(sc.Tco, 1) + ' °C' : 'para que el frío salga a ' + fmtN(sc.goal, 1) + ' °C, el caliente tendría que salir a ' + fmtN(sc.Tho, 1) + ' °C') + ', y el frío no puede salir más caliente que la entrada del caliente ni el caliente más frío que la entrada del frío' + (R.arr === 'paralelo' ? '; en paralelo, además, el frío nunca supera la salida del caliente' : '') + '. Ningún equipo lo logra: cambie el objetivo o los caudales.');
   else if (b.physical && !sc.limitOk) {
-    add('c', 'Lo que pide el proceso no es posible con estos caudales: para que el caliente salga a ' + fmtN(sc.goal, 1) + ' °C tiene que ceder ' + fmtKW(sc.Q / 1000) + ' kW, y con ' + fmtN(s.mc, 2) + ' kg/s el frío tendría que volver a ' + fmtN(sc.Tco, 1) + ' °C. Dentro de su límite de ' + fmtN(sc.limit, 0) + ' °C solo absorbe ' + fmtKW(sc.Qcmax / 1000) + ' kW (' + fmtN(100 * sc.Qcmax / sc.Q, 0) + ' % de la carga). Ninguna área lo arregla: hace falta al menos ' + fmtN(sc.mcNeed, 2) + ' kg/s de ' + cold + ', u otra decisión (pestaña 2).');
+    add('c', 'Lo que pide el proceso no es posible con estos caudales: para que el caliente salga a ' + fmtN(sc.goal, 1) + ' °C tiene que ceder ' + fmtKW(sc.Q / 1000) + ' kW, y con ' + fmtN(s.mc, 2) + ' kg/s el frío tendría que volver a ' + fmtN(sc.Tco, 1) + ' °C. Dentro de su límite de ' + fmtN(sc.limit, 0) + ' °C solo absorbe ' + fmtKW(sc.Qcmax / 1000) + ' kW (' + fmtN(100 * sc.Qcmax / sc.Q, 0) + ' % de la carga). Ninguna área lo arregla: hace falta al menos ' + fmtN(sc.mcNeed, 2) + ' kg/s de ' + cold + ', u otra decisión (escena «Lo que pide el proceso»).');
   }
   else if (b.physical && R.eq === 'st' && isST(R.arr) && !R.steam && !sc.Fr.ok) add('c', 'Con ' + NCOR[R.Ns] + ' lo que pide el proceso es imposible (el logaritmo de F se vuelve negativo): ninguna área de este arreglo lleva ' + who + ' a ' + fmtN(sc.goal, 1) + ' °C. ' + (R.Ns < 3 ? 'Pase a ' + NCOR[R.Ns + 1] + ' en serie o a contracorriente pura.' : 'Hacen falta más corazas o contracorriente pura.'));
   if (b.physical && !sc.met) add('c', 'No llega al objetivo: con ' + fmtN(R.Aav, 1) + ' m² ' + who + ' sale a ' + fmtN(opT, 1) + ' °C y el proceso pide ' + (hotT ? 'a lo sumo ' : 'al menos ') + fmtN(sc.goal, 1) + ' °C' + (hotT && !sc.coldOk ? ', y el ' + cold + ' vuelve a ' + fmtN(b.Tco, 1) + ' °C, sobre su límite de ' + fmtN(sc.limit, 0) + ' °C' : '') + '.' + (isFinite(R.over) ? ' El objetivo pide ' + fmtN(R.Areq, 1) + ' m² con este U.' : ''));
@@ -492,13 +492,13 @@ function finishDiag(R, w, add, closes, geomOn) {
    · Aeroenfriador: tubos aleteados en flujo cruzado con el aire; la
      eficiencia de aleta es la de McCabe (ec. 15.18, aleta recta con largo
      corregido); el h del aire (Briggs y Young) y su caída de presión
-     (Robinson y Briggs) son del explorador.
+     (Robinson y Briggs) son del simulador.
    ==================================================================== */
 // placas: ancho, largo efectivo entre puertos, separación y espesor
 var PL_W = [0.3, 0.5, 0.75, 1.0], PL_L = [0.6, 1.0, 1.5, 1.8, 2.5, 3.6], PL_B = [2, 3, 4, 5], PL_T = [0.5, 0.6, 0.7, 0.8];
 /* F de un intercambiador de placas en contracorriente (McCabe): baja con N_H por los canales de los extremos, que
    intercambian por un solo lado, y por el zigzag. McCabe da dos valores: ≈ 0,95 con N_H = 3 y ≈ 0,9 con N_H = 5,33
-   (ejemplo 15.5); entre ellos y hacia los lados el explorador interpola en línea recta. */
+   (ejemplo 15.5); entre ellos y hacia los lados el simulador interpola en línea recta. */
 function Fplate(NH) { if (!(NH > 0)) return 1; var F = NH <= 3 ? 1 - NH / 60 : 0.95 - 0.05 * (NH - 3) / 2.333; return Math.max(0.75, F); }
 // el F que cumple N_H = NTU·F (para la evaluación con un área dada)
 function FplateAt(NTU) { var F = 1; for (var i = 0; i < 40; i++) F = Fplate(NTU * F); return F; }
@@ -675,7 +675,7 @@ function diagnoseEq(R, add, geomOn, closes) {
     var muMax = Math.max(t.P ? t.P.mu : 0, sh.P ? sh.P.mu : 0);
     if (muMax > 5) add('w', 'Un fluido de ' + fmtN(muMax, 1) + ' Pa·s: el capítulo 22 deja las placas para líquidos por debajo de unos 5 Pa·s; para lo muy viscoso, una superficie raspada.');
     if (R.NH > 5) add('ok', 'Nₕ = ' + fmtN(R.NH, 2) + ': con tantas unidades de transferencia pesan los canales de los extremos, que intercambian por un solo lado, y F baja a ' + fmtN(R.F, 3) + ' (McCabe: ≈ 0,9 con 5,3).');
-    if (R.rate.Cr < 0.5 && !R.steam) add('ok', 'Los caudales están muy desbalanceados (Cr = ' + fmtN(R.rate.Cr, 2) + '): McCabe hace dos o más pasos para la corriente menor y entonces F queda entre 0,7 y 0,9. El explorador modela un solo paso por lado.');
+    if (R.rate.Cr < 0.5 && !R.steam) add('ok', 'Los caudales están muy desbalanceados (Cr = ' + fmtN(R.rate.Cr, 2) + '): McCabe hace dos o más pasos para la corriente menor y entonces F queda entre 0,7 y 0,9. El simulador modela un solo paso por lado.');
     if (s.Umode !== 'dato' && s.rfHot === 0 && s.rfCold === 0) add('ok', 'Sin factores de ensuciamiento: en placas, con su esfuerzo cortante alto, McCabe prefiere agregar 10 % al área calculada. Por eso el sobrediseño debe quedar sobre 10 %.');
     if (R.mat.id === 'cs' || R.mat.id === 'adm') add('w', 'Las placas se fabrican en acero inoxidable o titanio (McCabe); ' + R.mat.name.toLowerCase() + ' no se usa en placas delgadas corrugadas.');
   } else if (R.eq === 'dp') {
@@ -853,36 +853,36 @@ var BASE = clone(TALLER);
    suele dar un enunciado (el 2,45 de la glicerina y el 4,18 del agua del ejemplo son esos). El vapor no tiene cₚ. */
 function cp25(id) { var f = byId(FLUIDS, id); return f.steam ? null : Math.round(f.props(25, { pMu: 2 }).cp / 5) * 5 / 1000; }
 /* Configuraciones: cada una es un intercambiador completo (corrientes, arreglo, geometría y cálculo de U).
-   Se cargan desde la pestaña 9. Su `src` dice de dónde sale: un ejemplo de un libro o «Ejemplo del explorador» si los números son ilustrativos (y la nota lo dice).
+   Se cargan desde la lista de casos. Su `src` dice de dónde sale: un ejemplo de un libro o «Ejemplo del simulador» si los números son ilustrativos (y la nota lo dice).
    Fijan sus fluidos; conservan la vista y los supuestos de campaña y costos que el estudiante haya puesto. */
 var CONFIGS = [
-  { id: 'taller', name: 'Glicerina rediseñada: 13 kg/s de agua', src: 'Ejemplo del explorador', s: { Amode: 'dato', Adato: 24.41 },
+  { id: 'taller', name: 'Glicerina rediseñada: 13 kg/s de agua', src: 'Ejemplo del simulador', s: { Amode: 'dato', Adato: 24.41 },
     desc: 'Un enfriador de glicerina rediseñado con 13 kg/s de agua. La glicerina entra a 140 °C por la coraza de un 2-4 (dos corazas en serie) y el agua de torre a 28 °C por los tubos; el proceso pide la glicerina a 85 °C o menos y la red de servicios no recibe el agua a más de 42 °C. El área para eso es de 24,41 m², y con ella el equipo deja la glicerina en 85,0 °C y el agua en 41,6 °C. U limpio, Rd y los cₚ son datos del ejemplo.',
-    note: '13 kg/s es una de las alternativas que cumplen: el mínimo para no pasar de 42 °C es 12,66 kg/s. El área instalada es la que pide el objetivo; la geometría del dibujo (dos corazas de 12″ con 85 tubos de ¾″ en cuadro girado y 8 pies, 24,8 m²) es del explorador. Pase el área a «La de la geometría» en el panel 04: con esos 24,8 m² la glicerina sale a 84,4 °C y el agua a 41,8 °C.' },
-  { id: 'taller0', name: 'La glicerina tal como llega', src: 'Ejemplo del explorador', s: { lmc: L10(3.8), Amode: 'dato', Adato: 24.41 },
-    desc: 'El mismo enfriador de glicerina con la especificación del cliente, 3,8 kg/s de agua, en el mismo equipo de 24,41 m². El balance cierra, como siempre: el equipo deja la glicerina en 91,8 °C y devuelve el agua a 68,9 °C. Lo que no es posible es lo que pide el proceso: para llegar a 85 °C el agua tendría que volver a casi 75 °C, muy por encima de su límite de 42 °C, y ningún área lo arregla. La pestaña 2 cuantifica las alternativas.',
+    note: '13 kg/s es una de las alternativas que cumplen: el mínimo para no pasar de 42 °C es 12,66 kg/s. El área instalada es la que pide el objetivo; la geometría del dibujo (dos corazas de 12″ con 85 tubos de ¾″ en cuadro girado y 8 pies, 24,8 m²) es del simulador. Pase el área a «La de la geometría»: con esos 24,8 m² la glicerina sale a 84,4 °C y el agua a 41,8 °C.' },
+  { id: 'taller0', name: 'La glicerina tal como llega', src: 'Ejemplo del simulador', s: { lmc: L10(3.8), Amode: 'dato', Adato: 24.41 },
+    desc: 'El mismo enfriador de glicerina con la especificación del cliente, 3,8 kg/s de agua, en el mismo equipo de 24,41 m². El balance cierra, como siempre: el equipo deja la glicerina en 91,8 °C y devuelve el agua a 68,9 °C. Lo que no es posible es lo que pide el proceso: para llegar a 85 °C el agua tendría que volver a casi 75 °C, muy por encima de su límite de 42 °C, y ningún área lo arregla. La escena «Lo que pide el proceso» cuantifica las alternativas.',
     note: 'Respecto al rediseño solo cambia el caudal de agua: muestra qué pasaría si el equipo del rediseño operara con el agua de la especificación.' },
-  { id: 'diap1', name: 'El área de un 2-4 que enfría aceite', src: 'Ejemplo del explorador', aIsResult: true, s: { hot: 'aceite', lmh: L10(3), cpHot: 2.5, Thi: 90, Tho: 40, cold: 'agua', lmc: L10(2), cpCold: 4.186, Tci: 20, TcoMax: 70, hotShell: false, Uclean: 350, Rd: 0, Amode: 'dato', Adato: 61.4, tube: '34-16', layout: 'tri', shellIdx: 3, lenIdx: 1, baff: 0.3 },
+  { id: 'diap1', name: 'El área de un 2-4 que enfría aceite', src: 'Ejemplo del simulador', aIsResult: true, s: { hot: 'aceite', lmh: L10(3), cpHot: 2.5, Thi: 90, Tho: 40, cold: 'agua', lmc: L10(2), cpCold: 4.186, Tci: 20, TcoMax: 70, hotShell: false, Uclean: 350, Rd: 0, Amode: 'dato', Adato: 61.4, tube: '34-16', layout: 'tri', shellIdx: 3, lenIdx: 1, baff: 0.3 },
     desc: 'Un ejemplo de diseño: enfriar 3 kg/s de aceite de 90 a 40 °C con 2 kg/s de agua que entra a 20 °C, en dos corazas con cuatro pasos por tubos y un U de diseño de 350 W/m²K. Lo que se busca es el área: Q = 375 kW, el agua sale a 64,8 °C, ΔTml = 22,5 °C y F = 0,776, cerca del mínimo de 0,75, y salen 61,4 m².',
-    note: 'El área es el resultado del diseño; el explorador instala esos mismos 61,4 m² y calcula con ε-NTU lo que hace el equipo: el aceite sale a 40 °C y el agua a 64,8 °C, las temperaturas del diseño. El límite de 70 °C para la salida del agua es un supuesto del ejemplo. Los cₚ son constantes, 2,5 y 4,186 kJ/kg·K.' },
-  { id: 'diap2', eq: 'dp', name: 'Flujo paralelo: la efectividad tiene techo', src: 'Ejemplo del explorador', s: { eq: 'dp', dpArr: 'paralelo', dpSize: '4x3', dpLen: 2, dpN: 9, hot: 'aceite', lmh: L10(1.2), cpHot: 2.1, Thi: 110, Tho: 51, cold: 'aguap', lmc: L10(1), cpCold: 4.2, Tci: 15, TcoMax: 90, Uclean: 500, Rd: 0, Amode: 'dato', Adato: 30, hotShell: false, tube: '34-16', layout: 'tri', shellIdx: 4, lenIdx: 0, baff: 0.3 },
+    note: 'El área es el resultado del diseño; el simulador instala esos mismos 61,4 m² y calcula con ε-NTU lo que hace el equipo: el aceite sale a 40 °C y el agua a 64,8 °C, las temperaturas del diseño. El límite de 70 °C para la salida del agua es un supuesto del ejemplo. Los cₚ son constantes, 2,5 y 4,186 kJ/kg·K.' },
+  { id: 'diap2', eq: 'dp', name: 'Flujo paralelo: la efectividad tiene techo', src: 'Ejemplo del simulador', s: { eq: 'dp', dpArr: 'paralelo', dpSize: '4x3', dpLen: 2, dpN: 9, hot: 'aceite', lmh: L10(1.2), cpHot: 2.1, Thi: 110, Tho: 51, cold: 'aguap', lmc: L10(1), cpCold: 4.2, Tci: 15, TcoMax: 90, Uclean: 500, Rd: 0, Amode: 'dato', Adato: 30, hotShell: false, tube: '34-16', layout: 'tri', shellIdx: 4, lenIdx: 0, baff: 0.3 },
     desc: 'Un ejemplo de ε-NTU: un equipo en flujo paralelo de 30 m² con U = 500 W/m²K, 1,2 kg/s de aceite (cₚ 2,1) que entra a 110 °C y 1 kg/s de agua (cₚ 4,2) que entra a 15 °C. ε = 0,625, el techo 1/(1 + Cr): las dos salidas quedan en 50,6 °C con Q = 149,6 kW y más área ya no sirve.',
-    note: 'El ejemplo da el equipo y busca las salidas, que es justo lo que calcula el explorador: ε = 0,62495. El objetivo de 51 °C para el aceite y el límite de 90 °C para el agua son supuestos del ejemplo: con ese objetivo bastarían unos 16 m², y los otros 14 m² solo bajan el aceite de 51 a 50,6 °C, porque el paralelo tiene techo. Pase a contracorriente en el panel 03: el mismo equipo enfría más el aceite (pestaña 4). Como un 1-1 en paralelo es un doble tubo, el explorador lo dibuja con nueve horquillas de 4″ × 3″, que dan unos 30 m².' },
-  { id: 'vapor', name: 'Calentar con vapor que condensa', src: 'Ejemplo del explorador', s: { hot: 'vapor', pSteam: 2, cold: 'aguap', lmc: L10(5), Tci: 25, Tco: 85, target: 'cold', arr: '1-n', Np: 4, hotShell: true, tube: '34-16', layout: 'sq', shellIdx: 3, lenIdx: 1, baff: 0.4, mat: 'ss', Umode: 'geom', constProps: false, rfHot: 0.0001, rfCold: 0.0002 },
+    note: 'El ejemplo da el equipo y busca las salidas, que es justo lo que calcula el simulador: ε = 0,62495. El objetivo de 51 °C para el aceite y el límite de 90 °C para el agua son supuestos del ejemplo: con ese objetivo bastarían unos 16 m², y los otros 14 m² solo bajan el aceite de 51 a 50,6 °C, porque el paralelo tiene techo. Pase a contracorriente: el mismo equipo enfría más el aceite (escena «La diferencia media y la efectividad»). Como un 1-1 en paralelo es un doble tubo, el simulador lo dibuja con nueve horquillas de 4″ × 3″, que dan unos 30 m².' },
+  { id: 'vapor', name: 'Calentar con vapor que condensa', src: 'Ejemplo del simulador', s: { hot: 'vapor', pSteam: 2, cold: 'aguap', lmc: L10(5), Tci: 25, Tco: 85, target: 'cold', arr: '1-n', Np: 4, hotShell: true, tube: '34-16', layout: 'sq', shellIdx: 3, lenIdx: 1, baff: 0.4, mat: 'ss', Umode: 'geom', constProps: false, rfHot: 0.0001, rfCold: 0.0002 },
     desc: 'Vapor saturado a 2 bar condensa en la coraza y calienta 5 kg/s de agua de proceso que entra a 25 °C y debe salir a 85 °C o más, en un 1-4 de acero inoxidable. El vapor no cambia de temperatura: Cr = 0, F = 1 en cualquier arreglo y su caudal sale del balance.',
-    note: 'Los números son propios del explorador: la presión del vapor, el caudal y las temperaturas del agua y el equipo son ilustrativos; la regla de Cr = 0 es la del capítulo 22. Mientras el caliente sea vapor, el lado de la coraza y lo que se exige quedan bloqueados, y las corazas en serie no hacen falta.' },
-  { id: 'aceite', name: 'U calculado por geometría: enfriador de aceite', src: 'Ejemplo del explorador', s: { hot: 'aceite', lmh: L10(5), Thi: 150, Tho: 80, cold: 'agua', lmc: L10(14), Tci: 25, TcoMax: 40, hotShell: true, arr: '1-n', Np: 4, tube: '1-14', layout: 'sq', shellIdx: 7, lenIdx: 1, baff: 0.2, head: 'AES', Umode: 'geom', constProps: false, cpHot: cp25('aceite'), rfHot: 0.0002, rfCold: 0.0003 },
+    note: 'Los números son propios del simulador: la presión del vapor, el caudal y las temperaturas del agua y el equipo son ilustrativos; la regla de Cr = 0 es la del capítulo 22. Mientras el caliente sea vapor, el lado de la coraza y lo que se exige quedan bloqueados, y las corazas en serie no hacen falta.' },
+  { id: 'aceite', name: 'U calculado por geometría: enfriador de aceite', src: 'Ejemplo del simulador', s: { hot: 'aceite', lmh: L10(5), Thi: 150, Tho: 80, cold: 'agua', lmc: L10(14), Tci: 25, TcoMax: 40, hotShell: true, arr: '1-n', Np: 4, tube: '1-14', layout: 'sq', shellIdx: 7, lenIdx: 1, baff: 0.2, head: 'AES', Umode: 'geom', constProps: false, cpHot: cp25('aceite'), rfHot: 0.0002, rfCold: 0.0003 },
     desc: 'Se enfrían 5 kg/s de aceite ligero que entra a 150 °C y debe salir a 80 °C o menos, con 14 kg/s de agua de torre que entra a 25 °C, en un 1-4 de cabezal flotante (AES) con el aceite por la coraza. Aquí U no es un dato: sale de las dos películas, la pared y el ensuciamiento.',
-    note: 'Los números son propios del explorador: caudales, temperaturas y equipo son ilustrativos, escogidos para que el Reynolds de coraza, de unos 3300, quede dentro del rango de Kern. En la pestaña 5 se ve qué resistencia manda; compare Kern con Donohue en el panel 05.' },
+    note: 'Los números son propios del simulador: caudales, temperaturas y equipo son ilustrativos, escogidos para que el Reynolds de coraza, de unos 3300, quede dentro del rango de Kern. En «Las resistencias y la caída de presión» se ve qué resistencia manda; compare ahí Kern con Donohue.' },
   { id: 'mc155', eq: 'pl', name: 'Agua helada con agua del lago', src: 'McCabe · ejemplo 15.5', s: { eq: 'pl', hot: 'aguap', cold: 'agua', lmh: L10(252.4), lmc: L10(252.4), Thi: 15.56, Tho: 6.67, Tci: 5, TcoMax: 14, Tco: 13.9, target: 'hot', constProps: false, cpHot: cp25('aguap'), cpCold: cp25('agua'), Umode: 'geom', Amode: 'geom', rfHot: 0, rfCold: 0, mat: 'ss', plW: 3, plL: 3, plB: 1, plT: 2, plN: 337, plSec: 2 },
     desc: 'El proyecto de enfriamiento con agua del lago de la Universidad de Cornell. Cada unidad enfría hasta 4 000 gal/min (252 kg/s) de agua de 60 a 44 °F (15,6 a 6,7 °C) con un caudal igual de agua del lago Cayuga que entra a 41 °F (5 °C). Placas de inoxidable de 1 m de ancho y 0,7 mm, separadas 3 mm, a 0,5 m/s: U ≈ 5 200 W/m²K, Nₕ = 5,33, F ≈ 0,9 y 3,6 m de placa, que McCabe parte en dos secciones de 1,8 m en serie para no pasar de unos 4 m de alto. Δp ≈ 0,74 bar.',
-    note: 'McCabe cuenta 147 canales por lado (295 placas por sección), pero 0,252 m³/s a 1,5×10⁻³ m³/s por canal son 168 canales: el explorador usa 337 placas por sección, que es lo que da 0,5 m/s. Sin ensuciamiento, como el libro: el equipo queda justo, y el mismo McCabe sugiere agregar 10 % de área en placas. El inoxidable del explorador tiene k = 16 W/m·K (McCabe: 16,3), y las propiedades se toman a la temperatura media de cada corriente: U sale 1 % más alto que los 5 170 del libro.' },
-  { id: 'dpcc', eq: 'dp', name: 'Doble tubo con U de la geometría', src: 'Ejemplo del explorador', s: { eq: 'dp', dpArr: 'contra', hot: 'etanol', lmh: L10(0.8), Thi: 70, Tho: 35, cold: 'agua', lmc: L10(1.7), Tci: 25, TcoMax: 40, target: 'hot', hotShell: false, constProps: false, cpHot: cp25('etanol'), cpCold: cp25('agua'), Umode: 'geom', Amode: 'geom', rfHot: 0.0002, rfCold: 0.0003, mat: 'ss', dpSize: '25x114', dpLen: 2, dpN: 5 },
+    note: 'McCabe cuenta 147 canales por lado (295 placas por sección), pero 0,252 m³/s a 1,5×10⁻³ m³/s por canal son 168 canales: el simulador usa 337 placas por sección, que es lo que da 0,5 m/s. Sin ensuciamiento, como el libro: el equipo queda justo, y el mismo McCabe sugiere agregar 10 % de área en placas. El inoxidable del simulador tiene k = 16 W/m·K (McCabe: 16,3), y las propiedades se toman a la temperatura media de cada corriente: U sale 1 % más alto que los 5 170 del libro.' },
+  { id: 'dpcc', eq: 'dp', name: 'Doble tubo con U de la geometría', src: 'Ejemplo del simulador', s: { eq: 'dp', dpArr: 'contra', hot: 'etanol', lmh: L10(0.8), Thi: 70, Tho: 35, cold: 'agua', lmc: L10(1.7), Tci: 25, TcoMax: 40, target: 'hot', hotShell: false, constProps: false, cpHot: cp25('etanol'), cpCold: cp25('agua'), Umode: 'geom', Amode: 'geom', rfHot: 0.0002, rfCold: 0.0003, mat: 'ss', dpSize: '25x114', dpLen: 2, dpN: 5 },
     desc: 'Se enfría 0,8 kg/s de etanol que entra a 70 °C hasta 35 °C o menos, con 1,7 kg/s de agua de torre en un banco de cinco horquillas de 2½″ × 1¼″ en contracorriente: un área pequeña, como las que el capítulo 22 deja para el doble tubo. El etanol va por dentro y el agua por el ánulo.',
-    note: 'Los números son propios del explorador. Pruebe el paralelo en el panel 03 y compare las dos curvas en la pestaña 3; o pase el etanol al ánulo y mire en la pestaña 5 cómo cambia qué resistencia manda.' },
-  { id: 'aero', eq: 'ac', name: 'Aeroenfriador de agua de proceso', src: 'Ejemplo del explorador', s: { eq: 'ac', hot: 'aguap', lmh: L10(8), Thi: 80, Tho: 55, lmc: L10(48), Tci: 30, target: 'hot', constProps: false, cpHot: cp25('aguap'), Umode: 'geom', Amode: 'geom', rfHot: 0.0002, rfCold: 0.0001, mat: 'cs', acFin: 'f10', acFh: 0, acRows: 4, acTpr: 22, acLen: 1, acPass: 4 },
+    note: 'Los números son propios del simulador. Pruebe el paralelo y compare las dos curvas en «El equipo por dentro»; o pase el etanol al ánulo y mire en «Las resistencias y la caída de presión» cómo cambia qué resistencia manda.' },
+  { id: 'aero', eq: 'ac', name: 'Aeroenfriador de agua de proceso', src: 'Ejemplo del simulador', s: { eq: 'ac', hot: 'aguap', lmh: L10(8), Thi: 80, Tho: 55, lmc: L10(48), Tci: 30, target: 'hot', constProps: false, cpHot: cp25('aguap'), Umode: 'geom', Amode: 'geom', rfHot: 0.0002, rfCold: 0.0001, mat: 'cs', acFin: 'f10', acFh: 0, acRows: 4, acTpr: 22, acLen: 1, acPass: 4 },
     desc: 'Se enfrían 8 kg/s de agua de proceso que entra a 80 °C hasta 55 °C o menos, con 48 kg/s de aire a 30 °C, en un haz de cuatro filas de 22 tubos de 1″ con aletas de aluminio de ½″, cuatro pasos y 26 pies de largo, con los ventiladores abajo. Sin agua de torre: a cambio de mucha área.',
-    note: 'Los números son propios del explorador. El aire entra a 30 °C, una temperatura de diseño de día caluroso; el proceso no puede bajar mucho de 50 °C (McCabe: unos 20 °C sobre el aire). El coeficiente del aire y su caída de presión vienen de correlaciones externas al curso.' }
+    note: 'Los números son propios del simulador. El aire entra a 30 °C, una temperatura de diseño de día caluroso; el proceso no puede bajar mucho de 50 °C (McCabe: unos 20 °C sobre el aire). El coeficiente del aire y su caída de presión vienen de correlaciones que el libro no trae.' }
 ];
 function mstate(s) { return Object.assign({}, s, { mh: Math.pow(10, s.lmh), mc: Math.pow(10, s.lmc) }); }
 function trimN(x, d) { var t = fmtN(x, d); return t.indexOf(',') >= 0 ? t.replace(/0+$/, '').replace(/,$/, '') : t; }
@@ -1308,13 +1308,13 @@ var CDM = (function () {
   var CDC = [
     { id: 'e201', eq: 'cd', name: 'E-201 y E-202 del capítulo 23', src: 'Capítulo 23 · ejemplo «E-201 y E-202»', s: { eq: 'cd' },
       desc: 'El tren de condensación de la planta de aceite esencial en Bogotá: 1600 kg/h de vapor con 20,8 kg/h de aceite, tomado como limoneno, llegan del extractor a 73,7 kPa. E-201 es una BEM vertical de 174 tubos de ¾ in con el vapor bajando por los tubos a 30 m/s y el agua de torre, de 22 °C, por la coraza; E-202, un doble tubo de 1½ × 2½ in con cinco horquillas y agua de servicios a 15 °C. El libro pide 18,90 m² y 1,81 m de tubo para dejar el condensado a 32 °C, y 97,2 m³/h de agua de torre que sube 10 K; el equipo se instala de 8 ft.',
-      note: 'El diseño (pestaña 3) reproduce el del libro. Lo que hace el equipo instalado lo calcula el explorador: con 8 ft el condensador tiene 34 % más área de la que pide el diseño, y esa área de más subenfría el condensado por debajo de los 32 °C.' },
+      note: 'El diseño (escena «Las dos zonas») reproduce el del libro. Lo que hace el equipo instalado lo calcula el simulador: con 8 ft el condensador tiene 34 % más área de la que pide el diseño, y esa área de más subenfría el condensado por debajo de los 32 °C.' },
     { id: 'e201-6', eq: 'cd', name: 'E-201 de 6 ft, el largo justo', src: 'Capítulo 23 · el largo estándar más cercano', s: { eq: 'cd', cdLft: 6 },
       desc: 'Los mismos tubos con el largo estándar más corto que cabe sobre los 1,81 m que pide el diseño: 6 ft, 1,83 m. El condensado sale de E-201 casi a los 32 °C del libro y el agua vuelve a 32 °C, y E-202 lo lleva al florentino cerca de 20 °C.',
-      note: 'El libro instala 8 ft. Compare las dos tarjetas en la pestaña 3: el área de más no cambia la zona de condensación, solo alarga la de subenfriamiento.' },
+      note: 'El libro instala 8 ft. Compare los dos casos en «Las dos zonas»: el área de más no cambia la zona de condensación, solo alarga la de subenfriamiento.' },
     { id: 'e201-20', eq: 'cd', name: 'El vapor a 20 m/s', src: 'El tren del capítulo 23 · 261 tubos', s: { eq: 'cd', cdNt: 261, cdLft: 4 },
       desc: 'A 20 m/s E-201 llevaría 261 tubos de 1,19 m, frente a 174 tubos de 1,81 m a 30 m/s, con casi la misma área. Aquí van 261 tubos de 4 ft, 1,22 m.',
-      note: 'El capítulo 23 dice que con menos velocidad salen más tubos, y más cortos, con casi la misma área; los 261 tubos y su largo los calcula el explorador. La caída de presión del vapor baja a menos de la mitad (pestaña 5): la velocidad entra al cuadrado.' },
+      note: 'El capítulo 23 dice que con menos velocidad salen más tubos, y más cortos, con casi la misma área; los 261 tubos y su largo los calcula el simulador. La caída de presión del vapor baja a menos de la mitad (escena «Coeficientes y caídas de presión»): la velocidad entra al cuadrado.' },
     { id: 'charco', eq: 'cd', name: 'El charco como cota baja', src: 'Capítulo 23 · subenfriamiento', s: { eq: 'cd', cdSub: 'charco' },
       desc: 'El mismo equipo de 8 ft con el subenfriamiento del charco: 200 W/(m²·K), el coeficiente de un condensado quieto que llenara la parte de abajo de los tubos. Es la cota baja: con ese coeficiente, el subenfriamiento solo pediría 23,8 m² en el diseño, más que todo el condensador.',
       note: 'E-201 deja sus tubos abiertos, sin nivel, porque un nivel atraparía el aire en el extremo frío; por eso el caso usa la película que sigue bajando (Bays y McAdams).' },
@@ -1323,16 +1323,16 @@ var CDM = (function () {
       note: 'Con 6 ft para que E-201 deje el condensado cerca de los 32 °C del libro. El venteo y la winterización cuentan desde 20 °C (capítulos 17 y 18).' },
     { id: 'helada', eq: 'cd', name: 'E-202 con agua helada', src: 'Capítulo 23 · salida (a) con agua helada', s: { eq: 'cd', cdLft: 6, cdTsw: 2, cdQsw: 1.92 },
       desc: 'El mismo E-202 con agua helada que llega a 2 °C, a 1,92 m³/h, el caudal que el libro calcula para el agua helada de 2 a 12 °C. El condensado llega al florentino mucho más frío y el limoneno en el espacio de cabeza baja.',
-      note: 'El caudal es el del libro; las horquillas y el resultado son del explorador. Con el mismo E-202, el condensado baja mucho más de los 20 °C que pide el florentino.' },
+      note: 'El caudal es el del libro; las horquillas y el resultado son del simulador. Con el mismo E-202, el condensado baja mucho más de los 20 °C que pide el florentino.' },
     { id: 'mar', eq: 'cd', name: 'La planta a nivel del mar', src: 'Capítulo 23 · altitud', s: { eq: 'cd', cdSitio: 'mar' },
       desc: 'El mismo tren a 101,3 kPa. La meseta sube a 97,39 °C y el vapor, más denso, entra a los mismos tubos más despacio. En Bogotá el vapor es 26 % más liviano y corre 35 % más rápido.',
       note: 'El agua de torre se deja en 22 °C para comparar solo la presión; a nivel del mar el bulbo húmedo de diseño suele ser más alto.' },
-    { id: 'media', eq: 'cd', name: 'La mitad del agua de torre', src: 'Ejemplo del explorador', s: { eq: 'cd', cdQcw: 48.6 },
+    { id: 'media', eq: 'cd', name: 'La mitad del agua de torre', src: 'Ejemplo del simulador', s: { eq: 'cd', cdQcw: 48.6 },
       desc: 'El equipo del libro con la mitad del agua de torre, 48,6 m³/h. El condensador sigue condensando todo: el agua vuelve más caliente, cerca de los 45 °C donde se incrusta, y la diferencia de temperatura baja.',
-      note: 'Los números son del explorador. El capítulo 22 nunca devuelve el agua de torre por encima de 45 °C.' },
-    { id: 'grande', eq: 'cd', name: 'Más vapor con el mismo equipo', src: 'Ejemplo del explorador', s: { eq: 'cd', cdMw: 2400, cdQcw: 145.8 },
+      note: 'Los números son del simulador. El capítulo 22 nunca devuelve el agua de torre por encima de 45 °C.' },
+    { id: 'grande', eq: 'cd', name: 'Más vapor con el mismo equipo', src: 'Ejemplo del simulador', s: { eq: 'cd', cdMw: 2400, cdQcw: 145.8 },
       desc: 'La batería manda 2400 kg/h de vapor, 50 % más, con los 13 g/kg de aceite, al mismo E-201 y con 50 % más de agua de torre. El vapor entra a 45 m/s, la caída de presión casi se triplica y el condensado sale más caliente.',
-      note: 'Los números son del explorador. El capítulo 23 diseña a 30 m/s o menos.' }
+      note: 'Los números son del simulador. El capítulo 23 diseña a 30 m/s o menos.' }
   ];
   function cdParams(s) {
     return { P: s.cdSitio === 'mar' ? 101.325 : 73.7, mw: s.cdMw, mL: s.cdMw * s.cdOil / 1000, Tcw: s.cdTcw, Qcw: s.cdQcw, Nt: s.cdNt, Lft: s.cdLft,
@@ -1410,7 +1410,7 @@ var CDM = (function () {
 
 
 /* ====================================================================
-   El estado del explorador con el armazón: un solo objeto plano con los cinco equipos a la vez. El condensador usa
+   El estado del simulador con el armazón: un solo objeto plano con los cinco equipos a la vez. El condensador usa
    sus claves de siempre (cdMw, cdNt…); cada uno de los otros cuatro lleva las suyas con su prefijo (st_, pl_, dp_,
    ac_), así que cada equipo guarda lo que el estudiante le cambió mientras la página está abierta, como el eqMem de
    antes. La campaña de limpieza y los costos (months, tau, cEnergy, hours, life) son comunes a los cuatro, como antes.
