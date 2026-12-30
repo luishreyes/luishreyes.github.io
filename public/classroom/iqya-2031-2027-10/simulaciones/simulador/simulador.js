@@ -25,12 +25,12 @@ const esc = XL.esc;
 let op, def, M, CTRL, CFGS, PARTES, ESC = [], eq, ie = 0;      // la operación, su declaración, el equipo y la escena
 let st, R, activa = [], preds = [], fijo = null;               // el estado, el resultado, el caso de cada parte y lo fijado
 let modo = '3d', par = 0, foco = null, visor = null, A = null, plEq = null, plF = null;
-let p = 0, q = null, anda = false, sentido = 1, abierto = false, RF = null;   // el recorrido: el avance de un lote o de un control
+let p = 0, q = null, anda = false, sentido = 1, abierto = false, RF = null, tm = null;   // el recorrido: el avance de un lote o de un control
 const cargadas = {}, prefs = {}, espacio = $('figs');
 
 /* ── La interfaz que reciben las figuras: la misma del explorador ── */
 const api = {
-  estado: () => ({ ...stFig() }), R: () => RF || R, escena: () => ie, escenas: ESC,
+  estado: () => ({ ...stFig() }), R: () => RF || R, instante: () => q, escena: () => ie, escenas: ESC,
   ir: x => irEscena(indice(x)), cambiar, ponerVarios, repintar, preferencia, volverAlCaso, cargarCfg, abrirCfg: () => $('casos').scrollIntoView({ block: 'nearest' }), cerrarCfg() {}, abrirCapa, cerrarCapa: () => $('capa').close(),
   figura(e, n) { const i = indice(e), r = i >= 0 && ranurasDe(i)[n || 0]; if (!r) return null; const f = r.actual(); return { estado: f.estado, activa: f.activa, pausada: f.pausada, velocidad: f.vel, X: f.X }; },
   _figLista: f => { if (f.ranura.escena === ESC[ie] && f.ranura.actual() === f) f.poner(api.R(), 'entrar'); }, _actividad() {}, _despertar() {}
@@ -128,7 +128,7 @@ $('volver').addEventListener('click', volverAlCaso);
 /* ════ La escena ════ */
 function irEscena(i, fuerza) {
   if (i < 0 || i >= ESC.length || (i === ie && !fuerza && eq)) return;
-  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); par = 0; anda = false; RF = null;
+  const antes = eq, e = ESC[i]; if (ie !== i) cerrarFigs(ie); ie = i; eq = equipoDe(i); tm = tiempoDe(); par = 0; anda = false; RF = null;
   if (antes !== eq) { p = pInicial(); foco = null; }
   $('titulo').textContent = e.titulo; $('sub').textContent = e.pregunta || '';
   pintarEquipos(); pintarCasos(); pintarPartes(); armarInstante(); armarControles(); armarPred();
@@ -162,7 +162,7 @@ function control(k, cont, donde) {
     n.querySelector('.cuenta').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cambiar(k, entre(st[k] + +b.dataset.d * (c.paso || 1), lim(c, 'min'), lim(c, 'max'))); });
   } else {
     n.innerHTML = `<div class="ct"><label for="${id}">${c.etiqueta}</label><output for="${id}"></output></div><input type="range" id="${id}" step="${c.paso}">${nota}`;
-    n.querySelector('input').addEventListener('input', e => { if (donde === '' && !eq.tiempo) anda = false; pendiente(k, +e.target.value); });
+    n.querySelector('input').addEventListener('input', e => { if (donde === '' && !tm) anda = false; pendiente(k, +e.target.value); });
   }
   n.querySelector('[data-caso]').addEventListener('click', () => cambiar(k, refDe(k)));
   cont.appendChild(n);
@@ -181,7 +181,7 @@ function armarControles() {
   const ks = (e.controles || []).filter(k => k !== r), a = document.createElement('div'); cj.appendChild(a); ks.forEach(k => control(k, a, ''));
   if (e.info) { const i = document.createElement('p'); i.className = 'info'; i.id = 'info'; cj.appendChild(i); }
   const mas = (e.mas || []).filter(k => k !== r);
-  if (mas.length) { const d = document.createElement('details'); d.open = abierto; d.innerHTML = '<summary>Más condiciones</summary>'; const b = document.createElement('div'); d.appendChild(b); cj.appendChild(d); mas.forEach(k => control(k, b, '')); d.addEventListener('toggle', () => { abierto = d.open; }); }
+  if (mas.length) { const d = document.createElement('details'); d.open = abierto; d.innerHTML = '<summary>Más ajustes</summary>'; const b = document.createElement('div'); d.appendChild(b); cj.appendChild(d); mas.forEach(k => control(k, b, '')); d.addEventListener('toggle', () => { abierto = d.open; }); }
   visibles();
 }
 function visibles() { document.querySelectorAll('#controles details').forEach(d => { d.hidden = !d.querySelector('.ctl:not([hidden])'); }); }
@@ -194,7 +194,7 @@ function cambiar(k, v) { if (igual(st[k], v)) return; st[k] = v; if (M.ajustar) 
 function ponerVarios(c) { let hay = false; for (const k in c) if (!igual(st[k], c[k])) { st[k] = c[k]; hay = true; if (M.ajustar) M.ajustar(st, k); } if (hay) recalcular('cambio'); return hay; }
 function recalcular(m) { R = M.calcular(st); if (op.equipoDe && equipoDe(ie) !== eq) { irEscena(ie, true); return; } despues(m); }
 function despues(m) {
-  vivos.forEach(v => v.refrescar()); visibles();
+  vivos.forEach(v => v.refrescar()); visibles(); if (!tm && rk !== clave()) { armarInstante(); armarControles(); }
   const s = preds[ie]; if (s.P && s.elegida !== null && !s.revelada && s.P.cumple(st)) s.revelada = true;
   armarPred(); pintarCasos(); planta(); pintarTodo(m); if ($('capa').open) pintarDoc();
   if (def.alCambiar) def.alCambiar(R, st);
@@ -202,49 +202,59 @@ function despues(m) {
 function repintar() { pintarCifras(); if ($('capa').open) pintarDoc(); }
 
 /* ════ El recorrido: el avance de un lote en el tiempo, o un control de extremo a extremo ════ */
+// el avance propio del equipo, si lo tiene en esta escena; y el control que recorre la escena, con sus opciones si es un objeto
+const tiempoDe = () => { const t = eq.tiempo; return t && (!t.escenas || t.escenas.includes(ESC[ie].id)) ? t : null; };
+const recDe = () => { const r = eq.recorre && eq.recorre[ESC[ie].id]; return r && typeof r === 'object' ? r : null; };
 const clave = () => {
-  if (eq.tiempo) return null; const e = ESC[ie], r = eq.recorre && e.id in eq.recorre ? eq.recorre[e.id] : undefined;
-  if (r !== undefined) return r; return (e.controles || []).find(k => CTRL[k] && !CTRL[k].tipo && (!CTRL[k].ver || CTRL[k].ver(st))) || null;
+  if (tm) return null; const e = ESC[ie], r = eq.recorre && e.id in eq.recorre ? eq.recorre[e.id] : undefined;
+  if (r !== undefined) return r && r.clave || r; return (e.controles || []).find(k => CTRL[k] && !CTRL[k].tipo && (!CTRL[k].ver || CTRL[k].ver(st))) || null;
 };
 const pInicial = () => { const z = eq || op.equipos[0]; return z.tiempo ? z.tiempo.inicial == null ? .6 : z.tiempo.inicial : 0; };
 let rk = null;
 function armarInstante() {
-  rk = clave(); const c = rk && CTRL[rk]; $('instante').hidden = !eq.tiempo && !rk;
-  $('avance').setAttribute('aria-label', eq.tiempo ? eq.tiempo.etiqueta || 'Avance' : c ? c.etiqueta.replace(/<[^>]*>/g, '') : ''); boton();
+  rk = clave(); const c = rk && CTRL[rk]; $('instante').hidden = !tm && !rk;
+  $('avance').setAttribute('aria-label', tm ? tm.etiqueta || 'Avance' : c ? c.etiqueta.replace(/<[^>]*>/g, '') : ''); boton();
 }
+// un control que se recorre una sola vez (el avance de un lote): va del comienzo al fin y se detiene
+const alFin = z => { const [a, b] = rango(); return z.inverso ? st[rk] <= a + 1e-9 : st[rk] >= b - 1e-9; };
 function boton() {
-  const t = eq.tiempo; $('play').textContent = anda ? 'Pausar' : t ? (p >= 1 && !t.vuelve ? t.repetir || 'Repetir' : t.boton || 'Correr') : 'Recorrer';
+  const t = tm, z = rk && recDe(); $('play').textContent = anda ? 'Pausar' : t ? (p >= 1 && !t.vuelve ? t.repetir || 'Repetir' : t.boton || 'Correr') : z && z.una ? (alFin(z) ? z.repetir || 'Repetir' : z.boton || 'Correr') : 'Recorrer';
   const no = t && t.puede && !t.puede(R, st); ['play', 'avance', 'atras', 'adelante'].forEach(k => { $(k).disabled = !!no; });
 }
-function rango() { const c = CTRL[rk]; return [lim(c, 'min'), lim(c, 'max'), c.paso]; }
+function rango() { const c = CTRL[rk], z = recDe(); return [lim(c, 'min'), lim(c, 'max'), z && z.paso || c.paso]; }
 function pintarInstante() {
-  if (eq.tiempo) {
-    const t = eq.tiempo, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b || ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
-    if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').min = 0; $('avance').max = 1000; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
+  if (tm) {
+    const t = tm, [a, b] = t.reloj(R, q, st); $('reloj').innerHTML = a; $('relojde').innerHTML = b || ''; $('momento').innerHTML = t.momento ? t.momento(R, q, st) : '';
+    if (document.activeElement !== $('avance') || anda) $('avance').value = p * 1000; $('avance').min = 0; $('avance').max = 1000; $('avance').step = 1; $('avance').style.setProperty('--f', p * 100 + '%'); $('avance').setAttribute('aria-valuetext', $('reloj').textContent);
   } else if (rk) {
-    const [a, b] = rango(), c = CTRL[rk], i = $('avance'), x = st[rk], cam = !igual(x, refDe(rk)); $('reloj').innerHTML = fmt(rk, x); $('relojde').innerHTML = ' ' + (c.etiqueta.charAt(0).toLowerCase() + c.etiqueta.slice(1));
-    $('momento').innerHTML = cam ? `<button type="button" class="caso" id="recaso">caso: ${fmt(rk, refDe(rk))}</button>` : c.nota || '';
-    if (+i.min !== a) i.min = a; if (+i.max !== b) i.max = b; if (document.activeElement !== i || anda) i.value = x; i.style.setProperty('--f', 100 * (x - a) / (b - a || 1) + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent);
+    const [a, b, s] = rango(), c = CTRL[rk], i = $('avance'), x = st[rk], cam = !igual(x, refDe(rk)), z = recDe(), w = z && z.reloj ? z.reloj(R, st) : null, y = z && z.inverso ? a + b - x : x;
+    $('reloj').innerHTML = w ? w[0] : fmt(rk, x); $('relojde').innerHTML = w ? w[1] || '' : ' ' + (c.etiqueta.charAt(0).toLowerCase() + c.etiqueta.slice(1));
+    $('momento').innerHTML = z && z.momento ? z.momento(R, st) : cam ? `<button type="button" class="caso" id="recaso">caso: ${fmt(rk, refDe(rk))}</button>` : c.nota || '';
+    if (+i.min !== a) i.min = a; if (+i.max !== b) i.max = b; i.step = z && z.paso ? z.paso : 'any'; if (document.activeElement !== i || anda) i.value = y; i.style.setProperty('--f', 100 * (y - a) / (b - a || 1) + '%'); i.setAttribute('aria-valuetext', $('reloj').textContent);
   }
 }
 $('momento').addEventListener('click', e => { if (e.target.id === 'recaso') { anda = false; cambiar(rk, refDe(rk)); boton(); } });
-$('avance').addEventListener('input', e => { anda = false; boton(); if (eq.tiempo) { p = e.target.value / 1000; instante(); } else { const [a, , s] = rango(); pendiente(rk, +(a + Math.round((e.target.value - a) / s) * s).toFixed(10)); } });
-$('play').addEventListener('click', () => { if (eq.tiempo && p >= 1) p = 0; anda = !anda; if (anda && rk) { const [a, b] = rango(); vx = st[rk]; if (st[rk] >= b - 1e-9) sentido = -1; else if (st[rk] <= a + 1e-9) sentido = 1; } boton(); });
-const salto = d => { anda = false; if (eq.tiempo) { p = entre(Math.round(p * 10 + d) / 10, 0, 1); instante(); } else { const [a, b, s] = rango(), n = Math.max(1, Math.round((b - a) / s / 10)); cambiar(rk, +entre(st[rk] + d * n * s, a, b).toFixed(10)); } boton(); };
+$('avance').addEventListener('input', e => { anda = false; boton(); if (tm) { p = e.target.value / 1000; instante(); } else { const [a, b, s] = rango(), z = recDe(), v = z && z.inverso ? a + b - e.target.value : +e.target.value; pendiente(rk, +entre(a + Math.round((v - a) / s) * s, a, b).toFixed(10)); } });
+$('play').addEventListener('click', () => {
+  if (tm && p >= 1) p = 0; anda = !anda;
+  if (anda && rk) { const [a, b] = rango(), z = recDe(); if (z && z.una) { sentido = z.inverso ? -1 : 1; if (alFin(z)) cambiar(rk, z.inverso ? b : a); vx = st[rk]; } else { vx = st[rk]; if (st[rk] >= b - 1e-9) sentido = -1; else if (st[rk] <= a + 1e-9) sentido = 1; } } boton();
+});
+const salto = d => { anda = false; if (tm) { p = entre(Math.round(p * 10 + d) / 10, 0, 1); instante(); } else { const [a, b, s] = rango(), z = recDe(), n = Math.max(1, Math.round((b - a) / s / 10)); cambiar(rk, +entre(st[rk] + (z && z.inverso ? -d : d) * n * s, a, b).toFixed(10)); } boton(); };
 $('atras').addEventListener('click', () => salto(-1)); $('adelante').addEventListener('click', () => salto(1));
 let vx = 0;
 function andar(dt) {
-  if (eq.tiempo) {
-    const t = eq.tiempo; p += dt / (t.seg || 18); if (p >= 1) { if (t.vuelve) p -= 1; else { p = 1; anda = false; } }
+  if (tm) {
+    p += dt / (tm.seg || 18); if (p >= 1) { if (tm.vuelve) p -= 1; else { p = 1; anda = false; } }
     instante(); if (!anda) boton(); return;
   }
-  const [a, b, s] = rango(); vx += sentido * dt * (b - a) / 9; if (vx >= b) { vx = b; sentido = -1; } else if (vx <= a) { vx = a; sentido = 1; }
-  const x = +(a + Math.round((vx - a) / s) * s).toFixed(10); if (!igual(x, st[rk])) cambiar(rk, entre(x, a, b));
+  const [a, b, s] = rango(), z = recDe(), una = z && z.una; vx += sentido * dt * (b - a) / (z && z.seg || 9);
+  if (vx >= b) { vx = b; if (una) anda = false; else sentido = -1; } else if (vx <= a) { vx = a; if (una) anda = false; else sentido = 1; }
+  const x = +(a + Math.round((vx - a) / s) * s).toFixed(10); if (!igual(x, st[rk])) cambiar(rk, entre(x, a, b)); if (!anda) boton();
 }
 // el estado que ven las gráficas: el de la pantalla o, en un lote, el de su instante
 const stFig = () => RF ? RF._st : st;
 function alInstante() {
-  q = eq.tiempo ? eq.tiempo.en(R, p, st) : null; const c = eq.tiempo && eq.tiempo.parche && eq.tiempo.parche(R, q, st, ESC[ie].id);
+  q = tm ? tm.en(R, p, st) : null; const c = tm && tm.parche && tm.parche(R, q, st, ESC[ie].id);
   if (c) { const s = { ...st, ...c }; RF = M.calcular(s); RF._st = s; } else RF = null;
 }
 function instante() { alInstante(); if (A) ponerPlanta(); pintarInstante(); pintarCifras(); figuras('fijo'); if ($('capa').open) pintarDoc(); }
@@ -282,7 +292,7 @@ function rotulos() {
   let gu = L._g; if (!gu) { gu = L._g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); L.appendChild(gu); L._r = []; }
   while (L._r.length < L0.length) { const e = document.createElement('div'); L.appendChild(e); L._r.push(e); } while (L._r.length > L0.length) L._r.pop().remove();
   // un rótulo con lado 'v' va hacia afuera de la planta: cambia de lado cuando se mira desde atrás
-  const X = L0.filter(r => r.lado === 'v').map(r => visor.pixel(...r.en).x), m = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : w / 2, puestos = [], fijos = [[w - 66, 0, 66, 146]]; if (!$('ley').hidden) fijos.push([w - $('ley').offsetWidth - 16, h - 42, $('ley').offsetWidth + 16, 42]); let lin = '';
+  const X = L0.filter(r => r.lado === 'v').map(r => visor.pixel(...r.en).x), m = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : w / 2, puestos = [], fijos = [[w - 66, 0, 66, 158]]; if (!$('ley').hidden) fijos.push([w - $('ley').offsetWidth - 16, h - 42, $('ley').offsetWidth + 16, 42]); let lin = '';
   L0.forEach((r, i) => {
     const e = L._r[i], z = visor.pixel(...r.en), s = r.lado === 'v' ? (z.x < m ? 'i' : 'd') : r.lado || 'd', t = r.t + (r.v ? '<b>' + r.v + '</b>' : ''), c = 'rot' + (r.clase ? ' ' + r.clase : '') + (s === 'i' ? ' i' : s === 'd' ? '' : ' a');
     if (e._h !== t) { e.innerHTML = e._h = t; e._w = 0; } if (e.className !== c) e.className = c; if (!e._w) { e.hidden = false; e._w = e.offsetWidth; e._a = e.offsetHeight; }

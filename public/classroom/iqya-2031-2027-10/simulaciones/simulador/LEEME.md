@@ -41,6 +41,11 @@ export default {
 `tiempo: { en(R, p, st), parche?(R, q, st, escena), reloj(R, q, st), momento?, inicial, seg, vuelve?, boton?, repetir?, puede?(R, st), etiqueta? }`
 - `en` devuelve el instante `q` para el avance `p` (de 0 a 1). Es lo que recibe la planta.
 - `parche` devuelve los cambios del estado con los que se dibujan las gráficas de ese instante.
+- `escenas: ['politicas', 'costo']` (opcional) limita el avance a esas escenas; en las demás del mismo equipo el botón mueve un control.
+
+Un control que se recorre una sola vez (el avance de un lote, el calderín que se agota) va en `recorre` como objeto: `recorre: { lote: { clave: 'av', una: true, paso, seg, inverso?, boton?, repetir?, reloj?(R, st), momento?(R, st) } }`. Va del comienzo al fin y se detiene; con `inverso` baja, y el deslizador se dibuja al revés. `reloj` devuelve dos textos y `momento`, una frase.
+
+Una gráfica que quiera marcar el instante que muestra la planta lo pide con `window.Explorador.instante()`, que devuelve el `q` de `en` o `null` si no hay avance.
 - `reloj` devuelve `[valor, resto]` («1,2 h», «de 3,4 h»); `momento`, una frase corta con lo que pasa ahí.
 - `seg`: cuántos segundos dura el recorrido completo; `vuelve`: empieza otra vez al terminar (un ciclo).
 

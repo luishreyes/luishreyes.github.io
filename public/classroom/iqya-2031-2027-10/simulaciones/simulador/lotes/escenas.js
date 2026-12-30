@@ -280,6 +280,9 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
     },
     desmontar: function () { this.f = null; }
   };
+  // el instante que muestra la planta, si el lote va corriendo: una línea en las gráficas
+  function instante() { var a = window.Explorador; return a && a.instante ? a.instante() : null; }
+  var AHORA = { stroke: C.amarillo || '#FFF500', 'stroke-width': 1.6 };
   var CURVAS = grafica({
     titulo: 'El lote contra lo destilado', altoCel: 400,
     alt: 'Dos gráficas contra la fracción destilada. Arriba, el grado alcohólico de lo que gotea, de lo que se ha juntado y del líquido del calderín: los tres bajan, y lo juntado queda siempre por encima de lo que gotea. Abajo, la temperatura del calderín, que sube. Una línea marca el instante que muestra el alambique.',
@@ -294,7 +297,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       return TX(10, 18, 'grado alcohólico, % vol', 'f-t') + leyenda(44, 42, [[C.tinta, 'gotea', null, 88], [C.tinta, 'juntado', TRAZOS, 100], [GRIS, 'calderín']]) + a.svg + L(P[2], a, GRIS) + L(P[1], a, C.tinta, TRAZOS) + L(P[0], a, C.tinta) +
         TX(10, 250, 'temperatura del calderín, °C', 'f-t') + b.svg + L(P[3], b, GRIS);
     },
-    alPoner: function (r) { this.pv = null; },
+    alPoner: function (r) { LOTE.p = r.q.psi; this.pv = null; },
     marca: function (r) {
       var q = M.enPsi(r.o, LOTE.p, r.s.Q), a = this.ax, b = this.bx, x = a.X(q.psi);
       var tr = { stroke: C.tinta, 'stroke-width': 1.1, 'stroke-dasharray': '4 3' }; return LN(x, 58, x, 222, tr) + LN(x, 262, x, 346, tr) + punto(x, a.Y(vx(q.y)), 6) + punto(x, a.Y(vx(q.xb)), 6) + punto(x, a.Y(vx(q.x)), 6) + punto(x, b.Y(q.T), 6);
@@ -610,7 +613,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         h += TX(cx, 28, NOM_CORTE[i], 'f-t', 'middle') + TX(cx, 50, lit(q.L), 'f-vg', 'middle') + TX(cx, y1 + 28, q.L > 0 ? gv(q.vol) : 'vacío', 'f-v', 'middle');
       });
       h += TX(12, 272, 'dónde queda el etanol de la carga, %', 'f-t');
-      [[k.cab.et, S3, '#fff'], [k.cor.et, S1, '#fff'], [k.col.et, S2, '#fff'], [k.queda, C.metal, C.tinta]].forEach(function (q) {
+      [[k.cab.et, S3, '#101A24'], [k.cor.et, S1, '#101A24'], [k.col.et, S2, '#101A24'], [k.queda, C.metal, '#101A24']].forEach(function (q) {
         var w = q[0] * W; h += RC(x, 284, w, 40, { fill: q[1] }); if (w > 24) h += TX(x + w / 2, 309, num(100 * q[0], 0), 'f-v', 'middle', { style: 'fill:' + q[2] }); x += w;
       });
       [[S3, 'cabezas', 12], [S1, 'corazón', 100], [S2, 'colas', 190], [C.metal, 'calderín', 262]].forEach(function (q) { h += RC(q[2], 344, 12, 12, { fill: q[0] }) + TX(q[2] + 18, 355, q[1], 'f-ts'); });
@@ -781,6 +784,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
         h += PA(poly(Z.map(function (z) { return [a.X(z.t), a.Y(z.R)]; })), at) + PA(poly(Z.map(function (z) { return [c.X(z.t), c.Y(z.v)]; })), at);
         h += q[2] ? aro(a.X(u.t), a.Y(u.R), q[0], 4.5) + aro(c.X(u.t), c.Y(u.v), q[0], 4.5) : punto(a.X(u.t), a.Y(u.R)) + punto(c.X(u.t), c.Y(u.v));
       });
+      var z = instante(); if (z && z.ok && z.xD != null) h += LN(a.X(z.t), 62, a.X(z.t), 186, AHORA) + LN(c.X(z.t), 230, c.X(z.t), 346, AHORA) + punto(a.X(z.t), a.Y(z.R), 5) + punto(c.X(z.t), c.Y(vx(z.xD)), 5);
       return h;
     },
     leer: function (r, x) {
@@ -962,6 +966,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       ys.forEach(function (q) { h += punto(a.X(mm), q.y); });
       ys.sort(function (p, q) { return p.y - q.y; }); ys.forEach(function (q, i) { q.ly = i ? Math.max(q.y + 5, ys[i - 1].ly + 18) : q.y - (ys[1].y - q.y < 10 ? 4 : -5); });
       ys.forEach(function (q) { h += TX(a.X(mm) + 13, q.ly, q.t, 'f-v', null, { style: 'fill:' + q.c }); });
+      var z = instante(); if (z && z.m != null) { h += LN(a.X(z.m), 58, a.X(z.m), 346, AHORA); SP.forEach(function (q, k) { h += punto(a.X(z.m), a.Y(100 * z.w[k]), 5); }); }
       return h;
     },
     leer: function (r, x) { var m = this.ax.inv(x), S = r.a.S; return lectura(this.ax, x, un(m, 0, 'kg') + ' · ' + horas(m * (r.s.aR + 1) / r.s.aV), SP.map(function (q, k) { return [q[1], q[0] + ' ' + num(100 * interpS(S, m, function (z) { return z.w[k]; }), 1) + ' %']; })); }
@@ -978,6 +983,7 @@ const XL = Object.create(window.XL); XL.explorador = d => { def = d; };
       h += LN(62, a.Y(LIM_T), 364, a.Y(LIM_T), { stroke: C.alerta, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }) + TX(64, a.Y(LIM_T) + 17, 'límite: ' + un(LIM_T, 0, '°C'), 'f-ts f-alerta f-halo');
       h += PA(poly(S.map(function (z) { return [a.X(z.m), a.Y(z.T)]; })), { stroke: C.tinta, 'stroke-width': 2.8 }) + punto(a.X(mm), a.Y(A.Tf)) + TX(a.X(mm) - 12, a.Y(A.Tf) + (A.Tf > LIM_T - 6 && A.Tf <= LIM_T + 3 ? 24 : 4), un(A.Tf, 1, '°C'), 'f-v f-halo', 'end');
       h += PA(poly(S.map(function (z, i) { return [b.X(z.m), b.Y(L[i])]; })), { stroke: S3, 'stroke-width': 2.8 }) + punto(b.X(mm), b.Y(L[L.length - 1])) + TX(b.X(mm) - 12, b.Y(L[L.length - 1]) + (b.Y(L[L.length - 1]) < 236 ? 8 : 0), num(L[L.length - 1], 0), 'f-v f-halo', 'end');
+      var z = instante(); if (z && z.m != null) h += LN(a.X(z.m), 34, a.X(z.m), 168, AHORA) + LN(b.X(z.m), 218, b.X(z.m), 346, AHORA) + punto(a.X(z.m), a.Y(z.T), 5) + punto(b.X(z.m), b.Y(z.ppm), 5);
       return h;
     }
   });
